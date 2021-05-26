@@ -3,7 +3,7 @@ import axios from "axios";
 export const getPictures = async () => {
 
   const response = await axios({
-    url: process.env.REACT_APP_API_URL + `/pictures`,
+    url: process.env.REACT_APP_API_URL + `/pictures/all/`,
     method: "GET",
   });
 
