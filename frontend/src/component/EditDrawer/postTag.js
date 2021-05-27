@@ -6,8 +6,6 @@ export const postTag = async (tag_name) => {
         "tag_name": tag_name,
     };
 
-    console.log(requestBody);
-
     const response = await axios({
         url: process.env.REACT_APP_API_URL + `/tags/`,
         method: "POST",
