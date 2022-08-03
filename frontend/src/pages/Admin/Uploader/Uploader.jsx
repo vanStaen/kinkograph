@@ -17,8 +17,7 @@ import {
 
 import "./Uploader.css";
 
-const SIZE_PICTURE_MISSING_TAG =
-  window.innerWidth < 400 ? (window.innerWidth * 45) / 100 : 150;
+const SIZE_PICTURE_MISSING_TAG = window.innerWidth < 400 ? 100 : 150;
 
 export const Uploader = observer(() => {
   const [isUploading, setIsUploading] = useState(false);
