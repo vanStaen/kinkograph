@@ -25,3 +25,12 @@
 .EditPictures__bluryGray{
     filter: grayscale(100%) brightness(25%) blur(2px);
 }
+
+@media only screen and (max-width: 400px) {
+    .EditPictures__missingPictureRest {
+        top: 30px;
+    }
+    .EditPictures__missingPictureOverText {
+        top: 35px;
+    }
+  }

@@ -86,3 +86,20 @@
   font-weight: 200;
   font-size: 1em;
 }
+
+@media only screen and (max-width: 400px) {
+  .inputfile + label {
+    height: 100px;
+    width: 100px; 
+  }
+  .form-upload-drag-icon {
+    font-size: 22px;
+  }
+  .form-upload-hint {
+    font-size: 8px;
+  }
+  .form-upload-text {
+    margin: 1.2em;
+    font-size: .8em;
+  }
+}
