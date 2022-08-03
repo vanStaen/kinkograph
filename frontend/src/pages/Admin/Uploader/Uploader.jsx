@@ -17,7 +17,7 @@ import {
 
 import "./Uploader.css";
 
-const SIZE_PICTURE_MISSING_TAG = 150;
+const SIZE_PICTURE_MISSING_TAG = window.innerWidth < 400 ? 100 : 150;
 
 export const Uploader = observer(() => {
   const [isUploading, setIsUploading] = useState(false);
@@ -52,7 +52,7 @@ export const Uploader = observer(() => {
     const missingPicContainerHeight = Math.floor(pageHeight * (1 - 0.25));
     const numOfPicFittingInContainer =
       Math.floor(missingPicContainerWidth / (SIZE_PICTURE_MISSING_TAG + 34)) *
-      Math.floor(missingPicContainerHeight / (SIZE_PICTURE_MISSING_TAG + 30));
+      Math.floor(missingPicContainerHeight / (SIZE_PICTURE_MISSING_TAG + 10));
     setLimit(numOfPicFittingInContainer - 1); //-1 for the uploader
     return numOfPicFittingInContainer - 1;
   }, []);

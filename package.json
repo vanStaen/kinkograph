@@ -34,7 +34,7 @@
     "dotenv": "^8.2.0",
     "express": "^4.17.1",
     "fs": "^0.0.1-security",
-    "jimp": "^0.16.1",
+    "jimp": "^0.16.0",
     "jsonwebtoken": "^8.5.1",
     "lodash": "^4.17.21",
     "luxon": "^2.4.0",
@@ -47,7 +47,7 @@
   },
   "devDependencies": {
     "lint": "^1.1.2",
-    "nodemon": "^2.0.4",
+    "nodemon": "^1.19.4",
     "prettier": "^2.2.1"
   },
   "author": "cvanstaen",
