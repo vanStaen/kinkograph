@@ -89,8 +89,8 @@
 
 @media only screen and (max-width: 400px) {
   .inputfile + label {
-    height: 100px;
-    width: 100px; 
+    height: 45vw;
+    width: 45vw; 
   }
   .form-upload-drag-icon {
     font-size: 22px;
