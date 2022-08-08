@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Fragment } from "react";
-import { Drawer, Select, Switch } from "antd";
+import { Drawer, Select, Switch, Tooltip } from "antd";
 import {
   SaveOutlined,
   DeleteOutlined,
@@ -185,12 +185,14 @@ export const EditDrawer = (props) => {
           </div>
           {similarFingerprints.map((picture) => {
             return (
-              <img
-                id={picture.id}
-                src={picture.url_thumb}
-                alt={picture.id}
-                width="100px"
-              />
+              <Tooltip title={`#${picture.id}`}>
+                <img
+                  id={picture.id}
+                  src={picture.url_thumb}
+                  alt={picture.id}
+                  width="100px"
+                />
+              </Tooltip>
             );
           })}
           <br />
