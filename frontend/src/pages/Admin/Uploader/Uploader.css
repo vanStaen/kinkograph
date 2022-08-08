@@ -23,6 +23,13 @@
   display: table-cell;
   vertical-align: middle;
   text-align: center;
+}
+
+.fullScreen {
+  height: 90vh !important;
+  width: 90vw !important;
+}
+.small {
   height: 150px;
   width: 150px; 
 }
@@ -88,7 +95,7 @@
 }
 
 @media only screen and (max-width: 400px) {
-  .inputfile + label {
+  .small {
     height: 100px;
     width: 100px; 
   }

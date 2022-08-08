@@ -145,76 +145,79 @@ export const Uploader = observer(() => {
 
   return (
     <div className="Uploader__container">
-      {picsTagsMissing.length > 0 && (
-        <div className="Uploader__missingContent">
-          <div className="Uploader__formContent">
-            <form onSubmit={submitHandler}>
-              <input
-                type="file"
-                className="inputfile"
-                name="inputfile"
-                id="file"
-                onChange={fileSelectHandler}
-              />
-              {isUploading ? (
-                <label htmlFor="file">
-                  <LoadingOutlined className="Uploader__spinner" />
-                  {uploadProgress[1] ? (
-                    <p className="form-upload-text">
-                      {uploadProgress[0]} of {uploadProgress[1]}
+      <div className="Uploader__missingContent">
+        <div className="Uploader__formContent">
+          <form onSubmit={submitHandler}>
+            <input
+              type="file"
+              className={`inputfile ${
+                picsTagsMissing.length === 0 ? "small" : "fullScreen"
+              }`}
+              name="inputfile"
+              id="file"
+              onChange={fileSelectHandler}
+            />
+            {isUploading ? (
+              <label htmlFor="file">
+                <LoadingOutlined className="Uploader__spinner" />
+                {uploadProgress[1] ? (
+                  <p className="form-upload-text">
+                    {uploadProgress[0]} of {uploadProgress[1]}
+                  </p>
+                ) : (
+                  <p className="form-upload-text">Loading</p>
+                )}
+              </label>
+            ) : (
+              <label
+                htmlFor="file"
+                className={`label ${
+                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                }`}
+                onDrop={handleDrop}
+                onDragOver={(e) => handleDragOver(e)}
+                onDragEnter={(e) => handleDragEnter(e)}
+                onDragLeave={(e) => handleDragLeave(e)}
+              >
+                {!isDragDroping ? (
+                  <Fragment>
+                    <p className="form-upload-drag-icon">
+                      <PictureOutlined />
                     </p>
-                  ) : (
-                    <p className="form-upload-text">Loading</p>
-                  )}
-                </label>
-              ) : (
-                <label
-                  htmlFor="file"
-                  onDrop={handleDrop}
-                  onDragOver={(e) => handleDragOver(e)}
-                  onDragEnter={(e) => handleDragEnter(e)}
-                  onDragLeave={(e) => handleDragLeave(e)}
-                >
-                  {!isDragDroping ? (
-                    <Fragment>
-                      <p className="form-upload-drag-icon">
-                        <PictureOutlined />
-                      </p>
-                      <p className="form-upload-hint">
-                        Click, or drag here a file <br />
-                        <i>jpg and png file only</i>
-                      </p>
-                    </Fragment>
-                  ) : (
-                    <Fragment>
-                      <p className="form-upload-drag-icon">
-                        <FileAddOutlined />
-                      </p>
-                      <p className="form-upload-hint">
-                        Drop your files here <br />
-                        <i>Multiple files supported</i>
-                      </p>
-                      <p className="form-upload-text"></p>
-                    </Fragment>
-                  )}
-                </label>
-              )}
-            </form>
-          </div>
-
-          {picsTagsMissing.map((picture, index) => {
-            return (
-              <EditPictures
-                picture={picture}
-                size={SIZE_PICTURE_MISSING_TAG}
-                key={picture.id}
-                reload={fetchPicsTagsMissing}
-                totalMissingTag={index + 1 === limit ? missingCountAll : null}
-              />
-            );
-          })}
+                    <p className="form-upload-hint">
+                      Click, or drag here a file <br />
+                      <i>jpg and png file only</i>
+                    </p>
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    <p className="form-upload-drag-icon">
+                      <FileAddOutlined />
+                    </p>
+                    <p className="form-upload-hint">
+                      Drop your files here <br />
+                      <i>Multiple files supported</i>
+                    </p>
+                    <p className="form-upload-text"></p>
+                  </Fragment>
+                )}
+              </label>
+            )}
+          </form>
         </div>
-      )}
+
+        {picsTagsMissing.map((picture, index) => {
+          return (
+            <EditPictures
+              picture={picture}
+              size={SIZE_PICTURE_MISSING_TAG}
+              key={picture.id}
+              reload={fetchPicsTagsMissing}
+              totalMissingTag={index + 1 === limit ? missingCountAll : null}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 });
