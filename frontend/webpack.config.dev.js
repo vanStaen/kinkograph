@@ -8,6 +8,8 @@ module.exports = {
   devServer: {
     historyApiFallback: true,
     port: 9000,
+    liveReload: true,
+    hot: false,
   },
   entry: { index: "./src/index.js", sw: "./src/sw.js" },
   mode: "development",
