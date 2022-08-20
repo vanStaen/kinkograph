@@ -156,7 +156,9 @@ export const Uploader = observer(() => {
               onChange={fileSelectHandler}
             />
             {isUploading ? (
-              <label htmlFor="file">
+              <label htmlFor="file"
+                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                  }`}>
                 <LoadingOutlined className="Uploader__spinner" />
                 {uploadProgress[1] ? (
                   <p className="form-upload-text">
