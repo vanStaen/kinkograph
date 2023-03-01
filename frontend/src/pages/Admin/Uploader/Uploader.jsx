@@ -150,15 +150,15 @@ export const Uploader = observer(() => {
           <form onSubmit={submitHandler}>
             <input
               type="file"
-              className={`inputfile ${
-                picsTagsMissing.length === 0 ? "small" : "fullScreen"
-              }`}
+              className="inputfile"
               name="inputfile"
               id="file"
               onChange={fileSelectHandler}
             />
             {isUploading ? (
-              <label htmlFor="file">
+              <label htmlFor="file"
+                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                  }`}>
                 <LoadingOutlined className="Uploader__spinner" />
                 {uploadProgress[1] ? (
                   <p className="form-upload-text">
@@ -171,9 +171,8 @@ export const Uploader = observer(() => {
             ) : (
               <label
                 htmlFor="file"
-                className={`label ${
-                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                }`}
+                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                  }`}
                 onDrop={handleDrop}
                 onDragOver={(e) => handleDragOver(e)}
                 onDragEnter={(e) => handleDragEnter(e)}
