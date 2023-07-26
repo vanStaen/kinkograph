@@ -141,8 +141,7 @@ router.post("/emailverified", async (req, res) => {
     res.status(400).json({
       error: `${err}`,
     });
-  }
-  4;
+  };
 });
 
 // POST store Favorites
