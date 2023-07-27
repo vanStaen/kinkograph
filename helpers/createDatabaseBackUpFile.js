@@ -61,7 +61,3 @@ const excecuteScript = async () => {
 
 // Running the script
 excecuteScript();
-
-
-
-
