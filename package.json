@@ -1,5 +1,5 @@
 {
-  "name": "kinkograph.com",
+  "name": "kinkograph",
   "version": "1.0.0",
   "description": "Kinky Photo-templates",
   "main": "index.js",
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vanStaen/kinkograph.com.git"
+    "url": "git+https://github.com/vanStaen/kinkograph.git"
   },
   "keywords": [
     "kinkograph"
