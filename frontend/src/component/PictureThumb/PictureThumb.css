@@ -46,7 +46,7 @@
 }
 
 .picture__blur {
-    filter: blur(15px) !important;
+    filter: blur(5px) !important;
 }
 
 .picture__id {    
