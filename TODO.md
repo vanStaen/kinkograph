@@ -1,24 +1,15 @@
 # Watchlist
-
 ## Backlog:
-- [ ] Landing first page
-  - [x] password input
-  - [x] Endpoint to verify code
-  - [ ] Login through user form
+- [ ] Rework project to merge backend into server folder
 - [ ] Disclaimer/about from landing-page
-- [x] Admin
-  - [x] Upload Form
-  - [x] Tagging interface
-  - [x] Manage Tag
-  - [x] Overview User and Favorite
-- [ ] Journey as a Guest
+- [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
 - [ ] User Profile page
 - [ ] Create Account journey
 - [ ] Notification num of new pic since last visit
   - [x] Store information in User Db
   - [x] Store information in userStore
-  - [ ] Pop up on connect
+  - [x] Pop up on connect
   - [ ] 1 mail every 3 month since last connection
 - [ ] Redirect info@kinkograph.com
 - [ ] Bug: Adding a filter from the overlay do not show in the filter field
@@ -26,10 +17,11 @@
 - [ ] Detect duplicate images based on fingerprints
   - [x] Add fingerprints to picture table and model
   - [x] Create image hash on upload
-  - [ ] Detect if images is a duplicate on upload
+  - [x] Detect if images is a duplicate on upload
   - [ ] Detect if images is a duplicate on Tag selection
   - [ ] Admin page to identify image with almost identical hash
 - [ ] Footer EndOfInternet, only on NoFilterMode
+- [ ] 404
   
 ## Completed ✓
 
@@ -73,3 +65,12 @@
   - [x] Refactor BackEnd to use Sequelise
 - [x] Show badge on search icon when tag selected
 - [x] Navigation in overlay scrolls the gallery accordingly
+- [x] Admin
+  - [x] Upload Form
+  - [x] Tagging interface
+  - [x] Manage Tag
+  - [x] Overview User and Favorite
+- [x] Landing first page
+  - [x] password input
+  - [x] Endpoint to verify code
+  - [x] Login through user form
