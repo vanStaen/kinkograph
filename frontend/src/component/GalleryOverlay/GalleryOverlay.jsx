@@ -25,6 +25,9 @@ import "./GalleryOverlay.css";
 
 export const GalleryOverlay = observer(() => {
   const [isLoading, setIsLoading] = useState(true);
+  const [windowInnerHeight, setWindowInnerHeight] = useState(
+    window.innerHeight
+  );
   const throttling = useRef(false);
   const selected = pictureStore.allPictures[pictureStore.selected];
   const indexInSelected = selected
@@ -49,6 +52,34 @@ export const GalleryOverlay = observer(() => {
     });
     await isloaded;
     setIsLoading(false);
+  };
+
+  // the required distance between touchStart and touchEnd to be detected as a swipe
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    setTouchEnd(null); // otherwise the swipe is fired even with usual touch events
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    if (throttling.current === false) {
+      throttling.current = true;
+      if (isRightSwipe) {
+        pictureStore.browsePicture(false);
+      } else if (isLeftSwipe) {
+        pictureStore.browsePicture(true);
+      }
+      setTimeout(() => {
+        throttling.current = false;
+      }, 500);
+    }
   };
 
   useEffect(() => {
@@ -150,12 +181,18 @@ export const GalleryOverlay = observer(() => {
     pictureStore.addFilter(tag);
   };
 
+  const resetWindowInnerHeight = () => {
+    setWindowInnerHeight(window.innerHeight);
+  };
+
   useEffect(() => {
     document.addEventListener("keydown", keyDownHandler);
+    window.addEventListener("resize", resetWindowInnerHeight);
     return () => {
       document.removeEventListener("keydown", keyDownHandler);
+      window.removeEventListener("resize", resetWindowInnerHeight);
     };
-  }, [keyDownHandler]);
+  }, [keyDownHandler, resetWindowInnerHeight]);
 
   const copyLinkHandler = () => {
     if (selected.key) {
@@ -181,7 +218,13 @@ export const GalleryOverlay = observer(() => {
   };
 
   return (
-    <div className="overlay__overlay">
+    <div
+      className="overlay__overlay"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      style={{ height: windowInnerHeight }}
+    >
       <div
         className="overlay__background"
         onClick={() => {
