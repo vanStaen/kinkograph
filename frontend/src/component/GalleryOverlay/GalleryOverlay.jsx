@@ -28,6 +28,8 @@ export const GalleryOverlay = observer(() => {
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight
   );
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
   const throttling = useRef(false);
   const selected = pictureStore.allPictures[pictureStore.selected];
   const indexInSelected = selected
@@ -72,9 +74,9 @@ export const GalleryOverlay = observer(() => {
     if (throttling.current === false) {
       throttling.current = true;
       if (isRightSwipe) {
-        pictureStore.browsePicture(false);
+        pictureStore.changeSelected(false);
       } else if (isLeftSwipe) {
-        pictureStore.browsePicture(true);
+        pictureStore.changeSelected(true);
       }
       setTimeout(() => {
         throttling.current = false;
