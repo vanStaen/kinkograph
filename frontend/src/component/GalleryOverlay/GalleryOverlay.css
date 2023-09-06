@@ -89,6 +89,7 @@
 .overlay__pictureHover {
   position: absolute;
   width: 100%;
+  max-width: 75vw;
   height: 95%;
   display: flex;
   flex-direction: column;
@@ -129,13 +130,17 @@
 
 .overlay__infoAction {
   width: 100%;
+  max-width: 75vw;
   font-weight: 200;
   letter-spacing: 2px;
   font-size: .6em;
   padding-bottom: .3em;
+  display: inline-flex;
 }
 
 .overlay__info {
+  position: relative;
+  left: 0;
   width: 17%;
   padding-left: .3em;
   display: inline-block;
@@ -144,6 +149,8 @@
 }
 
 .overlay__action {
+  position: relative;
+  right: 0;
   width: 83%;
   padding-right: .3em;
   display: inline-block;
@@ -153,6 +160,8 @@
 
 .overlay__tags{
   width: 100%;
+  height: 100%;
+  max-width: 75vw;
   font-weight: 200;
   letter-spacing: 2px;
   font-size: .6em;
@@ -161,7 +170,7 @@
   padding-top: .3em;
 }
 
-.overlay__tags span{
+.overlay__tags span {
   color: rgba(255, 255, 255, 0.5);
   background-color: rgba(0, 0, 0, 0.5);
   padding: .1em .2em .2em .2em;
@@ -193,4 +202,19 @@
 .overlay__tagAdult {
   color: red !important;
   cursor: default !important;
+}
+
+
+@media only screen and (max-width: 420px) {
+  .overlay__info {   
+    width: 80%;
+  }
+  .overlay__action {   
+    width: 0%;
+    display: none;
+  }
+  .overlay__columnLeft,
+  .overlay__columnRight {
+    display: none;
+  }
 }
