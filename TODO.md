@@ -1,6 +1,7 @@
 # Watchlist
 ## Backlog:
 - [ ] Create profile page (based on rewaer profile page)
+- [ ] Make filter component bigger
 - [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
 - [ ] Create Account journey
