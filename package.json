@@ -4,17 +4,16 @@
   "description": "Kinky Photo-templates",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "start-client": "react-scripts start",
-    "devfr": "cd frontend/; npm i; npm start; cd ../;",
-    "test": "cd frontend/; npm run test; cd ../;",
-    "dev": "npm i; nodemon  index.js",
+    "devfr": "webpack serve --config webpack.config.dev.js --hot --open",
+    "dev": "nodemon server/index.js",
+    "server": "npm run build; pm2 start server/index.js",
+    "start": "node server/index.js",
+    "prebuild": "rm -rf ./build",
+    "build": "webpack --config webpack.config.prod.js --mode production",
+    "deploy": "npm i; heroku git:remote -a kinkograph; git push heroku main",
     "log": "heroku logs --tail",
     "version": "heroku --version; git --version",
-    "buildfe": "cd frontend/; npm i; npm run build; cd ../; git add -A; git commit -a -m \"deploy frontend Build\"; git push;",
-    "deploy": "npm i; npm run backup; npm run buildfe; heroku git:remote -a kinkograph; git push heroku main",
-    "kill": "killall -9 node",
-    "backup": "cd helpers/; node createDatabaseBackUpFile.js; cd ../; git add -A; git commit -a -m \"database backup\"; git push;"
+    "backup": "cd server/helpers/; node createDatabaseBackUpFile.js; cd ../; git add -A; git commit -a -m \"database backup\"; git push;"
   },
   "repository": {
     "type": "git",
