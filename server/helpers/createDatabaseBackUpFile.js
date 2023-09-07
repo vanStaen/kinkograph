@@ -37,9 +37,9 @@ const writeBackupFile = async () => {
         const databasePictureContent = await fetchDatabaseContent('pictures');
         const databaseTagsContent = await fetchDatabaseContent('tags');
         const databaseUsersContent = await fetchDatabaseContent('users');
-        filenamePic = `picture_db_${day}-${month}-${year}.json`;
-        filenameTag = `tag_db_${day}-${month}-${year}.json`;
-        filenameUser = `user_db_${day}-${month}-${year}.json`;
+        filenamePic = `${day}-${month}-${year}_picture_db.json`;
+        filenameTag = `${day}-${month}-${year}_tag_db.json`;
+        filenameUser = `${day}-${month}-${year}_user_db.json`;
         fs.writeFileSync(`../ressources/db_backup/${filenamePic}`, JSON.stringify(databasePictureContent));
         fs.writeFileSync(`../ressources/db_backup/${filenameTag}`, JSON.stringify(databaseTagsContent));
         fs.writeFileSync(`../ressources/db_backup/${filenameUser}`, JSON.stringify(databaseUsersContent));
