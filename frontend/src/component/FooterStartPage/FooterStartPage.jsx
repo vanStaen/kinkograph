@@ -17,7 +17,7 @@ export const FooterStartPage = (props) => {
         <Tooltip title="Need an access code?">
           <Link
             className="startFooter__tipForCode"
-            to={{ pathname: "https://www.youtube.com/watch?v=e-wl7f78aRI" }}
+            to={{ pathname: "https://www.youtube.com/watch?v=26PRhCJtgPQ" }}
             target="_blank"
           >
             <BulbOutlined />

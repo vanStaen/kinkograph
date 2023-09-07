@@ -7,6 +7,7 @@ import "./info.css";
 export const Info = () => {
   return (
     <div className="info__container">
+      <div className="info__containerBackground"></div>
       <div className="info__title">&nbsp;kinkograph</div>
       <div className="info__paragraph">
         <span>
@@ -24,9 +25,9 @@ export const Info = () => {
       </div>
       <div className="info__paragraph">
         <span>
-          I do not share any of my private's kinky pictures here. Thus, many of
-          the artworks found on this website are from the deep web. Should a
-          picture that you own be found here, please{" "}
+          I do not share any of my private's pictures here. Thus, all of the
+          artworks found on this website are from the deep web. Should a picture
+          that you own be found here, please{" "}
           <a className="info__contactLink" href="mailto:info@kinkograph.com">
             contact me
           </a>{" "}
@@ -36,7 +37,17 @@ export const Info = () => {
       <Link className="info__returnLink" to="/">
         <ArrowLeftOutlined />
       </Link>
-      <div className="spacer"></div>
+      <div className="info__spacer"></div>
+      <div className="info__lekreuzbergois">
+        <span>You can find my private work on </span>
+        <a
+          href="https://www.lekreuzbergois.com"
+          target="_blank"
+          className="info__contactLink"
+        >
+          www.lekreuzbergois.com
+        </a>
+      </div>
     </div>
   );
 };

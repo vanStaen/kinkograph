@@ -1,7 +1,7 @@
 # Watchlist
 ## Backlog:
 - [ ] Rework project to merge backend into server folder
-- [ ] Disclaimer/about from landing-page
+- [ ] Create profile page (based on rewaer profile page)
 - [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
 - [ ] User Profile page
@@ -71,6 +71,7 @@
   - [x] Manage Tag
   - [x] Overview User and Favorite
 - [x] Landing first page
-  - [x] password input
+  - [x] Password input
   - [x] Endpoint to verify code
   - [x] Login through user form
+- [x] Disclaimer/about from landing-page
