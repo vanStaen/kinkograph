@@ -1,10 +1,8 @@
 # Watchlist
 ## Backlog:
-- [ ] Rework project to merge backend into server folder
 - [ ] Create profile page (based on rewaer profile page)
 - [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
-- [ ] User Profile page
 - [ ] Create Account journey
 - [ ] Notification num of new pic since last visit
   - [x] Store information in User Db
@@ -75,3 +73,4 @@
   - [x] Endpoint to verify code
   - [x] Login through user form
 - [x] Disclaimer/about from landing-page
+- [x] refactor project into a server folder
