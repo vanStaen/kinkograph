@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { Client } = require("pg");
-require('dotenv').config({ path: __dirname + '/./../.env' })
+require('dotenv').config({ path: __dirname + '/./../../.env' })
 
 
 // init Postgres
