@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Badge, Select, Tooltip } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
@@ -12,23 +12,6 @@ export const GalleryHeaderLeft = observer(() => {
   const { Option } = Select;
   const [showFilter, setShowFilter] = useState(false);
 
-  const filterIconClickHandler = () => {
-    const filterElement = document.getElementsByClassName(
-      "galleryHeader__selectFilter"
-    );
-    if (!showFilter) {
-      setShowFilter(true);
-      setTimeout(() => {
-        filterElement[0].style.width = "min(300px, calc(100% - 40px))";
-      }, [50]);
-    } else {
-      filterElement[0].style.width = "0px";
-      setTimeout(() => {
-        setShowFilter(false);
-      }, [350]);
-    }
-  };
-
   const handleTagChange = useCallback((fitlerArray) => {
     pictureStore.setIsGalleryLoading(true);
     const fitlerArrayCleaned = fitlerArray.map((tag) => {
@@ -39,15 +22,13 @@ export const GalleryHeaderLeft = observer(() => {
 
   const handleSelectBlur = useCallback(() => {
     if (pictureStore.filter.length === 0) {
-      const filterElement = document.getElementsByClassName(
-        "galleryHeader__selectFilter"
-      );
-      filterElement[0].style.width = "0px";
-      setTimeout(() => {
-        setShowFilter(false);
-      }, [350]);
+      setShowFilter(false);
     }
   }, []);
+
+  useEffect(() => {
+    console.log(pictureStore.filter);
+  }, [pictureStore.filter]);
 
   return (
     <div
@@ -59,15 +40,15 @@ export const GalleryHeaderLeft = observer(() => {
         pictureStore.setIsTagInputActive(false);
       }}
     >
-      <Tooltip title="Filters">
+      <Tooltip title="Filter the gallery" placement="left">
         <Badge
           count={pictureStore.filter.length}
-          offset={[0, 5]}
+          offset={[5, 10]}
           size="small"
-          style={{ backgroundColor: "darkgoldenrod" }}
+          style={{ backgroundColor: "Goldenrod" }}
         >
           <SearchOutlined
-            onClick={filterIconClickHandler}
+            onClick={() => setShowFilter(!showFilter)}
             className="link galleryHeader__fitlerIcon"
           />
         </Badge>
@@ -75,6 +56,7 @@ export const GalleryHeaderLeft = observer(() => {
 
       {showFilter && (
         <Select
+          allowClear={true}
           mode="multiple"
           defaultValue={pictureStore.filter}
           onChange={handleTagChange}

@@ -32,6 +32,7 @@ export const GalleryHeaderRight = observer(() => {
 
   return (
     <div className="galleryHeader__right">
+      {/*
       <span
         className="link galleryHeader__logout galleryHeader__logoutMobile"
         onMouseEnter={() => setShowOpenLock(true)}
@@ -62,10 +63,12 @@ export const GalleryHeaderRight = observer(() => {
           <span style={{ color: "rgba(255,255,255,.25)" }}> | </span>
         </>
       )}
+      
+      */}
 
       {!authStore.isGuest && (
         <span
-          style={{ position: "relative", bottom: "5px" }}
+          style={{ position: "relative", bottom: "2px", right: "10px" }}
           onClick={() => favoriteStore.setShowFavorites(true)}
           className="link"
         >
@@ -81,7 +84,7 @@ export const GalleryHeaderRight = observer(() => {
                 }
                 icon={userStore.isLoading && <Spin indicator={spinIcon} />}
                 style={{ backgroundColor: "#000" }}
-                size={40}
+                size={50}
               />
             </Badge>
           </Tooltip>
