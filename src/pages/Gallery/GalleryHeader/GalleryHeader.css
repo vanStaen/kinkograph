@@ -1,8 +1,13 @@
 .galleryHeader__main {
-  padding: 15px 25px 0 25px;
   color: rgba(255, 255, 255, 0.75);
   width: 100vw;
+  min-height: 70px;
+  /*border: 1px solid rgba(255,255,255,.5);*/
   max-width: 1600px;
+  padding-top: 20px;
+  padding-right: 15px;
+  padding-left: 15px;
+  padding-bottom: 0px;
 }
 
 .galleryHeader__left {
@@ -58,17 +63,33 @@
 .galleryHeader__main .galleryHeader__selectFilter {
   position: relative;
   bottom: 3px;
-  font-size: .5em;
-  width: 0px;
+  font-size: 17px;
+  width: calc(100vw - 30px);
   display: inline-block;
-  margin-left: 10px;
-  transition: width .3s linear;
+  margin-top: 30px;
+}
+
+.galleryHeader__main .ant-select {
+  line-height: 2;
+}
+
+.ant-select-item-option-state {
+  color: Goldenrod !important;
+}
+
+.galleryHeader__left .ant-select-clear {
+  background: transparent;
+  font-size: 22px;
+  margin-top: -12px;
+  margin-right: 8px;
+  color: white;
 }
 
 .galleryHeader__fitlerIcon{
   position: relative;
-  bottom: -3px;
-  font-size: 25px;
+  bottom: -15px;
+  left: 10px;
+  font-size: 27px;
 }
 
 .galleryHeader__title {

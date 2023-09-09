@@ -208,8 +208,10 @@ export class PictureStore {
     this.totalPictures = totalPictures;
   };
 
-  addFilter = async (filter) => {
-    await this.filter.push(filter);
+  addFilter =  (newFilter) => {
+    const newFilterArray = this.filter;
+    newFilterArray.push(newFilter);
+    pictureStore.setFilter(newFilterArray);
     pictureStore.setIsGalleryLoading(true);
     pictureStore.setPageNumber(1);
     pictureStore.fetchPictures();

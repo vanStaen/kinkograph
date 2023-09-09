@@ -1,7 +1,6 @@
 # Watchlist
 ## Backlog:
 - [ ] Create profile page (based on rewaer profile page)
-- [ ] Make filter component bigger
 - [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
 - [ ] Create Account journey
@@ -11,7 +10,6 @@
   - [x] Pop up on connect
   - [ ] 1 mail every 3 month since last connection
 - [ ] Redirect info@kinkograph.com
-- [ ] Bug: Adding a filter from the overlay do not show in the filter field
 - [ ] GalleryOverlaySimple : Add disclaimer if pic tag as Adult
 - [ ] Detect duplicate images based on fingerprints
   - [x] Add fingerprints to picture table and model
@@ -75,3 +73,5 @@
   - [x] Login through user form
 - [x] Disclaimer/about from landing-page
 - [x] refactor project into a server folder
+- [x] Make filter Feature bigger
+- [x] Bug: Adding a filter from the overlay do not show in the filter field
