@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState, useRef } from "react";
 import { observer } from "mobx-react";
 import { Badge, Select, Tooltip } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
@@ -11,24 +11,37 @@ import "./GalleryHeader.css";
 export const GalleryHeaderLeft = observer(() => {
   const { Option } = Select;
   const [showFilter, setShowFilter] = useState(false);
+  const throttling = useRef(false);
 
-  const handleTagChange = useCallback((fitlerArray) => {
+  const handleTagChange = (fitlerArray) => {
     pictureStore.setIsGalleryLoading(true);
     const fitlerArrayCleaned = fitlerArray.map((tag) => {
       return capitalizeFirstLetter(tag);
     });
     pictureStore.setFilter(fitlerArrayCleaned);
-  }, []);
+  };
 
-  const handleSelectBlur = useCallback(() => {
+  const handleSelectBlur = () => {
     if (pictureStore.filter.length === 0) {
-      setShowFilter(false);
+      if (throttling.current === false) {
+        throttling.current = true;
+        setShowFilter(false);
+        setTimeout(() => {
+          throttling.current = false;
+        }, 500);
+      }
     }
-  }, []);
+  };
 
-  useEffect(() => {
-    console.log(pictureStore.filter);
-  }, [pictureStore.filter]);
+  const handleShowFilter = () => {
+    if (throttling.current === false) {
+      throttling.current = true;
+      setShowFilter(!showFilter);
+      setTimeout(() => {
+        throttling.current = false;
+      }, 500);
+    }
+  };
 
   return (
     <div
@@ -40,19 +53,21 @@ export const GalleryHeaderLeft = observer(() => {
         pictureStore.setIsTagInputActive(false);
       }}
     >
-      <Tooltip title="Filter the gallery" placement="left">
-        <Badge
-          count={pictureStore.filter.length}
-          offset={[5, 10]}
-          size="small"
-          style={{ backgroundColor: "Goldenrod" }}
-        >
-          <SearchOutlined
-            onClick={() => setShowFilter(!showFilter)}
-            className="link galleryHeader__fitlerIcon"
-          />
-        </Badge>
-      </Tooltip>
+      <div className="galleryHeader__filterIconContainer">
+        <Tooltip title="Filter the gallery" placement="left">
+          <Badge
+            count={pictureStore.filter.length}
+            offset={[5, 10]}
+            size="small"
+            style={{ backgroundColor: "Goldenrod" }}
+          >
+            <SearchOutlined
+              onClick={handleShowFilter}
+              className="link galleryHeader__fitlerIcon"
+            />
+          </Badge>
+        </Tooltip>
+      </div>
 
       {showFilter && (
         <Select
@@ -74,7 +89,7 @@ export const GalleryHeaderLeft = observer(() => {
         >
           {pictureStore.tags.map((tag) => {
             return (
-              <Option value={tag.tag} label={tag.tag}>
+              <Option value={tag.tag} label={tag.tag} key={tag.tag}>
                 <div className="demo-option-label-item">
                   {tag.tag} <span className="light">({tag.occur})</span>
                 </div>

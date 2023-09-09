@@ -85,10 +85,13 @@
   color: white;
 }
 
-.galleryHeader__fitlerIcon{
+.galleryHeader__filterIconContainer {
   position: relative;
-  bottom: -15px;
+  top: 10px;
   left: 10px;
+}
+
+.galleryHeader__fitlerIcon{
   font-size: 27px;
 }
 
