@@ -46,29 +46,20 @@
 .gallery__main img {
   object-fit: cover;
   object-position: center;
+  width: 100%;
+  height: 220px;
 }
 
-@media (min-width: 600px) {
-  .gallery__main img {
-    width: 100%;
-    height: 220px;
-  }
-  .gallery__picture {
-    height: 220px;
-    margin: 7px;
-    flex: auto;
-  }
+.gallery__picture {
+  height: 220px;
+  margin: 7px;
+  flex: auto;
 }
 
-@media (max-width: 600px) {
-  .gallery__main img {
-    height: 220px;
-    width: 100%;
-  }
+@media (max-width: 420px) {
   .gallery__picture {
     height: 220px;
     width: 120px;
-    margin: 5px;
     flex: auto;
   }
 }
