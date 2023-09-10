@@ -111,5 +111,6 @@
     font-size: 10px;
     letter-spacing: 5px;
     padding-top: 20px;
+    color: rgba(255, 255, 255, .75);
   }
 }
