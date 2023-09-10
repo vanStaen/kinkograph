@@ -1,5 +1,11 @@
 # Watchlist
 ## Backlog:
+- [ ] Legal
+  - [ ] Privacy Policy
+  - [ ] Terms of Services
+  - [ ] Notification Settings
+  - [ ] Info/Disclaimer
+- [ ] Let people upload pictures
 - [ ] Create profile page (based on rewaer profile page)
 - [x] Journey as a Guest
   - [x] Taged +18 pictures not displayed when guest
