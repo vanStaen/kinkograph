@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { observer } from "mobx-react";
-import { Badge, Select, Tooltip } from "antd";
+import { Badge, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 
 import { pictureStore } from "../../../../store/pictureStore";
@@ -54,19 +54,17 @@ export const Filter = observer(() => {
       }}
     >
       <div className="filter__filterIconContainer">
-        <Tooltip title="Filter the gallery" placement="left">
-          <Badge
-            count={pictureStore.filter.length}
-            offset={[5, 10]}
-            size="small"
-            style={{ backgroundColor: "Goldenrod" }}
-          >
-            <SearchOutlined
-              onClick={handleShowFilter}
-              className="link filter__fitlerIcon"
-            />
-          </Badge>
-        </Tooltip>
+        <Badge
+          count={pictureStore.filter.length}
+          offset={[5, 10]}
+          size="small"
+          style={{ backgroundColor: "Goldenrod" }}
+        >
+          <SearchOutlined
+            onClick={handleShowFilter}
+            className="link filter__fitlerIcon"
+          />
+        </Badge>
       </div>
 
       {showFilter && (
