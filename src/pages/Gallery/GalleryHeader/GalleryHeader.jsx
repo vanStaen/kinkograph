@@ -1,6 +1,6 @@
 import React from "react";
 import { observer } from "mobx-react";
-import { Avatar, Badge, Spin, Tooltip } from "antd";
+import { Avatar, Badge, Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import { userStore } from "../../../store/userStore";
@@ -28,22 +28,20 @@ export const GalleryHeader = observer(() => {
             onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
             className="link"
           >
-            <Tooltip title="Profil">
-              <Badge count={userStore.isLoading ? 0 : 0} offset={[0, 5]}>
-                <Avatar
-                  src={
-                    userStore.isLoading
-                      ? null
-                      : userStore.avatar
-                      ? userStore.avatar
-                      : diaboliAvatar
-                  }
-                  icon={userStore.isLoading && <Spin indicator={spinIcon} />}
-                  style={{ backgroundColor: "#000" }}
-                  size={50}
-                />
-              </Badge>
-            </Tooltip>
+            <Badge count={userStore.isLoading ? 0 : 0} offset={[0, 5]}>
+              <Avatar
+                src={
+                  userStore.isLoading
+                    ? null
+                    : userStore.avatar
+                    ? userStore.avatar
+                    : diaboliAvatar
+                }
+                icon={userStore.isLoading && <Spin indicator={spinIcon} />}
+                style={{ backgroundColor: "#000" }}
+                size={50}
+              />
+            </Badge>
           </span>
         )}
         {pageStore.showMenu && <Menu />}
