@@ -1,0 +1,38 @@
+.filter__container {
+    text-align: left;
+    width: 50px;
+}
+
+.filter__filterIconContainer {
+    position: relative;
+    top: 10px;
+    left: 10px;
+}
+
+.filter__fitlerIcon{
+    font-size: 27px;    
+    position: relative;
+    top: 5px;
+}
+
+.filter__container .filter__selectFilter {
+    margin-top: 30px;
+    font-size: 17px;
+    width: calc(100vw - 30px);
+}
+
+.filter__container .ant-select {
+    line-height: 2;
+}
+  
+.ant-select-item-option-state {
+    color: Goldenrod !important;
+}
+  
+.filter__container .ant-select-clear {
+    background: transparent;
+    font-size: 22px;
+    margin-top: -12px;
+    margin-right: 8px;
+    color: white;
+} 

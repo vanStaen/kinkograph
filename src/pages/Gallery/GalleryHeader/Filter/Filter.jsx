@@ -3,12 +3,12 @@ import { observer } from "mobx-react";
 import { Badge, Select, Tooltip } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 
-import { pictureStore } from "../../../store/pictureStore";
-import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
+import { pictureStore } from "../../../../store/pictureStore";
+import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
 
-import "./GalleryHeader.css";
+import "./Filter.css";
 
-export const GalleryHeaderLeft = observer(() => {
+export const Filter = observer(() => {
   const { Option } = Select;
   const [showFilter, setShowFilter] = useState(false);
   const throttling = useRef(false);
@@ -45,7 +45,7 @@ export const GalleryHeaderLeft = observer(() => {
 
   return (
     <div
-      className="galleryHeader__left"
+      className="filter__container"
       onFocus={() => {
         pictureStore.setIsTagInputActive(true);
       }}
@@ -53,7 +53,7 @@ export const GalleryHeaderLeft = observer(() => {
         pictureStore.setIsTagInputActive(false);
       }}
     >
-      <div className="galleryHeader__filterIconContainer">
+      <div className="filter__filterIconContainer">
         <Tooltip title="Filter the gallery" placement="left">
           <Badge
             count={pictureStore.filter.length}
@@ -63,7 +63,7 @@ export const GalleryHeaderLeft = observer(() => {
           >
             <SearchOutlined
               onClick={handleShowFilter}
-              className="link galleryHeader__fitlerIcon"
+              className="link filter__fitlerIcon"
             />
           </Badge>
         </Tooltip>
@@ -76,7 +76,7 @@ export const GalleryHeaderLeft = observer(() => {
           defaultValue={pictureStore.filter}
           onChange={handleTagChange}
           onBlur={handleSelectBlur}
-          className="galleryHeader__selectFilter"
+          className="filter__selectFilter"
           optionLabelProp="label"
           autoFocus={true}
           filterOption={(inputValue, option) => {
@@ -98,53 +98,6 @@ export const GalleryHeaderLeft = observer(() => {
           })}
         </Select>
       )}
-
-      {/* 
-      {isMobile ? (
-        <div className="galleryHeader__BigFont">
-          <span
-            className="galleryHeader__favoriteMobile pointer"
-            onClick={handleClickShowFavoritesDrawer}
-          >
-            {favoriteStore.favoritesId.length} ♡
-          </span>
-        </div>
-      ) : favoriteStore.favoritesId.length ? (
-        <Fragment>
-          <div className="galleryHeader__BigFont">
-            <span className="pointer" onClick={handleClickShowFavoritesDrawer}>
-              {favoriteStore.favoritesId.length} picture
-              {favoriteStore.favoritesId.length > 1 && "s"}
-            </span>
-          </div>
-          <div className="galleryHeader__SmallFont">
-            marked as favorite{favoriteStore.favoritesId.length > 1 && "s"}
-          </div>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <div className="galleryHeader__BigFont">
-            {userStore.firstname ? (
-              <Tooltip
-                placement="bottomLeft"
-                title={
-                  <span>
-                    <b>TIP: </b>When browsing the gallery, mark some pictures as
-                    your favorites.
-                  </span>
-                }
-              >
-                Hello {userStore.firstname},
-              </Tooltip>
-            ) : (
-              "Hello stranger,"
-            )}
-          </div>
-          <div className="galleryHeader__SmallFont">
-            What will inspire you today?
-          </div>
-        </Fragment>
-      )}*/}
     </div>
   );
 });
