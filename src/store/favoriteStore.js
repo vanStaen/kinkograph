@@ -8,7 +8,6 @@ export class FavoriteStore {
   favoritesId = [];
   favoriteObjectLoading = true;
   favoriteObject = [];
-  showFavorites = false;
 
   constructor() {
     makeObservable(this, {
@@ -17,8 +16,6 @@ export class FavoriteStore {
         favoriteObjectLoading: observable,
         setFavoriteObjectLoading: action,
         fetchFavoriteObject: action,
-        showFavorites: observable,
-        setShowFavorites: action,
         favoritesId: observable,
         addToFavoritesId: action,
         setFavoritesId: action,
@@ -48,13 +45,6 @@ export class FavoriteStore {
     this.favoriteObjectLoading = favoriteObjectLoading;
   };
 
-  setShowFavorites = async (showFavorites) => {
-    this.showFavorites = showFavorites;
-    if (showFavorites) {
-      favoriteStore.fetchFavoriteObject();
-    }
-  };  
-  
   addToFavoritesId = (id) => {
     const index = this.favoritesId.findIndex((pictureId) => pictureId === id);
     if (index < 0) {
