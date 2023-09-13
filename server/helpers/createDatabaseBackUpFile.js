@@ -40,9 +40,9 @@ const writeBackupFile = async () => {
         filenamePic = `${day}-${month}-${year}_picture_db.json`;
         filenameTag = `${day}-${month}-${year}_tag_db.json`;
         filenameUser = `${day}-${month}-${year}_user_db.json`;
-        fs.writeFileSync(`../ressources/db_backup/${filenamePic}`, JSON.stringify(databasePictureContent));
-        fs.writeFileSync(`../ressources/db_backup/${filenameTag}`, JSON.stringify(databaseTagsContent));
-        fs.writeFileSync(`../ressources/db_backup/${filenameUser}`, JSON.stringify(databaseUsersContent));
+        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenamePic}`, JSON.stringify(databasePictureContent));
+        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenameTag}`, JSON.stringify(databaseTagsContent));
+        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenameUser}`, JSON.stringify(databaseUsersContent));
     } catch (err) {
         console.log({ error: `${err})`, });
     }
