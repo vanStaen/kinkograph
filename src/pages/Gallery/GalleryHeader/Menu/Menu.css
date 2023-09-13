@@ -2,28 +2,29 @@
     position: absolute;
     right: 15px;
     z-index: 3;   
-    margin-top: 15px;
+    margin-top: 10px;
     padding-top: 10px;
     padding-bottom: 10px;
-    width: 130px;
+    width: 150px;
     height: auto;
     background-color: rgba( 0,0,0,.9);
-    box-shadow: 0 9px 28px 8px rgb(255 255 255 / 25%);
+    /*box-shadow: 0 9px 28px 8px rgb(255 255 255 / 25%);*/
 }
 
 .menu__silentBackground { 
     width: 100vw;
     height: 100vh;
-    position: fixed;
-    top: 0px;
+    position: absolute;
+    top: 0;
     left: 0px;
     z-index: 2;
     background-color: transparent;
+    backdrop-filter: blur(7px) grayscale(25%);
 }
 
 .menu__element {
     width: 100%;
-    padding: 2px 10px;
+    padding: 2px 10px 2px 25px;
     text-align: left;
     font-size: 16px;
     font-weight: 300;
@@ -38,6 +39,12 @@
 
 .menu__Container .menu__link:hover {
     color: black !important;
+}
+
+.menu__whiteline {
+    width: 130px;
+    border-bottom: 1px solid rgba(255,255,255, .25);
+    margin: 10px 10px;
 }
 
 

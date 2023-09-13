@@ -5,6 +5,8 @@ import {
   LockOutlined,
   UnlockOutlined,
   SettingOutlined,
+  UserOutlined,
+  KeyOutlined,
 } from "@ant-design/icons";
 
 import { userStore } from "../../../../store/userStore";
@@ -33,6 +35,19 @@ export const Menu = observer(() => {
         onMouseLeave={() => pageStore.setShowMenu(false)}
         className="menu__Container"
       >
+        <div className="link menu__element" onClick={() => console("Profile)")}>
+          <UserOutlined style={{ position: "relative", bottom: "-2px" }} />
+          &nbsp; Profile
+        </div>
+        <div
+          className="link menu__element"
+          onClick={() => console("Settings)")}
+        >
+          <SettingOutlined style={{ position: "relative", bottom: "-2px" }} />
+          &nbsp; Settings
+        </div>
+
+        <div className="menu__whiteline"></div>
         <div
           className="link menu__element"
           onMouseEnter={() => setShowOpenLock(true)}
@@ -49,11 +64,10 @@ export const Menu = observer(() => {
 
         {userStore.isAdmin && (
           <>
+            <div className="menu__whiteline"></div>
             <div className="link menu__element">
               <Link className="link menu__link" to="/admin/">
-                <SettingOutlined
-                  style={{ position: "relative", bottom: "-2px" }}
-                />
+                <KeyOutlined style={{ position: "relative", bottom: "-2px" }} />
                 &nbsp; Admin
               </Link>
             </div>
