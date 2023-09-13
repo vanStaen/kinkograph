@@ -38,7 +38,7 @@ export const GalleryHeader = observer(() => {
                     : diaboliAvatar
                 }
                 icon={userStore.isLoading && <Spin indicator={spinIcon} />}
-                style={{ backgroundColor: "#000" }}
+                className="galleryHeader__avatar"
                 size={50}
               />
             </Badge>
