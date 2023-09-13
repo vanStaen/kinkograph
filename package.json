@@ -10,10 +10,10 @@
     "start": "node server/index.js",
     "prebuild": "rm -rf ./build",
     "build": "webpack --config webpack.config.prod.js --mode production",
-    "deploy": "npm i; heroku git:remote -a kinkograph; git push heroku main",
+    "deploy": "npm i; heroku git:remote -a kinkograph; git push heroku main; npm run backup",
     "log": "heroku logs --tail",
     "version": "heroku --version; git --version",
-    "backup": "cd server/helpers/; node createDatabaseBackUpFile.js;",
+    "backup": "cd server/helpers/; node createDatabaseBackUpFile.js; npm run pushbackup",
     "pushbackup": "cd ../database-backups; git pull; git add -A; git commit -m 'Kinkograph - database backup files'; git push; cd ../kinkograph.com" 
   },
   "repository": {
