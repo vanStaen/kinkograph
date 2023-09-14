@@ -8,7 +8,9 @@
     width: 150px;
     height: auto;
     background-color: rgba( 0,0,0,.9);
-    border: 1px solid rgba(255,255,255,.2)
+    border: 1px solid rgba(255,255,255,.2);
+    opacity: 0;
+    transition: opacity .3s;
 }
 
 .menu__silentBackground { 
@@ -19,7 +21,8 @@
     left: 0px;
     z-index: 2;
     background-color: transparent;
-    backdrop-filter: blur(7px) grayscale(25%);
+    backdrop-filter: blur(0px) grayscale(0%);
+    transition: backdrop-filter .3s;
 }
 
 .menu__element {

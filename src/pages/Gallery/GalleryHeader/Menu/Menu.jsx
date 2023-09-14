@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
 import {
@@ -25,15 +25,36 @@ export const Menu = observer(() => {
     }, 500);
   };
 
+  useEffect(() => {
+    if (pageStore.showMenu) {
+      const elementBackground = document.getElementById("silentBackground");
+      const elementContainer = document.getElementById("menuContainer");
+      elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
+      elementContainer.style.opacity = 1;
+    }
+  });
+
+  const handleHideMenu = () => {
+    const elementBackground = document.getElementById("silentBackground");
+    const elementContainer = document.getElementById("menuContainer");
+    elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
+    elementContainer.style.opacity = 0;
+    setTimeout(function () {
+      pageStore.setShowMenu(false);
+    }, 300);
+  };
+
   return (
     <>
       <div
         className="menu__silentBackground"
-        onClick={() => pageStore.setShowMenu(false)}
+        id="silentBackground"
+        onClick={handleHideMenu}
       ></div>
       <div
-        onMouseLeave={() => pageStore.setShowMenu(false)}
+        onMouseLeave={handleHideMenu}
         className="menu__Container"
+        id="menuContainer"
       >
         <div
           className="link menu__element"
