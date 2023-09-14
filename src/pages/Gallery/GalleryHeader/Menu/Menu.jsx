@@ -35,7 +35,10 @@ export const Menu = observer(() => {
         onMouseLeave={() => pageStore.setShowMenu(false)}
         className="menu__Container"
       >
-        <div className="link menu__element" onClick={() => console("Profile)")}>
+        <div
+          className="link menu__element"
+          onClick={() => pageStore.setShowProfile(true)}
+        >
           <UserOutlined style={{ position: "relative", bottom: "-2px" }} />
           &nbsp; Profile
         </div>
