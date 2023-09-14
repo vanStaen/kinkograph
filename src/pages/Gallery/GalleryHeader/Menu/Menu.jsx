@@ -6,7 +6,8 @@ import {
   UnlockOutlined,
   SettingOutlined,
   UserOutlined,
-  KeyOutlined,
+  ReconciliationOutlined,
+  HeartOutlined,
 } from "@ant-design/icons";
 
 import { userStore } from "../../../../store/userStore";
@@ -60,13 +61,14 @@ export const Menu = observer(() => {
           className="link menu__element"
           onClick={() => pageStore.setShowProfile(true)}
         >
+          <HeartOutlined style={{ position: "relative", bottom: "-2px" }} />
+          &nbsp; Favorites
+        </div>
+        <div className="menu__elementDisabled">
           <UserOutlined style={{ position: "relative", bottom: "-2px" }} />
           &nbsp; Profile
         </div>
-        <div
-          className="link menu__element"
-          onClick={() => console("Settings)")}
-        >
+        <div className="menu__elementDisabled">
           <SettingOutlined style={{ position: "relative", bottom: "-2px" }} />
           &nbsp; Settings
         </div>
@@ -91,7 +93,9 @@ export const Menu = observer(() => {
             <div className="menu__whiteline"></div>
             <div className="link menu__element">
               <Link className="link menu__link" to="/admin/">
-                <KeyOutlined style={{ position: "relative", bottom: "-2px" }} />
+                <ReconciliationOutlined
+                  style={{ position: "relative", bottom: "-2px" }}
+                />
                 &nbsp; Admin
               </Link>
             </div>
