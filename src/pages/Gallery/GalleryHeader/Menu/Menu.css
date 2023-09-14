@@ -8,7 +8,7 @@
     width: 150px;
     height: auto;
     background-color: rgba( 0,0,0,.9);
-    /*box-shadow: 0 9px 28px 8px rgb(255 255 255 / 25%);*/
+    border: 1px solid rgba(255,255,255,.2)
 }
 
 .menu__silentBackground { 
