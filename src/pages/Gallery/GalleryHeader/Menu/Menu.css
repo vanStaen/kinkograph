@@ -16,7 +16,7 @@
 .menu__silentBackground { 
     width: 100vw;
     height: 100vh;
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0px;
     z-index: 2;
@@ -47,7 +47,7 @@
     font-size: 16px;
     font-weight: 300;
     letter-spacing: 2px;
-    color: rgba(255,255,255,.5)
+    color: rgba(255,255,255,.25)
 }
 
 .menu__Container .menu__link:hover {
