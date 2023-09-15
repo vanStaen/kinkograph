@@ -1,13 +1,14 @@
 .galleryHeader__main {
   color: rgba(255, 255, 255, 0.75);
   width: 100vw;
-  height: auto;
   display: inline-flex;
   max-width: 1600px;
   padding-top: 20px;
   padding-right: 15px;
   padding-left: 15px;
   padding-bottom: 0px;
+  height: 70px;
+  transition: height .3s;
 }
 
 .galleryHeader__main .anticon-close {
@@ -48,6 +49,7 @@
   letter-spacing: 17px;
   padding-top: 10px;
   width: calc(100% - 100px);
+  height: 50px;
 }
 
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { observer } from "mobx-react";
 import { Badge, Select } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
@@ -10,6 +10,7 @@ import "./Filter.css";
 
 export const Filter = observer(() => {
   const { Option } = Select;
+  const [showTransition, setShowTransition] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
   const throttling = useRef(false);
 
@@ -25,7 +26,7 @@ export const Filter = observer(() => {
     if (pictureStore.filter.length === 0) {
       if (throttling.current === false) {
         throttling.current = true;
-        setShowFilter(false);
+        setShowTransition(false);
         setTimeout(() => {
           throttling.current = false;
         }, 500);
@@ -36,12 +37,30 @@ export const Filter = observer(() => {
   const handleShowFilter = () => {
     if (throttling.current === false) {
       throttling.current = true;
-      setShowFilter(!showFilter);
+      setShowTransition(!showTransition);
       setTimeout(() => {
         throttling.current = false;
       }, 500);
     }
   };
+
+  useEffect(() => {
+    const elementHeader = document.getElementById("galleryHeader__main");
+    const elementFilter = document.getElementById("filter__opacity");
+    if (showTransition) {
+      elementHeader.style.height = "122px";
+      setTimeout(() => {
+        setShowFilter(showTransition);
+        elementFilter.style.opacity = 1;
+      }, 300);
+    } else {
+      elementFilter.style.opacity = 0;
+      setTimeout(() => {
+        setShowFilter(showTransition);
+        elementHeader.style.height = "70px";
+      }, 300);
+    }
+  }, [showTransition]);
 
   return (
     <div
@@ -67,35 +86,40 @@ export const Filter = observer(() => {
         </Badge>
       </div>
 
-      {showFilter && (
-        <Select
-          allowClear={true}
-          mode="multiple"
-          defaultValue={pictureStore.filter}
-          onChange={handleTagChange}
-          onBlur={handleSelectBlur}
-          className="filter__selectFilter"
-          optionLabelProp="label"
-          autoFocus={true}
-          filterOption={(inputValue, option) => {
-            //work around to make search case sensitive
-            if (!option.value) {
-              return false;
-            }
-            return option.value.includes(capitalizeFirstLetter(inputValue));
-          }}
-        >
-          {pictureStore.tags.map((tag) => {
-            return (
-              <Option value={tag.tag} label={tag.tag} key={tag.tag}>
-                <div className="demo-option-label-item">
-                  {tag.tag} <span className="light">({tag.occur})</span>
-                </div>
-              </Option>
-            );
-          })}
-        </Select>
-      )}
+      <div
+        id="filter__opacity"
+        style={{ opacity: 0, transition: "opacity .3s" }}
+      >
+        {showFilter && (
+          <Select
+            allowClear={true}
+            mode="multiple"
+            defaultValue={pictureStore.filter}
+            onChange={handleTagChange}
+            onBlur={handleSelectBlur}
+            className="filter__selectFilter"
+            optionLabelProp="label"
+            autoFocus={true}
+            filterOption={(inputValue, option) => {
+              //work around to make search case sensitive
+              if (!option.value) {
+                return false;
+              }
+              return option.value.includes(capitalizeFirstLetter(inputValue));
+            }}
+          >
+            {pictureStore.tags.map((tag) => {
+              return (
+                <Option value={tag.tag} label={tag.tag} key={tag.tag}>
+                  <div className="demo-option-label-item">
+                    {tag.tag} <span className="light">({tag.occur})</span>
+                  </div>
+                </Option>
+              );
+            })}
+          </Select>
+        )}
+      </div>
     </div>
   );
 });

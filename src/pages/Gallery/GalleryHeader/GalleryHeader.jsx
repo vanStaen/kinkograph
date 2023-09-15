@@ -19,7 +19,7 @@ export const GalleryHeader = observer(() => {
   );
 
   return (
-    <div className="galleryHeader__main">
+    <div className="galleryHeader__main" id="galleryHeader__main">
       <Filter />
       <div className="galleryHeader__title">kinkograph</div>
       <div className="galleryHeader__profile">
