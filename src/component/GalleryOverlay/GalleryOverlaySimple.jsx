@@ -11,16 +11,26 @@ import { getSinglePicture } from "../../store/calls/getSinglePicture";
 import "./GalleryOverlay.css";
 
 export const GalleryOverlaySimple = (props) => {
-  // We can use the `useParams` hook here to access
-  // the dynamic pieces of the URL.
   let { key } = useParams();
   if (props.picKey) {
     key = props.picKey;
   }
-
   const [pic, setPic] = useState(null);
   const [isLoading, setIsloading] = useState(true);
   const [isFound, setIsFound] = useState(true);
+  const [windowInnerHeight, setWindowInnerHeight] = useState(
+    window.innerHeight
+  );
+  const resetWindowInnerHeight = () => {
+    setWindowInnerHeight(window.innerHeight);
+  };
+
+  useEffect(() => {
+    window.addEventListener("resize", resetWindowInnerHeight);
+    return () => {
+      window.removeEventListener("resize", resetWindowInnerHeight);
+    };
+  }, [keyDownHandler, resetWindowInnerHeight]);
 
   const fetchSinglePicture = useCallback(async () => {
     try {
@@ -60,7 +70,7 @@ export const GalleryOverlaySimple = (props) => {
   }, [fetchSinglePicture]);
 
   return isFound ? (
-    <div className="overlay__overlay">
+    <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
       <div
         className="overlay__background"
         onClick={() => {
