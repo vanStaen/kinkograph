@@ -30,7 +30,7 @@ export const GalleryOverlaySimple = (props) => {
     return () => {
       window.removeEventListener("resize", resetWindowInnerHeight);
     };
-  }, [keyDownHandler, resetWindowInnerHeight]);
+  }, [resetWindowInnerHeight]);
 
   const fetchSinglePicture = useCallback(async () => {
     try {
