@@ -40,9 +40,10 @@ const writeBackupFile = async () => {
         filenamePic = `${day}-${month}-${year}_picture_db.json`;
         filenameTag = `${day}-${month}-${year}_tag_db.json`;
         filenameUser = `${day}-${month}-${year}_user_db.json`;
-        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenamePic}`, JSON.stringify(databasePictureContent));
-        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenameTag}`, JSON.stringify(databaseTagsContent));
-        fs.writeFileSync(`../../../dababase-backups/kinkograph/${filenameUser}`, JSON.stringify(databaseUsersContent));
+        fs.writeFileSync(`../../../database-backups/kinkograph/${filenamePic}`, JSON.stringify(databasePictureContent));
+        fs.writeFileSync(`../../../database-backups/kinkograph/${filenameTag}`, JSON.stringify(databaseTagsContent));
+        fs.writeFileSync(`../../../database-backups/kinkograph/${filenameUser}`, JSON.stringify(databaseUsersContent));
+        console.log("Backup Success!")
     } catch (err) {
         console.log({ error: `${err})`, });
     }
@@ -52,7 +53,6 @@ const writeBackupFile = async () => {
 const excecuteScript = async () => {
     try {
         await writeBackupFile();
-        console.log("Backup Success!")
         client.end();
     } catch (err) {
         console.log({ error: `${err})`, });
