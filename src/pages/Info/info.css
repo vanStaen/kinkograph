@@ -98,3 +98,16 @@
 .info__spacer{
   height: 75px;
 }
+
+
+
+@media (max-width: 420px) {
+  .info__paragraph {
+    font-size: 12px;
+    width: 80vw;
+    max-width: 80vw;
+  }
+  .info__returnLink {
+    font-size: 22px;
+  }
+}
