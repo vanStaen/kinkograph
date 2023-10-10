@@ -142,6 +142,7 @@ exports.pictureService = {
       },
     });
     const similarPictures = allPictures.filter((picture) => {
+      if (!picture.fingerprint) { return false}
       const similarity = fingerprintSimilarity(
         picture.fingerprint,
         fingerprint
