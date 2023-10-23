@@ -19,6 +19,7 @@
     margin-top: 30px;
     font-size: 17px;
     width: calc(100vw - 30px);
+    max-width: calc(1600px - 30px);
 }
 
 .filter__container .ant-select {
