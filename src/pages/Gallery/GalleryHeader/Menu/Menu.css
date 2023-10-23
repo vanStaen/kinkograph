@@ -1,6 +1,6 @@
 .menu__Container {
-    position: absolute;
-    right: 15px;
+    position: relative;
+    left: -95px;
     z-index: 3;   
     margin-top: 10px;
     padding-top: 10px;
@@ -59,10 +59,3 @@
     border-bottom: 1px solid rgba(255,255,255, .25);
     margin: 10px 10px;
 }
-
-
-@media (max-width: 420px) {
-    .menu__Container {
-        right: 0;
-    }
-  }
