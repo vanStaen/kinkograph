@@ -92,7 +92,11 @@ export const Menu = observer(() => {
           <>
             <div className="menu__whiteline"></div>
             <div className="link menu__element">
-              <Link className="link menu__link" to="/admin/">
+              <Link 
+                className="link menu__link" 
+                to="/admin/" 
+                onClick={handleHideMenu}
+              >
                 <ReconciliationOutlined
                   style={{ position: "relative", bottom: "-2px" }}
                 />
