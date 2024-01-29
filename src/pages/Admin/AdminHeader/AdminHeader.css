@@ -13,7 +13,7 @@
 
 .adminHeader__element {
   display: inline-block;
-  width: calc(25% - 2%);
+  width: 20%;
   height: 5vh;
   transition: background-color .3s, font-weight .3s, color .3s;
   height: 100%; 
@@ -22,7 +22,7 @@
 
 .adminHeader__close {
   display: inline-block;
-  width: 8%;  
+  width: 20%;  
   height: 100%;
   transition: background-color .3s, color .3s;
   text-align: center;
