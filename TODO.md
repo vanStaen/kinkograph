@@ -1,4 +1,5 @@
-# Watchlist
+# Kinkograph
+
 ## Backlog:
 - [ ] Legal
   - [ ] Privacy Policy
@@ -7,15 +8,12 @@
   - [ ] Info/Disclaimer
 - [ ] Let people upload pictures
 - [ ] Create profile page (based on rewaer profile page)
-- [x] Journey as a Guest
-  - [x] Taged +18 pictures not displayed when guest
 - [ ] Create Account journey
 - [ ] Notification num of new pic since last visit
   - [x] Store information in User Db
   - [x] Store information in userStore
   - [x] Pop up on connect
   - [ ] 1 mail every 3 month since last connection
-- [ ] Redirect info@kinkograph.com
 - [ ] GalleryOverlaySimple : Add disclaimer if pic tag as Adult
 - [ ] Detect duplicate images based on fingerprints
   - [x] Add fingerprints to picture table and model
@@ -81,3 +79,6 @@
 - [x] refactor project into a server folder
 - [x] Make filter Feature bigger
 - [x] Bug: Adding a filter from the overlay do not show in the filter field
+- [x] Journey as a Guest
+  - [x] Taged +18 pictures not displayed when guest
+- [x] Redirect info@kinkograph.com
