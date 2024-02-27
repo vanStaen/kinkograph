@@ -51,7 +51,7 @@ exports.mailService = {
       "from": "Kinkograph <info@kinkograph.com>",
       "to": sendto,
       "subject": subject,
-      "body": `${body}<br/> ${emailDisclaimer}`,
+      "html": `${body}<br/> ${emailDisclaimer}`,
     };
     try {
       await sgMail.send(email);
@@ -86,7 +86,7 @@ exports.mailService = {
       "from": "Kinkograph <info@kinkograph.com>",
       "to": sendto,
       "subject": "Kinkograph.com | Reset your password with this link",
-      "body": body,
+      "html": body,
     };
     try {
       await sgMail.send(email);
@@ -124,7 +124,7 @@ exports.mailService = {
       "from": "Kinkograph <info@kinkograph.com>",
       "to": sendto,
       "subject": "Kinkograph.com | Confirm your email address with this link",
-      "body": body,
+      "html": body,
     };
     try {
       await sgMail.send(email);
