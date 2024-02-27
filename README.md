@@ -17,6 +17,16 @@ https://medium.com/nerd-for-tech/detect-duplicate-images-with-perceptual-hashing
 
 ### Ressources
 
+### Email API : SendGrid 
+
+Mail are send voia the SendGrid Api. To integerate the API into node,the package `@sendgrid/mail` is used. See its use in the Mail Service (API/Service). More in the documentation under https://app.sendgrid.com/
+
+Some detail about the pricing and availibility of Sendgrid: https://elements.heroku.com/addons/sendgrid (free up to 12 000 email per month).
+
+Track email sent: https://app.sendgrid.com/email_activity
+
+### Marketing (kindof)
+
 Good description and explaination about what is Erotic photography:
 - https://redsashphotography.com/erotic-photography
 - https://scene360.com/art/105129/erotic-photographers/
