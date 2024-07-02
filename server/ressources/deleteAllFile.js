@@ -1,4 +1,4 @@
-const jsondata = require('./db_backu_02072024.json');
+const jsondata = require('./db_backup_02072024.json');
 const deleteFileFromS3 = require('../helpers/deleteFileFromS3');
 
 let fileDoneCounter = 0;
