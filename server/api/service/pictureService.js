@@ -142,7 +142,7 @@ exports.pictureService = {
       },
     });
     const similarPictures = allPictures.filter((picture) => {
-      if (!picture.fingerprint) { return false}
+      if (!picture.fingerprint) { return false }
       const similarity = fingerprintSimilarity(
         picture.fingerprint,
         fingerprint
@@ -245,4 +245,12 @@ exports.pictureService = {
       order: [["id", order]],
     });
   },
+
+
+  async getAllPictures() {
+    return await Picture.findAll({
+      order: [["id", 'ASC']],
+    });
+  },
+
 };
