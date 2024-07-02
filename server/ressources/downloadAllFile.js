@@ -3,7 +3,7 @@ const fs = require("fs");
 const { Readable } = require('stream');
 const { finished } = require('stream/promises');
 const path = require("path");
-const jsondata = require('./db_backu_02072024.json');
+const jsondata = require('./db_backup_02072024.json');
 
 let fileDoneCounter = 0;
 const fileTotal = jsondata.length;
