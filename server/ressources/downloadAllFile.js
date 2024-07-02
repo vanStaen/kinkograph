@@ -1,6 +1,5 @@
 const https = require('https');
 const fs = require("fs");
-const { mkdir } = require("fs/promises");
 const { Readable } = require('stream');
 const { finished } = require('stream/promises');
 const path = require("path");
