@@ -211,6 +211,25 @@ router.get('/all/:limit/:showMissing', async (req, res) => {
   }
 })
 
+
+// GET all pictures unfiltered
+router.get('/all/unfiltered/', async (req, res) => {
+  if (!req.isAuth) {
+    res.status(401).json({
+      error: 'Unauthorized'
+    })
+    return
+  }
+  try {
+    const allPictures = await pictureService.getAllPictures()
+    res.status(201).json(allPictures)
+  } catch (err) {
+    res.status(400).json({
+      error: `${err})`
+    })
+  }
+})
+
 // POST all pictures, with pagination and filter
 router.post('/page/', async (req, res) => {
   if (!req.isAuth) {
