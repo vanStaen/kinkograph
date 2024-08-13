@@ -1,7 +1,16 @@
-const jsonwebtoken = require("jsonwebtoken");
-const sgMail = require('@sendgrid/mail')
-require("dotenv/config");
+import jsonwebtoken from "jsonwebtoken";
+import sgMail from "@sendgrid/mail";
+import path from "path";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: __dirname + "/./../../.env" });
 sgMail.setApiKey(process.env.KINKOGRAPH_SENDGRID_API_KEY);
+
+const mainDomain = "kinkograph.com";
 
 const emailDisclaimer = `
   <br/>
@@ -44,7 +53,7 @@ const emailDisclaimer = `
   `;
 
 
-exports.mailService = {
+export const mailService = {
 
   async mail(sendto, subject, body) {
     const email = {
@@ -75,7 +84,7 @@ exports.mailService = {
                   <b>If you did not request this, ignore this email</b> and nothing else will happen.<br/>
                   <br/>
                   This link will only be active for 10 minutes. <br/>
-                  https://kinkograph.com/recoverpwd/${recoveryToken}<br/>
+                  https://${mainDomain}/recoverpwd/${recoveryToken}<br/>
                   <br/>
                   Kinkograph App<br/>
                   <i>Curated photographs to inspire</i>
@@ -113,7 +122,7 @@ exports.mailService = {
                   Feel free anytime to respond to this mail in order to contact us.<br/>
                   <br/>
                   This link will only be active for 24 hours. <br/>
-                  https://kinkograph.com/emailverify/${emailVerifyToken}<br/>
+                  https://${mainDomain}/emailverify/${emailVerifyToken}<br/>
                   <br/>
                   Kinkograph<br/>
                   <i>Curated photographs to inspire</i>

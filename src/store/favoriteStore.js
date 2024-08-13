@@ -1,36 +1,36 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getFavoritesPictures} from "./calls/getFavoritesPictures";
-import { patchUserFavorites } from "./calls/patchUserFavorites";
+import { getFavoritesPictures } from "./calls/getFavoritesPictures.js";
+import { patchUserFavorites } from "./calls/patchUserFavorites.js";
 
 export class FavoriteStore {
- 
+
   favoritesId = [];
   favoriteObjectLoading = true;
   favoriteObject = [];
 
   constructor() {
     makeObservable(this, {
-        favoriteObject: observable,
-        setFavoriteObject: action,
-        favoriteObjectLoading: observable,
-        setFavoriteObjectLoading: action,
-        fetchFavoriteObject: action,
-        favoritesId: observable,
-        addToFavoritesId: action,
-        setFavoritesId: action,
-        deleteFromFavoritesId: action,
+      favoriteObject: observable,
+      setFavoriteObject: action,
+      favoriteObjectLoading: observable,
+      setFavoriteObjectLoading: action,
+      fetchFavoriteObject: action,
+      favoritesId: observable,
+      addToFavoritesId: action,
+      setFavoritesId: action,
+      deleteFromFavoritesId: action,
     });
   }
 
   fetchFavoriteObject = async () => {
-    try { 
+    try {
       if (favoriteStore.favoritesId.length > 0) {
         const fetchedFavoriteObject = await getFavoritesPictures(
-            favoriteStore.favoritesId
+          favoriteStore.favoritesId
         );
         favoriteStore.setFavoriteObject(fetchedFavoriteObject);
-      }     
+      }
     } catch (err) {
       console.log(err);
     }

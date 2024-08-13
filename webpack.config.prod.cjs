@@ -21,6 +21,7 @@ module.exports = {
     new webpack.DefinePlugin({
       "process.env.API_URL": JSON.stringify("https://kinkograph.com"),
       "process.env.API_URL_UPLOAD": JSON.stringify("https://kinkograph.com/pictures"),
+      "process.env.PROD": true,
     }),
     new CopyPlugin({
       patterns: [

@@ -1,6 +1,6 @@
-const { sequelize, DataTypes } = require('../helpers/sequelizedb');
+import { sequelize, DataTypes } from "../helpers/sequelizedb.js";
 
-const Tag = sequelize.define("tag", {
+export const Tag = sequelize.sequelize.define("tag", {
   id: {
     type: DataTypes.INTEGER,
     field: "id",
@@ -12,7 +12,3 @@ const Tag = sequelize.define("tag", {
     allowNull: false,
   },
 });
-
-module.exports = {
-  Tag
-};

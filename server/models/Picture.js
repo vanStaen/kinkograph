@@ -1,6 +1,6 @@
-const { sequelize, DataTypes } = require('../helpers/sequelizedb');
+import { sequelize, DataTypes } from "../helpers/sequelizedb.js";
 
-const Picture = sequelize.define("picture", {
+export const Picture = sequelize.sequelize.define("picture", {
   id: {
     type: DataTypes.INTEGER,
     field: "id",
@@ -8,14 +8,6 @@ const Picture = sequelize.define("picture", {
     primaryKey: true,
   },
   url_original: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  url_thumb: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  url_med: {
     type: DataTypes.STRING,
     allowNull: false,
   },
@@ -53,7 +45,3 @@ const Picture = sequelize.define("picture", {
     defaultValue: [],
   },
 });
-
-module.exports = {
-  Picture
-};

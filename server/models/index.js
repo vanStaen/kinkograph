@@ -1,12 +1,13 @@
-const fs = require("fs");
-const path = require("path");
-const Sequelize = require("sequelize");
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import Sequelize from "sequelize";
+import { sequelize } from "../helpers/sequelizedb.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const basename = path.basename(__filename);
 const db = {};
-
-require("dotenv/config");
-
-const { sequelize } = require('../helpers/sequelizedb');
 
 fs.readdirSync(__dirname)
   .filter((file) => {
@@ -14,8 +15,8 @@ fs.readdirSync(__dirname)
       file.indexOf(".") !== 0 && file !== basename && file.slice(-3) === ".js"
     );
   })
-  .forEach((file) => {
-    const model = require(path.join(__dirname, file));
+  .forEach(async (file) => {
+    const model = await import(path.join(__dirname, file));
     db[model.name] = model;
   });
 
@@ -25,7 +26,7 @@ Object.keys(db).forEach((modelName) => {
   }
 });
 
-db.sequelize = sequelize;
+db.sequelize = sequelize.sequelize;
 db.Sequelize = Sequelize;
 
-module.exports = db;
+export default db;

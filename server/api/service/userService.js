@@ -1,11 +1,12 @@
-const { User } = require('../../models/User')
-const checkUsernameforbidden = require('../../helpers/checkUsernameforbidden')
-const jsonwebtoken = require('jsonwebtoken')
-const bcrypt = require('bcryptjs')
-const { mailService } = require('./mailService')
 
-exports.userService = {
-  async getUsers () {
+import bcrypt from "bcryptjs";
+import jsonwebtoken from "jsonwebtoken";
+import { User } from "../../models/User.js";
+import { mailService } from "./mailService.js";
+import { checkUsernameforbidden } from '../../helpers/checkUsernameforbidden.js';
+
+export const userService = {
+  async getUsers() {
     return await User.findAll({
       order: [
         ['id', 'ASC'],
@@ -14,7 +15,7 @@ exports.userService = {
     })
   },
 
-  async getUser (userId) {
+  async getUser(userId) {
     return await User.findAll({
       where: {
         id: userId
@@ -22,7 +23,7 @@ exports.userService = {
     })
   },
 
-  async addUser (input) {
+  async addUser(input) {
     const foundUserEmail = await User.findOne({
       where: {
         email: input.email
@@ -58,7 +59,7 @@ exports.userService = {
     }
   },
 
-  async updateUser (userId, data) {
+  async updateUser(userId, data) {
     const updateFields = []
     const updatableFields = [
       'avatar',
@@ -96,7 +97,7 @@ exports.userService = {
     }
   },
 
-  async deleteUser (args, req) {
+  async deleteUser(args, req) {
     if (!req.isAuth) {
       throw new Error('Unauthorized!')
     }
@@ -109,7 +110,7 @@ exports.userService = {
     return true
   },
 
-  async taken (username) {
+  async taken(username) {
     foundUser = await User.findOne({
       where: { username: username }
     })
@@ -122,7 +123,7 @@ exports.userService = {
     return false
   },
 
-  async email (email) {
+  async email(email) {
     foundUser = await User.findOne({
       where: { email: email }
     })
@@ -133,7 +134,7 @@ exports.userService = {
     }
   },
 
-  async changepassword (token, password) {
+  async changepassword(token, password) {
     try {
       decodedToken = jsonwebtoken.verify(
         token,
@@ -157,7 +158,7 @@ exports.userService = {
     }
   },
 
-  async emailverified (token) {
+  async emailverified(token) {
     try {
       decodedToken = jsonwebtoken.verify(
         token,
@@ -186,7 +187,7 @@ exports.userService = {
     }
   },
 
-  async validtoken (token) {
+  async validtoken(token) {
     try {
       decodedToken = jsonwebtoken.verify(
         token,
@@ -198,7 +199,7 @@ exports.userService = {
     return true
   },
 
-  async nbPictureAtLastLogin (userId) {
+  async nbPictureAtLastLogin(userId) {
     try {
       const foundUser = await User.findOne({
         where: {

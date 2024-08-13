@@ -1,19 +1,24 @@
 import React from "react";
-import ReactDOM from "react-dom";
-import "core-js/stable";
-import "regenerator-runtime/runtime";
+import ReactDOM from "react-dom/client";
+// import "core-js/stable";
+// import "regenerator-runtime/runtime";
 
-import App from "./App";
+import { consoleGreetings } from "./helpers/dev/consoleGreetings.js";
+import App from "./App.jsx";
 
-if ("serviceWorker" in navigator) {
+/* if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").then(() => {
     console.log("Service Worker Registered");
   });
-}
+} */
 
-ReactDOM.render(
+process.env.PROD && consoleGreetings();
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(
   <React.StrictMode>
-    <App />
+    <React.Suspense fallback={null}>
+      <App />
+    </React.Suspense>
   </React.StrictMode>,
-  document.getElementById("root")
 );

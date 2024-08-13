@@ -24,6 +24,7 @@ module.exports = {
     new webpack.DefinePlugin({
       "process.env.API_URL": JSON.stringify("http://localhost:5009"),
       "process.env.API_URL_UPLOAD": JSON.stringify("http://localhost:5009/pictures"),
+      "process.env.PROD": false,
     }),
     new CopyPlugin({
       patterns: [

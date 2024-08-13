@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getUserInfo } from "./calls/getUserInfo";
-import { favoriteStore } from "./favoriteStore";
+import { getUserInfo } from "./calls/getUserInfo.js";
+import { favoriteStore } from "./favoriteStore.js";
 
 export class UserStore {
   isLoading = true;

@@ -1,11 +1,8 @@
-const forbiddenUsername  = require("./data/forbiddenUsername");
+import { forbiddenUsername } from "./data/forbiddenUsername.js";
 
-const checkUsernameforbidden = (username) => {
-    if (username in forbiddenUsername) {
-      return true;
-    }
-    return false;
-  };
-
-
-module.exports = checkUsernameforbidden;
+export const checkUsernameforbidden = (username) => {
+  if (username in forbiddenUsername) {
+    return true;
+  }
+  return false;
+};

@@ -1,6 +1,6 @@
-const { Tag } = require("../../models/Tag");
+import { Tag } from "../../models/Tag.js";
 
-exports.tagService = {
+export const tagService = {
   async getTags() {
     return await Tag.findAll({
       order: [["id", "ASC"]],
@@ -8,7 +8,7 @@ exports.tagService = {
   },
 
   async getTagsCount() {
-    const {count} = await Tag.findAndCountAll();
+    const { count } = await Tag.findAndCountAll();
     return count
   },
 

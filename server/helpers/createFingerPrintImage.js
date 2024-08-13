@@ -1,9 +1,8 @@
-const fetch = require("node-fetch");
-const blockhash = require("blockhash-core");
+import fetch from "node-fetch";
+import blockhash from "blockhash-core";
+import { imageFromBuffer, getImageData } from "@canvas/image";
 
-const { imageFromBuffer, getImageData } = require("@canvas/image");
-
-const createFingerPrintImage = async (imgUrl) => {
+export const createFingerPrintImage = async (imgUrl) => {
   try {
     const response = await fetch(imgUrl);
     const arrayBuffer = await response.arrayBuffer();
@@ -47,5 +46,3 @@ function hexToBin(hexString) {
   }
   return result;
 }
-
-module.exports = createFingerPrintImage;

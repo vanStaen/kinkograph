@@ -1,15 +1,13 @@
-const { Picture } = require("../../models/Picture");
-const { Op } = require("sequelize");
-const { DateTime } = require("luxon");
+import { Op } from "sequelize";
+import { DateTime } from "luxon";
 
-const createFingerPrintImage = require("../../helpers/createFingerPrintImage");
-const fingerprintSimilarity = require("../../helpers/fingerprintSimilarity");
+import { Picture } from "../../models/Picture.js";
+import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
+import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 
-exports.pictureService = {
+export const pictureService = {
   async addPicture(
     url_original,
-    url_thumb,
-    url_med,
     original_name,
     original_type,
     key
@@ -18,8 +16,6 @@ exports.pictureService = {
       const fingerprint = await createFingerPrintImage(url_original);
       const picture = new Picture({
         url_original: url_original,
-        url_thumb: url_thumb,
-        url_med: url_med,
         original_name: original_name,
         original_type: original_type,
         key: key,
@@ -32,11 +28,11 @@ exports.pictureService = {
     }
   },
 
-  async deletePicture(key) {
+  async deletePicture(path) {
     try {
       await Picture.destroy({
         where: {
-          key: key,
+          url_original: path,
         },
       });
     } catch (err) {
