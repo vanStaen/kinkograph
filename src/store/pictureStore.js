@@ -3,10 +3,10 @@ import { action, makeObservable, observable } from "mobx";
 import { notification } from "antd";
 import { CameraOutlined } from "@ant-design/icons";
 
-import { getFilteredTags } from "./calls/getTags";
-import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures";
-import { userStore } from "./userStore";
-import { insertPageNotation } from "../pages/Gallery/insertPageNotation";
+import { getFilteredTags } from "./calls/getTags.js";
+import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures.js";
+import { userStore } from "./userStore.js";
+import { insertPageNotation } from "../pages/Gallery/insertPageNotation.js";
 
 const loadImage = (image) => {
   return new Promise((resolve, reject) => {
@@ -96,9 +96,8 @@ export class PictureStore {
         const numberOfNewPictures =
           totalPictures - userStore.numberOfPicAtLastLogin;
         notification.open({
-          message: `There is ${numberOfNewPictures} new picture${
-            numberOfNewPictures > 1 ? "s" : ""
-          } since your last visit.`,
+          message: `There is ${numberOfNewPictures} new picture${numberOfNewPictures > 1 ? "s" : ""
+            } since your last visit.`,
           placement: "bottomLeft",
           className: "app__blackNotification",
           duration: 5,
@@ -146,7 +145,7 @@ export class PictureStore {
   };
 
   nextPageLazyLoader = async (windowHeight) => {
-    if (!this.isGalleryLazyMode){
+    if (!this.isGalleryLazyMode) {
       this.isGalleryLazyMode = true;
     }
     if (!this.isGalleryLazyLoading && !this.lastPageReached) {
@@ -208,7 +207,7 @@ export class PictureStore {
     this.totalPictures = totalPictures;
   };
 
-  addFilter =  (newFilter) => {
+  addFilter = (newFilter) => {
     const newFilterArray = this.filter;
     newFilterArray.push(newFilter);
     pictureStore.setFilter(newFilterArray);

@@ -1,14 +1,20 @@
-const express = require("express");
-const path = require("path");
-const cors = require("cors");
+import path from "path";
+import express from "express";
+import cors from "cors";
+import { fileURLToPath } from "url";
 
-const db = require("./models");
-const isAuth = require("./middleware/isAuth");
-const cookieSession = require("./middleware/cookieSession");
-const redirectTraffic = require("./middleware/redirectTraffic");
+import db from "./models/index.js";
+import isAuth from "./middleware/isAuth.js";
+import cookieSession from "./middleware/cookieSession.js";
+import redirectTraffic from "./middleware/redirectTraffic.js";
+
+import { router as AuthRouter } from "./api/controller/authController.js";
+import { router as UserRouter } from "./api/controller/userController.js";
+import { router as MailRouter } from "./api/controller/mailController.js";
+import { router as TagRouter } from "./api/controller/tagController.js";
+import { router as PictureController } from "./api/controller/pictureController.js";
 
 const PORT = process.env.PORT || 5009;
-require("dotenv/config");
 
 // Init Express
 const app = express();
@@ -54,11 +60,14 @@ app.use(function (req, res, next) {
 db.sequelize.sync();
 
 // Router to API endpoints
-app.use("/user", require("./api/controller/userController"));
-app.use("/auth", require("./api/controller/authController"));
-app.use("/mail", require("./api/controller/mailController"));
-app.use("/pictures", require("./api/controller/pictureController"));
-app.use("/tags", require("./api/controller/tagController"));
+app.use("/user", UserRouter);
+app.use("/auth", AuthRouter);
+app.use("/mail", MailRouter);
+app.use("/tags", TagRouter);
+app.use("/pictures", PictureController);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Set up for React
 app.use(express.static(path.join(__dirname, "../build")));

@@ -1,5 +1,6 @@
-const router = require("express").Router();
-const { userService } = require("../service/userService");
+import { Router } from "express";
+import { userService } from "../service/userService.js";
+const router = Router();
 
 // Get all user
 router.get("/", async (req, res) => {
@@ -151,7 +152,7 @@ router.patch("/", async (req, res) => {
       error: "Unauthorized",
     });
     return;
-  } 
+  }
   try {
     await userService.updateUser(req.userId, { input: req.body.input });
     res.status(201).json({ message: "Success! The updates have been saved." });
@@ -180,4 +181,6 @@ router.post("/validtoken", async (req, res) => {
   }
 });
 
-module.exports = router;
+
+export { router };
+

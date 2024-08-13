@@ -1,16 +1,16 @@
-const { User } = require("../../models/User");
-const { Picture } = require("../../models/Picture");
-const bcrypt = require("bcryptjs");
-const jsonwebtoken = require("jsonwebtoken");
-const sequelize = require("sequelize");
+import { User } from "../../models/User.js";
+import { Picture } from "../../models/Picture.js";
+import bcrypt from "bcryptjs";
+import jsonwebtoken from "jsonwebtoken";
+import { fn, where, col } from "sequelize";
 
-exports.authService = {
+export const authService = {
   async login(req, email, username, password, remindMe) {
     if (username) {
       foundUser = await User.findOne({
-        where: sequelize.where(
-          sequelize.fn("lower", sequelize.col("username")),
-          sequelize.fn("lower", username)
+        where: where(
+          fn("lower", col("username")),
+          fn("lower", username)
         ),
       });
     } else {

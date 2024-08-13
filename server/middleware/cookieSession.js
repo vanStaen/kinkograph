@@ -1,7 +1,13 @@
-const cookieSession = require("cookie-session");
-require("dotenv/config");
+import cookieSession from "cookie-session";
+import path from "path";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
 
-module.exports = cookieSession({
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: __dirname + "/./../../.env" });
+
+export default cookieSession({
   name: "session",
   keys: [
     process.env.COOKIE_KEY_1,
