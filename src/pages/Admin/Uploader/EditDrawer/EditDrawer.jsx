@@ -31,7 +31,6 @@ const initialDrawerSize = () => {
 const { Option } = Select;
 
 export const EditDrawer = (props) => {
-  const [isLoading, setIsLoading] = useState(true);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [tags, setTags] = useState([]);
   const [isAdult, setIsAdult] = useState(props.picture.adult_content);
@@ -39,10 +38,9 @@ export const EditDrawer = (props) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [similarFingerprints, setSimilarFingerPrints] = useState([]);
   const [duplicateFingerprints, setDuplicateFingerprints] = useState([]);
-  const [widthDrawer, setWidthDrawer] = useState(initialDrawerSize());
+  const widthDrawer = initialDrawerSize();
 
   const loadImage = async () => {
-    setIsLoading(true);
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     await new Promise((resolve, reject) => {
@@ -52,7 +50,6 @@ export const EditDrawer = (props) => {
       loadImg.onerror = (err) => reject(err);
     });
     setS3SignedUrl(url);
-    setIsLoading(false);
   };
 
   const fetchAllTags = useCallback(async () => {
@@ -210,6 +207,7 @@ export const EditDrawer = (props) => {
             return (
               <Tooltip title={`#${picture.id}`}>
                 <img
+                  key={picture.id}
                   id={picture.id}
                   src={pictureUrl}
                   alt={picture.id}

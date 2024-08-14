@@ -41,7 +41,7 @@ export const userService = {
     }
 
     try {
-      hashedPassword = await bcrypt.hash(input.pwd, 12);
+      const hashedPassword = await bcrypt.hash(input.pwd, 12);
       const user = new User({
         firstname: input.firstname,
         lastname: input.lastname,
@@ -110,7 +110,7 @@ export const userService = {
   },
 
   async taken(username) {
-    foundUser = await User.findOne({
+    const foundUser = await User.findOne({
       where: { username },
     });
     if (foundUser) {
@@ -123,7 +123,7 @@ export const userService = {
   },
 
   async email(email) {
-    foundUser = await User.findOne({
+    const foundUser = await User.findOne({
       where: { email },
     });
     if (!foundUser) {
@@ -135,7 +135,7 @@ export const userService = {
 
   async changepassword(token, password) {
     try {
-      decodedToken = jsonwebtoken.verify(
+      const decodedToken = jsonwebtoken.verify(
         token,
         process.env.AUTH_SECRET_KEY_RECOVERY,
       );
@@ -159,7 +159,7 @@ export const userService = {
 
   async emailverified(token) {
     try {
-      decodedToken = jsonwebtoken.verify(
+      const decodedToken = jsonwebtoken.verify(
         token,
         process.env.AUTH_SECRET_KEY_EMAILVERIFY,
       );
@@ -188,10 +188,7 @@ export const userService = {
 
   async validtoken(token) {
     try {
-      decodedToken = jsonwebtoken.verify(
-        token,
-        process.env.AUTH_SECRET_KEY_RECOVERY,
-      );
+      jsonwebtoken.verify(token, process.env.AUTH_SECRET_KEY_RECOVERY);
     } catch (err) {
       return false;
     }

@@ -68,9 +68,12 @@ export const UserInfos = (props) => {
         id={`userInfos__detail__${props.user.id}`}
       >
         {favorites.length > 0
-          ? favorites.map((fav) => {
+          ? favorites.map((fav, index) => {
               return (
-                <div className="userInfos__pictureContainer">
+                <div
+                  key={`user${index}`}
+                  className="userInfos__pictureContainer"
+                >
                   <div className="smallFont"> #{fav.id}</div>
                   <img
                     className="userInfos__picture"

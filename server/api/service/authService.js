@@ -99,7 +99,7 @@ export const authService = {
       return { access: true, id: "guest" };
     }
 
-    foundUser = await User.findOne({
+    const foundUser = await User.findOne({
       where: { access_code: code },
     });
 
@@ -113,16 +113,6 @@ export const authService = {
         { expiresIn: "15m" },
       );
       req.session.token = accessToken;
-
-      // Set refreshtoken in session cookie
-      if (remindMe) {
-        const refreshToken = await jsonwebtoken.sign(
-          { userId: foundUser.id, isAdmin: foundUser.is_admin },
-          process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" },
-        );
-        req.session.refreshToken = refreshToken;
-      }
 
       // Update lastLogin and nb_picture_at_last_login in user table
       const { count } = await Picture.findAndCountAll({

@@ -1,6 +1,6 @@
 import fs from "fs";
 
-export default deleteLocalFile = async (fileName) => {
+export const deleteLocalFile = async (fileName) => {
   const root = "./public/uploads/";
   const path = root + fileName;
   // console.log(path);

@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 import {
   QuestionOutlined,
-  UnlockOutlined,
-  UserOutlined,
-  BulbOutlined,
+  // UnlockOutlined,
+  // UserOutlined,
+  // BulbOutlined,
 } from "@ant-design/icons";
 
 import "./FooterStartPage.css";
