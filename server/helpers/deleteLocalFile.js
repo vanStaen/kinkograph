@@ -1,6 +1,6 @@
-const fs = require('fs');
+import fs from "fs";
 
-const deleteLocalFile = async (fileName) => {
+export default deleteLocalFile = async (fileName) => {
 
     const root = './public/uploads/';
     const path = root + fileName;
@@ -12,5 +12,3 @@ const deleteLocalFile = async (fileName) => {
         console.log('error', err);
     }
 }
-
-module.exports = deleteLocalFile;

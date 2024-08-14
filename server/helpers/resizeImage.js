@@ -1,4 +1,4 @@
-const Jimp = require("jimp");
+import Jimp from "jimp";
 
 const resizeImage = async (originalImageUrl, randomName, size, quality) => {
   const tempPath = "./public/uploads/";

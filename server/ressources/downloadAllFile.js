@@ -1,9 +1,9 @@
-const https = require('https');
-const fs = require("fs");
-const { Readable } = require('stream');
-const { finished } = require('stream/promises');
-const path = require("path");
-const jsondata = require('./db_backup_02072024.json');
+import https from 'https';
+import fs from "fs";
+import path from "path";
+import { Readable } from "stream";
+import { finished } from "stream/promises";
+import jsondata from './db_backup_02072024.json' assert { type: 'json' };
 
 let fileDoneCounter = 0;
 const fileTotal = jsondata.length;
