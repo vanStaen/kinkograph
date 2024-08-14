@@ -22,12 +22,16 @@ export const PictureThumb = observer((props) => {
     setIsLoading(true);
     // TODO: use createdBy as folder 
     const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
-    await new Promise((resolve, reject) => {
-      const loadImg = new Image();
-      loadImg.src = url;
-      loadImg.onload = () => resolve(url);
-      loadImg.onerror = (err) => reject(err);
-    });
+    try {
+      await new Promise((resolve, reject) => {
+        const loadImg = new Image();
+        loadImg.src = url;
+        loadImg.onload = () => resolve(url);
+        loadImg.onerror = (err) => reject(err);
+      });
+    } catch (e) {
+      console.log(e)
+    }
     setS3SignedUrl(url);
     setIsLoading(false);
   };

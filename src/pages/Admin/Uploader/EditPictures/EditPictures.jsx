@@ -1,13 +1,34 @@
-import React, { Fragment, useState } from "react";
-import { EditOutlined } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
+import { LoadingOutlined, EditOutlined } from "@ant-design/icons";
 
 import { EditDrawer } from "../EditDrawer/EditDrawer";
+import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl"
 
 import "./EditPictures.css";
 
 export const EditPictures = (props) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
+
+  const loadImage = async () => {
+    setIsLoading(true);
+    // TODO: use createdBy as folder 
+    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    try {
+      await new Promise((resolve, reject) => {
+        const loadImg = new Image();
+        loadImg.src = url;
+        loadImg.onload = () => resolve(url);
+        loadImg.onerror = (err) => reject(err);
+      });
+    } catch (e) {
+      console.log(e)
+    }
+    setS3SignedUrl(url);
+    setIsLoading(false);
+  };
 
   const mouseHoverHandler = (hover) => {
     if (props.totalMissingTag === null) {
@@ -25,8 +46,12 @@ export const EditPictures = (props) => {
     setShowDrawer(true);
   };
 
+  useEffect(() => {
+    loadImage();
+  }, [])
+
   return (
-    <Fragment>
+    <>
       <EditDrawer
         picture={props.picture}
         showDrawer={showDrawer}
@@ -48,21 +73,25 @@ export const EditPictures = (props) => {
           )
         ) : (
           <div className="EditPictures__missingPictureRest">
-            +{props.totalMissingTag}
+            {!isLoading && `+${props.totalMissingTag}`}
           </div>
         )}
-        <img
-          className={props.totalMissingTag && "EditPictures__bluryGray"}
-          id={props.picture.id}
-          src={props.picture.url_thumb}
-          alt={props.picture.id}
-          width={props.size}
-          height={props.size}
-          onMouseEnter={() => mouseHoverHandler(true)}
-          onMouseLeave={() => mouseHoverHandler(false)}
-          onClick={clickHandler}
-        />
+        {isLoading ?
+          <div className="EditPictures__loader">
+            <LoadingOutlined style={{ fontSize: 24 }} spin />
+          </div> :
+          <img
+            className={props.totalMissingTag && "EditPictures__bluryGray"}
+            id={props.picture.id}
+            src={s3SignedUrl}
+            alt={props.picture.id}
+            width={props.size}
+            height={props.size}
+            onMouseEnter={() => mouseHoverHandler(true)}
+            onMouseLeave={() => mouseHoverHandler(false)}
+            onClick={clickHandler}
+          />}
       </div>
-    </Fragment>
+    </>
   );
 };

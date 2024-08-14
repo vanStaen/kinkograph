@@ -14,6 +14,7 @@ import { deletePicture } from "../../../../store/calls/deletePicture";
 import { patchPictureAdult } from "../../../../store/calls/patchPictureAdult";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
+import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl"
 
 import "./EditDrawer.css";
 
@@ -30,6 +31,8 @@ const initialDrawerSize = () => {
 const { Option } = Select;
 
 export const EditDrawer = (props) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [tags, setTags] = useState([]);
   const [isAdult, setIsAdult] = useState(props.picture.adult_content);
   const [allTags, setAllTags] = useState([]);
@@ -37,6 +40,20 @@ export const EditDrawer = (props) => {
   const [similarFingerprints, setSimilarFingerPrints] = useState([]);
   const [duplicateFingerprints, setDuplicateFingerprints] = useState([]);
   const [widthDrawer, setWidthDrawer] = useState(initialDrawerSize());
+
+  const loadImage = async () => {
+    setIsLoading(true);
+    // TODO: use createdBy as folder 
+    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    await new Promise((resolve, reject) => {
+      const loadImg = new Image();
+      loadImg.src = url;
+      loadImg.onload = () => resolve(url);
+      loadImg.onerror = (err) => reject(err);
+    });
+    setS3SignedUrl(url);
+    setIsLoading(false);
+  };
 
   const fetchAllTags = useCallback(async () => {
     try {
@@ -126,6 +143,10 @@ export const EditDrawer = (props) => {
     [confirmDelete, hideDrawer]
   );
 
+  useEffect(() => {
+    loadImage();
+  }, [])
+
   return (
     <Drawer
       title={
@@ -143,7 +164,7 @@ export const EditDrawer = (props) => {
       <div className="Drawer__font">Preview:</div>
       <img
         className="Drawer_picture"
-        src={props.picture.url_med}
+        src={s3SignedUrl}
         alt={props.picture.id}
         key={props.picture.id}
         style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
@@ -184,11 +205,13 @@ export const EditDrawer = (props) => {
             picture{similarFingerprints.length > 0 && "s"}:
           </div>
           {similarFingerprints.map((picture) => {
+            // TODO: use createdBy as folder 
+            const pictureUrl = getPictureUrl(`1/${picture.key}`, 'photos');
             return (
               <Tooltip title={`#${picture.id}`}>
                 <img
                   id={picture.id}
-                  src={picture.url_thumb}
+                  src={pictureUrl}
                   alt={picture.id}
                   width="100px"
                 />
