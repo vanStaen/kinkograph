@@ -9,7 +9,6 @@ import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js"
 
-
 import "./PictureThumb.css";
 
 export const PictureThumb = observer((props) => {
@@ -21,6 +20,7 @@ export const PictureThumb = observer((props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
+    // TODO: use createdBy as folder 
     const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
     await new Promise((resolve, reject) => {
       const loadImg = new Image();
@@ -48,7 +48,7 @@ export const PictureThumb = observer((props) => {
 
   const clickHandler = () => {
     if (props.picture.adult_content && authStore.isGuest) {
-      // nothing
+      // Nothing
     } else {
       pictureStore.setShowOverlay(true);
       const index = pictureStore.allPictures.findIndex(
@@ -65,6 +65,7 @@ export const PictureThumb = observer((props) => {
   return (
     <>
       {isLoading ?
+        // TODO: idealy the place holder should have the proportion of the final image
         <div className={'picture__container'} >
           <div className="picture__Loader" >
             <LoadingOutlined style={{ fontSize: 36 }} spin />

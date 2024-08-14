@@ -20,11 +20,13 @@ import { Tooltip } from "antd";
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js"
 
 import "./GalleryOverlay.css";
 
 export const GalleryOverlay = observer(() => {
   const [isLoading, setIsLoading] = useState(true);
+  const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight
   );
@@ -34,8 +36,8 @@ export const GalleryOverlay = observer(() => {
   const selected = pictureStore.allPictures[pictureStore.selected];
   const indexInSelected = selected
     ? favoriteStore.favoritesId.findIndex(
-        (pictureId) => pictureId === selected.id
-      )
+      (pictureId) => pictureId === selected.id
+    )
     : -1;
   const isFavorite = indexInSelected >= 0;
   const isFirstPicFirstPage =
@@ -44,15 +46,18 @@ export const GalleryOverlay = observer(() => {
     pictureStore.lastPageReached &&
     pictureStore.allPictures.length === pictureStore.selected + 1;
 
-  const loadImage = async (image) => {
+  const loadImage = async () => {
     setIsLoading(true);
+    // TODO: use createdBy as folder 
+    const url = await getPictureUrl(`1/${selected.key}`, 'photos');
     const isloaded = new Promise((resolve, reject) => {
       const loadImg = new Image();
-      loadImg.src = image;
-      loadImg.onload = () => resolve(image.url);
+      loadImg.src = url;
+      loadImg.onload = () => resolve(url);
       loadImg.onerror = (err) => reject(err);
     });
     await isloaded;
+    setS3SignedUrl(url);
     setIsLoading(false);
   };
 
@@ -341,12 +346,11 @@ export const GalleryOverlay = observer(() => {
 
           {selected && (
             <img
-              className={`${
-                selected.adult_content && authStore.isGuest
-                  ? "overlay__pictureAdult"
-                  : ""
-              } overlay__picture`}
-              src={selected.url_med}
+              className={`${selected.adult_content && authStore.isGuest
+                ? "overlay__pictureAdult"
+                : ""
+                } overlay__picture`}
+              src={s3SignedUrl}
               alt={selected.id}
               key={`img__${selected.id}`}
             />
