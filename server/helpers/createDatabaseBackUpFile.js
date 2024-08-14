@@ -9,7 +9,10 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: __dirname + "/./../../.env" });
 
 // init Postgres
-const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: true })
+const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL,
+    ssl: true,
+});
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0; // This bypasses the SSL verification
 
 // Connect to Postgres 

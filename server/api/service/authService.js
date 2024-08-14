@@ -6,6 +6,7 @@ import { fn, where, col } from "sequelize";
 
 export const authService = {
   async login(req, email, username, password, remindMe) {
+    let foundUser;
     if (username) {
       foundUser = await User.findOne({
         where: where(
