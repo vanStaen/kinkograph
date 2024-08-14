@@ -8,15 +8,6 @@ import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures.js";
 import { userStore } from "./userStore.js";
 import { insertPageNotation } from "../pages/Gallery/insertPageNotation.js";
 
-const loadImage = (image) => {
-  return new Promise((resolve, reject) => {
-    const loadImg = new Image();
-    loadImg.src = image.url_thumb;
-    loadImg.onload = () => resolve(image.url);
-    loadImg.onerror = (err) => reject(err);
-  });
-};
-
 export class PictureStore {
   PAGE_SIZE = 100;
 
@@ -83,9 +74,7 @@ export class PictureStore {
         pictureStore.setLastPageReached(false);
       }
       const tags = await getFilteredTags(this.filter);
-      await Promise.all(pictures.map((picture) => loadImage(picture)));
       pictureStore.setTags(tags);
-
       this.setAllPictures(pictures);
       this.setTotalPictures(totalPictures);
 
@@ -122,7 +111,6 @@ export class PictureStore {
       } else {
         pictureStore.setLastPageReached(false);
       }
-      await Promise.all(nextPictures.map((picture) => loadImage(picture)));
       const concatArrayPictures = this.allPictures.concat(nextPictures);
       this.setAllPictures(concatArrayPictures);
       this.isGalleryLazyLoading = false;

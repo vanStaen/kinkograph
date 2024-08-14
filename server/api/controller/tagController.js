@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { pictureService } from "../service/pictureService.js";
 import { tagService } from "../service/tagService.js";
-import * as _ from "lodash/core.js";
+import _ from "lodash/core.js";
 
 const router = Router();
 

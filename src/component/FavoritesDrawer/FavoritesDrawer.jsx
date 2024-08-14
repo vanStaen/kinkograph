@@ -13,7 +13,7 @@ export const FavoritesDrawer = observer(() => {
   }, []);
 
   useEffect(() => {
-    favoriteStore.fetchFavoriteObject();
+    //favoriteStore.fetchFavoriteObject();
   });
 
   return (

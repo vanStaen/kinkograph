@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { useState, useEffect } from "react";
 import { FullscreenOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
@@ -6,13 +6,29 @@ import { Tooltip } from "antd";
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js"
+
 
 import "./PictureThumb.css";
 
 export const PictureThumb = observer((props) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const isFavorite = favoriteStore.favoritesId.findIndex(
     (id) => id === props.picture.id
   );
+
+  const loadImage = async () => {
+    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    await new Promise((resolve, reject) => {
+      const loadImg = new Image();
+      loadImg.src = url;
+      loadImg.onload = () => resolve(url);
+      loadImg.onerror = (err) => reject(err);
+    });
+    setS3SignedUrl(url);
+    setIsLoading(false);
+  };
 
   const mouseHoverHandler = (hover) => {
     const element = document.getElementById(`tag_${props.picture.id}`);
@@ -40,12 +56,16 @@ export const PictureThumb = observer((props) => {
     }
   };
 
+  useEffect(() => {
+    loadImage();
+  })
+
+
   return (
-    <Fragment>
+    <>
       <div
-        className={`picture__container ${
-          props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-        } `}
+        className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+          } `}
         onClick={clickHandler}
         onMouseEnter={() => mouseHoverHandler(true)}
         onMouseLeave={() => mouseHoverHandler(false)}
@@ -54,13 +74,12 @@ export const PictureThumb = observer((props) => {
           id={`pic_${props.picture.id}`}
           className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${
-            props.picture.adult_content && authStore.isGuest
+          ${props.picture.adult_content && authStore.isGuest
               ? "picture__blur"
               : ""
-          } 
+            } 
           ${isFavorite >= 0 ? "halo" : ""} `}
-          src={props.picture.url_thumb}
+          src={s3SignedUrl}
           alt={props.picture.id}
           key={props.picture.id}
         />
@@ -81,6 +100,6 @@ export const PictureThumb = observer((props) => {
           )}
         </div>
       </div>
-    </Fragment>
+    </>
   );
 });
