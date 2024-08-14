@@ -25,7 +25,7 @@ export const User = sequelize.sequelize.define("user", {
     allowNull: true,
     unique: true,
     validate: {
-      isEmail: true
+      isEmail: true,
     },
   },
   pwd: {

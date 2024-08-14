@@ -44,6 +44,7 @@ export const Info = () => {
           href="https://www.lekreuzbergois.com"
           target="_blank"
           className="info__contactLink"
+          rel="noreferrer"
         >
           www.lekreuzbergois.com
         </a>

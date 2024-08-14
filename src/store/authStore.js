@@ -6,7 +6,6 @@ import { getHasAccess } from "./calls/getHasAccess.js";
 import { userStore } from "./userStore.js";
 
 export class AuthStore {
-
   isGuest = false;
   hasAccess = false;
 
@@ -29,7 +28,9 @@ export class AuthStore {
     const resultLogIn = await postLogin(email, username, password, remind);
     if (resultLogIn.result.access) {
       this.setHasAccess(true);
-      userStore.setNumberOfPicAtLastLogin(resultLogIn.result.nb_picture_at_last_login);
+      userStore.setNumberOfPicAtLastLogin(
+        resultLogIn.result.nb_picture_at_last_login,
+      );
     } else {
       return resultLogIn.result.error;
     }

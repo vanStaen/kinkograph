@@ -1,9 +1,8 @@
 import axios from "axios";
 
 export const getFavoritesPictures = async (favorites) => {
-
   const requestBody = {
-    "favorites": favorites,
+    favorites,
   };
 
   const response = await axios({
@@ -21,5 +20,4 @@ export const getFavoritesPictures = async (favorites) => {
   }
 
   return response.data;
-
 };

@@ -20,7 +20,7 @@ import { Tooltip } from "antd";
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js"
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
 import "./GalleryOverlay.css";
 
@@ -28,7 +28,7 @@ export const GalleryOverlay = observer(() => {
   const [isLoading, setIsLoading] = useState(true);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
-    window.innerHeight
+    window.innerHeight,
   );
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
@@ -36,8 +36,8 @@ export const GalleryOverlay = observer(() => {
   const selected = pictureStore.allPictures[pictureStore.selected];
   const indexInSelected = selected
     ? favoriteStore.favoritesId.findIndex(
-      (pictureId) => pictureId === selected.id
-    )
+        (pictureId) => pictureId === selected.id,
+      )
     : -1;
   const isFavorite = indexInSelected >= 0;
   const isFirstPicFirstPage =
@@ -48,8 +48,8 @@ export const GalleryOverlay = observer(() => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder 
-    const url = await getPictureUrl(`1/${selected.key}`, 'photos');
+    // TODO: use createdBy as folder
+    const url = await getPictureUrl(`1/${selected.key}`, "photos");
 
     try {
       await new Promise((resolve, reject) => {
@@ -58,7 +58,7 @@ export const GalleryOverlay = observer(() => {
         loadImg.onload = () => resolve(url);
       });
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
     setS3SignedUrl(url);
     setIsLoading(false);
@@ -94,7 +94,7 @@ export const GalleryOverlay = observer(() => {
 
   useEffect(() => {
     selected && loadImage(selected.url_med);
-    //sroll to selected
+    // sroll to selected
     const clientTop =
       document.getElementById(`pic_${selected.id}`).getBoundingClientRect()
         .top + window.scrollY;
@@ -144,7 +144,7 @@ export const GalleryOverlay = observer(() => {
         }
       }
     },
-    [isFavorite]
+    [isFavorite],
   );
 
   const keyDownHandler = useCallback(
@@ -183,7 +183,7 @@ export const GalleryOverlay = observer(() => {
         }, 100);
       }
     },
-    [selected, doubleClickHandler, isFirstPicFirstPage, isLastPicLastPage]
+    [selected, doubleClickHandler, isFirstPicFirstPage, isLastPicLastPage],
   );
 
   const tagClickHander = (tag) => {
@@ -222,7 +222,7 @@ export const GalleryOverlay = observer(() => {
         },
         function (err) {
           console.error("Async: Could not copy text: ", err);
-        }
+        },
       );
     }
   };
@@ -349,10 +349,11 @@ export const GalleryOverlay = observer(() => {
 
           {selected && (
             <img
-              className={`${selected.adult_content && authStore.isGuest
-                ? "overlay__pictureAdult"
-                : ""
-                } overlay__picture`}
+              className={`${
+                selected.adult_content && authStore.isGuest
+                  ? "overlay__pictureAdult"
+                  : ""
+              } overlay__picture`}
               src={s3SignedUrl}
               alt={selected.id}
               key={`img__${selected.id}`}

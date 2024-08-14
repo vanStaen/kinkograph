@@ -2,7 +2,7 @@ import axios from "axios";
 
 export const postLoginCode = async (code) => {
   const requestBody = {
-    code: code,
+    code,
   };
 
   try {

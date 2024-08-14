@@ -1,9 +1,8 @@
 import axios from "axios";
 
 export const getDuplicate = async (name) => {
-
-  let requestBody = {
-    "name": name,
+  const requestBody = {
+    name,
   };
 
   const response = await axios({
@@ -21,5 +20,4 @@ export const getDuplicate = async (name) => {
   }
 
   return response.data;
-
 };

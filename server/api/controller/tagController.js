@@ -48,7 +48,7 @@ router.post("/filter/", async (req, res) => {
     const tagsFilter = await pictureService.getPicturesByTag(
       false,
       arrayFilter,
-      "DESC"
+      "DESC",
     );
     const allTagsFromFilter = [];
     tagsFilter.forEach((row) => {
@@ -58,7 +58,7 @@ router.post("/filter/", async (req, res) => {
         const isInFilter = arrayFilter.findIndex((e) => e.tag === tag);
         if (isInFilter < 0) {
           if (findIndex < 0) {
-            allTagsFromFilter.push({ tag: tag, occur: 1 });
+            allTagsFromFilter.push({ tag, occur: 1 });
           } else {
             const increment = allTagsFromFilter[findIndex].occur + 1;
             allTagsFromFilter[findIndex].occur = increment;
@@ -116,7 +116,11 @@ router.patch("/", async (req, res) => {
     const oldtag = req.body.oldtag;
     const newtag = req.body.newtag;
     // Rename in picture all from oldtag to newtag
-    const picturesWithTag = await pictureService.getPicturesByTag(false, [oldtag], "DESC");
+    const picturesWithTag = await pictureService.getPicturesByTag(
+      false,
+      [oldtag],
+      "DESC",
+    );
     if (picturesWithTag.length < 1) {
       res.status(400).json({
         error: `No picture found with the tag '${oldtag}'`,
@@ -125,11 +129,11 @@ router.patch("/", async (req, res) => {
     } else {
       picturesWithTag.forEach(async (picture) => {
         const updatedTags = picture.tags.replace(oldtag, newtag);
-        await pictureService.patchPictureById(picture.id, updatedTags)
+        await pictureService.patchPictureById(picture.id, updatedTags);
       });
     }
     // Check if new Tag exist in the tag_table already
-    const doesTagExist = await tagService.checkTagExist(newtag)
+    const doesTagExist = await tagService.checkTagExist(newtag);
     if (!doesTagExist) {
       // if no, Create new Tag in tag_table
       await tagService.addTag(newtag);
@@ -139,7 +143,6 @@ router.patch("/", async (req, res) => {
     res.status(201).json({
       message: `Tag '${oldtag}' was updated to '${newtag}'`,
     });
-
   } catch (err) {
     res.status(400).json({
       error: `${err})`,
@@ -159,7 +162,11 @@ router.delete("/", async (req, res) => {
     const tagToDelete = req.body.tagToDelete;
     await tagService.deleteTag(tagToDelete);
     // Delete Tag in picture
-    const picturesWithTag = await pictureService.getPicturesByTag(false, [tagToDelete], "DESC");
+    const picturesWithTag = await pictureService.getPicturesByTag(
+      false,
+      [tagToDelete],
+      "DESC",
+    );
     if (picturesWithTag.length < 1) {
       res.status(400).json({
         error: `No picture found with the tag '${tagToDelete}'`,
@@ -168,7 +175,7 @@ router.delete("/", async (req, res) => {
     } else {
       picturesWithTag.forEach(async (picture) => {
         const updatedTags = picture.tags.replace(`"${tagToDelete}"`, null);
-        await pictureService.patchPictureById(picture.id, updatedTags)
+        await pictureService.patchPictureById(picture.id, updatedTags);
       });
     }
     res.status(201).json({
@@ -182,6 +189,4 @@ router.delete("/", async (req, res) => {
   }
 });
 
-
 export { router };
-

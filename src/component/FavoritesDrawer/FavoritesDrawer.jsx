@@ -13,7 +13,7 @@ export const FavoritesDrawer = observer(() => {
   }, []);
 
   useEffect(() => {
-    //favoriteStore.fetchFavoriteObject();
+    // favoriteStore.fetchFavoriteObject();
   });
 
   return (
@@ -30,7 +30,7 @@ export const FavoritesDrawer = observer(() => {
       visible={pageStore.showProfile}
       width="50%"
     >
-      {/*<div className="FavoritesDrawer__font">favorites:</div>*/}
+      {/* <div className="FavoritesDrawer__font">favorites:</div> */}
       {favoriteStore.favoriteObjectLoading ? (
         <div> Loading... </div>
       ) : (

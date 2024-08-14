@@ -4,7 +4,6 @@ import { getFavoritesPictures } from "./calls/getFavoritesPictures.js";
 import { patchUserFavorites } from "./calls/patchUserFavorites.js";
 
 export class FavoriteStore {
-
   favoritesId = [];
   favoriteObjectLoading = true;
   favoriteObject = [];
@@ -27,7 +26,7 @@ export class FavoriteStore {
     try {
       if (favoriteStore.favoritesId.length > 0) {
         const fetchedFavoriteObject = await getFavoritesPictures(
-          favoriteStore.favoritesId
+          favoriteStore.favoritesId,
         );
         favoriteStore.setFavoriteObject(fetchedFavoriteObject);
       }
@@ -62,7 +61,6 @@ export class FavoriteStore {
   setFavoritesId = (favoritesId) => {
     this.favoritesId = favoritesId;
   };
-
 }
 
 export const favoriteStore = new FavoriteStore();

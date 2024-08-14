@@ -3,7 +3,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
-import { getPictureUrl } from "../../../helpers/picture/getPictureUrl.js"
+import { getPictureUrl } from "../../../helpers/picture/getPictureUrl.js";
 
 import "./PicAdmin.css";
 
@@ -13,8 +13,8 @@ export const PicThumbAdmin = (props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder 
-    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    // TODO: use createdBy as folder
+    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
@@ -62,7 +62,7 @@ export const PicThumbAdmin = (props) => {
         tagsArray.splice(indexTag, 1);
         setHasHalo(false);
       }
-      //Path picture
+      // Path picture
       await patchPicture(tagsArray, props.picture.id);
       props.fetchAllPictures();
     } else if (props.adultContentSelected) {
@@ -77,7 +77,7 @@ export const PicThumbAdmin = (props) => {
 
   useEffect(() => {
     loadImage();
-  }, [])
+  }, []);
 
   useEffect(() => {
     setHasHalo(checkHasHalo());
@@ -85,9 +85,11 @@ export const PicThumbAdmin = (props) => {
 
   return (
     <>
-      {isLoading ? <div className="EditPictures__loader">
-        <LoadingOutlined style={{ fontSize: 24 }} spin />
-      </div> :
+      {isLoading ? (
+        <div className="EditPictures__loader">
+          <LoadingOutlined style={{ fontSize: 24 }} spin />
+        </div>
+      ) : (
         <img
           className={
             props.tagSelected !== null
@@ -103,7 +105,8 @@ export const PicThumbAdmin = (props) => {
           alt={props.picture.id}
           key={props.picture.id}
           onClick={() => pictureClickHandle(props.picture)}
-        />}
+        />
+      )}
 
       <span className="picAdmin__isAdult">
         {props.picture.adult_content && "+18"}

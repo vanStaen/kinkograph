@@ -2,7 +2,7 @@ import axios from "axios";
 
 export const postTokenVerify = async (token) => {
   const requestBody = {
-    token: token,
+    token,
   };
 
   const response = await axios({

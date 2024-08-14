@@ -26,8 +26,8 @@ export default async (req, _, next) => {
   // Authorization: Bearer <token>
   const token = req.session.token;
   const refreshToken = req.session.refreshToken;
-  //console.log("token", token)
-  //console.log("refreshToken", refreshToken)
+  // console.log("token", token)
+  // console.log("refreshToken", refreshToken)
 
   // Check tokens are valid:
   if (!token || token === "undefined" || token === "") {
@@ -42,7 +42,7 @@ export default async (req, _, next) => {
       // if refreshToken exist = user checked remind me
       decodedToken = jsonwebtoken.verify(
         refreshToken,
-        process.env.AUTH_SECRET_KEY_REFRESH
+        process.env.AUTH_SECRET_KEY_REFRESH,
       );
     } catch (err) {
       console.log(err);
@@ -60,10 +60,10 @@ export default async (req, _, next) => {
   const accessToken = await jsonwebtoken.sign(
     { userId: decodedToken.userId, isAdmin: decodedToken.isAdmin },
     process.env.AUTH_SECRET_KEY,
-    { expiresIn: "15m" }
+    { expiresIn: "15m" },
   );
 
-  //console.log("accessToken updated!");
+  // console.log("accessToken updated!");
   req.session.token = accessToken;
 
   // Update refrehstoken in session cookie
@@ -71,9 +71,9 @@ export default async (req, _, next) => {
     const refreshToken = await jsonwebtoken.sign(
       { userId: decodedToken.userId, isAdmin: decodedToken.isAdmin },
       process.env.AUTH_SECRET_KEY_REFRESH,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
-    //console.log("refreshToken updated!");
+    // console.log("refreshToken updated!");
     req.session.refreshToken = refreshToken;
   }
 
@@ -81,7 +81,7 @@ export default async (req, _, next) => {
     // Update lastLogin in user table
     await User.update(
       { last_login: Date.now() },
-      { where: { id: decodedToken.userId } }
+      { where: { id: decodedToken.userId } },
     );
   }
 

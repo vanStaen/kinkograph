@@ -9,14 +9,11 @@ export const authService = {
     let foundUser;
     if (username) {
       foundUser = await User.findOne({
-        where: where(
-          fn("lower", col("username")),
-          fn("lower", username)
-        ),
+        where: where(fn("lower", col("username")), fn("lower", username)),
       });
     } else {
       foundUser = await User.findOne({
-        where: { email: email },
+        where: { email },
       });
     }
 
@@ -34,7 +31,7 @@ export const authService = {
       const accessToken = await jsonwebtoken.sign(
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
         process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" }
+        { expiresIn: "15m" },
       );
       req.session.token = accessToken;
 
@@ -43,7 +40,7 @@ export const authService = {
         const refreshToken = await jsonwebtoken.sign(
           { userId: foundUser.id, isAdmin: foundUser.is_admin },
           process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" }
+          { expiresIn: "7d" },
         );
         req.session.refreshToken = refreshToken;
       }
@@ -56,7 +53,7 @@ export const authService = {
       });
       await User.update(
         { last_login: Date.now(), nb_picture_at_last_login: count },
-        { where: { id: foundUser.id } }
+        { where: { id: foundUser.id } },
       );
 
       // check if user has validated his email
@@ -69,7 +66,7 @@ export const authService = {
       return {
         access: true,
         id: foundUser.id,
-        nb_picture_at_last_login: foundUser.nb_picture_at_last_login
+        nb_picture_at_last_login: foundUser.nb_picture_at_last_login,
       };
     }
   },
@@ -96,7 +93,7 @@ export const authService = {
       const accessToken = await jsonwebtoken.sign(
         { userId: "guest", isAdmin: false },
         process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" }
+        { expiresIn: "15m" },
       );
       req.session.token = accessToken;
       return { access: true, id: "guest" };
@@ -113,7 +110,7 @@ export const authService = {
       const accessToken = await jsonwebtoken.sign(
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
         process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" }
+        { expiresIn: "15m" },
       );
       req.session.token = accessToken;
 
@@ -122,7 +119,7 @@ export const authService = {
         const refreshToken = await jsonwebtoken.sign(
           { userId: foundUser.id, isAdmin: foundUser.is_admin },
           process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" }
+          { expiresIn: "7d" },
         );
         req.session.refreshToken = refreshToken;
       }
@@ -135,14 +132,14 @@ export const authService = {
       });
       await User.update(
         { last_login: Date.now(), nb_picture_at_last_login: count },
-        { where: { id: foundUser.id } }
+        { where: { id: foundUser.id } },
       );
 
       // Return true if success
       return {
         access: true,
         id: foundUser.id,
-        nb_picture_at_last_login: foundUser.nb_picture_at_last_login
+        nb_picture_at_last_login: foundUser.nb_picture_at_last_login,
       };
     }
   },

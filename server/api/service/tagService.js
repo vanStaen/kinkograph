@@ -9,13 +9,13 @@ export const tagService = {
 
   async getTagsCount() {
     const { count } = await Tag.findAndCountAll();
-    return count
+    return count;
   },
 
   async addTag(tag) {
     try {
       const newTag = new Tag({
-        tag: tag,
+        tag,
       });
       return await newTag.save();
     } catch (err) {
@@ -27,7 +27,7 @@ export const tagService = {
   async checkTagExist(tag) {
     const found = await Tag.findOne({
       where: {
-        tag: tag,
+        tag,
       },
     });
     if (!found) {
@@ -40,7 +40,7 @@ export const tagService = {
     try {
       await Tag.destroy({
         where: {
-          tag: tag,
+          tag,
         },
       });
     } catch (err) {
@@ -48,5 +48,4 @@ export const tagService = {
       throw new Error(`Error when deleting the tag in the database!`);
     }
   },
-
 };

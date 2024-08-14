@@ -2,10 +2,10 @@ import axios from "axios";
 
 export const postLogin = async (email, username, password, remind) => {
   const requestBody = {
-    email: email,
-    username: username,
+    email,
+    username,
     pwd: password,
-    remind: remind,
+    remind,
   };
 
   try {

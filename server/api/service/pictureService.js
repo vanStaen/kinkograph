@@ -6,19 +6,15 @@ import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js"
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 
 export const pictureService = {
-  async addPicture(
-    original_name,
-    original_type,
-    key
-  ) {
+  async addPicture(original_name, original_type, key) {
     try {
       // TODO: fix finger print
       const fingerprint = await createFingerPrintImage();
       const picture = new Picture({
-        original_name: original_name,
-        original_type: original_type,
-        key: key,
-        fingerprint: fingerprint,
+        original_name,
+        original_type,
+        key,
+        fingerprint,
       });
       return await picture.save();
     } catch (err) {
@@ -27,12 +23,12 @@ export const pictureService = {
     }
   },
 
-  //TODO: Fix this
+  // TODO: Fix this
   async deletePicture(key) {
     try {
       await Picture.destroy({
         where: {
-          key: key,
+          key,
         },
       });
     } catch (err) {
@@ -58,7 +54,7 @@ export const pictureService = {
           },
         },
         limit: limitFormated,
-        offset: offset,
+        offset,
         order: [["id", order]],
       });
     } else {
@@ -67,7 +63,7 @@ export const pictureService = {
           tags_missing: showMissing,
         },
         limit: limitFormated,
-        offset: offset,
+        offset,
         order: [["id", order]],
       });
     }
@@ -98,8 +94,10 @@ export const pictureService = {
   },
 
   async countPicturesSinceDays(days) {
-    const dateTimeMinusDays = DateTime.local().minus({ days: days });
-    const formatedDateTimeMinusDays = dateTimeMinusDays.toString().split("T")[0];
+    const dateTimeMinusDays = DateTime.local().minus({ days });
+    const formatedDateTimeMinusDays = dateTimeMinusDays
+      .toString()
+      .split("T")[0];
     const { count } = await Picture.findAndCountAll({
       where: {
         createdAt: {
@@ -121,7 +119,7 @@ export const pictureService = {
   async getPicturesByFingerPrint(id, fingerprint) {
     return await Picture.findAll({
       where: {
-        fingerprint: fingerprint,
+        fingerprint,
         id: {
           [Op.not]: id,
         },
@@ -138,10 +136,12 @@ export const pictureService = {
       },
     });
     const similarPictures = allPictures.filter((picture) => {
-      if (!picture.fingerprint) { return false }
+      if (!picture.fingerprint) {
+        return false;
+      }
       const similarity = fingerprintSimilarity(
         picture.fingerprint,
-        fingerprint
+        fingerprint,
       );
       if (similarity <= threshold) {
         return false;
@@ -153,7 +153,7 @@ export const pictureService = {
 
   async getFavoritePictureById(ids) {
     const filterFormated = ids.map((id) => ({
-      id: id,
+      id,
     }));
     return await Picture.findAll({
       where: {
@@ -165,7 +165,7 @@ export const pictureService = {
   async getPictureByKey(key) {
     return await Picture.findOne({
       where: {
-        key: key,
+        key,
       },
     });
   },
@@ -173,21 +173,21 @@ export const pictureService = {
   async getPictureById(id) {
     return await Picture.findOne({
       where: {
-        id: id,
+        id,
       },
     });
   },
 
   async patchPictureById(id, tags) {
     const updatedPicture = await Picture.update(
-      { tags: tags, tags_missing: false },
+      { tags, tags_missing: false },
       {
         where: {
-          id: id,
+          id,
         },
         returning: true,
         plain: true,
-      }
+      },
     );
     // updatedLook[0]: number or row udpated
     // updatedLook[1]: rows updated
@@ -199,11 +199,11 @@ export const pictureService = {
       { adult_content: isAdult },
       {
         where: {
-          id: id,
+          id,
         },
         returning: true,
         plain: true,
-      }
+      },
     );
     // updatedLook[0]: number or row udpated
     // updatedLook[1]: rows updated
@@ -212,14 +212,14 @@ export const pictureService = {
 
   async patchPictureFingerprintById(id, fingerprint) {
     const updatedPicture = await Picture.update(
-      { fingerprint: fingerprint },
+      { fingerprint },
       {
         where: {
-          id: id,
+          id,
         },
         returning: true,
         plain: true,
-      }
+      },
     );
     // updatedLook[0]: number or row udpated
     // updatedLook[1]: rows updated
@@ -242,11 +242,9 @@ export const pictureService = {
     });
   },
 
-
   async getAllPictures() {
     return await Picture.findAll({
-      order: [["id", 'ASC']],
+      order: [["id", "ASC"]],
     });
   },
-
 };

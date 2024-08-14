@@ -2,8 +2,8 @@ import axios from "axios";
 
 export const postDuplicateFingerprint = async (id, fingerprint) => {
   const requestBody = {
-    id: id,
-    fingerprint: fingerprint,
+    id,
+    fingerprint,
   };
 
   try {

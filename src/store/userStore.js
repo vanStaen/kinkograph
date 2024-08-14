@@ -11,8 +11,8 @@ export class UserStore {
   username = null;
   isAdmin = false;
   language = null;
-  lastLogin = null; //last_login
-  numberOfPicAtLastLogin = null; //nb_picture_at_last_login
+  lastLogin = null; // last_login
+  numberOfPicAtLastLogin = null; // nb_picture_at_last_login
 
   constructor() {
     makeObservable(this, {
@@ -77,7 +77,7 @@ export class UserStore {
   fetchUserData = async () => {
     const userData = await getUserInfo();
     if (userData) {
-      //console.log("userData", userData);
+      // console.log("userData", userData);
       userStore.setEmail(userData.email);
       userStore.setFirstname(userData.firstname);
       userStore.setLastname(userData.lastname);

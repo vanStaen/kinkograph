@@ -5,4 +5,4 @@ export const fingerprintSimilarity = (hash1, hash2) => {
     hash2[index] === bit ? similarity++ : null;
   });
   return parseInt((similarity / hash1.length) * 100);
-}
+};

@@ -1,7 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
 export class PageStore {
- 
   showMenu = false;
   showProfile = false;
 
@@ -16,13 +15,11 @@ export class PageStore {
 
   setShowMenu = async (showMenu) => {
     this.showMenu = showMenu;
-  };  
+  };
 
   setShowProfile = async (showProfile) => {
     this.showProfile = showProfile;
-  };  
-  
-  
+  };
 }
 
 export const pageStore = new PageStore();

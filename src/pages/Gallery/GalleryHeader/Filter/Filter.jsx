@@ -101,7 +101,7 @@ export const Filter = observer(() => {
             optionLabelProp="label"
             autoFocus={true}
             filterOption={(inputValue, option) => {
-              //work around to make search case sensitive
+              // work around to make search case sensitive
               if (!option.value) {
                 return false;
               }

@@ -7,7 +7,6 @@ import { pictureStore } from "../../../store/pictureStore";
 import "./GalleryFooter.css";
 
 export const GalleryFooter = observer(() => {
-
   return pictureStore.lastPageReached ? (
     pictureStore.filter.length > 0 ? (
       <div className="galleryFooter__nextContainer"></div>
@@ -36,7 +35,8 @@ export const GalleryFooter = observer(() => {
         <LoadingOutlined className="galleryFooter__spinner" />
         <br />
         <span className="galleryFooter__thin">Loading images</span>{" "}
-        {pictureStore.totalPictures && `${pictureStore.pageNumber * 10} - ${(pictureStore.pageNumber + 1) * 10} of ${pictureStore.totalPictures}`}
+        {pictureStore.totalPictures &&
+          `${pictureStore.pageNumber * 10} - ${(pictureStore.pageNumber + 1) * 10} of ${pictureStore.totalPictures}`}
       </div>
     </div>
   );
