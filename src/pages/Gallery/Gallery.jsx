@@ -37,7 +37,7 @@ export const Gallery = observer(() => {
       document.body.scrollHeight * 0.95
     ) {
       setTimeout(() => {
-        pictureStore.nextPageLazyLoader(document.body.scrollHeight);
+        pictureStore.nextPageLazyLoader();
       }, "500");
     }
   };
@@ -85,6 +85,15 @@ export const Gallery = observer(() => {
     },
     [scroll]
   );
+
+  useEffect(() => {
+    const galleryHeight = document?.getElementById('gallery-main');
+    if (galleryHeight) {
+      if (galleryHeight.offsetHeight < window.innerHeight) {
+        pictureStore.nextPageLazyLoader();
+      }
+    }
+  });
 
   return (
     <div className="gallery" id="gallery">

@@ -34,8 +34,8 @@ export const GalleryHeader = observer(() => {
                   userStore.isLoading
                     ? null
                     : userStore.avatar
-                    ? userStore.avatar
-                    : diaboliAvatar
+                      ? userStore.avatar
+                      : diaboliAvatar
                 }
                 icon={userStore.isLoading && <Spin indicator={spinIcon} />}
                 className="galleryHeader__avatar"
