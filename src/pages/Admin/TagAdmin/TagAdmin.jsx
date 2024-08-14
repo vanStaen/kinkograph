@@ -9,9 +9,9 @@ import {
   SaveOutlined,
   DeleteOutlined,
   QuestionOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import { Drawer, Select, Input } from "antd";
-import { LoadingOutlined } from "@ant-design/icons";
 
 import { getFilteredTags } from "../../../store/calls/getTags";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
@@ -61,7 +61,7 @@ export const TagAdmin = () => {
         }, 2000);
       }
     },
-    [confirmDelete, setShowDrawer, fetchAllTags]
+    [confirmDelete, setShowDrawer, fetchAllTags],
   );
 
   const selectChangeHandler = (value) => {

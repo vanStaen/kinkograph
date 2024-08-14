@@ -14,7 +14,7 @@ import { deletePicture } from "../../../../store/calls/deletePicture";
 import { patchPictureAdult } from "../../../../store/calls/patchPictureAdult";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
-import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl"
+import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
 import "./EditDrawer.css";
 
@@ -43,8 +43,8 @@ export const EditDrawer = (props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder 
-    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    // TODO: use createdBy as folder
+    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     await new Promise((resolve, reject) => {
       const loadImg = new Image();
       loadImg.src = url;
@@ -72,7 +72,7 @@ export const EditDrawer = (props) => {
         props.reload && props.reload();
       }
     },
-    [props]
+    [props],
   );
 
   useEffect(() => {
@@ -107,13 +107,13 @@ export const EditDrawer = (props) => {
 
   const submitHandler = useCallback(async () => {
     if (tags.length > 0) {
-      //Add new Tags to db
+      // Add new Tags to db
       await tags.map(async (newTag) => {
         const index = allTags.findIndex(
-          (tag) => tag === capitalizeFirstLetter(newTag)
+          (tag) => tag === capitalizeFirstLetter(newTag),
         );
         if (index < 0) {
-          //New Tag not found in db
+          // New Tag not found in db
           const result = await postTag(newTag);
           if (result.value === "success") {
             console.log(`${newTag} was added to the lists of tags.`);
@@ -121,7 +121,7 @@ export const EditDrawer = (props) => {
         }
         return undefined;
       });
-      //Path picture
+      // Path picture
       await patchPicture(tags, props.picture.id);
       hideDrawer(true);
     }
@@ -130,7 +130,7 @@ export const EditDrawer = (props) => {
   const deleteHandler = useCallback(
     async (key) => {
       if (confirmDelete === true) {
-        //Path picture
+        // Path picture
         await deletePicture(key);
         hideDrawer(true);
       } else {
@@ -140,12 +140,12 @@ export const EditDrawer = (props) => {
         }, 2000);
       }
     },
-    [confirmDelete, hideDrawer]
+    [confirmDelete, hideDrawer],
   );
 
   useEffect(() => {
     loadImage();
-  }, [])
+  }, []);
 
   return (
     <Drawer
@@ -205,8 +205,8 @@ export const EditDrawer = (props) => {
             picture{similarFingerprints.length > 0 && "s"}:
           </div>
           {similarFingerprints.map((picture) => {
-            // TODO: use createdBy as folder 
-            const pictureUrl = getPictureUrl(`1/${picture.key}`, 'photos');
+            // TODO: use createdBy as folder
+            const pictureUrl = getPictureUrl(`1/${picture.key}`, "photos");
             return (
               <Tooltip title={`#${picture.id}`}>
                 <img

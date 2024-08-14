@@ -2,7 +2,7 @@ import axios from "axios";
 
 export const postChangePassword = async (token, password) => {
   const requestBody = {
-    token: token,
+    token,
     pwd: password,
   };
 

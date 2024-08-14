@@ -63,7 +63,7 @@ export class PictureStore {
       const pictures = await getPicturesPerPage(
         this.pageNumber,
         this.PAGE_SIZE,
-        this.filter
+        this.filter,
       );
       const totalPictures = await getTotalPictures(this.filter);
       if (pictures.length < this.PAGE_SIZE) {
@@ -83,8 +83,9 @@ export class PictureStore {
         const numberOfNewPictures =
           totalPictures - userStore.numberOfPicAtLastLogin;
         notification.open({
-          message: `There is ${numberOfNewPictures} new picture${numberOfNewPictures > 1 ? "s" : ""
-            } since your last visit.`,
+          message: `There is ${numberOfNewPictures} new picture${
+            numberOfNewPictures > 1 ? "s" : ""
+          } since your last visit.`,
           placement: "bottomLeft",
           className: "app__blackNotification",
           duration: 5,
@@ -102,7 +103,7 @@ export class PictureStore {
       const nextPictures = await getPicturesPerPage(
         nextPage,
         this.PAGE_SIZE,
-        this.filter
+        this.filter,
       );
       if (nextPictures.length < this.PAGE_SIZE) {
         pictureStore.setLastPageReached(true);

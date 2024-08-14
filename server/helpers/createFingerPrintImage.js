@@ -7,7 +7,7 @@ export const createFingerPrintImage = async (imgUrl) => {
     const response = await fetch(imgUrl);
     const arrayBuffer = await response.arrayBuffer();
     const buffer = await Buffer.from(arrayBuffer);
-    const data = await imageFromBuffer(buffer)
+    const data = await imageFromBuffer(buffer);
     const hash = await blockhash.bmvbhash(getImageData(data), 8);
     return hexToBin(hash);
   } catch (error) {

@@ -51,7 +51,7 @@ export const PinInput = (props) => {
         props.login(codeFromInput);
       }
     },
-    [props, lastFiledInput, codeFromInput, isMobileOrTablet]
+    [props, lastFiledInput, codeFromInput, isMobileOrTablet],
   );
 
   const handlerInputChange = (e) => {

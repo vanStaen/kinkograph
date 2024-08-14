@@ -18,7 +18,7 @@ export const UserInfos = (props) => {
 
   const clickHandler = () => {
     const showDetailElement = document.getElementById(
-      `userInfos__detail__${props.user.id}`
+      `userInfos__detail__${props.user.id}`,
     );
     if (showDetail) {
       showDetailElement.style.display = "none";

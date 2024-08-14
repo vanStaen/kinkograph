@@ -7,17 +7,17 @@ export const postAddUser = async (
   email,
   password,
   access_code,
-  language
+  language,
 ) => {
   const requestBody = {
     userInput: {
-      firstname: firstname,
-      lastname: lastname,
-      username: username,
-      email: email,
+      firstname,
+      lastname,
+      username,
+      email,
       pwd: password,
-      access_code: access_code,
-      language: language,
+      access_code,
+      language,
     },
   };
 
@@ -32,8 +32,8 @@ export const postAddUser = async (
       data: requestBody,
     },
     {
-      headers: headers,
-    }
+      headers,
+    },
   );
 
   if ((response.status !== 200) & (response.status !== 201)) {

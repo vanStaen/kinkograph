@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { LoadingOutlined, EditOutlined } from "@ant-design/icons";
 
 import { EditDrawer } from "../EditDrawer/EditDrawer";
-import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl"
+import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
 import "./EditPictures.css";
 
@@ -14,8 +14,8 @@ export const EditPictures = (props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder 
-    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    // TODO: use createdBy as folder
+    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
@@ -24,7 +24,7 @@ export const EditPictures = (props) => {
         loadImg.onerror = (err) => reject(err);
       });
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
     setS3SignedUrl(url);
     setIsLoading(false);
@@ -48,7 +48,7 @@ export const EditPictures = (props) => {
 
   useEffect(() => {
     loadImage();
-  }, [])
+  }, []);
 
   return (
     <>
@@ -76,10 +76,11 @@ export const EditPictures = (props) => {
             {!isLoading && `+${props.totalMissingTag}`}
           </div>
         )}
-        {isLoading ?
+        {isLoading ? (
           <div className="EditPictures__loader">
             <LoadingOutlined style={{ fontSize: 24 }} spin />
-          </div> :
+          </div>
+        ) : (
           <img
             className={props.totalMissingTag && "EditPictures__bluryGray"}
             id={props.picture.id}
@@ -90,7 +91,8 @@ export const EditPictures = (props) => {
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
             onClick={clickHandler}
-          />}
+          />
+        )}
       </div>
     </>
   );

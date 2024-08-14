@@ -2,9 +2,9 @@ import axios from "axios";
 
 export const postSimilarFingerprint = async (id, threshold, fingerprint) => {
   const requestBody = {
-    id: id,
-    threshold: threshold,
-    fingerprint: fingerprint,
+    id,
+    threshold,
+    fingerprint,
   };
 
   try {

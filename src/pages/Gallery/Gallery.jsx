@@ -45,13 +45,13 @@ export const Gallery = observer(() => {
   };
 
   const resizeHandler = () => {
-    const galleryHeight = document?.getElementById('gallery-main');
+    const galleryHeight = document?.getElementById("gallery-main");
     if (galleryHeight) {
       if (galleryHeight.offsetHeight < window.innerHeight) {
         pictureStore.nextPageLazyLoader();
       }
     }
-  }
+  };
 
   const scroll = useCallback((direction) => {
     const eightyPerCentOfHeight = window.innerHeight * 0.8;
@@ -94,7 +94,7 @@ export const Gallery = observer(() => {
         }
       }
     },
-    [scroll]
+    [scroll],
   );
 
   useEffect(() => {

@@ -53,7 +53,7 @@ export const Uploader = observer(() => {
     const numOfPicFittingInContainer =
       Math.floor(missingPicContainerWidth / (SIZE_PICTURE_MISSING_TAG + 34)) *
       Math.floor(missingPicContainerHeight / (SIZE_PICTURE_MISSING_TAG + 10));
-    setLimit(numOfPicFittingInContainer - 1); //-1 for the uploader
+    setLimit(numOfPicFittingInContainer - 1); // -1 for the uploader
     return numOfPicFittingInContainer - 1;
   }, []);
 
@@ -88,7 +88,7 @@ export const Uploader = observer(() => {
         fetchPicsTagsMissing(limit);
       }, 500);
     },
-    [fetchPicsTagsMissing, limit, submitHandler]
+    [fetchPicsTagsMissing, limit, submitHandler],
   );
 
   useEffect(() => {
@@ -156,9 +156,12 @@ export const Uploader = observer(() => {
               onChange={fileSelectHandler}
             />
             {isUploading ? (
-              <label htmlFor="file"
-                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                  }`}>
+              <label
+                htmlFor="file"
+                className={`label ${
+                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                }`}
+              >
                 <LoadingOutlined className="Uploader__spinner" />
                 {uploadProgress[1] ? (
                   <p className="form-upload-text">
@@ -171,8 +174,9 @@ export const Uploader = observer(() => {
             ) : (
               <label
                 htmlFor="file"
-                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                  }`}
+                className={`label ${
+                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                }`}
                 onDrop={handleDrop}
                 onDragOver={(e) => handleDragOver(e)}
                 onDragEnter={(e) => handleDragEnter(e)}

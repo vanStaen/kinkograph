@@ -6,10 +6,9 @@ export const deleteLogout = async () => {
     method: "DELETE",
   });
 
-  console.log("response", response)
+  console.log("response", response);
 
   if (response.status !== 204) {
     throw new Error(`Error ou Logout! Status ${response.status}`);
   }
-
 };

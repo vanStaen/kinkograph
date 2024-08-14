@@ -1,7 +1,6 @@
 import axios from "axios";
 
 export const getSinglePicture = async (key) => {
-
   const response = await axios({
     url: process.env.API_URL + `/pictures/${key}`,
     method: "GET",
@@ -18,5 +17,4 @@ export const getSinglePicture = async (key) => {
   }
 
   return response.data;
-
 };

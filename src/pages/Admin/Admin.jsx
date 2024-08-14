@@ -10,7 +10,7 @@ import { UserAdmin } from "./UserAdmin/UserAdmin";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
 
-import './Admin.css';
+import "./Admin.css";
 
 export const Admin = observer(() => {
   const [display, setDisplay] = useState("upload");
@@ -24,13 +24,23 @@ export const Admin = observer(() => {
     </div>
   ) : authStore.hasAccess ? (
     <div className="admin__noAccess">
-      You do not have admin rights.<br /><br /><br /><br /><br />
+      You do not have admin rights.
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
     </div>
   ) : (
-        <div className="admin__noAccess">
-          <Link className="link" to="/">
-            You will need to connect first.
-          </Link><br /><br /><br /><br /><br />
-        </div >
-      );
+    <div className="admin__noAccess">
+      <Link className="link" to="/">
+        You will need to connect first.
+      </Link>
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+    </div>
+  );
 });

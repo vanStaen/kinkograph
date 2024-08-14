@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { FullscreenOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
+import {
+  FullscreenOutlined,
+  EyeInvisibleOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
-import { LoadingOutlined } from "@ant-design/icons";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js"
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
 import "./PictureThumb.css";
 
@@ -15,13 +18,13 @@ export const PictureThumb = observer((props) => {
   const [isLoading, setIsLoading] = useState(true);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const isFavorite = favoriteStore.favoritesId.findIndex(
-    (id) => id === props.picture.id
+    (id) => id === props.picture.id,
   );
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder 
-    const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
+    // TODO: use createdBy as folder
+    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
@@ -30,7 +33,7 @@ export const PictureThumb = observer((props) => {
         loadImg.onerror = (err) => reject(err);
       });
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
     setS3SignedUrl(url);
     setIsLoading(false);
@@ -56,7 +59,7 @@ export const PictureThumb = observer((props) => {
     } else {
       pictureStore.setShowOverlay(true);
       const index = pictureStore.allPictures.findIndex(
-        (pic) => pic.id === props.picture.id
+        (pic) => pic.id === props.picture.id,
       );
       pictureStore.setSelected(index);
     }
@@ -64,20 +67,22 @@ export const PictureThumb = observer((props) => {
 
   useEffect(() => {
     loadImage();
-  }, [])
+  }, []);
 
   return (
     <>
-      {isLoading ?
+      {isLoading ? (
         // TODO: idealy the place holder should have the proportion of the final image
-        <div className={'picture__container'} >
-          <div className="picture__Loader" >
+        <div className={"picture__container"}>
+          <div className="picture__Loader">
             <LoadingOutlined style={{ fontSize: 36 }} spin />
           </div>
-        </div > :
+        </div>
+      ) : (
         <div
-          className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-            } `}
+          className={`picture__container ${
+            !!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+          } `}
           onClick={clickHandler}
           onMouseEnter={() => mouseHoverHandler(true)}
           onMouseLeave={() => mouseHoverHandler(false)}
@@ -86,10 +91,11 @@ export const PictureThumb = observer((props) => {
             id={`pic_${props.picture.id}`}
             className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${props.picture.adult_content && authStore.isGuest
-                ? "picture__blur"
-                : ""
-              } 
+          ${
+            props.picture.adult_content && authStore.isGuest
+              ? "picture__blur"
+              : ""
+          } 
           ${isFavorite >= 0 ? "halo" : ""} `}
             src={s3SignedUrl}
             alt={props.picture.id}
@@ -112,7 +118,7 @@ export const PictureThumb = observer((props) => {
             )}
           </div>
         </div>
-      }
+      )}
     </>
   );
 });

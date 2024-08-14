@@ -50,7 +50,7 @@ router.post("/", async (req, res) => {
     }
     if (!req.body.userInput.pwd && !req.body.userInput.access_code) {
       throw new Error(
-        `No means of identification (Password or Access Code) were provided!`
+        `No means of identification (Password or Access Code) were provided!`,
       );
     }
     const emailTaken = await userService.email(req.body.userInput.email);
@@ -142,7 +142,7 @@ router.post("/emailverified", async (req, res) => {
     res.status(400).json({
       error: `${err}`,
     });
-  };
+  }
 });
 
 // POST store Favorites
@@ -181,6 +181,4 @@ router.post("/validtoken", async (req, res) => {
   }
 });
 
-
 export { router };
-

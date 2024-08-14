@@ -24,7 +24,7 @@ export const Welcome = () => {
 
   const teaserNotifications = async () => {
     const numbNewPicSince30Days = await getNewPicSinceDays(
-      COUNT_PICTURE_SINCE_DAYS
+      COUNT_PICTURE_SINCE_DAYS,
     );
     const totalPictures = await getTotalPictures();
     const totalTags = await getTagsCount();

@@ -19,7 +19,7 @@ export const GalleryOverlaySimple = (props) => {
   const [isLoading, setIsloading] = useState(true);
   const [isFound, setIsFound] = useState(true);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
-    window.innerHeight
+    window.innerHeight,
   );
   const resetWindowInnerHeight = () => {
     setWindowInnerHeight(window.innerHeight);
@@ -60,7 +60,7 @@ export const GalleryOverlaySimple = (props) => {
         },
         function (err) {
           console.error("Async: Could not copy text: ", err);
-        }
+        },
       );
     }
   };

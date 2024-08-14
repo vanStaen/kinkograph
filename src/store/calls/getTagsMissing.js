@@ -15,7 +15,6 @@ export const getTagsMissing = async (limit) => {
   }
 
   return response.data;
-
 };
 
 export const getTagsMissingCountAll = async (limit) => {
@@ -32,7 +31,6 @@ export const getTagsMissingCountAll = async (limit) => {
     }
   }
 
-  //console.log(response.data[0].count);
+  // console.log(response.data[0].count);
   return response.data;
-
 };
