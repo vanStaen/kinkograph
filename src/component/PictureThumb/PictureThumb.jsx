@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FullscreenOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
+import { LoadingOutlined } from "@ant-design/icons";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
@@ -19,6 +20,7 @@ export const PictureThumb = observer((props) => {
   );
 
   const loadImage = async () => {
+    setIsLoading(true);
     const url = await getPictureUrl(`1/${props.picture.key}`, 'photos');
     await new Promise((resolve, reject) => {
       const loadImg = new Image();
@@ -58,48 +60,54 @@ export const PictureThumb = observer((props) => {
 
   useEffect(() => {
     loadImage();
-  })
-
+  }, [])
 
   return (
     <>
-      <div
-        className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-          } `}
-        onClick={clickHandler}
-        onMouseEnter={() => mouseHoverHandler(true)}
-        onMouseLeave={() => mouseHoverHandler(false)}
-      >
-        <img
-          id={`pic_${props.picture.id}`}
-          className={`picture 
+      {isLoading ?
+        <div className={'picture__container'} >
+          <div className="picture__Loader" >
+            <LoadingOutlined style={{ fontSize: 36 }} spin />
+          </div>
+        </div > :
+        <div
+          className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+            } `}
+          onClick={clickHandler}
+          onMouseEnter={() => mouseHoverHandler(true)}
+          onMouseLeave={() => mouseHoverHandler(false)}
+        >
+          <img
+            id={`pic_${props.picture.id}`}
+            className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
           ${props.picture.adult_content && authStore.isGuest
-              ? "picture__blur"
-              : ""
-            } 
+                ? "picture__blur"
+                : ""
+              } 
           ${isFavorite >= 0 ? "halo" : ""} `}
-          src={s3SignedUrl}
-          alt={props.picture.id}
-          key={props.picture.id}
-        />
-        <div className="picture__tagMissing">
-          {!props.picture.tags && "TAGS MISSING"}
+            src={s3SignedUrl}
+            alt={props.picture.id}
+            key={props.picture.id}
+          />
+          <div className="picture__tagMissing">
+            {!props.picture.tags && "TAGS MISSING"}
+          </div>
+          <div id={`tag_${props.picture.id}`} className="picture__tagShow">
+            {props.picture.adult_content && authStore.isGuest ? (
+              <Tooltip title="Create an account to see those.">
+                <EyeInvisibleOutlined />
+                <div className="picture__adult">Adult content!</div>
+              </Tooltip>
+            ) : (
+              <>
+                <FullscreenOutlined />
+                <div className="picture__id">#{props.picture.id}</div>
+              </>
+            )}
+          </div>
         </div>
-        <div id={`tag_${props.picture.id}`} className="picture__tagShow">
-          {props.picture.adult_content && authStore.isGuest ? (
-            <Tooltip title="Create an account to see those.">
-              <EyeInvisibleOutlined />
-              <div className="picture__adult">Adult content!</div>
-            </Tooltip>
-          ) : (
-            <>
-              <FullscreenOutlined />
-              <div className="picture__id">#{props.picture.id}</div>
-            </>
-          )}
-        </div>
-      </div>
+      }
     </>
   );
 });

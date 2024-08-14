@@ -6,11 +6,9 @@ import { CameraOutlined } from "@ant-design/icons";
 import { getFilteredTags } from "./calls/getTags.js";
 import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures.js";
 import { userStore } from "./userStore.js";
-import { insertPageNotation } from "../pages/Gallery/insertPageNotation.js";
 
 export class PictureStore {
-  PAGE_SIZE = 100;
-
+  PAGE_SIZE = 10;
   pageNumber = 1;
   totalPictures = 0;
   selected = null;
@@ -132,7 +130,7 @@ export class PictureStore {
     }
   };
 
-  nextPageLazyLoader = async (windowHeight) => {
+  nextPageLazyLoader = async () => {
     if (!this.isGalleryLazyMode) {
       this.isGalleryLazyMode = true;
     }
@@ -140,7 +138,6 @@ export class PictureStore {
       const nextPage = this.pageNumber + 1;
       this.isGalleryLazyLoading = true;
       await this.fetchNewAndAddPictures(nextPage);
-      insertPageNotation(windowHeight, nextPage);
       this.setPageNumber(nextPage);
     }
   };
