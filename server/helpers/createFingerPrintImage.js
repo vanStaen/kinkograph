@@ -41,7 +41,7 @@ function hexToBin(hexString) {
     F: "1111",
   };
   let result = "";
-  for (i = 0; i < hexString.length; i++) {
+  for (let i = 0; i < hexString.length; i++) {
     result += hexBinLookup[hexString[i]];
   }
   return result;

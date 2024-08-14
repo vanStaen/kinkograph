@@ -39,7 +39,7 @@ export const pictureService = {
 
   async getPictures(showMissing, limit, offset, filter, order) {
     let limitFormated = limit;
-    if (limit == 0) {
+    if (limit === 0) {
       limitFormated = null;
     }
     if (filter) {
