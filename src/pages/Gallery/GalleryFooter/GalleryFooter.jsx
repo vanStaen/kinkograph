@@ -36,7 +36,7 @@ export const GalleryFooter = observer(() => {
         <LoadingOutlined className="galleryFooter__spinner" />
         <br />
         <span className="galleryFooter__thin">Loading images</span>{" "}
-        {pictureStore.pageNumber * 10} - {(pictureStore.pageNumber + 1) * 10} of {pictureStore.totalPictures}
+        {pictureStore.totalPictures && `${pictureStore.pageNumber * 10} - ${(pictureStore.pageNumber + 1) * 10} of ${pictureStore.totalPictures}`}
       </div>
     </div>
   );
