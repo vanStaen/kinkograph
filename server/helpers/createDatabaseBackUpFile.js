@@ -44,9 +44,9 @@ const writeBackupFile = async () => {
         const databasePictureContent = await fetchDatabaseContent('pictures');
         const databaseTagsContent = await fetchDatabaseContent('tags');
         const databaseUsersContent = await fetchDatabaseContent('users');
-        filenamePic = `${day}-${month}-${year}_picture_db.json`;
-        filenameTag = `${day}-${month}-${year}_tag_db.json`;
-        filenameUser = `${day}-${month}-${year}_user_db.json`;
+        const filenamePic = `${day}-${month}-${year}_picture_db.json`;
+        const filenameTag = `${day}-${month}-${year}_tag_db.json`;
+        const filenameUser = `${day}-${month}-${year}_user_db.json`;
         fs.writeFileSync(`../../../database-backups/kinkograph/${filenamePic}`, JSON.stringify(databasePictureContent));
         fs.writeFileSync(`../../../database-backups/kinkograph/${filenameTag}`, JSON.stringify(databaseTagsContent));
         fs.writeFileSync(`../../../database-backups/kinkograph/${filenameUser}`, JSON.stringify(databaseUsersContent));
