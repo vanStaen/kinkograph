@@ -7,10 +7,6 @@ export const Picture = sequelize.sequelize.define("picture", {
     autoIncrement: true,
     primaryKey: true,
   },
-  url_original: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
   tags: {
     type: DataTypes.STRING,
     allowNull: true,

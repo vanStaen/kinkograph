@@ -50,13 +50,16 @@ export const GalleryOverlay = observer(() => {
     setIsLoading(true);
     // TODO: use createdBy as folder 
     const url = await getPictureUrl(`1/${selected.key}`, 'photos');
-    const isloaded = new Promise((resolve, reject) => {
-      const loadImg = new Image();
-      loadImg.src = url;
-      loadImg.onload = () => resolve(url);
-      loadImg.onerror = (err) => reject(err);
-    });
-    await isloaded;
+
+    try {
+      await new Promise((resolve, reject) => {
+        const loadImg = new Image();
+        loadImg.src = url;
+        loadImg.onload = () => resolve(url);
+      });
+    } catch (e) {
+      console.log(e)
+    }
     setS3SignedUrl(url);
     setIsLoading(false);
   };

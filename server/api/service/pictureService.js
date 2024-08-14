@@ -7,15 +7,14 @@ import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 
 export const pictureService = {
   async addPicture(
-    url_original,
     original_name,
     original_type,
     key
   ) {
     try {
-      const fingerprint = await createFingerPrintImage(url_original);
+      // TODO: fix finger print
+      const fingerprint = await createFingerPrintImage();
       const picture = new Picture({
-        url_original: url_original,
         original_name: original_name,
         original_type: original_type,
         key: key,
@@ -28,11 +27,12 @@ export const pictureService = {
     }
   },
 
-  async deletePicture(path) {
+  //TODO: Fix this
+  async deletePicture(key) {
     try {
       await Picture.destroy({
         where: {
-          url_original: path,
+          key: key,
         },
       });
     } catch (err) {
