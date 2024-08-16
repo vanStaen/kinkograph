@@ -68,7 +68,7 @@
 }
 
 .overlay__closeButton:hover {
-  background-color: rgba(107, 12, 5, 0.5);
+  background-color: rgba(170, 74, 68, 0.75);
 }
 
 .overlay__pictureContainer {
