@@ -76,7 +76,7 @@ router.post("/", upload.single("file"), async (req, res) => {
 
     // Add picture to db:
     await pictureService.addPicture(
-      req.file.originalname,
+      req.file.originalname.split(".")[0],
       req.file.mimetype.split("/")[1],
       key,
       dimensions.width,
@@ -88,7 +88,7 @@ router.post("/", upload.single("file"), async (req, res) => {
     return res.status(200).json({
       message: "Upload success!",
       key,
-      imageOriginalName: req.file.originalname,
+      imageOriginalName: req.file.originalname.split(".")[0],
       imageOriginalType: req.file.mimetype.split("/")[1],
     });
   } catch (err) {
@@ -140,7 +140,7 @@ router.get("/all/:limit/:showMissing", async (req, res) => {
     );
 
     // Generate and Store fingerprint if missing
-    /* pictures.forEach(async (picture) => {
+    pictures.forEach(async (picture) => {
       if (picture.fingerprint === null) {
         const fingerprint = await createFingerPrintImage(picture.url_original);
         await pictureService.patchPictureFingerprintById(
@@ -148,7 +148,7 @@ router.get("/all/:limit/:showMissing", async (req, res) => {
           fingerprint
         );
       }
-    }); */
+    });
 
     res.status(201).json(pictures);
   } catch (err) {
