@@ -36,7 +36,7 @@ export const Gallery = observer(() => {
   const scrollHandler = () => {
     if (
       window.innerHeight + window.scrollY >=
-      document.body.scrollHeight * 0.95
+      document.body.scrollHeight * 0.90
     ) {
       setTimeout(() => {
         pictureStore.nextPageLazyLoader();
