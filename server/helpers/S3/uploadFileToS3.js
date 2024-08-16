@@ -1,5 +1,4 @@
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { v4 as uuid } from "uuid";
 import { getBucketId } from "./getBuketId.js";
 
 const s3 = new S3Client({
@@ -10,8 +9,7 @@ const s3 = new S3Client({
   },
 });
 
-export const uploadFileToS3 = async (file, bucket, userId) => {
-  const key = uuid();
+export const uploadFileToS3 = async (key, file, bucket, userId) => {
   const path = `${userId}/${key}`;
   const s3BucketId = getBucketId(bucket);
 
@@ -23,7 +21,7 @@ export const uploadFileToS3 = async (file, bucket, userId) => {
       ContentType: file.mimetype,
     });
     await s3.send(putObjectOriginal);
-    return { key, path };
+    return true;
   } catch (e) {
     return e;
   }

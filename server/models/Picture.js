@@ -19,6 +19,14 @@ export const Picture = sequelize.sequelize.define("picture", {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  maxWidth: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  maxHeight: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   tags_missing: {
     type: DataTypes.BOOLEAN,
     allowNull: false,

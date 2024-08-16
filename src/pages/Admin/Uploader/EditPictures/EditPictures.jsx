@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LoadingOutlined, EditOutlined } from "@ant-design/icons";
+import { LoadingOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
 
 import { EditDrawer } from "../EditDrawer/EditDrawer";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
@@ -8,6 +8,7 @@ import "./EditPictures.css";
 
 export const EditPictures = (props) => {
   const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
@@ -24,6 +25,7 @@ export const EditPictures = (props) => {
         loadImg.onerror = (err) => reject(err);
       });
     } catch (e) {
+      setIsError(true);
       console.log(e);
     }
     setS3SignedUrl(url);
@@ -79,6 +81,16 @@ export const EditPictures = (props) => {
         {isLoading ? (
           <div className="EditPictures__loader">
             <LoadingOutlined style={{ fontSize: 24 }} spin />
+          </div>
+        ) : isError ? (
+          <div
+            className="EditPictures__loader"
+            id={props.picture.id}
+            onMouseEnter={() => mouseHoverHandler(true)}
+            onMouseLeave={() => mouseHoverHandler(false)}
+            onClick={clickHandler}
+          >
+            <CloseOutlined style={{ fontSize: 24 }} />
           </div>
         ) : (
           <img
