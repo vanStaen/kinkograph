@@ -82,6 +82,7 @@ router.post("/", upload.single("file"), async (req, res) => {
       key,
       dimensions.width,
       dimensions.height,
+      req.file.buffer,
     );
 
     // Return file name and file url to client

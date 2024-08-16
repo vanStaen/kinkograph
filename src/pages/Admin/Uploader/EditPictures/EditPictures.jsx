@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { LoadingOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
 
-import { EditDrawer } from "../EditDrawer/EditDrawer";
+// import { EditDrawer } from "../EditDrawer/EditDrawer";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
 import "./EditPictures.css";
@@ -52,15 +52,17 @@ export const EditPictures = (props) => {
     loadImage();
   }, []);
 
+  // Redo edit drawer to an edit page
+
   return (
     <>
-      <EditDrawer
+      { /* <EditDrawer
         picture={props.picture}
         showDrawer={showDrawer}
         setShowDrawer={setShowDrawer}
         reload={props.reload}
         setShowUploader={props.setShowUploader}
-      />
+      /> */ }
       <div className="EditPictures__missingPicture">
         {props.totalMissingTag === null || props.totalMissingTag === 0 ? (
           showEdit && (
