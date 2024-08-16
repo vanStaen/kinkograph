@@ -17,9 +17,20 @@
 }
 
 .editPage__similar {
-    border: 1px solid red;
     display: inline-block;
 }
+
+.editPage__loadingOrErrorBig {
+    padding-top: 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: calc(100vh / 2.5);
+    width: 40vw;
+}
+
 
 .editPage__loadingOrError {
     border: 1px solid rgba(255, 255, 255, .5);
@@ -106,4 +117,25 @@
 
 .editPage__adultContentFlag .ant-switch-checked {
     background-color: rgba(182, 0, 0, 0.95) !important;
+}
+
+.editPage__closeButton {
+    position: fixed;
+    right: 0;
+    top: 60px;
+    width: 10%;
+    height: 2.5em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 2em;
+    cursor: pointer;
+    z-index: 3;
+    visibility: visible;
+    opacity: 1;
+}
+
+.editPage__closeButton:hover {
+    background-color: rgba(107, 12, 5, 0.5);
 }

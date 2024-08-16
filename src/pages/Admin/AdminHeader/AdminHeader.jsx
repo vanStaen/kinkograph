@@ -19,8 +19,9 @@ export const AdminHeader = (props) => {
   return (
     <div className="adminHeader__main">
       <div
-        className={`adminHeader__element ${selected === "upload" && `adminHeader__elementSelected`
-          }`}
+        className={`adminHeader__element ${
+          selected === "upload" && `adminHeader__elementSelected`
+        }`}
         onClick={() => clickHandler("upload")}
       >
         <div className="adminHeader__elementTitle">
@@ -28,8 +29,9 @@ export const AdminHeader = (props) => {
         </div>
       </div>
       <div
-        className={`adminHeader__element ${selected === "pic" && `adminHeader__elementSelected`
-          }`}
+        className={`adminHeader__element ${
+          selected === "pic" && `adminHeader__elementSelected`
+        }`}
         onClick={() => clickHandler("pic")}
       >
         <div className="adminHeader__elementTitle">
@@ -37,8 +39,9 @@ export const AdminHeader = (props) => {
         </div>
       </div>
       <div
-        className={`adminHeader__element ${selected === "tag" && `adminHeader__elementSelected`
-          }`}
+        className={`adminHeader__element ${
+          selected === "tag" && `adminHeader__elementSelected`
+        }`}
         onClick={() => clickHandler("tag")}
       >
         <div className="adminHeader__elementTitle">
@@ -46,8 +49,9 @@ export const AdminHeader = (props) => {
         </div>
       </div>
       <div
-        className={`adminHeader__element ${selected === "user" && `adminHeader__elementSelected`
-          }`}
+        className={`adminHeader__element ${
+          selected === "user" && `adminHeader__elementSelected`
+        }`}
         onClick={() => clickHandler("user")}
       >
         <div className="adminHeader__elementTitle">
