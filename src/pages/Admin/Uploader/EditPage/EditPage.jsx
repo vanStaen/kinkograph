@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Fragment } from "react";
-import { Drawer, Select, Switch, Tooltip } from "antd";
+import { Select, Switch, Tooltip } from "antd";
 import {
   SaveOutlined,
   DeleteOutlined,
@@ -17,22 +17,13 @@ import { patchPictureAdult } from "../../../../store/calls/patchPictureAdult";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { SimilarPicThumb } from "./SimilarPicThumb";
 
-import "./EditDrawer.css";
-
-const isSmallScreen = window.innerWidth <= 768;
-
-const initialDrawerSize = () => {
-  let initialDrawerSize = "45%";
-  if (isSmallScreen) {
-    initialDrawerSize = window.innerWidth;
-  }
-  return initialDrawerSize;
-};
+import "./EditPage.css";
 
 const { Option } = Select;
 
-export const EditDrawer = (props) => {
+export const EditPage = (props) => {
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [tags, setTags] = useState([]);
   const [isAdult, setIsAdult] = useState(props.picture.adult_content);
@@ -42,7 +33,6 @@ export const EditDrawer = (props) => {
   const [duplicateFingerprints, setDuplicateFingerprints] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
-  const widthDrawer = initialDrawerSize();
 
   const loadImage = async () => {
     setIsLoading(true);
@@ -72,10 +62,9 @@ export const EditDrawer = (props) => {
     }
   }, []);
 
-  const hideDrawer = useCallback(
+  const closePage = useCallback(
     (needReload) => {
-      props.setShowUploader && props.setShowUploader(true);
-      props.setShowDrawer(false);
+      props.setShowEditPage(false);
       if (needReload) {
         props.reload && props.reload();
       }
@@ -86,7 +75,7 @@ export const EditDrawer = (props) => {
   useEffect(() => {
     (async () => {
       const [similar, duplicate] = await Promise.all([
-        postSimilarFingerprint(props.picture.id, 90, props.picture.fingerprint),
+        postSimilarFingerprint(props.picture.id, 95, props.picture.fingerprint),
         postDuplicateFingerprint(props.picture.id, props.picture.fingerprint),
       ]);
       setSimilarFingerPrints(similar);
@@ -131,16 +120,16 @@ export const EditDrawer = (props) => {
       });
       // Path picture
       await patchPicture(tags, props.picture.id);
-      hideDrawer(true);
+      closePage(true);
     }
-  }, [tags, allTags, hideDrawer, props.picture.id]);
+  }, [tags, allTags, closePage, props.picture.id]);
 
   const deleteHandler = useCallback(
     async (key) => {
       if (confirmDelete === true) {
         // Path picture
         await deletePicture(key);
-        hideDrawer(true);
+        closePage(true);
       } else {
         setConfirmDelete(true);
         setTimeout(() => {
@@ -148,7 +137,7 @@ export const EditDrawer = (props) => {
         }, 2000);
       }
     },
-    [confirmDelete, hideDrawer],
+    [confirmDelete, closePage],
   );
 
   useEffect(() => {
@@ -156,42 +145,33 @@ export const EditDrawer = (props) => {
   }, []);
 
   return (
-    <Drawer
-      title={
-        <span className="Drawer__Title">
-          Edit picture id #{props.picture.id}
-        </span>
-      }
-      placement="left"
-      closable={true}
-      onClose={() => hideDrawer(false)}
-      visible={props.showDrawer}
-      key={`drawer${props.picture.id}`}
-      width={widthDrawer}
-    >
-      <div className="Drawer__font">Preview:</div>
+    <div className="editPage__container">
       {isLoading ? (
-        <div className="Drawer_picture">
-          <LoadingOutlined style={{ fontSize: 24 }} spin />
+        <div className="editPage__picture">
+          <div className="editPage__loadingOrError">
+            <LoadingOutlined style={{ fontSize: 24 }} spin />
+          </div>
         </div>
       ) : isError ? (
-        <div className="Drawer_picture" >
-          <CloseOutlined style={{ fontSize: 24 }} />
+        <div className="editPage__picture" >
+          <div className="editPage__loadingOrError" >
+            <CloseOutlined style={{ fontSize: 24 }} />
+          </div>
         </div>
       ) : (
-        <img
-          className="Drawer_picture"
-          src={s3SignedUrl}
-          alt={props.picture.id}
-          key={props.picture.id}
-          style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
-        />)}
+        <div className="editPage__picture" >
+          <img
+            src={s3SignedUrl}
+            alt={props.picture.id}
+            key={props.picture.id}
+            style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
+          />
+        </div>)}
       <br />
-      <div className="Drawer__font">Tags:</div>
       <Select
         mode="tags"
         allowClear={false}
-        style={{ width: "100%" }}
+        style={{ width: "90vw" }}
         placeholder="Add some tags"
         onChange={handleTagChange}
         defaultValue={
@@ -210,40 +190,26 @@ export const EditDrawer = (props) => {
       </Select>
       <br />
       <br />
-      <div className="Drawer__adultContentFlag">
+      <div className="editPage__adultContentFlag">
         <Switch defaultChecked={isAdult} onChange={handleSwitchIsAdult} />
         &nbsp; This is{!isAdult && " not"} adult content.
       </div>
       <br />
       {similarFingerprints.length > 0 && (
         <>
-          <div className="Drawer__font">
-            Similar {duplicateFingerprints.length > 0 && "and duplicate"}{" "}
-            picture{similarFingerprints.length > 0 && "s"}:
+          <div>
+            Similar, related and/or duplicate
+            picture{similarFingerprints.length > 0 && "s"}
           </div>
           {similarFingerprints.map((picture) => {
-            // TODO: use createdBy as folder
-            const pictureUrl = getPictureUrl(`1/${picture.key}`, "photos");
-            return (
-              <Tooltip title={`#${picture.id}`}>
-                <img
-                  key={picture.id}
-                  id={picture.id}
-                  src={pictureUrl}
-                  alt={picture.id}
-                  width="100px"
-                />
-              </Tooltip>
-            );
+            return <SimilarPicThumb picture={picture} />
           })}
-          <br />
-          <br />
         </>
       )}
-      <div className="Drawer__buttonContainer">
+      <div className="editPage__buttonContainer">
         <div
           className={
-            tags.length < 1 ? "Drawer__buttonDisabled" : "Drawer__button"
+            tags.length < 1 ? "editPage__buttonDisabled" : "editPage__button"
           }
           onClick={submitHandler}
         >
@@ -251,7 +217,7 @@ export const EditDrawer = (props) => {
         </div>
         <div
           className={
-            confirmDelete ? "Drawer__buttonConfirmAction" : "Drawer__button"
+            confirmDelete ? "editPage__buttonConfirmAction" : "editPage__button"
           }
           onClick={() => deleteHandler(props.picture.key)}
         >
@@ -268,6 +234,6 @@ export const EditDrawer = (props) => {
           )}
         </div>
       </div>
-    </Drawer>
+    </div>
   );
 };

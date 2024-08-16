@@ -4,7 +4,7 @@ import { Select, Switch } from "antd";
 
 import { getFilteredTags } from "../../../store/calls/getTags";
 import { getPictures } from "../../../store/calls/getPictures";
-import { EditDrawer } from "../Uploader/EditDrawer/EditDrawer";
+import { EditPage } from "../Uploader/EditPage/EditPage";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
 import { PicThumbAdmin } from "./PicThumbAdmin";
 
@@ -15,7 +15,6 @@ const { Option } = Select;
 export const PicAdmin = () => {
   const [isLoading, setIsloading] = useState(true);
   const [allPictures, setAllPictures] = useState([]);
-  const [showDrawer, setShowDrawer] = useState(false);
   const [pictureSelected, setPictureSelected] = useState(null);
   const [allTags, setAllTags] = useState([]);
   const [tagSelected, setTagSelected] = useState(null);
@@ -68,10 +67,8 @@ export const PicAdmin = () => {
       ) : (
         <Fragment>
           {pictureSelected && (
-            <EditDrawer
+            <EditPage
               picture={pictureSelected}
-              showDrawer={showDrawer}
-              setShowDrawer={setShowDrawer}
             />
           )}
           <div className="picAdmin__headerBackground">
@@ -145,7 +142,6 @@ export const PicAdmin = () => {
                     picture={picture}
                     tagSelected={tagSelected}
                     adultContentSelected={adultContentSelected}
-                    setShowDrawer={setShowDrawer}
                     setPictureSelected={setPictureSelected}
                     fetchAllPictures={fetchAllPictures}
                   />
