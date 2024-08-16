@@ -7,11 +7,9 @@ import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 
 export const pictureService = {
-  async addPicture(original_name, original_type, key, maxWidth, maxHeight) {
+  async addPicture(original_name, original_type, key, maxWidth, maxHeight, imgBuffer) {
     try {
-      // TODO: fix finger print
-      // const fingerprint = await createFingerPrintImage();
-      const fingerprint = null;
+      const fingerprint = await createFingerPrintImage(imgBuffer);
       const picture = new Picture({
         original_name,
         original_type,

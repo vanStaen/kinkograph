@@ -1,12 +1,11 @@
-import fetch from "node-fetch";
 import blockhash from "blockhash-core";
 import { imageFromBuffer, getImageData } from "@canvas/image";
 
-export const createFingerPrintImage = async (imgUrl) => {
+export const createFingerPrintImage = async (buffer) => {
   try {
-    const response = await fetch(imgUrl);
+    /* const response = await fetch(imgUrl);
     const arrayBuffer = await response.arrayBuffer();
-    const buffer = await Buffer.from(arrayBuffer);
+    const buffer = await Buffer.from(arrayBuffer); */
     const data = await imageFromBuffer(buffer);
     const hash = await blockhash.bmvbhash(getImageData(data), 8);
     return hexToBin(hash);
