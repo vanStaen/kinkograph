@@ -52,15 +52,12 @@
 }
 
 .gallery__picture {
-  height: 220px;
   margin: 7px;
   flex: auto;
 }
 
-/* @media (max-width: 420px) {
-  .gallery__picture {
-    height: 220px;
-    width: 160px;
-    flex: auto;
+@media (max-width: 420px) {
+  .gallery__main img {
+    height: 160px;
   }
-} */
+}
