@@ -110,7 +110,7 @@ router.delete("/:key", async (req, res) => {
     // Delete picture from S3
     await deleteFileFromS3(req.params.key, 'photos');
     // Delete picture from DB
-    await pictureService.deletePicture(req.params.key);
+    await pictureService.deletePicture(req.params.key, req.userId);
     // Response
     res
       .status(200)

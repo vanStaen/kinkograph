@@ -4,6 +4,7 @@ import { DateTime } from "luxon";
 import { Picture } from "../../models/Picture.js";
 import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
+import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 
 export const pictureService = {
   async addPicture(original_name, original_type, key, maxWidth, maxHeight) {
@@ -26,13 +27,15 @@ export const pictureService = {
     }
   },
 
-  async deletePicture(key) {
+  async deletePicture(key, userId) {
     try {
       await Picture.destroy({
         where: {
           key,
         },
       });
+      await deleteFileFromS3(`${userId}/${key}`, 'photos');
+      await deleteFileFromS3(`${userId}/${key}_t`, 'photos');
     } catch (err) {
       console.log(err);
       throw new Error(`Error when deleting the picture in the database!`);
