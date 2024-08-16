@@ -157,7 +157,7 @@
   opacity: .7;
 }
 
-.overlay__tags{
+.overlay__tags {
   width: 100%;
   height: 100%;
   max-width: 75vw;
@@ -176,11 +176,11 @@
   cursor: pointer;
 }
 
-.overlay__tags span:hover{
+.overlay__tags span:hover {
   color: rgba(255, 255, 255, 1);
 }
 
-.overlay__heart{
+.overlay__heart {
   position: absolute;
   font-size: 1em;
   opacity: 0;
@@ -190,7 +190,7 @@
 
 .overlay__spinner {
   color: #FFF;
-  z-index: 10;  
+  z-index: 10;
   font-size: 10vh;
 }
 
@@ -205,13 +205,15 @@
 
 
 @media only screen and (max-width: 420px) {
-  .overlay__info {   
+  .overlay__info {
     width: 80%;
   }
-  .overlay__action {   
+
+  .overlay__action {
     width: 0%;
     display: none;
   }
+
   .overlay__columnLeft,
   .overlay__columnRight {
     display: none;

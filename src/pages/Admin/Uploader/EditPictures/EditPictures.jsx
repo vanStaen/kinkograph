@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { LoadingOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
+import {
+  LoadingOutlined,
+  EditOutlined,
+  CloseOutlined,
+} from "@ant-design/icons";
 
 import { EditPage } from "../EditPage/EditPage";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
@@ -54,10 +58,13 @@ export const EditPictures = (props) => {
 
   return (
     <>
-      {showEditPage && <EditPage
-        reload={props.reload}
-        setShowEditPage={setShowEditPage}
-        picture={props.picture} />}
+      {showEditPage && (
+        <EditPage
+          reload={props.reload}
+          setShowEditPage={setShowEditPage}
+          picture={props.picture}
+        />
+      )}
       <div className="EditPictures__missingPicture">
         {props.totalMissingTag === null || props.totalMissingTag === 0 ? (
           showEdit && (

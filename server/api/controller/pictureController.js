@@ -1,4 +1,3 @@
-
 import sizeOf from "buffer-image-size";
 import Jimp from "jimp";
 import fs from "fs";
@@ -69,8 +68,8 @@ router.post("/", upload.single("file"), async (req, res) => {
     const imgPath = path.resolve(`./server/temp/thumbs/${key}_t`);
     const imgData = fs.readFileSync(imgPath);
 
-    await uploadFileToS3(key, req.file, 'photos', req.userId);
-    await uploadFileToS3(`${key}_t`, imgData, 'photos', req.userId);
+    await uploadFileToS3(key, req.file, "photos", req.userId);
+    await uploadFileToS3(`${key}_t`, imgData, "photos", req.userId);
     await deleteLocalFile(`./server/temp/thumbs/${key}_t`);
 
     const dimensions = sizeOf(req.file.buffer);
@@ -109,7 +108,7 @@ router.delete("/:key", async (req, res) => {
   }
   try {
     // Delete picture from S3
-    await deleteFileFromS3(req.params.key, 'photos');
+    await deleteFileFromS3(req.params.key, "photos");
     // Delete picture from DB
     await pictureService.deletePicture(req.params.key, req.userId);
     // Response

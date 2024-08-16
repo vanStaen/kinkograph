@@ -7,7 +7,14 @@ import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 
 export const pictureService = {
-  async addPicture(original_name, original_type, key, maxWidth, maxHeight, imgBuffer) {
+  async addPicture(
+    original_name,
+    original_type,
+    key,
+    maxWidth,
+    maxHeight,
+    imgBuffer,
+  ) {
     try {
       const fingerprint = await createFingerPrintImage(imgBuffer);
       const picture = new Picture({
@@ -32,8 +39,8 @@ export const pictureService = {
           key,
         },
       });
-      await deleteFileFromS3(`${userId}/${key}`, 'photos');
-      await deleteFileFromS3(`${userId}/${key}_t`, 'photos');
+      await deleteFileFromS3(`${userId}/${key}`, "photos");
+      await deleteFileFromS3(`${userId}/${key}_t`, "photos");
     } catch (err) {
       console.log(err);
       throw new Error(`Error when deleting the picture in the database!`);

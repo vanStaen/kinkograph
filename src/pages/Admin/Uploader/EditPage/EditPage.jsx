@@ -5,7 +5,7 @@ import {
   DeleteOutlined,
   QuestionOutlined,
   CloseOutlined,
-  LoadingOutlined
+  LoadingOutlined,
 } from "@ant-design/icons";
 
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
@@ -146,32 +146,42 @@ export const EditPage = (props) => {
 
   return (
     <div className="editPage__container">
+      <div
+        className="editPage__closeButton"
+        id="closeButton"
+        onClick={() => {
+          closePage(false);
+        }}
+      >
+        <CloseOutlined />
+      </div>
       {isLoading ? (
         <div className="editPage__picture">
-          <div className="editPage__loadingOrError">
+          <div className="editPage__loadingOrErrorBig">
             <LoadingOutlined style={{ fontSize: 24 }} spin />
           </div>
         </div>
       ) : isError ? (
-        <div className="editPage__picture" >
-          <div className="editPage__loadingOrError" >
+        <div className="editPage__picture">
+          <div className="editPage__loadingOrErrorBig">
             <CloseOutlined style={{ fontSize: 24 }} />
           </div>
         </div>
       ) : (
-        <div className="editPage__picture" >
+        <div className="editPage__picture">
           <img
             src={s3SignedUrl}
             alt={props.picture.id}
             key={props.picture.id}
             style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
           />
-        </div>)}
+        </div>
+      )}
       <br />
       <Select
         mode="tags"
         allowClear={false}
-        style={{ width: "90vw" }}
+        style={{ width: "75vw" }}
         placeholder="Add some tags"
         onChange={handleTagChange}
         defaultValue={
@@ -198,11 +208,11 @@ export const EditPage = (props) => {
       {similarFingerprints.length > 0 && (
         <>
           <div>
-            Similar, related and/or duplicate
-            picture{similarFingerprints.length > 0 && "s"}
+            Similar, related and/or duplicate picture
+            {similarFingerprints.length > 0 && "s"}
           </div>
           {similarFingerprints.map((picture) => {
-            return <SimilarPicThumb picture={picture} />
+            return <SimilarPicThumb picture={picture} />;
           })}
         </>
       )}

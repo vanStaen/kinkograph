@@ -1,7 +1,6 @@
 import axios from "axios";
 
 export const deletePicture = async (key) => {
-
   const response = await axios({
     url: process.env.API_URL + `/pictures/${key}`,
     method: "DELETE",

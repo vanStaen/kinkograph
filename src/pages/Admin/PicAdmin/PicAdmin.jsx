@@ -66,11 +66,7 @@ export const PicAdmin = () => {
         </div>
       ) : (
         <Fragment>
-          {pictureSelected && (
-            <EditPage
-              picture={pictureSelected}
-            />
-          )}
+          {pictureSelected && <EditPage picture={pictureSelected} />}
           <div className="picAdmin__headerBackground">
             <div className="picAdmin__tagSelector">
               <Select
