@@ -6,15 +6,18 @@ import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js"
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 
 export const pictureService = {
-  async addPicture(original_name, original_type, key) {
+  async addPicture(original_name, original_type, key, maxWidth, maxHeight) {
     try {
       // TODO: fix finger print
-      const fingerprint = await createFingerPrintImage();
+      // const fingerprint = await createFingerPrintImage();
+      const fingerprint = null;
       const picture = new Picture({
         original_name,
         original_type,
         key,
         fingerprint,
+        maxWidth,
+        maxHeight,
       });
       return await picture.save();
     } catch (err) {
@@ -23,7 +26,6 @@ export const pictureService = {
     }
   },
 
-  // TODO: Fix this
   async deletePicture(key) {
     try {
       await Picture.destroy({

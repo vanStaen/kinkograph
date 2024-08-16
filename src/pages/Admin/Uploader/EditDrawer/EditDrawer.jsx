@@ -4,6 +4,8 @@ import {
   SaveOutlined,
   DeleteOutlined,
   QuestionOutlined,
+  CloseOutlined,
+  LoadingOutlined
 } from "@ant-design/icons";
 
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
@@ -38,18 +40,27 @@ export const EditDrawer = (props) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [similarFingerprints, setSimilarFingerPrints] = useState([]);
   const [duplicateFingerprints, setDuplicateFingerprints] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
   const widthDrawer = initialDrawerSize();
 
   const loadImage = async () => {
+    setIsLoading(true);
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
-    await new Promise((resolve, reject) => {
-      const loadImg = new Image();
-      loadImg.src = url;
-      loadImg.onload = () => resolve(url);
-      loadImg.onerror = (err) => reject(err);
-    });
+    try {
+      await new Promise((resolve, reject) => {
+        const loadImg = new Image();
+        loadImg.src = url;
+        loadImg.onload = () => resolve(url);
+        loadImg.onerror = (err) => reject(err);
+      });
+    } catch (e) {
+      setIsError(true);
+      console.log(e);
+    }
     setS3SignedUrl(url);
+    setIsLoading(false);
   };
 
   const fetchAllTags = useCallback(async () => {
@@ -159,13 +170,22 @@ export const EditDrawer = (props) => {
       width={widthDrawer}
     >
       <div className="Drawer__font">Preview:</div>
-      <img
-        className="Drawer_picture"
-        src={s3SignedUrl}
-        alt={props.picture.id}
-        key={props.picture.id}
-        style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
-      />
+      {isLoading ? (
+        <div className="Drawer_picture">
+          <LoadingOutlined style={{ fontSize: 24 }} spin />
+        </div>
+      ) : isError ? (
+        <div className="Drawer_picture" >
+          <CloseOutlined style={{ fontSize: 24 }} />
+        </div>
+      ) : (
+        <img
+          className="Drawer_picture"
+          src={s3SignedUrl}
+          alt={props.picture.id}
+          key={props.picture.id}
+          style={{ maxWidth: "100%", maxHeight: window.innerHeight / 2.5 }}
+        />)}
       <br />
       <div className="Drawer__font">Tags:</div>
       <Select

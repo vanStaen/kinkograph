@@ -1,11 +1,18 @@
-import { Router } from "express";
+
+import sizeOf from "buffer-image-size";
+import Jimp from "jimp";
+import fs from "fs";
+import path from "path";
 import multer, { memoryStorage } from "multer";
+import { Router } from "express";
+import { v4 as uuid } from "uuid";
 
 import { pictureService } from "../service/pictureService.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 import { getUrlFromS3 } from "../../helpers/S3/getUrlFromS3.js";
 import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
+import { deleteLocalFile } from "../../helpers/deleteLocalFile.js";
 
 const router = Router();
 
@@ -45,27 +52,44 @@ router.post("/", upload.single("file"), async (req, res) => {
         error: "Unauthorized!",
       });
     }
-    const { key, path } = await uploadFileToS3(
-      req.file,
-      req.body.bucket,
-      req.userId,
-    );
+
+    const key = uuid();
+    const tempPath = "./server/temp/thumbs/";
+    const tempURL = tempPath + `${key}_t`;
+
+    const fileBufferJimp = await Jimp.read(req.file.buffer);
+    if (fileBufferJimp.bitmap.width > fileBufferJimp.bitmap.length) {
+      await fileBufferJimp.rotate(270);
+    }
+    await fileBufferJimp
+      .resize(240, Jimp.AUTO, Jimp.RESIZE_BILINEAR)
+      .quality(60)
+      .writeAsync(tempURL);
+
+    const imgPath = path.resolve(`./server/temp/thumbs/${key}_t`);
+    const imgData = fs.readFileSync(imgPath);
+
+    await uploadFileToS3(key, req.file, 'photos', req.userId);
+    await uploadFileToS3(`${key}_t`, imgData, 'photos', req.userId);
+    await deleteLocalFile(`./server/temp/thumbs/${key}_t`);
+
+    const dimensions = sizeOf(req.file.buffer);
 
     // Add picture to db:
     await pictureService.addPicture(
-      path,
-      req.file.filename,
-      req.file.mimetype,
+      req.file.originalname,
+      req.file.mimetype.split("/")[1],
       key,
+      dimensions.width,
+      dimensions.height,
     );
 
     // Return file name and file url to client
     return res.status(200).json({
       message: "Upload success!",
       key,
-      imageOriginalName: req.file.filename,
-      imageOriginalType: req.file.mimetype,
-      imageUrl: path,
+      imageOriginalName: req.file.originalname,
+      imageOriginalType: req.file.mimetype.split("/")[1],
     });
   } catch (err) {
     res.status(400).json({
@@ -75,7 +99,7 @@ router.post("/", upload.single("file"), async (req, res) => {
 });
 
 // DELETE single file object from s3 (based on key)
-router.delete("/", async (req, res) => {
+router.delete("/:key", async (req, res) => {
   if (!req.isAuth) {
     res.status(403).json({
       error: "Unauthorized",
@@ -83,18 +107,17 @@ router.delete("/", async (req, res) => {
     return;
   }
   try {
-    await deleteFileFromS3(req.body.path, req.body.bucket);
-
+    // Delete picture from S3
+    await deleteFileFromS3(req.params.key, 'photos');
     // Delete picture from DB
-    await pictureService.deletePicture(req.body.path);
-
+    await pictureService.deletePicture(req.params.key);
     // Response
     res
       .status(200)
       .json({ success: `Picture with key #${req.params.key} was deleted.` });
   } catch (err) {
     res.status(400).json({
-      error: `${err}`,
+      error: `${err} `,
     });
   }
 });
@@ -365,7 +388,7 @@ router.get("/:key", async (req, res) => {
       res.status(201).json(picture);
     } else {
       res.status(400).json({
-        error: `No picture found with key ${req.params.key}!`,
+        error: `No picture found with key ${req.params.key} !`,
       });
     }
   } catch (err) {
@@ -383,7 +406,7 @@ router.get("/id/:id", async (req, res) => {
       res.status(201).json(picture);
     } else {
       res.status(400).json({
-        error: `No picture found with key ${req.params.id}!`,
+        error: `No picture found with key ${req.params.id} !`,
       });
     }
   } catch (err) {

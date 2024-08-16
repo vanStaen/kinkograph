@@ -1,12 +1,9 @@
 import fs from "fs";
 
-export const deleteLocalFile = async (fileName) => {
-  const root = "./public/uploads/";
-  const path = root + fileName;
-  // console.log(path);
+export const deleteLocalFile = async (filePath) => {
   try {
-    fs.unlinkSync(path);
-    // console.log(`File ${fileName} successfully deleted`);
+    fs.unlinkSync(filePath);
+    // console.log(`File ${filePath} successfully deleted`);
   } catch (err) {
     console.log("error", err);
   }
