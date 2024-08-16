@@ -158,9 +158,8 @@ export const Uploader = observer(() => {
             {isUploading ? (
               <label
                 htmlFor="file"
-                className={`label ${
-                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                }`}
+                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                  }`}
               >
                 <LoadingOutlined className="Uploader__spinner" />
                 {uploadProgress[1] ? (
@@ -174,9 +173,8 @@ export const Uploader = observer(() => {
             ) : (
               <label
                 htmlFor="file"
-                className={`label ${
-                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                }`}
+                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                  }`}
                 onDrop={handleDrop}
                 onDragOver={(e) => handleDragOver(e)}
                 onDragEnter={(e) => handleDragEnter(e)}
