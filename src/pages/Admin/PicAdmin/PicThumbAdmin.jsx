@@ -14,7 +14,7 @@ export const PicThumbAdmin = (props) => {
   const loadImage = async () => {
     setIsLoading(true);
     // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
+    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
@@ -31,7 +31,7 @@ export const PicThumbAdmin = (props) => {
   const checkHasHalo = useCallback(() => {
     let result = false;
     if (props.picture.tags) {
-      result = props.picture.tags.includes(props.tagSelected);
+      result = JSON.parse(props.picture.tags).includes(props.tagSelected);
     }
     return result;
   }, [props.picture, props.tagSelected]);

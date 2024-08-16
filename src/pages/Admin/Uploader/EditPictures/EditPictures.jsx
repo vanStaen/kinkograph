@@ -15,7 +15,7 @@ export const EditPictures = (props) => {
   const loadImage = async () => {
     setIsLoading(true);
     // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
+    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
