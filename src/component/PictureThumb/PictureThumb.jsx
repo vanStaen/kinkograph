@@ -24,7 +24,7 @@ export const PictureThumb = observer((props) => {
   const loadImage = async () => {
     setIsLoading(true);
     // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
+    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
       await new Promise((resolve, reject) => {
         const loadImg = new Image();
@@ -80,9 +80,8 @@ export const PictureThumb = observer((props) => {
         </div>
       ) : (
         <div
-          className={`picture__container ${
-            !!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-          } `}
+          className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+            } `}
           onClick={clickHandler}
           onMouseEnter={() => mouseHoverHandler(true)}
           onMouseLeave={() => mouseHoverHandler(false)}
@@ -91,11 +90,10 @@ export const PictureThumb = observer((props) => {
             id={`pic_${props.picture.id}`}
             className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${
-            props.picture.adult_content && authStore.isGuest
-              ? "picture__blur"
-              : ""
-          } 
+          ${props.picture.adult_content && authStore.isGuest
+                ? "picture__blur"
+                : ""
+              } 
           ${isFavorite >= 0 ? "halo" : ""} `}
             src={s3SignedUrl}
             alt={props.picture.id}

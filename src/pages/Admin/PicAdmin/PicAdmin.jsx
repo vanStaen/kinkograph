@@ -25,7 +25,7 @@ export const PicAdmin = () => {
 
   const fetchAllPictures = useCallback(async () => {
     try {
-      const fetchedPics = await getPictures(0, false);
+      const fetchedPics = await getPictures(50, false);
       const fetchedTags = await getFilteredTags([]);
       setAllPictures(fetchedPics);
       setAllTags(fetchedTags);
@@ -135,7 +135,7 @@ export const PicAdmin = () => {
             {allPictures.map((picture) => {
               if (
                 showOnlyMatchingPictures &&
-                !picture.tags.includes(tagSelected)
+                !JSON.parse(picture.tags).includes(tagSelected)
               ) {
                 return null;
               }
