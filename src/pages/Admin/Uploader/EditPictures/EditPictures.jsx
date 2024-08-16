@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { LoadingOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
 
-// import { EditDrawer } from "../EditDrawer/EditDrawer";
+import { EditPage } from "../EditPage/EditPage";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
 import "./EditPictures.css";
@@ -11,7 +11,7 @@ export const EditPictures = (props) => {
   const [isError, setIsError] = useState(false);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [showEdit, setShowEdit] = useState(false);
-  const [showDrawer, setShowDrawer] = useState(false);
+  const [showEditPage, setShowEditPage] = useState(false);
 
   const loadImage = async () => {
     setIsLoading(true);
@@ -45,24 +45,19 @@ export const EditPictures = (props) => {
   };
 
   const clickHandler = () => {
-    setShowDrawer(true);
+    setShowEditPage(true);
   };
 
   useEffect(() => {
     loadImage();
   }, []);
 
-  // Redo edit drawer to an edit page
-
   return (
     <>
-      { /* <EditDrawer
-        picture={props.picture}
-        showDrawer={showDrawer}
-        setShowDrawer={setShowDrawer}
+      {showEditPage && <EditPage
         reload={props.reload}
-        setShowUploader={props.setShowUploader}
-      /> */ }
+        setShowEditPage={setShowEditPage}
+        picture={props.picture} />}
       <div className="EditPictures__missingPicture">
         {props.totalMissingTag === null || props.totalMissingTag === 0 ? (
           showEdit && (
