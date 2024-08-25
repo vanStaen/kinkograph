@@ -362,10 +362,12 @@ export const GalleryOverlay = observer(() => {
           {selected && (
             <div className="overlay__tags">
               {JSON.parse(selected.tags).map((tag) => (
-                <Fragment>
-                  <span onClick={() => tagClickHander(tag)}>#{tag}</span>
+                <>
+                  <span key={`${tag.id}`} onClick={() => tagClickHander(tag)}>
+                    #{tag}
+                  </span>
                   &nbsp;
-                </Fragment>
+                </>
               ))}
               {selected.adult_content && authStore.isGuest && (
                 <span className="overlay__tagAdult">+18</span>
