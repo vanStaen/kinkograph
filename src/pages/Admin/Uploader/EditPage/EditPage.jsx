@@ -206,7 +206,6 @@ export const EditPage = (props) => {
         &nbsp; This is{!isAdult && " not"} adult content.
       </div>
       <br />
-
       {similarFingerprints.length > 0 && (
         <>
           <div>
@@ -218,7 +217,6 @@ export const EditPage = (props) => {
           })}
         </>
       )}
-
       {duplicateFingerprints.length > 0 && (
         <>
           <div>
@@ -230,7 +228,6 @@ export const EditPage = (props) => {
           })}
         </>
       )}
-
       <div className="editPage__buttonContainer">
         <div
           className={
