@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, Fragment } from "react";
-import { Select, Switch, Tooltip } from "antd";
+import { Select, Switch } from "antd";
 import {
   SaveOutlined,
   DeleteOutlined,
@@ -199,23 +199,38 @@ export const EditPage = (props) => {
         })}
       </Select>
       <br />
+      fingerpring: {props.picture.fingerprint}
       <br />
       <div className="editPage__adultContentFlag">
         <Switch defaultChecked={isAdult} onChange={handleSwitchIsAdult} />
         &nbsp; This is{!isAdult && " not"} adult content.
       </div>
       <br />
+
       {similarFingerprints.length > 0 && (
         <>
           <div>
-            Similar, related and/or duplicate picture
+            Similar picture
             {similarFingerprints.length > 0 && "s"}
           </div>
           {similarFingerprints.map((picture) => {
-            return <SimilarPicThumb picture={picture} />;
+            return <SimilarPicThumb key={picture.id} picture={picture} />;
           })}
         </>
       )}
+
+      {duplicateFingerprints.length > 0 && (
+        <>
+          <div>
+            Duplicate picture
+            {duplicateFingerprints.length > 0 && "s"}
+          </div>
+          {duplicateFingerprints.map((picture) => {
+            return <SimilarPicThumb key={picture.id} picture={picture} />;
+          })}
+        </>
+      )}
+
       <div className="editPage__buttonContainer">
         <div
           className={

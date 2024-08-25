@@ -20,10 +20,14 @@ const sizeLimits = { fileSize: 1024 * 1024 * 10 };
 
 // Allow only JPG and PNG
 const fileFilter = (req, file, callback) => {
-  if (file.mimetype === "image/jpeg" || file.mimetype === "image/png") {
+  if (
+    file.mimetype === "image/jpeg" ||
+    file.mimetype === "image/png" ||
+    file.mimetype === "image/webp"
+  ) {
     callback(null, true);
   } else {
-    // console.log("Wrong format!");
+    // console.log("Wrong format!", file.mimetype);
     callback(null, false);
   }
 };
@@ -73,10 +77,14 @@ router.post("/", upload.single("file"), async (req, res) => {
     await deleteLocalFile(`./server/temp/thumbs/${key}_t`);
 
     const dimensions = sizeOf(req.file.buffer);
+    const originalName = req.file.originalname.substring(
+      0,
+      req.file.originalname.lastIndexOf("."),
+    );
 
     // Add picture to db:
     await pictureService.addPicture(
-      req.file.originalname.split(".")[0],
+      originalName,
       req.file.mimetype.split("/")[1],
       key,
       dimensions.width,
@@ -139,16 +147,18 @@ router.get("/all/:limit/:showMissing", async (req, res) => {
       "DESC",
     );
 
+    /*
     // Generate and Store fingerprint if missing
     pictures.forEach(async (picture) => {
       if (picture.fingerprint === null) {
         const fingerprint = await createFingerPrintImage(picture.url_original);
         await pictureService.patchPictureFingerprintById(
           picture.id,
-          fingerprint
+          fingerprint,
         );
       }
     });
+    */
 
     res.status(201).json(pictures);
   } catch (err) {

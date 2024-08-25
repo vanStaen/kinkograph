@@ -72,7 +72,8 @@ export const Uploader = observer(() => {
     async (event) => {
       setIsUploading(true);
       if (event.target.files[0]) {
-        const name = event.target.files[0].name.split(".")[0];
+        const fullname = event.target.files[0].name;
+        const name = fullname.substring(0, fullname.lastIndexOf("."));
         const alreadyIn = await getDuplicate(name);
         if (alreadyIn.length === 0) {
           await submitHandler(event.target.files[0]);
@@ -158,8 +159,9 @@ export const Uploader = observer(() => {
             {isUploading ? (
               <label
                 htmlFor="file"
-                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                  }`}
+                className={`label ${
+                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                }`}
               >
                 <LoadingOutlined className="Uploader__spinner" />
                 {uploadProgress[1] ? (
@@ -173,8 +175,9 @@ export const Uploader = observer(() => {
             ) : (
               <label
                 htmlFor="file"
-                className={`label ${picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                  }`}
+                className={`label ${
+                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
+                }`}
                 onDrop={handleDrop}
                 onDragOver={(e) => handleDragOver(e)}
                 onDragEnter={(e) => handleDragEnter(e)}
