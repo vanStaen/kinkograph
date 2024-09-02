@@ -6,6 +6,9 @@ import { useTranslation } from "react-i18next";
 import { Gallery } from "./pages/Gallery/Gallery";
 import { GalleryOverlaySimple } from "./component/GalleryOverlay/GalleryOverlaySimple";
 import { Info } from "./pages/Info/Info";
+import { Service } from "./pages/Service/Service";
+import { Privacy } from "./pages/Privacy/Privacy";
+import { Settings } from "./pages/Settings/Settings";
 import { Admin } from "./pages/Admin/Admin";
 import { authStore } from "./store/authStore";
 import { userStore } from "./store/userStore";
@@ -65,6 +68,15 @@ const App = observer(() => {
             </Route>
             <Route path="/info">
               <Info />
+            </Route>
+            <Route path="/service">
+              <Service />
+            </Route>
+            <Route path="/privacy">
+              <Privacy />
+            </Route>
+            <Route path="/settings">
+              <Settings />
             </Route>
             <Route path="/:key" children={<GalleryOverlaySimple />} />
             <Route path="/">
