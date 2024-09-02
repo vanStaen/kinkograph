@@ -82,9 +82,9 @@ export const GalleryOverlay = observer(() => {
     if (throttling.current === false) {
       throttling.current = true;
       if (isRightSwipe) {
-        pictureStore.changeSelected(false);
+        !isFirstPicFirstPage && pictureStore.changeSelected(false);
       } else if (isLeftSwipe) {
-        pictureStore.changeSelected(true);
+        !isLastPicLastPage && pictureStore.changeSelected(true);
       }
       setTimeout(() => {
         throttling.current = false;
