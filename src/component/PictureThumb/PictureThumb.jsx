@@ -55,13 +55,18 @@ export const PictureThumb = observer((props) => {
 
   const clickHandler = () => {
     if (props.picture.adult_content && authStore.isGuest) {
+      console.log("Guest can't see adult picutr ein the gallery!");
       // Nothing
     } else {
-      pictureStore.setShowOverlay(true);
       const index = pictureStore.allPictures.findIndex(
         (pic) => pic.id === props.picture.id,
       );
-      pictureStore.setSelected(index);
+      if (index >= 0) {
+        pictureStore.setShowOverlay(true);
+        pictureStore.setSelected(index);
+      } else {
+        console.log("picture's index not found");
+      }
     }
   };
 

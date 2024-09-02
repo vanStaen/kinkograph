@@ -12,8 +12,8 @@ export const Info = () => {
       <div className="info__paragraph">
         <span>
           ... is a curated and organised collection of sex positive, erotic
-          and/or BDSM pictures to inspire and plan a playful shoot between
-          model and photographer. Use this to trigger your creativity.
+          and/or BDSM pictures to inspire and plan a playful shoot between model
+          and photographer. Use this to trigger your creativity.
         </span>
       </div>
       <div className="info__paragraph">

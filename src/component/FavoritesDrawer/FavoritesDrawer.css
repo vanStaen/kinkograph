@@ -18,12 +18,19 @@
     height: auto;
     max-height: 100%;
     max-width: 100%;
+    margin: 7px;
 }
 
-.FavoritesDrawer__pictureContainer{
+.FavoritesDrawer__pictureContainer {
     display: inline-block;
-    margin: 10px;;
+    margin: 10px;
+    ;
     margin-bottom: 35px;
     width: 160px;
     height: 160px;
+}
+
+.FavoritesDrawer__main {
+    display: flex;
+    flex-wrap: wrap;
 }
