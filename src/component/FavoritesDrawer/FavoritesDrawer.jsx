@@ -4,8 +4,10 @@ import { Drawer } from "antd";
 
 import { pageStore } from "../../store/pageStore";
 import { favoriteStore } from "../../store/favoriteStore";
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 
 import "./FavoritesDrawer.css";
+import { PictureThumb } from "../PictureThumb/PictureThumb";
 
 export const FavoritesDrawer = observer(() => {
   const hideDrawer = useCallback(() => {
@@ -13,8 +15,12 @@ export const FavoritesDrawer = observer(() => {
   }, []);
 
   useEffect(() => {
-    // favoriteStore.fetchFavoriteObject();
-  });
+    favoriteStore.fetchFavoriteObject();
+  }, [favoriteStore.favoritesId]);
+
+  const loadImage = async (picture) => {
+    return await getPictureUrl(`1/${picture}_t`, "photos");
+  };
 
   return (
     <Drawer
@@ -28,23 +34,17 @@ export const FavoritesDrawer = observer(() => {
       closable={true}
       onClose={() => hideDrawer(false)}
       visible={pageStore.showProfile}
-      width="50%"
+      width="100%"
     >
-      {/* <div className="FavoritesDrawer__font">favorites:</div> */}
+      <div className="FavoritesDrawer__font">favorites:</div>
       {favoriteStore.favoriteObjectLoading ? (
         <div> Loading... </div>
       ) : (
-        <div>
-          {favoriteStore.favoriteObject.map((e) => {
+        <div className="FavoritesDrawer__main">
+          {favoriteStore.favoriteObject.map((picture) => {
             return (
-              <div className="FavoritesDrawer__pictureContainer">
-                #{e.id}
-                <img
-                  className="FavoritesDrawer__picture"
-                  src={e.url_med}
-                  alt={e.id}
-                  key={e.id}
-                />
+              <div className="FavoritesDrawer__picture">
+                <PictureThumb picture={picture} />
               </div>
             );
           })}
