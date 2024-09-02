@@ -13,7 +13,7 @@ export const Info = () => {
         <span>
           ... is a curated and organised collection of sex positive, erotic
           and/or BDSM pictures to inspire and plan a playful shoot between
-          model(s) and photographer. Use this to trigger your creativity.
+          model and photographer. Use this to trigger your creativity.
         </span>
       </div>
       <div className="info__paragraph">
@@ -23,7 +23,7 @@ export const Info = () => {
           to access this website.
         </span>
       </div>
-      <div className="info__paragraph">
+      {/* <div className="info__paragraph">
         <span>
           I do not share any of my private's pictures here. Thus, all of the
           artworks found on this website are from the deep web. Should a picture
@@ -33,12 +33,12 @@ export const Info = () => {
           </a>{" "}
           to decide what should be done.
         </span>
-      </div>
+      </div> */}
       <Link className="info__returnLink" to="/">
         <ArrowLeftOutlined />
       </Link>
       <div className="info__spacer"></div>
-      <div className="info__lekreuzbergois">
+      {/*  <div className="info__lekreuzbergois">
         <span>You can find my private work on </span>
         <a
           href="https://www.lekreuzbergois.com"
@@ -48,7 +48,7 @@ export const Info = () => {
         >
           www.lekreuzbergois.com
         </a>
-      </div>
+      </div> */}
     </div>
   );
 };
