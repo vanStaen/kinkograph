@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 import {
   QuestionOutlined,
-  // UnlockOutlined,
-  // UserOutlined,
-  // BulbOutlined,
+  UnlockOutlined,
+  UserOutlined,
+  BulbOutlined,
 } from "@ant-design/icons";
 
 import "./FooterStartPage.css";
@@ -13,7 +13,7 @@ import "./FooterStartPage.css";
 export const FooterStartPage = (props) => {
   return (
     <>
-      {/* {props.loginWithCode && (
+      {props.loginWithCode && (
         <Tooltip title="Need an access code?">
           <Link
             className="startFooter__tipForCode"
@@ -33,7 +33,7 @@ export const FooterStartPage = (props) => {
         <Tooltip title={props.loginWithCode ? "Use an account" : "Use a code"}>
           {props.loginWithCode ? <UserOutlined /> : <UnlockOutlined />}
         </Tooltip>
-      </div> */}
+      </div>
       <Tooltip title="About">
         <Link className="startFooter__infoLink" to="info">
           <QuestionOutlined />
