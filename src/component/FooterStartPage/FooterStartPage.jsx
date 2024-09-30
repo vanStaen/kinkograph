@@ -13,7 +13,7 @@ import "./FooterStartPage.css";
 export const FooterStartPage = (props) => {
   return (
     <>
-      {props.loginWithCode && (
+      {/* props.loginWithCode && (
         <Tooltip title="Need an access code?">
           <Link
             className="startFooter__tipForCode"
@@ -23,7 +23,7 @@ export const FooterStartPage = (props) => {
             <BulbOutlined />
           </Link>
         </Tooltip>
-      )}
+      ) */}
       <div
         className="startFooter__switchLoginType"
         onClick={() => {
