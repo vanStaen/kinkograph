@@ -5,7 +5,7 @@ import {
   QuestionOutlined,
   UnlockOutlined,
   UserOutlined,
-  BulbOutlined,
+  // BulbOutlined,
 } from "@ant-design/icons";
 
 import "./FooterStartPage.css";
