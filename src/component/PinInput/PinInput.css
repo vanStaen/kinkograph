@@ -1,6 +1,6 @@
 .PinInput__input {
-  width: 20px;
-  font-size: 28px;
+  width: 36px;
+  font-size: 36px;
   letter-spacing: 17px;
   color: white;
   background-color: transparent;
@@ -11,7 +11,8 @@
   border: 0px solid transparent;
 }
 
-textarea:focus, input:focus {
+textarea:focus,
+input:focus {
   outline: none;
 }
 
@@ -26,4 +27,5 @@ textarea:focus, input:focus {
   background-color: rgba(0,0,0,.3); 
   */
   border: 0px solid transparent;
+  padding-bottom: 24px;
 }
