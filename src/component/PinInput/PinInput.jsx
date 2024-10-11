@@ -116,7 +116,6 @@ export const PinInput = (props) => {
             maxLength="1"
             min="1"
             max="1"
-            style={{ marginLeft: "20px" }}
             autoComplete="new-password"
           />
           <input
