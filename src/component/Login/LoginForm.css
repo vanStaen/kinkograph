@@ -103,6 +103,7 @@
   width: 140px;
   border-top: 1px solid white;
   vertical-align: bottom;
+  opacity: .5;
 }
 
 .login__or {
