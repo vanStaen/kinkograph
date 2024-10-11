@@ -3,6 +3,8 @@ import { notification, Button } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { postLoginCode } from "../../store/calls/postLoginCode";
+import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
+
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
 import { PinInput } from "../PinInput/PinInput";
