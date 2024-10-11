@@ -92,7 +92,7 @@ router.post("/code", async (req, res) => {
 });
 
 // Is anonym guest?
-router.post("/guest", async (req, res) => {
+router.get("/guest", async (req, res) => {
   try {
 
     const result = await authService.guest(req);
