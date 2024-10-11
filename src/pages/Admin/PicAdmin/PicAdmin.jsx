@@ -10,6 +10,8 @@ import { PicThumbAdmin } from "./PicThumbAdmin";
 
 import "./PicAdmin.css";
 
+const LIMIT_PICTURE_TO_FETCH = 500;
+
 const { Option } = Select;
 
 export const PicAdmin = () => {
@@ -24,7 +26,7 @@ export const PicAdmin = () => {
 
   const fetchAllPictures = useCallback(async () => {
     try {
-      const fetchedPics = await getPictures(50, false);
+      const fetchedPics = await getPictures(LIMIT_PICTURE_TO_FETCH, false);
       const fetchedTags = await getFilteredTags([]);
       setAllPictures(fetchedPics);
       setAllTags(fetchedTags);
