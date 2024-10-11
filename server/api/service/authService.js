@@ -88,17 +88,6 @@ export const authService = {
   },
 
   async code(req, code) {
-    if (code === process.env.ACCESS_CODE_GUEST) {
-      // Set token in session cookie
-      const accessToken = await jsonwebtoken.sign(
-        { userId: "guest", isAdmin: false },
-        process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" },
-      );
-      req.session.token = accessToken;
-      return { access: true, id: "guest" };
-    }
-
     const foundUser = await User.findOne({
       where: { access_code: code },
     });
@@ -133,4 +122,15 @@ export const authService = {
       };
     }
   },
+
+  async guest(req) {
+    // Set token in session cookie
+    const accessToken = await jsonwebtoken.sign(
+      { userId: "guest", isAdmin: false },
+      process.env.AUTH_SECRET_KEY,
+      { expiresIn: "15m" },
+    );
+    req.session.token = accessToken;
+    return { access: true, id: "guest" };
+  }
 };

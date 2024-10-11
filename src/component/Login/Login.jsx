@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { notification } from "antd";
+import { notification, Button } from "antd";
+import { useTranslation } from "react-i18next";
 
 import { postLoginCode } from "../../store/calls/postLoginCode";
 import { userStore } from "../../store/userStore";
@@ -13,6 +14,7 @@ import "./Login.css";
 
 export const Login = (props) => {
   const [showSignUp, setShowSignUp] = useState(false);
+  const { t } = useTranslation();
 
   const checkPin = async (code) => {
     try {
@@ -36,18 +38,39 @@ export const Login = (props) => {
     }
   };
 
+  const giveGuestAccess = async () => {
+    await getGiveGuestAccess();
+    authStore.setIsGuest(true);
+    authStore.setHasAccess(true);
+  }
+
   return (
     <div>
       <div className="login__container">
-        {props.loginWithCode ? (
-          <PinInput login={checkPin} />
-        ) : (
+        {
           <div>
             {showSignUp ? (
               <SignUpForm setShowSignUp={setShowSignUp} />
             ) : (
-              <LoginForm />
-            )}
+              <>
+                {props.loginWithCode ?
+                  <PinInput login={checkPin} />
+                  :
+                  <LoginForm />}
+                <div className="login__orContainer">
+                  <div className="login__orLine"></div>
+                  <div className="login__or">or</div>
+                  <div className="login__orLine"></div>
+                </div>
+                <Button
+                  type="primary"
+                  className="login__guestAccessButton"
+                  onClick={giveGuestAccess}
+                >
+                  {t("login.accessAsGuest")}
+                </Button>
+              </>)
+            }
             <div className="login__alreadyMember">
               <AlreadyMember
                 setShowSignUp={setShowSignUp}
@@ -55,7 +78,7 @@ export const Login = (props) => {
               />
             </div>
           </div>
-        )}
+        }
       </div>
     </div>
   );

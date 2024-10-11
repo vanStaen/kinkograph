@@ -91,4 +91,23 @@ router.post("/code", async (req, res) => {
   }
 });
 
+// Is anonym guest?
+router.post("/guest", async (req, res) => {
+  try {
+
+    const result = await authService.guest(req);
+    if (result.access) {
+      res.status(200).json(result);
+    } else {
+      res.status(200).json({
+        access: false,
+      });
+    }
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
 export { router };
