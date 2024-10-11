@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-} 
+}
 
 .signup__full .signup__form {
   width: 330px;
@@ -19,18 +19,18 @@
   text-align: left;
   color: white;
   padding: 5px 0 5px 10px;
-  background-color: rgba(0,0,0,.5);
+  background-color: rgba(0, 0, 0, .5);
   width: 100%;
 }
 
 .signup__full .ant-btn-primary {
   background: rgba(0, 0, 0, .95);
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, .15);
 }
 
-.signup__full .ant-btn-primary:hover, 
+.signup__full .ant-btn-primary:hover,
 .signup__full .ant-btn-primary:focus {
-  background:  rgba(0, 0, 0, .5);
+  background: rgba(0, 0, 0, .5);
   border-color: rgba(50, 50, 50, .6);
 }
 
@@ -44,6 +44,6 @@
   background: #43464D;
 }
 
-.signup__showAlreadyMember{
+.signup__showAlreadyMember {
   display: none;
 }

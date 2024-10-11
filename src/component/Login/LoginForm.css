@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-} 
+}
 
 .login__full .login__form {
   width: 330px;
@@ -14,7 +14,7 @@
   width: 100%;
 }
 
-.login__full .login__remember, 
+.login__full .login__remember,
 .login__full .login__recover {
   text-align: left;
   color: #FFF;
@@ -46,12 +46,12 @@
 
 .login__full .ant-btn-primary {
   background: rgba(0, 0, 0, .95);
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, .15);
 }
 
-.login__full .ant-btn-primary:hover, 
+.login__full .ant-btn-primary:hover,
 .login__full .ant-btn-primary:focus {
-  background:  rgba(0, 0, 0, .5);
+  background: rgba(0, 0, 0, .5);
   border-color: rgba(50, 50, 50, .6);
 }
 
@@ -78,7 +78,7 @@
   color: rgba(0, 0, 0, .75);
 }
 
-.login__showAlreadyMember{
+.login__showAlreadyMember {
   display: none;
 }
 
@@ -89,4 +89,38 @@
 
 .login__alreadyMember {
   color: rgba(255, 255, 255, .6);
+}
+
+.login__orContainer {
+  padding-top: 24px;
+  font-size: 12px;
+  opacity: .5;
+}
+
+.login__orLine {
+  display: inline-flex;
+  height: 10px;
+  width: 140px;
+  border-top: 1px solid white;
+  vertical-align: bottom;
+}
+
+.login__or {
+  display: inline-flex;
+  padding: 0 8px;
+  height: 20px;
+  vertical-align: top;
+}
+
+.login__guestAccessButton {
+  margin-top: 36px;
+  width: 100%;
+  background: rgba(0, 0, 0, .95) !important;
+  border-color: rgba(255, 255, 255, .15) !important;
+}
+
+.login__guestAccessButton:hover,
+.login__guestAccessButton .ant-btn-primary:focus {
+  background: rgba(0, 0, 0, .5) !important;
+  border-color: rgba(50, 50, 50, .6) !important;
 }
