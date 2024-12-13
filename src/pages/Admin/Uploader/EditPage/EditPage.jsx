@@ -199,8 +199,6 @@ export const EditPage = (props) => {
         })}
       </Select>
       <br />
-      fingerpring: {props.picture.fingerprint}
-      <br />
       <div className="editPage__adultContentFlag">
         <Switch defaultChecked={isAdult} onChange={handleSwitchIsAdult} />
         &nbsp; This is{!isAdult && " not"} adult content.
