@@ -199,11 +199,11 @@ export const EditPage = (props) => {
         })}
       </Select>
       <br />
+      <br />
       <div className="editPage__adultContentFlag">
         <Switch defaultChecked={isAdult} onChange={handleSwitchIsAdult} />
         &nbsp; This is{!isAdult && " not"} adult content.
       </div>
-      <br />
       <br />
       {similarFingerprints.length > 0 && (
         <>
