@@ -204,6 +204,7 @@ export const EditPage = (props) => {
         &nbsp; This is{!isAdult && " not"} adult content.
       </div>
       <br />
+      <br />
       {similarFingerprints.length > 0 && (
         <>
           <div>
