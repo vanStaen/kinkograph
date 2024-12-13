@@ -117,7 +117,10 @@
 
 .editPage__adultContentFlag .ant-switch-checked {
     background-color: rgba(182, 0, 0, 0.95) !important;
-    font-size: 14px;
+}
+
+.editPage__adultContentFlag {
+    font-size: 16px;
 }
 
 .editPage__closeButton {
