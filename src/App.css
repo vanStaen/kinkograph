@@ -57,10 +57,12 @@
   border-bottom: 1px solid #2c2c2c;
   color: #e1e1e1 !important;
 }
+
 .anticon-close,
 .ant-drawer-title {
   color: #e1e1e1;
 }
+
 .ant-drawer-mask {
   background-color: rgba(0, 0, 0, 0.75) !important;
 }
@@ -74,19 +76,24 @@
   border-left: 1px !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
 }
+
 .ant-select-item {
   color: #fff !important;
 }
+
 .ant-select-item-option-active {
   color: #000 !important;
 }
+
 .ant-select-item-option-selected {
   color: #fff !important;
   background-color: rgba(100, 100, 100, 0.75) !important;
 }
+
 .ant-select-dropdown {
   background-color: rgba(0, 0, 0, 0.75) !important;
 }
+
 .ant-select-selection-search {
   color: #fff !important;
 }
@@ -108,22 +115,24 @@
 .ant-tooltip {
   color: rgba(255, 255, 255, 0.75) !important;
 }
+
 .ant-tooltip-inner {
   color: #000 !important;
   background-color: rgba(255, 255, 255, 0.85) !important;
 }
-.ant-tooltip-arrow-content {
-  border: 1px solid #fff !important;
-  background-color: rgba(255, 255, 255, 0.8) !important;
+
+.ant-tooltip-arrow .ant-tooltip-arrow-content {
+  opacity: .85;
+  --antd-arrow-background-color: white;
 }
 
 /* black notification */
 
 .app__blackNotification {
-  background: rgb(33,33, 33) !important;
+  background: rgb(33, 33, 33) !important;
   border: 1px solid rgba(255, 255, 255, .1);
 }
 
 .app__blackNotification .ant-notification-notice-message {
-  color: white  !important;
+  color: white !important;
 }
