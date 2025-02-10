@@ -18,7 +18,7 @@ import "./Welcome.css";
 
 const COUNT_PICTURE_SINCE_DAYS = 30;
 
-export const Welcome = () => {
+export const Welcome = ({ signup = false }) => {
   const { t } = useTranslation();
   const [loginWithCode, setLoginWithCode] = useState(false);
 
@@ -74,7 +74,7 @@ export const Welcome = () => {
       <LanguageDropDown />
       <div className="welcome__container ">
         <div className="App__title">&nbsp;kinkograph</div>
-        <Login loginWithCode={loginWithCode} />
+        <Login loginWithCode={loginWithCode} signup={signup} />
       </div>
       <FooterStartPage
         loginWithCode={loginWithCode}

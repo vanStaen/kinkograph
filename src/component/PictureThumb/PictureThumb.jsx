@@ -6,6 +6,7 @@ import {
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
+import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
@@ -109,7 +110,7 @@ export const PictureThumb = observer((props) => {
           </div>
           <div id={`tag_${props.picture.id}`} className="picture__tagShow">
             {props.picture.adult_content && authStore.isGuest ? (
-              <Tooltip title="Create an account to see those.">
+              <Tooltip title={<span>Create an <Link to="/signup" style={{ color: 'Goldenrod' }}>account</Link> to see those</span>}>
                 <EyeInvisibleOutlined />
                 <div className="picture__adult">Adult content!</div>
               </Tooltip>

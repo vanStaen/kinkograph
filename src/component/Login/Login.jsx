@@ -13,8 +13,8 @@ import { AlreadyMember } from "./AlreadyMember";
 
 import "./Login.css";
 
-export const Login = (props) => {
-  const [showSignUp, setShowSignUp] = useState(false);
+export const Login = ({ signup, loginWithCode }) => {
+  const [showSignUp, setShowSignUp] = useState(signup);
   const { t } = useTranslation();
 
   const checkPin = async (code) => {
@@ -54,7 +54,7 @@ export const Login = (props) => {
               <SignUpForm setShowSignUp={setShowSignUp} />
             ) : (
               <>
-                {props.loginWithCode ?
+                {loginWithCode ?
                   <PinInput login={checkPin} />
                   :
                   <LoginForm />}
