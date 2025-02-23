@@ -13,8 +13,6 @@ import diaboliAvatar from "../../../img/diaboliAvatar.png";
 
 import "./GalleryHeader.css";
 
-// TODO show tagInUrl as string instead of filter?
-
 export const GalleryHeader = observer(({ tagInUrl }) => {
   const spinIcon = (
     <LoadingOutlined style={{ fontSize: 24, color: "goldenrod" }} spin />
@@ -22,7 +20,7 @@ export const GalleryHeader = observer(({ tagInUrl }) => {
 
   return (
     <div className="galleryHeader__main" id="galleryHeader__main">
-      {!tagInUrl && <Filter />}
+      <Filter tagInUrl={tagInUrl} />
       <div className="galleryHeader__title">kinkograph</div>
       <div className="galleryHeader__profile">
         {!authStore.isGuest && (
