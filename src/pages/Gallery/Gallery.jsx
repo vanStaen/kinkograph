@@ -119,7 +119,7 @@ export const Gallery = observer(() => {
       }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
     }
-  }, [tagInUrl]);
+  }, [tagInUrl, authStore.hasAccess]);
 
   return (
     <div className="gallery" id="gallery">
