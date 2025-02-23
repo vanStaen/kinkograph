@@ -28,6 +28,7 @@ export class AuthStore {
     const resultLogIn = await postLogin(email, username, password, remind);
     if (resultLogIn.result.access) {
       this.setHasAccess(true);
+      this.setIsGuest(false);
       userStore.setNumberOfPicAtLastLogin(
         resultLogIn.result.nb_picture_at_last_login,
       );

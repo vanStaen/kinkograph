@@ -53,6 +53,10 @@ const App = observer(() => {
     defineVariableHeight();
   }, []);
 
+  useEffect(() => {
+    console.log('authStore.hasAccess', authStore.hasAccess);
+  }, [authStore.hasAccess])
+
   return (
     <Router>
       <div className="App">
