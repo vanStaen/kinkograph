@@ -56,7 +56,7 @@ export const PictureThumb = observer((props) => {
 
   const clickHandler = () => {
     if (props.picture.adult_content && authStore.isGuest) {
-      console.log("Guest can't see adult picutr ein the gallery!");
+      console.log("Guest can't see the adult picture in the gallery!");
       // Nothing
     } else {
       const index = pictureStore.allPictures.findIndex(
