@@ -86,8 +86,9 @@ export const PictureThumb = observer((props) => {
         </div>
       ) : (
         <div
-          className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-            } `}
+          className={`picture__container ${
+            !!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+          } `}
           onClick={clickHandler}
           onMouseEnter={() => mouseHoverHandler(true)}
           onMouseLeave={() => mouseHoverHandler(false)}
@@ -96,10 +97,11 @@ export const PictureThumb = observer((props) => {
             id={`pic_${props.picture.id}`}
             className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${props.picture.adult_content && authStore.isGuest
-                ? "picture__blur"
-                : ""
-              } 
+          ${
+            props.picture.adult_content && authStore.isGuest
+              ? "picture__blur"
+              : ""
+          } 
           ${isFavorite >= 0 ? "halo" : ""} `}
             src={s3SignedUrl}
             alt={props.picture.id}
@@ -110,7 +112,17 @@ export const PictureThumb = observer((props) => {
           </div>
           <div id={`tag_${props.picture.id}`} className="picture__tagShow">
             {props.picture.adult_content && authStore.isGuest ? (
-              <Tooltip title={<span>Create an <Link to="/signup" style={{ color: 'Goldenrod' }}>account</Link> to see those</span>}>
+              <Tooltip
+                title={
+                  <span>
+                    Create an{" "}
+                    <Link to="/signup" style={{ color: "Goldenrod" }}>
+                      account
+                    </Link>{" "}
+                    to see those
+                  </span>
+                }
+              >
                 <EyeInvisibleOutlined />
                 <div className="picture__adult">Adult content!</div>
               </Tooltip>

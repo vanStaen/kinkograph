@@ -4,7 +4,6 @@ import { Drawer } from "antd";
 
 import { pageStore } from "../../store/pageStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 
 import "./FavoritesDrawer.css";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
@@ -17,10 +16,6 @@ export const FavoritesDrawer = observer(() => {
   useEffect(() => {
     favoriteStore.fetchFavoriteObject();
   }, [favoriteStore.favoritesId]);
-
-  const loadImage = async (picture) => {
-    return await getPictureUrl(`1/${picture}_t`, "photos");
-  };
 
   return (
     <Drawer
@@ -41,9 +36,9 @@ export const FavoritesDrawer = observer(() => {
         <div> Loading... </div>
       ) : (
         <div className="FavoritesDrawer__main">
-          {favoriteStore.favoriteObject.map((picture) => {
+          {favoriteStore.favoriteObject.map((picture, index) => {
             return (
-              <div className="FavoritesDrawer__picture">
+              <div key={`favPic${index}`} className="FavoritesDrawer__picture">
                 <PictureThumb picture={picture} />
               </div>
             );

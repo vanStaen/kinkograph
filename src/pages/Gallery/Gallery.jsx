@@ -15,7 +15,7 @@ import "./Gallery.css";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);
-  const { tag } = useParams();
+  const { tagInUrl } = useParams();
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh) {
@@ -104,15 +104,15 @@ export const Gallery = observer(() => {
     resizeHandler();
   });
 
-  useEffect( () => {
-    if (tag) {
-      pictureStore.setFilter([capitalizeFirstLetter(tag)]);
+  useEffect(() => {
+    if (tagInUrl) {
+      pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
     }
-  }, [tag])
+  }, [tagInUrl]);
 
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader />
+      <GalleryHeader tagInUrl={tagInUrl} />
       <FavoritesDrawer />
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">

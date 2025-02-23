@@ -132,5 +132,5 @@ export const authService = {
     );
     req.session.token = accessToken;
     return { access: true, id: "guest" };
-  }
+  },
 };
