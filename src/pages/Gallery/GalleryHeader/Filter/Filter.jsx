@@ -14,13 +14,16 @@ export const Filter = observer(() => {
   const [showFilter, setShowFilter] = useState(false);
   const throttling = useRef(false);
 
+
   const handleTagChange = (fitlerArray) => {
+    debugger;
     pictureStore.setIsGalleryLoading(true);
     const fitlerArrayCleaned = fitlerArray.map((tag) => {
       return capitalizeFirstLetter(tag);
     });
     pictureStore.setFilter(fitlerArrayCleaned);
   };
+
 
   const handleSelectBlur = () => {
     if (pictureStore.filter.length === 0) {
