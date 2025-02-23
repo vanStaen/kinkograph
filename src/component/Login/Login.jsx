@@ -43,7 +43,7 @@ export const Login = ({ signup, loginWithCode }) => {
     await getGiveGuestAccess();
     authStore.setIsGuest(true);
     authStore.setHasAccess(true);
-  }
+  };
 
   return (
     <div>
@@ -54,10 +54,7 @@ export const Login = ({ signup, loginWithCode }) => {
               <SignUpForm setShowSignUp={setShowSignUp} />
             ) : (
               <>
-                {loginWithCode ?
-                  <PinInput login={checkPin} />
-                  :
-                  <LoginForm />}
+                {loginWithCode ? <PinInput login={checkPin} /> : <LoginForm />}
                 <div className="login__orContainer">
                   <div className="login__orLine"></div>
                   <div className="login__or">or</div>
@@ -70,8 +67,8 @@ export const Login = ({ signup, loginWithCode }) => {
                 >
                   {t("login.accessAsGuest")}
                 </Button>
-              </>)
-            }
+              </>
+            )}
             <div className="login__alreadyMember">
               <AlreadyMember
                 setShowSignUp={setShowSignUp}

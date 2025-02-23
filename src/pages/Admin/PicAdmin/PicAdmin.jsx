@@ -127,7 +127,7 @@ export const PicAdmin = () => {
             )}
           </div>
           <div className="picAdmin__main">
-            {allPictures.map((picture) => {
+            {allPictures.map((picture, index) => {
               if (
                 showOnlyMatchingPictures &&
                 !JSON.parse(picture.tags).includes(tagSelected)
@@ -135,7 +135,10 @@ export const PicAdmin = () => {
                 return null;
               }
               return (
-                <div className="picAdmin__picture">
+                <div
+                  className="picAdmin__picture"
+                  key={`picThumbAdmin${index}`}
+                >
                   <PicThumbAdmin
                     picture={picture}
                     tagSelected={tagSelected}

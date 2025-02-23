@@ -36,8 +36,8 @@ export const GalleryOverlay = observer(() => {
   const selected = pictureStore.allPictures[pictureStore.selected];
   const indexInSelected = selected
     ? favoriteStore.favoritesId.findIndex(
-      (pictureId) => pictureId === selected.id,
-    )
+        (pictureId) => pictureId === selected.id,
+      )
     : -1;
   const isFavorite = indexInSelected >= 0;
   const isFirstPicFirstPage =
@@ -349,10 +349,11 @@ export const GalleryOverlay = observer(() => {
 
           {selected && (
             <img
-              className={`${selected.adult_content && authStore.isGuest
-                ? "overlay__pictureAdult"
-                : ""
-                } overlay__picture`}
+              className={`${
+                selected.adult_content && authStore.isGuest
+                  ? "overlay__pictureAdult"
+                  : ""
+              } overlay__picture`}
               src={s3SignedUrl}
               alt={selected.id}
               key={`img__${selected.id}`}

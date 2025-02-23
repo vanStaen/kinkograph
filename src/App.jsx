@@ -58,11 +58,12 @@ const App = observer(() => {
       <div className="App">
         <div className="App__main">
           <Switch>
-            <Route path="/recoverpwd/:key" children={<NewPassword />} />
-            <Route
-              path="/emailverify/:verifyCode"
-              children={<EmailVerified />}
-            />
+            <Route path="/recoverpwd/:key">
+              <NewPassword />
+            </Route>
+            <Route path="/emailverify/:verifyCode">
+              <EmailVerified />
+            </Route>
             <Route path="/admin">
               <Admin />
             </Route>
@@ -81,8 +82,12 @@ const App = observer(() => {
             <Route path="/signup">
               <Welcome signup={true} />
             </Route>
-            <Route path="/tag/:tag" children={<Gallery />} />
-            <Route path="/:key" children={<GalleryOverlaySimple />} />
+            <Route path="/tag/:tagInUrl">
+              <Gallery />
+            </Route>
+            <Route path="/:key">
+              <GalleryOverlaySimple />
+            </Route>
             <Route path="/">
               <div className="App__flex">
                 {authStore.hasAccess ? <Gallery /> : <Welcome />}

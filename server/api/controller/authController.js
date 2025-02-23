@@ -94,7 +94,6 @@ router.post("/code", async (req, res) => {
 // Is anonym guest?
 router.get("/guest", async (req, res) => {
   try {
-
     const result = await authService.guest(req);
     if (result.access) {
       res.status(200).json(result);
