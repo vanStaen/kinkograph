@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useCallback, Fragment } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
+import { useParams } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
 import { PictureThumb } from "../../component/PictureThumb/PictureThumb";
@@ -8,11 +9,17 @@ import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
 import { FavoritesDrawer } from "../../component/FavoritesDrawer/FavoritesDrawer";
+import { capitalizeFirstLetter} from "../../helpers/capitalizeFirstLetter";
 
 import "./Gallery.css";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);
+  const { tag } = useParams();
+
+  if (tag) {
+    // pictureStore.setFilter([capitalizeFirstLetter(tag)]);
+  }
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh) {
@@ -103,7 +110,7 @@ export const Gallery = observer(() => {
 
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader />
+      <GalleryHeader tag={tag} />
       <FavoritesDrawer />
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
@@ -130,3 +137,4 @@ export const Gallery = observer(() => {
     </div>
   );
 });
+

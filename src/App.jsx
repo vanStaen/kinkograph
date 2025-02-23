@@ -81,6 +81,7 @@ const App = observer(() => {
             <Route path="/signup">
               <Welcome signup={true} />
             </Route>
+            <Route path="/tag/:tag" children={<Gallery />} />
             <Route path="/:key" children={<GalleryOverlaySimple />} />
             <Route path="/">
               <div className="App__flex">
