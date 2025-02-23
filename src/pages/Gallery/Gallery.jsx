@@ -10,6 +10,7 @@ import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
 import { FavoritesDrawer } from "../../component/FavoritesDrawer/FavoritesDrawer";
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
+import { authStore } from "../../store/authStore";
 
 import "./Gallery.css";
 
@@ -106,9 +107,12 @@ export const Gallery = observer(() => {
 
   useEffect(() => {
     if (tagInUrl) {
+      if (!authStore.hasAccess) {
+        authStore.setIsGuest(true);
+      }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
     }
-  }, [tagInUrl]);
+  }, [tagInUrl, authStore.hasAccess]);
 
   return (
     <div className="gallery" id="gallery">
