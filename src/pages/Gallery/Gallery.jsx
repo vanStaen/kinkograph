@@ -9,17 +9,13 @@ import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
 import { FavoritesDrawer } from "../../component/FavoritesDrawer/FavoritesDrawer";
-import { capitalizeFirstLetter} from "../../helpers/capitalizeFirstLetter";
+import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 
 import "./Gallery.css";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);
   const { tag } = useParams();
-
-  if (tag) {
-    // pictureStore.setFilter([capitalizeFirstLetter(tag)]);
-  }
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh) {
@@ -108,9 +104,15 @@ export const Gallery = observer(() => {
     resizeHandler();
   });
 
+  useEffect( () => {
+    if (tag) {
+      pictureStore.setFilter([capitalizeFirstLetter(tag)]);
+    }
+  }, [tag])
+
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader tag={tag} />
+      <GalleryHeader />
       <FavoritesDrawer />
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
@@ -137,4 +139,3 @@ export const Gallery = observer(() => {
     </div>
   );
 });
-
