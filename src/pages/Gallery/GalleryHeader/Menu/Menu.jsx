@@ -8,6 +8,7 @@ import {
   UserOutlined,
   ReconciliationOutlined,
   HeartOutlined,
+  AppstoreOutlined,
 } from "@ant-design/icons";
 
 import { userStore } from "../../../../store/userStore";
@@ -61,16 +62,21 @@ export const Menu = observer(() => {
           className="link menu__element"
           onClick={() => pageStore.setShowProfile(true)}
         >
-          <HeartOutlined style={{ position: "relative", bottom: "-2px" }} />
-          &nbsp; Favorites
+          <HeartOutlined className="menu__elementIcon" />
+          <span className="menu__elementTitle">Favorites</span>
+        </div>
+        <div className=" link menu__element">
+          <AppstoreOutlined className="menu__elementIcon" />
+          <span className="menu__elementTitle">Collections</span>
+        </div>
+
+        <div className="menu__elementDisabled">
+          <UserOutlined className="menu__elementIcon" />
+          <span className="menu__elementTitle">Profile</span>
         </div>
         <div className="menu__elementDisabled">
-          <UserOutlined style={{ position: "relative", bottom: "-2px" }} />
-          &nbsp; Profile
-        </div>
-        <div className="menu__elementDisabled">
-          <SettingOutlined style={{ position: "relative", bottom: "-2px" }} />
-          &nbsp; Settings
+          <SettingOutlined className="menu__elementIcon" />
+          <span className="menu__elementTitle">Settings</span>
         </div>
 
         <div className="menu__whiteline"></div>
@@ -81,11 +87,11 @@ export const Menu = observer(() => {
           onClick={handleClickLogOut}
         >
           {showOpenLock ? (
-            <UnlockOutlined style={{ position: "relative", bottom: "-2px" }} />
+            <UnlockOutlined className="menu__elementIcon" />
           ) : (
-            <LockOutlined style={{ position: "relative", bottom: "-2px" }} />
+            <LockOutlined className="menu__elementIcon" />
           )}
-          &nbsp; Logout
+          <span className="menu__elementTitle">Logout</span>
         </div>
 
         {userStore.isAdmin && (
@@ -97,10 +103,9 @@ export const Menu = observer(() => {
                 to="/admin/"
                 onClick={handleHideMenu}
               >
-                <ReconciliationOutlined
-                  style={{ position: "relative", bottom: "-2px" }}
-                />
-                &nbsp; Admin
+                <ReconciliationOutlined className="menu__elementIcon" />
+                <span className="menu__elementTitle">Admin</span>
+                &nbsp;
               </Link>
             </div>
           </>
