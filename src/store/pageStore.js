@@ -27,7 +27,6 @@ export class PageStore {
   setShowCollections = async (showCollections) => {
     this.showCollections = showCollections;
   };
-
 }
 
 export const pageStore = new PageStore();

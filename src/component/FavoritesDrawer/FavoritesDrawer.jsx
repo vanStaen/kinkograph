@@ -1,18 +1,14 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Drawer } from "antd";
 
 import { pageStore } from "../../store/pageStore";
 import { favoriteStore } from "../../store/favoriteStore";
-
-import "./FavoritesDrawer.css";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
 
-export const FavoritesDrawer = observer(() => {
-  const hideDrawer = useCallback(() => {
-    pageStore.setShowFavorite(false);
-  }, []);
+import "./FavoritesDrawer.css";
 
+export const FavoritesDrawer = observer(() => {
   useEffect(() => {
     favoriteStore.fetchFavoriteObject();
   }, [favoriteStore.favoritesId]);
@@ -27,7 +23,7 @@ export const FavoritesDrawer = observer(() => {
       }
       placement="left"
       closable={true}
-      onClose={() => hideDrawer(false)}
+      onClose={() => pageStore.setShowFavorite(false)}
       visible={pageStore.showFavorite}
       width="100%"
     >
