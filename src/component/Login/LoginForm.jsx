@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Form, Input, Button, Checkbox, notification } from "antd";
 import { useTranslation } from "react-i18next";
+import { useHistory } from "react-router-dom";
 import {
   UserOutlined,
   LockOutlined,
@@ -20,6 +21,7 @@ export const LoginForm = () => {
   const [isRecovery, setIsRecovery] = useState(false);
   const isEmail = useRef(undefined);
   const { t } = useTranslation();
+  const history = useHistory();
 
   const submitHandler = async (values) => {
     setIsLoading(true);
@@ -100,6 +102,8 @@ export const LoginForm = () => {
             className: "app__blackNotification",
           });
         }
+      } else {
+        history.push("/");
       }
     } catch (error) {
       console.log(error);

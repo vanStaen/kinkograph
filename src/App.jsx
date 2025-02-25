@@ -54,8 +54,8 @@ const App = observer(() => {
   }, []);
 
   useEffect(() => {
-    console.log('authStore.hasAccess', authStore.hasAccess);
-  }, [authStore.hasAccess])
+    console.log("authStore.hasAccess", authStore.hasAccess);
+  }, [authStore.hasAccess]);
 
   return (
     <Router>
