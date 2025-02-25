@@ -10,7 +10,7 @@ import { PictureThumb } from "../PictureThumb/PictureThumb";
 
 export const FavoritesDrawer = observer(() => {
   const hideDrawer = useCallback(() => {
-    pageStore.setShowProfile(false);
+    pageStore.setShowFavorite(false);
   }, []);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export const FavoritesDrawer = observer(() => {
       placement="left"
       closable={true}
       onClose={() => hideDrawer(false)}
-      visible={pageStore.showProfile}
+      visible={pageStore.showFavorite}
       width="100%"
     >
       <div className="FavoritesDrawer__font">favorites:</div>

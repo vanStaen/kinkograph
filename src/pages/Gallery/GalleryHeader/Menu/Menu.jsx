@@ -60,12 +60,15 @@ export const Menu = observer(() => {
       >
         <div
           className="link menu__element"
-          onClick={() => pageStore.setShowProfile(true)}
+          onClick={() => pageStore.setShowFavorite(true)}
         >
           <HeartOutlined className="menu__elementIcon" />
           <span className="menu__elementTitle">Favorites</span>
         </div>
-        <div className=" link menu__element">
+        <div
+          className=" link menu__element"
+          onClick={() => pageStore.setShowCollections(true)}
+        >
           <AppstoreOutlined className="menu__elementIcon" />
           <span className="menu__elementTitle">Collections</span>
         </div>
