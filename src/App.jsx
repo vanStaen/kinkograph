@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Gallery } from "./pages/Gallery/Gallery";
 import { GalleryOverlaySimple } from "./component/GalleryOverlay/GalleryOverlaySimple";
+import { Home } from "./pages/Home/Home";
 import { Info } from "./pages/Info/Info";
 import { Service } from "./pages/Service/Service";
 import { Privacy } from "./pages/Privacy/Privacy";
@@ -94,7 +95,7 @@ const App = observer(() => {
             </Route>
             <Route path="/">
               <div className="App__flex">
-                {authStore.hasAccess ? <Gallery /> : <Welcome />}
+                {authStore.hasAccess ? <Home /> : <Welcome />}
               </div>
             </Route>
           </Switch>

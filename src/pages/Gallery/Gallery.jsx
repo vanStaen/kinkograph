@@ -9,6 +9,7 @@ import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
 import { FavoritesDrawer } from "../../component/FavoritesDrawer/FavoritesDrawer";
+import { CollectionsDrawer } from "../../component/CollectionsDrawer/CollectionsDrawer";
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
@@ -125,6 +126,7 @@ export const Gallery = observer(() => {
     <div className="gallery" id="gallery">
       <GalleryHeader tagInUrl={tagInUrl} />
       <FavoritesDrawer />
+      <CollectionsDrawer />
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
           <LoadingOutlined className="Gallery__spinner" />
