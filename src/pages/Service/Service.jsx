@@ -16,11 +16,11 @@ export const Service = () => {
 
       <div className="settings__paragraph">
         <span>
-          Welcome to Kinkograph. These Terms of Service ("Terms") govern your
-          access to and use of our website, products, and services
-          (collectively, the "Services"). By accessing or using our Services,
-          you agree to be bound by these Terms. If you do not agree to these
-          Terms, please do not use our Services.
+          Welcome to Kinkograph. These Terms of Service (&quot;Terms&quot;)
+          govern your access to and use of our website, products, and services
+          (collectively, the &quot;Services&quot;). By accessing or using our
+          Services, you agree to be bound by these Terms. If you do not agree to
+          these Terms, please do not use our Services.
         </span>
       </div>
 
@@ -41,9 +41,9 @@ export const Service = () => {
           <span className="settings__bold"> Modifications to Terms</span>
           &nbsp;- We may modify these Terms from time to time. We will notify
           you of any significant changes by posting the updated Terms on our
-          website and indicating the "Last Updated" date. Your continued use of
-          the Services after the changes take effect constitutes your acceptance
-          of the revised Terms.
+          website and indicating the &quot;Last Updated&quot; date. Your
+          continued use of the Services after the changes take effect
+          constitutes your acceptance of the revised Terms.
         </span>
       </div>
 
@@ -61,7 +61,7 @@ export const Service = () => {
             </li>
             <li>
               Attempt to gain unauthorized access to any part of the Services or
-              to other users' accounts.
+              to other users&apos; accounts.
             </li>
             <li>
               Upload, post, or transmit any content that is unlawful, harmful,
@@ -130,11 +130,12 @@ export const Service = () => {
       <div className="settings__paragraph">
         <span>
           <span className="settings__bold">Disclaimers</span>
-          &nbsp;- The Services are provided "as is" and "as available" without
-          any warranties of any kind, either express or implied, including but
-          not limited to, implied warranties of merchantability, fitness for a
-          particular purpose, and non-infringement. We do not warrant that the
-          Services will be uninterrupted, secure, or error-free.
+          &nbsp;- The Services are provided &quot;as is&quot; and &quot;as
+          available&quot; without any warranties of any kind, either express or
+          implied, including but not limited to, implied warranties of
+          merchantability, fitness for a particular purpose, and
+          non-infringement. We do not warrant that the Services will be
+          uninterrupted, secure, or error-free.
         </span>
       </div>
 
@@ -165,7 +166,7 @@ export const Service = () => {
           its affiliates, and their respective officers, directors, employees,
           and agents from and against any and all claims, damages, obligations,
           losses, liabilities, costs, or debt, and expenses (including
-          attorney's fees) arising from: (a) your use of and access to the
+          attorney&apos;s fees) arising from: (a) your use of and access to the
           Services; (b) your violation of any term of these Terms; (c) your
           violation of any third-party right, including without limitation any
           intellectual property, privacy, or proprietary right; or (d) your
@@ -202,8 +203,9 @@ export const Service = () => {
             <li>
               Waiver: No waiver of any term of these Terms shall be deemed a
               further or continuing waiver of such term or any other term, and
-              Kinkograph's failure to assert any right or provision under these
-              Terms shall not constitute a waiver of such right or provision.
+              Kinkograph&apos;s failure to assert any right or provision under
+              these Terms shall not constitute a waiver of such right or
+              provision.
             </li>
           </ul>
         </span>
