@@ -1,19 +1,19 @@
 .menu__Container {
     position: relative;
-    left: -95px;
-    z-index: 3;   
+    left: -110px;
+    z-index: 3;
     margin-top: 10px;
     padding-top: 10px;
     padding-bottom: 10px;
-    width: 150px;
+    width: 170px;
     height: auto;
-    background-color: rgba( 0,0,0,.9);
-    border: 1px solid rgba(255,255,255,.2);
+    background-color: rgba(0, 0, 0, .9);
+    border: 1px solid rgba(255, 255, 255, .2);
     opacity: 0;
     transition: opacity .3s;
 }
 
-.menu__silentBackground { 
+.menu__silentBackground {
     width: 100vw;
     height: 100vh;
     position: fixed;
@@ -32,11 +32,12 @@
     font-size: 16px;
     font-weight: 300;
     letter-spacing: 2px;
+    color: white;
 }
 
 .menu__Container .menu__element:hover {
     color: black;
-    background-color: rgba( 255, 255, 255,.5);
+    background-color: rgba(255, 255, 255, .5);
     font-weight: 400;
 }
 
@@ -47,7 +48,7 @@
     font-size: 16px;
     font-weight: 300;
     letter-spacing: 2px;
-    color: rgba(255,255,255,.25)
+    color: rgba(255, 255, 255, .25)
 }
 
 .menu__Container .menu__link:hover {
@@ -55,7 +56,17 @@
 }
 
 .menu__whiteline {
-    width: 130px;
-    border-bottom: 1px solid rgba(255,255,255, .25);
+    width: 145px;
+    border-bottom: 1px solid rgba(255, 255, 255, .25);
     margin: 10px 10px;
+}
+
+.menu__elementTitle {
+    position: relative;
+    left: 8px;
+}
+
+.menu__elementIcon {
+    position: relative;
+    bottom: 0;
 }
