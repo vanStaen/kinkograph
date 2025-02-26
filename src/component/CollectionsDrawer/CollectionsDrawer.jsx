@@ -3,22 +3,21 @@ import { observer } from "mobx-react";
 import { Drawer } from "antd";
 
 import { pageStore } from "../../store/pageStore";
-import { favoriteStore } from "../../store/favoriteStore";
+import { collectionStore } from "../../store/collectionStore";
 
 import "./CollectionsDrawer.css";
 
 export const CollectionsDrawer = observer(() => {
-
   useEffect(() => {
-    favoriteStore.fetchFavoriteObject();
-  }, [favoriteStore.favoritesId]);
+    collectionStore.fetchCollections();
+  }, []);
 
   return (
     <Drawer
       title={
         <span className="CollectionsDrawer__Title">
-          Your {favoriteStore.favoritesId.length} collection
-          {favoriteStore.favoritesId.length > 1 && "s"}
+          Your {collectionStore.collections.length} collection
+          {collectionStore.collections.length > 1 && "s"}
         </span>
       }
       placement="left"
@@ -27,7 +26,18 @@ export const CollectionsDrawer = observer(() => {
       visible={pageStore.showCollections}
       width="100%"
     >
-      <div> Loading... </div>
+      {collectionStore.loading ? (
+        <div> Loading... </div>
+      ) : (
+        collectionStore.collections.map((collection) =>
+          <div>
+            <div>
+              {collection.id}
+            </div>
+            {collection.title}
+          </div>
+        )
+      )}
     </Drawer>
   );
 });
