@@ -33,11 +33,7 @@
 .filter__container .ant-select-clear {
     font-size: 22px;
     margin-top: -12px;
-    margin-right: 8px;
-}
-
-.filter__container .anticon-close-circle {
-    background-color: rgba(255, 255, 255, .5);
-    font-size: 22px;
-    border-radius: 10px;
+    width: 22px;
+    height: 22px;
+    margin-right: -4px;
 }

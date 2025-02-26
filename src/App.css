@@ -54,17 +54,20 @@ body {
 }
 
 /* Drawer custom */
-.ant-drawer-content,
 .ant-drawer-header {
-  background-color: rgba(55, 55, 55, 0.85);
-  /* 282c34 vs 43464D */
-  border-bottom: 1px solid #2c2c2c;
+  background-color: rgba(33, 33, 33, 0.85) !important;
+  border-bottom: 1px solid #43464D !important;
+  color: #e1e1e1 !important;
+}
+
+.ant-drawer-content {
+  background-color: rgba(55, 55, 55, .95) !important;
   color: #e1e1e1 !important;
 }
 
 .anticon-close,
 .ant-drawer-title {
-  color: #e1e1e1;
+  color: white;
 }
 
 .ant-drawer-mask {
@@ -116,6 +119,10 @@ body {
 .ant-select-selector:active,
 .ant-select-open .ant-select-selector {
   box-shadow: none !important;
+}
+
+.ant-select-selection-placeholder {
+  color: rgba(255, 255, 255, .25) !important;
 }
 
 /* Input custom */
