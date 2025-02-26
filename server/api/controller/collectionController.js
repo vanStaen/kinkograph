@@ -84,7 +84,11 @@ router.patch("/single/:id/", async (req, res) => {
     const collectionId = req.params.id;
     const input = req.body.input;
 
-    const result = await collectionService.updateCollection(userId, collectionId, { input });
+    const result = await collectionService.updateCollection(
+      userId,
+      collectionId,
+      { input },
+    );
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({

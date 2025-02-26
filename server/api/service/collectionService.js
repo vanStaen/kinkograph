@@ -13,8 +13,9 @@ export const collectionService = {
   async getCollections(userId) {
     return await Collection.findAll({
       where: {
-        userId: userId,
+        userId,
       },
+      order: [["id", "DESC"]],
     });
   },
 
@@ -27,8 +28,8 @@ export const collectionService = {
   async createCollection(userId, title) {
     try {
       const newCollecion = new Collection({
-        userId: userId,
-        title: title,
+        userId,
+        title,
       });
       return await newCollecion.save();
     } catch (err) {
@@ -42,14 +43,10 @@ export const collectionService = {
     const updatableFields = [
       "title",
       "desc",
-      "here",
-      "here",
-      "here",
-      "here",
-      "here",
-      "here",
-      "here",
-      "here",
+      "pictures",
+      "sharedWith",
+      "private",
+      "archived",
     ];
     updatableFields.forEach((field) => {
       if (field in data.input) {
