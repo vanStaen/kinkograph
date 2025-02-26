@@ -9,8 +9,8 @@
     left: 10px;
 }
 
-.filter__fitlerIcon{
-    font-size: 27px;    
+.filter__fitlerIcon {
+    font-size: 27px;
     position: relative;
     top: 5px;
 }
@@ -25,15 +25,19 @@
 .filter__container .ant-select {
     line-height: 2;
 }
-  
+
 .ant-select-item-option-state {
     color: Goldenrod !important;
 }
-  
+
 .filter__container .ant-select-clear {
-    background: transparent;
     font-size: 22px;
     margin-top: -12px;
     margin-right: 8px;
-    color: white;
-} 
+}
+
+.filter__container .anticon-close-circle {
+    background-color: rgba(255, 255, 255, .5);
+    font-size: 22px;
+    border-radius: 10px;
+}
