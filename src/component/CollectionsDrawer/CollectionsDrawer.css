@@ -1,26 +1,30 @@
-.CollectionsDrawer__Title {
+.collectionsDrawer__Title {
     font-weight: 200;
     opacity: .75;
     letter-spacing: 2px;
     margin-bottom: 10px;
 }
 
-.CollectionsDrawer__collectionContainer {
+.collectionsDrawer__collectionContainer {
     margin: 22px;
 }
 
-.CollectionsDrawer__collectionTitle {
+.collectionsDrawer__collectionTitle {
     display: inline-flex;
     padding-bottom: 2px;
     border-bottom: 1px solid rgba(255, 255, 255, .25);
     width: 100%;
 }
 
-.CollectionsDrawer__collectionTitleRight {
+.collectionsDrawer__collectionTitleRight {
     text-align: right;
     width: 50px;
 }
 
-.CollectionsDrawer__collectionTitleLeft {
+.collectionsDrawer__collectionTitleLeft {
     width: calc(100% - 50px);
+}
+
+.collectionsDrawer__collectionTitleIcon {
+    margin: 0 5px;
 }
