@@ -1,5 +1,9 @@
 @import '~antd/dist/reset.css';
 
+body {
+  background-color: #000;
+}
+
 .App {
   font-size: min(calc(7px + 2vmin), 25px);
   background-color: #000;
