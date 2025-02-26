@@ -8,6 +8,7 @@ import { favoriteStore } from "../../store/favoriteStore";
 import "./CollectionsDrawer.css";
 
 export const CollectionsDrawer = observer(() => {
+
   useEffect(() => {
     favoriteStore.fetchFavoriteObject();
   }, [favoriteStore.favoritesId]);
