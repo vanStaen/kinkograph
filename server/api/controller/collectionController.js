@@ -4,12 +4,12 @@ import { collectionService } from "../service/collectionService.js";
 const router = Router();
 
 // GET collection (userId, collectionId)
-router.get("/", async (req, res) => {
+router.get("/single/:id/", async (req, res) => {
   try {
     const userId = req.userId;
-    const collectionId = req.body.collectionId;
-    const res = await collectionService.getCollection(userId, collectionId);
-    res.status(201).json(res);
+    const collectionId = req.params.id;
+    const result = await collectionService.getCollection(userId, collectionId);
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err})`,
@@ -24,8 +24,8 @@ router.get("/", async (req, res) => {
   }
   try {
     const userId = req.userId;
-    const res = await collectionService.getCollections(userId);
-    res.status(201).json(res);
+    const result = await collectionService.getCollections(userId);
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err})`,
@@ -34,7 +34,7 @@ router.get("/", async (req, res) => {
 });
 
 // GET collections (userId)
-router.get("/", async (req, res) => {
+router.get("/all/", async (req, res) => {
   if (!req.isAdmin) {
     res.status(401).json({
       error: "You do not have administrator rights.",
@@ -42,8 +42,8 @@ router.get("/", async (req, res) => {
     return;
   }
   try {
-    const res = await collectionService.getAllCollectionsAsAdmin();
-    res.status(201).json(res);
+    const result = await collectionService.getAllCollectionsAsAdmin();
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err})`,
@@ -51,7 +51,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST collection (userId, desc)
+// POST collection (userId, title)
 router.post("/", async (req, res) => {
   if (!req.isAuth) {
     res.status(401).json({
@@ -60,8 +60,10 @@ router.post("/", async (req, res) => {
     return;
   }
   try {
-    const res = await collectionService.createCollection(req.userId, req.body.desc);
-    res.status(201).json(res);
+    const userId = req.userId;
+    const title = req.body.title;
+    const result = await collectionService.createCollection(userId, title);
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err}`,
@@ -70,7 +72,7 @@ router.post("/", async (req, res) => {
 });
 
 // PATCH collection (userId, input)
-router.patch("/", async (req, res) => {
+router.patch("/single/:id/", async (req, res) => {
   if (!req.isAuth) {
     res.status(401).json({
       error: "Unauthorized",
@@ -79,10 +81,11 @@ router.patch("/", async (req, res) => {
   }
   try {
     const userId = req.userId;
-    const collectionId = req.body.collectionId;
+    const collectionId = req.params.id;
     const input = req.body.input;
-    const res = await collectionService.updateCollection(userId, collectionId, { input });
-    res.status(201).json(res);
+
+    const result = await collectionService.updateCollection(userId, collectionId, { input });
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err}`,
@@ -91,7 +94,7 @@ router.patch("/", async (req, res) => {
 });
 
 // Delete collection (collectionId)
-router.delete("/", async (req, res) => {
+router.delete("/single/:id/", async (req, res) => {
   if (!req.isAuth) {
     res.status(401).json({
       error: "Unauthorized",
@@ -99,8 +102,9 @@ router.delete("/", async (req, res) => {
     return;
   }
   try {
-    const res = await collectionService.deleteeCollection(req.collectionId);
-    res.status(201).json(res);
+    const collectionId = req.params.id;
+    const result = await collectionService.deleteCollection(collectionId);
+    res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
       error: `${err}`,

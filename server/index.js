@@ -13,6 +13,7 @@ import { router as UserRouter } from "./api/controller/userController.js";
 import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as TagRouter } from "./api/controller/tagController.js";
 import { router as PictureController } from "./api/controller/pictureController.js";
+import { router as CollectionController } from "./api/controller/collectionController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -65,6 +66,7 @@ app.use("/auth", AuthRouter);
 app.use("/mail", MailRouter);
 app.use("/tags", TagRouter);
 app.use("/pictures", PictureController);
+app.use("/collections", CollectionController);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
