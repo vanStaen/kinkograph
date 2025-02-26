@@ -30,11 +30,11 @@ export const CollectionsDrawer = observer(() => {
         <div> Loading... </div>
       ) : (
         collectionStore.collections.map((collection) =>
-          <div>
-            <div>
-              {collection.id}
+          <div className={'CollectionsDrawer__collectionContainer'}>
+            <div className={'CollectionsDrawer__collectionTitle'}>
+              <div className={'CollectionsDrawer__collectionTitleLeft'}>{collection.title}</div>
+              <div className={'CollectionsDrawer__collectionTitleRight'}>delete</div>
             </div>
-            {collection.title}
           </div>
         )
       )}
