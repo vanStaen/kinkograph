@@ -5,32 +5,22 @@
     margin-bottom: 10px;
 }
 
-.CollectionsDrawer__font {
-    font-weight: 200;
-    opacity: .5;
-    letter-spacing: 2px;
-    margin-bottom: 10px;
+.CollectionsDrawer__collectionContainer {
+    margin: 22px;
 }
 
-.CollectionsDrawer__picture {
-    display: block;
-    width: auto;
-    height: auto;
-    max-height: 100%;
-    max-width: 100%;
-    margin: 7px;
+.CollectionsDrawer__collectionTitle {
+    display: inline-flex;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, .25);
+    width: 100%;
 }
 
-.CollectionsDrawer__pictureContainer {
-    display: inline-block;
-    margin: 10px;
-    ;
-    margin-bottom: 35px;
-    width: 160px;
-    height: 160px;
+.CollectionsDrawer__collectionTitleRight {
+    text-align: right;
+    width: 50px;
 }
 
-.CollectionsDrawer__main {
-    display: flex;
-    flex-wrap: wrap;
+.CollectionsDrawer__collectionTitleLeft {
+    width: calc(100% - 50px);
 }
