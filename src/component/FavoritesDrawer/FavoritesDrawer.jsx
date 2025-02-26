@@ -24,7 +24,7 @@ export const FavoritesDrawer = observer(() => {
       placement="left"
       closable={true}
       onClose={() => pageStore.setShowFavorite(false)}
-      visible={pageStore.showFavorite}
+      open={pageStore.showFavorite}
       width="100%"
     >
       <div className="FavoritesDrawer__font">favorites:</div>

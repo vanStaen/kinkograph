@@ -106,7 +106,7 @@ export const TagAdmin = () => {
           placement="left"
           closable={true}
           onClose={() => setShowDrawer(false)}
-          visible={showDrawer}
+          open={showDrawer}
           key={`drawer${allTags[selected.current].tag}`}
           width="42.5%"
         >
