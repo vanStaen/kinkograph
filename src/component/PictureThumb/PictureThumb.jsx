@@ -71,6 +71,12 @@ export const PictureThumb = observer((props) => {
     }
   };
 
+  const rightClickHandler = (e) => {
+    // TODO menu on right click -> Favorite & collection
+    e.preventDefault();
+    console.log('Right click: picture.id', props.picture.id)
+  }
+
   useEffect(() => {
     loadImage();
   }, []);
@@ -78,7 +84,7 @@ export const PictureThumb = observer((props) => {
   return (
     <>
       {isLoading ? (
-        // TODO: idealy the place holder should have the proportion of the final image
+        // TODO idealy the place holder should have the proportion of the final image
         <div className={"picture__container"}>
           <div className="picture__Loader">
             <LoadingOutlined style={{ fontSize: 36 }} spin />
@@ -86,22 +92,21 @@ export const PictureThumb = observer((props) => {
         </div>
       ) : (
         <div
-          className={`picture__container ${
-            !!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
-          } `}
+          className={`picture__container ${!!props.picture.adult_content && authStore.isGuest ? "" : "pointer"
+            } `}
           onClick={clickHandler}
           onMouseEnter={() => mouseHoverHandler(true)}
           onMouseLeave={() => mouseHoverHandler(false)}
+          onContextMenu={(e) => rightClickHandler(e)}
         >
           <img
             id={`pic_${props.picture.id}`}
             className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${
-            props.picture.adult_content && authStore.isGuest
-              ? "picture__blur"
-              : ""
-          } 
+          ${props.picture.adult_content && authStore.isGuest
+                ? "picture__blur"
+                : ""
+              } 
           ${isFavorite >= 0 ? "halo" : ""} `}
             src={s3SignedUrl}
             alt={props.picture.id}
