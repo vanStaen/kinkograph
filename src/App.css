@@ -154,3 +154,13 @@ body {
 .app__blackNotification .ant-notification-notice-message {
   color: white !important;
 }
+
+/* dropdown custom */
+.ant-dropdown-menu {
+  border-radius: 0 !important;
+}
+
+.ant-dropdown-menu-item-disabled {
+  color: black !important;
+  cursor: default !important;
+}
