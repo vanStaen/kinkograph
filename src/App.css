@@ -141,9 +141,8 @@ body {
   background-color: rgba(255, 255, 255, 0.85) !important;
 }
 
-.ant-tooltip-arrow .ant-tooltip-arrow-content {
-  opacity: .85;
-  --antd-arrow-background-color: white;
+.ant-tooltip-arrow:before {
+  background-color: rgba(255, 255, 255, 0.85) !important;
 }
 
 /* black notification */
