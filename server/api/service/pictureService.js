@@ -126,6 +126,22 @@ export const pictureService = {
     });
   },
 
+  async getPictureByKey(key) {
+    return await Picture.findOne({
+      where: {
+        key,
+      },
+    });
+  },
+
+  async getPictureById(id) {
+    return await Picture.findOne({
+      where: {
+        id,
+      },
+    });
+  },
+
   async getPicturesByFingerPrint(id, fingerprint) {
     return await Picture.findAll({
       where: {
@@ -168,22 +184,6 @@ export const pictureService = {
     return await Picture.findAll({
       where: {
         [Op.or]: filterFormated,
-      },
-    });
-  },
-
-  async getPictureByKey(key) {
-    return await Picture.findOne({
-      where: {
-        key,
-      },
-    });
-  },
-
-  async getPictureById(id) {
-    return await Picture.findOne({
-      where: {
-        id,
       },
     });
   },
