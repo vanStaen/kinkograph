@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useCallback, Fragment } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
-import { FloatButton } from 'antd';
+import { FloatButton } from "antd";
 import { observer } from "mobx-react";
 import { useParams } from "react-router-dom";
 
