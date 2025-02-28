@@ -1,6 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
 import { getCollections } from "./calls/getCollections.js";
+import { patchCollection } from "./calls/patchCollection.js";
 
 export class CollectionStore {
   loading = true;
@@ -16,6 +17,8 @@ export class CollectionStore {
       selectedCollection: observable,
       setSelectedCollection: action,
       fetchCollections: action,
+      addToCollection: action,
+      deleteFromCollection: action,
     });
   }
 
@@ -39,6 +42,23 @@ export class CollectionStore {
       console.log(err);
     }
     this.setLoading(false);
+  };
+
+  addToCollection = (collectionId, pictureId) => {
+    const collectionIndex = this.collections.findIndex((collection) => collectionId === collection.id);
+    const pictureIndex = this.collections[collectionIndex].pictures.findIndex((id) => pictureId === id);
+    if (pictureIndex < 0) {
+      this.collections[collectionIndex].pictures.push(pictureId);
+    }
+    patchCollection(collectionId, { pictures: this.collections[collectionIndex].pictures });
+  };
+
+  deleteFromCollection = (collectionId, pictureId) => {
+    const collectionIndex = this.collections.findIndex((collection) => collectionId === collection.id);
+    const pictureIndex = this.collections[collectionIndex].pictures.findIndex((id) => pictureId === id);
+    this.collections[collectionIndex].pictures.splice(pictureIndex, 1);
+    patchCollection(collectionId, { pictures: this.collections[collectionIndex].pictures });
+
   };
 }
 
