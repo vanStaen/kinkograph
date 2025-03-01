@@ -20,6 +20,9 @@
 }
 
 .galleryHeader__profile {
+  position: absolute;
+  top: 12px;
+  right: 12px;
   text-align: right;
   width: 50px;
 }
