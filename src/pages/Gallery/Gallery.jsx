@@ -5,6 +5,7 @@ import { observer } from "mobx-react";
 import { useParams } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
+import { pageStore } from "../../store/pageStore";
 import { PictureThumb } from "../../component/PictureThumb/PictureThumb";
 import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
@@ -126,8 +127,8 @@ export const Gallery = observer(() => {
   return (
     <div className="gallery" id="gallery">
       <GalleryHeader tagInUrl={tagInUrl} />
-      <FavoritesDrawer />
-      <CollectionsDrawer />
+      {pageStore.showFavorite && <FavoritesDrawer />}
+      {pageStore.showCollections && <CollectionsDrawer />}
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
           <LoadingOutlined className="Gallery__spinner" />

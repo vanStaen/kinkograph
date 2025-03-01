@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { observer } from "mobx-react";
 import { Drawer } from "antd";
 
@@ -9,10 +9,6 @@ import "./CollectionsDrawer.css";
 import { Collection } from "./Collection";
 
 export const CollectionsDrawer = observer(() => {
-  useEffect(() => {
-    collectionStore.fetchCollections();
-  }, []);
-
   return (
     <Drawer
       title={

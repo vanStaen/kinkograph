@@ -27,7 +27,6 @@ export const FavoritesDrawer = observer(() => {
       open={pageStore.showFavorite}
       width="100%"
     >
-      <div className="FavoritesDrawer__font">favorites:</div>
       {favoriteStore.favoriteObjectLoading ? (
         <div> Loading... </div>
       ) : (
@@ -35,7 +34,7 @@ export const FavoritesDrawer = observer(() => {
           {favoriteStore.favoriteObject.map((picture, index) => {
             return (
               <div key={`favPic${index}`} className="FavoritesDrawer__picture">
-                <PictureThumb picture={picture} />
+                <PictureThumb picture={picture} noHalo={true}/>
               </div>
             );
           })}

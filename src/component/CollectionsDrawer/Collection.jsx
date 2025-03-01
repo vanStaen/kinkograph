@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { Popconfirm, Tooltip } from "antd";
 import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
@@ -8,26 +8,32 @@ import { getFavoritesPictures } from "../../store/calls/getFavoritesPictures.js"
 
 import "./CollectionsDrawer.css";
 
-export const Collection = observer(({collection}) => {
-
-  console.log(collection);
+export const Collection = observer(({ collection }) => {
+  const [picturesLoading, setPicturesLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [pictures, setPictures] = useState(true);
 
   const deleteCollectionHandler = (id) => {
     console.log(id);
   };
 
-  const fetchPicturesFromIds = async (pictureIds) => {
+  const fetchPicturesFromIds = async () => {
+    setPicturesLoading(true);
     try {
-      if (this.pictureIds.length > 0) {
-        const fetchedPictures = await getFavoritesPictures(pictureIds);
-        console.log("favoritesId", pictureIds);
-        console.log("fetchedFavoriteObject", fetchedPictures);
-        this.setFavoriteObject(fetchedFavoriteObject);
+      if (collection.pictures.length > 0) {
+        const fetchedPictures = await getFavoritesPictures(collection.pictures);
+        setPictures(fetchedPictures);
       }
     } catch (err) {
       console.log(err);
+      setError(err);
     }
+    setPicturesLoading(false);
   };
+
+  useEffect(() => {
+    fetchPicturesFromIds();
+  }, []);
 
   return (
     <div
@@ -55,16 +61,25 @@ export const Collection = observer(({collection}) => {
           </Popconfirm>
         </div>
       </div>
-      <div className="collectionsDrawer__main">
-              {collection.pictures.map((pictureId, index) => {
-                // TODO : get picture from pictureId (maybe as Bulk?)
-                return (
-                  <div key={`coll${collection.id}pic${index}`} className="collectionsDrawer__picture">
-                    <PictureThumb picture={null} />
-                  </div>
-                );
-              })}
-            </div>
+      {picturesLoading ? (
+        "loading"
+      ) : (
+        <div className="collectionsDrawer__main">
+          {collection.pictures.map((pictureId, index) => {
+            const picture = pictures.filter(
+              (picture) => picture.id === pictureId,
+            )[0];
+            return (
+              <div
+                key={`coll${collection.id}pic${index}`}
+                className="collectionsDrawer__picture"
+              >
+                <PictureThumb picture={picture} noHalo={true} />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 });

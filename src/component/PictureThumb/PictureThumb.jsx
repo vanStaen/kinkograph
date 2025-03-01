@@ -26,7 +26,8 @@ export const PictureThumb = observer((props) => {
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const isFavorite = favoriteStore.favoritesId.findIndex(
     (id) => id === props.picture.id,
-  );
+  ) >= 0;
+  const { noHalo = false } = props;
 
   const loadImage = async () => {
     setIsLoading(true);
@@ -78,22 +79,24 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const handleAddRemovePicToCollection = (pictureIsInCollection, collectionId) => {
+  const handleAddRemovePicToCollection = (
+    pictureIsInCollection,
+    collectionId,
+  ) => {
     showHideContextMenu();
     if (pictureIsInCollection) {
       collectionStore.deleteFromCollection(collectionId, props.picture.id);
       message.success({
-        content: 'Photo removed fronm collection',
-        icon: <MinusOutlined />
+        content: "Photo removed fronm collection",
+        icon: <MinusOutlined />,
       });
     } else {
       collectionStore.addToCollection(collectionId, props.picture.id);
       message.success({
-        content: 'Photo added to collection',
-        icon: <PlusOutlined />
+        content: "Photo added to collection",
+        icon: <PlusOutlined />,
       });
     }
-
   };
 
   const handleAddRemovePicToFavorite = () => {
@@ -112,7 +115,7 @@ export const PictureThumb = observer((props) => {
           </span>
           Add to a collection
           <span
-            className={"picture__contextMenuNotFavorited"}
+            className={isFavorite ? "picture__contextMenuFavorited" : "picture__contextMenuNotFavorited"}
             onClick={handleAddRemovePicToFavorite}
           >
             ❤️
@@ -123,12 +126,16 @@ export const PictureThumb = observer((props) => {
   ];
 
   collectionStore.collections?.forEach((collection, index) => {
-
-    const pictureIsInCollection = collection.pictures.find(id => id === props.picture.id) >= 0;
+    const pictureIsInCollection =
+      collection.pictures.find((id) => id === props.picture.id) >= 0;
     items.push({
       key: index,
       label: (
-        <div onClick={() => handleAddRemovePicToCollection(pictureIsInCollection, collection.id)}>
+        <div
+          onClick={() =>
+            handleAddRemovePicToCollection(pictureIsInCollection, collection.id)
+          }
+        >
           {collection.title}
         </div>
       ),
@@ -172,6 +179,11 @@ export const PictureThumb = observer((props) => {
 
   return (
     <>
+      <div
+        className="picture__silentBackground"
+        id={`pictureSilentBackground${props.picture.id}`}
+        onClick={showHideContextMenu}
+      ></div>
       <Dropdown menu={{ items }} open={showContextMenu}>
         {isLoading ? (
           // TODO idealy the place holder should have the proportion of the final image
@@ -183,10 +195,11 @@ export const PictureThumb = observer((props) => {
         ) : (
           <div
             id={`pictureContainer${props.picture.id}`}
-            className={`picture__container ${!!props.picture.adult_content && authStore.isGuest
-              ? ""
-              : "pointer"
-              } `}
+            className={`picture__container ${
+              !!props.picture.adult_content && authStore.isGuest
+                ? ""
+                : "pointer"
+            } `}
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
@@ -196,11 +209,12 @@ export const PictureThumb = observer((props) => {
               id={`pic_${props.picture.id}`}
               className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${props.picture.adult_content && authStore.isGuest
-                  ? "picture__blur"
-                  : ""
-                } 
-          ${isFavorite >= 0 ? "halo" : ""} `}
+          ${
+            props.picture.adult_content && authStore.isGuest
+              ? "picture__blur"
+              : ""
+          } 
+          ${isFavorite && !noHalo ? "halo" : ""} `}
               src={s3SignedUrl}
               alt={props.picture.id}
               key={props.picture.id}
@@ -234,11 +248,6 @@ export const PictureThumb = observer((props) => {
           </div>
         )}
       </Dropdown>
-      <div
-        className="picture__silentBackground"
-        id={`pictureSilentBackground${props.picture.id}`}
-        onClick={showHideContextMenu}
-      ></div>
     </>
   );
 });

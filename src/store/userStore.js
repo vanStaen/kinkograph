@@ -2,6 +2,7 @@ import { action, makeObservable, observable } from "mobx";
 
 import { getUserInfo } from "./calls/getUserInfo.js";
 import { favoriteStore } from "./favoriteStore.js";
+import { collectionStore } from "./collectionStore.js";
 
 export class UserStore {
   isLoading = true;
@@ -89,6 +90,7 @@ export class UserStore {
       if (userData.is_admin) {
         userStore.setIsAdmin(userData.is_admin);
       }
+      collectionStore.fetchCollections();
       this.setIsLoading(false);
     }
   };
