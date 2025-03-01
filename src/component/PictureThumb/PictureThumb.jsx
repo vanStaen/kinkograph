@@ -155,7 +155,7 @@ export const PictureThumb = observer((props) => {
   }, []);
 
   const showHideContextMenu = (e) => {
-    if (props.picture.adult_content && authStore.isGuest) {
+    if (authStore.isGuest) {
       console.error("Guest can't use the context menu");
       // Nothing
     } else {
