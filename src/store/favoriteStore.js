@@ -28,8 +28,6 @@ export class FavoriteStore {
         const fetchedFavoriteObject = await getFavoritesPictures(
           this.favoritesId,
         );
-        console.log("favoritesId", this.favoritesId);
-        console.log("fetchedFavoriteObject", fetchedFavoriteObject);
         this.setFavoriteObject(fetchedFavoriteObject);
       }
     } catch (err) {
