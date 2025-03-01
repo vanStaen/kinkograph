@@ -24,16 +24,18 @@ export class FavoriteStore {
 
   fetchFavoriteObject = async () => {
     try {
-      if (favoriteStore.favoritesId.length > 0) {
+      if (this.favoritesId.length > 0) {
         const fetchedFavoriteObject = await getFavoritesPictures(
-          favoriteStore.favoritesId,
+          this.favoritesId,
         );
-        favoriteStore.setFavoriteObject(fetchedFavoriteObject);
+        console.log("favoritesId", this.favoritesId);
+        console.log("fetchedFavoriteObject", fetchedFavoriteObject);
+        this.setFavoriteObject(fetchedFavoriteObject);
       }
     } catch (err) {
       console.log(err);
     }
-    favoriteStore.setFavoriteObjectLoading(false);
+    this.setFavoriteObjectLoading(false);
   };
 
   setFavoriteObject = (favoriteObject) => {
