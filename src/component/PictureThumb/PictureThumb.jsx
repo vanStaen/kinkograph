@@ -4,9 +4,10 @@ import {
   EyeInvisibleOutlined,
   LoadingOutlined,
   PlusOutlined,
+  MinusOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
-import { Tooltip, Dropdown } from "antd";
+import { Tooltip, Dropdown, message } from "antd";
 import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
@@ -77,9 +78,24 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const handleAddRemovePicToCollection = (collectionId) => {
-    collectionStore.addToCollection(collectionId, props.picture.id);
+  const handleAddRemovePicToCollection = (pictureIsInCollection, collectionId) => {
+    showHideContextMenu();
+    if (pictureIsInCollection) {
+      collectionStore.deleteFromCollection(collectionId, props.picture.id);
+      message.success({
+        content: 'Photo removed fronm collection',
+        icon: <MinusOutlined />
+      });
+    } else {
+      collectionStore.addToCollection(collectionId, props.picture.id);
+      message.success({
+        content: 'Photo added to collection',
+        icon: <PlusOutlined />
+      });
+    }
+
   };
+
   const handleAddRemovePicToFavorite = () => {
     // TODO
     console.log(props.picture.id, "tofav");
@@ -107,14 +123,16 @@ export const PictureThumb = observer((props) => {
   ];
 
   collectionStore.collections?.forEach((collection, index) => {
+
+    const pictureIsInCollection = collection.pictures.find(id => id === props.picture.id) >= 0;
     items.push({
       key: index,
       label: (
-        <div onClick={() => handleAddRemovePicToCollection(collection.id)}>
+        <div onClick={() => handleAddRemovePicToCollection(pictureIsInCollection, collection.id)}>
           {collection.title}
         </div>
       ),
-      icon: <PlusOutlined />,
+      icon: pictureIsInCollection ? <MinusOutlined /> : <PlusOutlined />,
     });
   });
 
@@ -165,11 +183,10 @@ export const PictureThumb = observer((props) => {
         ) : (
           <div
             id={`pictureContainer${props.picture.id}`}
-            className={`picture__container ${
-              !!props.picture.adult_content && authStore.isGuest
-                ? ""
-                : "pointer"
-            } `}
+            className={`picture__container ${!!props.picture.adult_content && authStore.isGuest
+              ? ""
+              : "pointer"
+              } `}
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
@@ -179,11 +196,10 @@ export const PictureThumb = observer((props) => {
               id={`pic_${props.picture.id}`}
               className={`picture 
           ${!props.picture.tags ? "picture__gray" : ""} 
-          ${
-            props.picture.adult_content && authStore.isGuest
-              ? "picture__blur"
-              : ""
-          } 
+          ${props.picture.adult_content && authStore.isGuest
+                  ? "picture__blur"
+                  : ""
+                } 
           ${isFavorite >= 0 ? "halo" : ""} `}
               src={s3SignedUrl}
               alt={props.picture.id}
