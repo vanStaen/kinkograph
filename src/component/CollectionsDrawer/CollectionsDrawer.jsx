@@ -5,6 +5,7 @@ import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
 
 import { pageStore } from "../../store/pageStore";
 import { collectionStore } from "../../store/collectionStore";
+import { PictureThumb } from "../PictureThumb/PictureThumb";
 
 import "./CollectionsDrawer.css";
 
@@ -62,6 +63,16 @@ export const CollectionsDrawer = observer(() => {
                   />
                 </Popconfirm>
               </div>
+            </div>
+            <div className="collectionsDrawer__main">
+              {collection.pictures.map((pictureId, index) => {
+                // TODO : get picture from pictureId (maybe as Bulk?)
+                return (
+                  <div key={`coll${collection.id}pic${index}`} className="collectionsDrawer__picture">
+                    <PictureThumb picture={null} />
+                  </div>
+                );
+              })}
             </div>
           </div>
         ))
