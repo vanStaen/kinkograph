@@ -106,6 +106,12 @@ body {
   color: #fff !important;
 }
 
+.ant-select-item-option-active {
+  color: #fff !important;
+  background-color:  rgba(100, 100, 100, 0.35) !important;;
+}
+
+
 .ant-select-dropdown {
   background-color: rgba(0, 0, 0, 0.75) !important;
 }
@@ -163,4 +169,10 @@ body {
 .ant-dropdown-menu-item-disabled {
   color: black !important;
   cursor: default !important;
+}
+
+/* float button custom */
+.ant-float-btn-default {
+  bottom: 25px;
+  right: 35px;
 }
