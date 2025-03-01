@@ -34,7 +34,7 @@ export const FavoritesDrawer = observer(() => {
           {favoriteStore.favoriteObject.map((picture, index) => {
             return (
               <div key={`favPic${index}`} className="FavoritesDrawer__picture">
-                <PictureThumb picture={picture} noHalo={true}/>
+                <PictureThumb picture={picture} noHalo={true} />
               </div>
             );
           })}
