@@ -24,9 +24,8 @@ export const PictureThumb = observer((props) => {
   const [isLoading, setIsLoading] = useState(true);
   const [showContextMenu, setShowContextMenu] = useState(false);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
-  const isFavorite = favoriteStore.favoritesId.findIndex(
-    (id) => id === props.picture.id,
-  ) >= 0;
+  const isFavorite =
+    favoriteStore.favoritesId.findIndex((id) => id === props.picture.id) >= 0;
   const { noHalo = false } = props;
 
   const loadImage = async () => {
@@ -115,7 +114,11 @@ export const PictureThumb = observer((props) => {
           </span>
           Add to a collection
           <span
-            className={isFavorite ? "picture__contextMenuFavorited" : "picture__contextMenuNotFavorited"}
+            className={
+              isFavorite
+                ? "picture__contextMenuFavorited"
+                : "picture__contextMenuNotFavorited"
+            }
             onClick={handleAddRemovePicToFavorite}
           >
             ❤️
