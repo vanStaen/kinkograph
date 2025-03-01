@@ -11,23 +11,34 @@
 
 .collectionsDrawer__collectionTitle {
     display: inline-flex;
-    padding-bottom: 2px;
+    padding-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, .25);
     width: 100%;
 }
 
 .collectionsDrawer__collectionTitleRight {
-    text-align: right;
-    width: 50px;
-}
-
-.collectionsDrawer__collectionTitleLeft {
-    width: calc(100% - 50px);
+    display: flex;
+    align-self: flex-end;
+    justify-content: right;
+    width: 100px;
 }
 
 .collectionsDrawer__collectionTitleIcon {
-    margin: 0 5px;
+    margin: 0 0 0 6px;
+    background-color: transparent;
+    border-radius: 4px;
+    padding: 4px;
+    cursor: pointer;
 }
+
+.collectionsDrawer__collectionTitleIcon:hover {
+    background-color: rgba(255, 255, 255, .25);
+}
+
+.collectionsDrawer__collectionTitleLeft {
+    width: calc(100% - 100px);
+}
+
 
 .collectionsDrawer__main {
     display: flex;

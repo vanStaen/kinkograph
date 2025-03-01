@@ -5,6 +5,8 @@ import {
   LoadingOutlined,
   PlusOutlined,
   MinusOutlined,
+  HeartOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip, Dropdown, message } from "antd";
@@ -86,7 +88,7 @@ export const PictureThumb = observer((props) => {
     if (pictureIsInCollection) {
       collectionStore.deleteFromCollection(collectionId, props.picture.id);
       message.success({
-        content: "Photo removed fronm collection",
+        content: "Photo removed from collection",
         icon: <MinusOutlined />,
       });
     } else {
@@ -99,8 +101,20 @@ export const PictureThumb = observer((props) => {
   };
 
   const handleAddRemovePicToFavorite = () => {
-    // TODO
-    console.log(props.picture.id, "tofav");
+    showHideContextMenu();
+    if (isFavorite) {
+      favoriteStore.deleteFromFavoritesId(props.picture.id);
+      message.error({
+        content: "Photo removed from favorites",
+        icon: <DeleteOutlined />,
+      });
+    } else {
+      favoriteStore.addToFavoritesId(props.picture.id);
+      message.success({
+        content: "Photo added to favorites",
+        icon: <HeartOutlined />,
+      });
+    }
   };
 
   const items = [
