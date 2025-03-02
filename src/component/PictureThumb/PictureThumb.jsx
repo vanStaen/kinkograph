@@ -161,7 +161,7 @@ export const PictureThumb = observer((props) => {
   });
 
   if (items.length === 1) {
-    console.log("create new collection");
+    // console.log("create new collection");
   }
 
   useEffect(() => {
@@ -224,13 +224,7 @@ export const PictureThumb = observer((props) => {
           >
             <img
               id={`pic_${props.picture.id}`}
-              className={`picture 
-          ${!props.picture.tags ? "picture__gray" : ""} 
-          ${
-            props.picture.adult_content && authStore.isGuest
-              ? "picture__blur"
-              : ""
-          } 
+              className={`picture ${!props.picture.tags ? "picture__gray" : ""} ${props.picture.adult_content && authStore.isGuest ? "picture__blur" : ""} 
           ${isFavorite && !noHalo ? "halo" : ""} `}
               src={s3SignedUrl}
               alt={props.picture.id}

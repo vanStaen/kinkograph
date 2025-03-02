@@ -9,7 +9,6 @@ import { PictureThumb } from "../PictureThumb/PictureThumb";
 import "./FavoritesDrawer.css";
 
 export const FavoritesDrawer = observer(() => {
-
   useEffect(() => {
     favoriteStore.fetchFavoriteObject();
   }, [favoriteStore.favoritesId]);
