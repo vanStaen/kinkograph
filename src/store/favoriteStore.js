@@ -25,9 +25,7 @@ export class FavoriteStore {
   fetchFavoriteObject = async () => {
     try {
       if (this.favoritesId.length > 0) {
-        const fetchedFavoriteObject = await getPicturesFromId(
-          this.favoritesId,
-        );
+        const fetchedFavoriteObject = await getPicturesFromId(this.favoritesId);
         this.setFavoriteObject(fetchedFavoriteObject);
       }
     } catch (err) {
