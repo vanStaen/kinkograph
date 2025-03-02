@@ -4,9 +4,9 @@ import { Drawer } from "antd";
 
 import { pageStore } from "../../store/pageStore";
 import { collectionStore } from "../../store/collectionStore";
+import { Collection } from "./Collection";
 
 import "./CollectionsDrawer.css";
-import { Collection } from "./Collection";
 
 export const CollectionsDrawer = observer(() => {
   return (

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Tooltip } from "antd";
 import { HistoryOutlined } from "@ant-design/icons";
 
-import { getFavoritesPictures } from "../../../../store/calls/getFavoritesPictures";
+import { getPicturesFromId } from "../../../../store/calls/getPicturesFromId";
+
 import "./UserInfos.css";
 
 export const UserInfos = (props) => {
@@ -11,7 +12,7 @@ export const UserInfos = (props) => {
 
   const fetchFavorites = useCallback(async () => {
     if (props.user.favorites) {
-      const allFav = await getFavoritesPictures(props.user.favorites);
+      const allFav = await getPicturesFromId(props.user.favorites);
       setFavorites(allFav);
     }
   }, [props.user.favorites]);

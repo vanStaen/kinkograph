@@ -6,7 +6,7 @@
 }
 
 .collectionsDrawer__collectionContainer {
-    margin: 22px;
+    display: block;
 }
 
 .collectionsDrawer__collectionTitle {

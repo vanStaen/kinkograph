@@ -4,7 +4,7 @@ import { Popconfirm, Tooltip } from "antd";
 import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
 
 import { PictureThumb } from "../PictureThumb/PictureThumb";
-import { getFavoritesPictures } from "../../store/calls/getFavoritesPictures.js";
+import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
 import "./CollectionsDrawer.css";
 
@@ -21,7 +21,7 @@ export const Collection = observer(({ collection }) => {
     setPicturesLoading(true);
     try {
       if (collection.pictures.length > 0) {
-        const fetchedPictures = await getFavoritesPictures(collection.pictures);
+        const fetchedPictures = await getPicturesFromId(collection.pictures);
         setPictures(fetchedPictures);
       }
     } catch (err) {

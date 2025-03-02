@@ -1,14 +1,9 @@
 import axios from "axios";
 
-export const getFavoritesPictures = async (favorites) => {
-  const requestBody = {
-    favorites,
-  };
-
+export const getCollection = async (collectionId) => {
   const response = await axios({
-    url: process.env.API_URL + `/pictures/favorites/`,
-    method: "POST",
-    data: requestBody,
+    url: process.env.API_URL + `/collections/single/${collectionId}/`,
+    method: "GET",
   });
 
   if ((response.status !== 200) & (response.status !== 201)) {

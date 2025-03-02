@@ -1,6 +1,6 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getFavoritesPictures } from "./calls/getFavoritesPictures.js";
+import { getPicturesFromId } from "./calls/getPicturesFromId.js";
 import { patchUserFavorites } from "./calls/patchUserFavorites.js";
 
 export class FavoriteStore {
@@ -25,7 +25,7 @@ export class FavoriteStore {
   fetchFavoriteObject = async () => {
     try {
       if (this.favoritesId.length > 0) {
-        const fetchedFavoriteObject = await getFavoritesPictures(
+        const fetchedFavoriteObject = await getPicturesFromId(
           this.favoritesId,
         );
         this.setFavoriteObject(fetchedFavoriteObject);

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback, Fragment } from "react";
+import React, { useRef, useEffect, useCallback, Fragment, useState } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
 import { FloatButton } from "antd";
 import { observer } from "mobx-react";
@@ -15,19 +15,21 @@ import { CollectionsDrawer } from "../../component/CollectionsDrawer/Collections
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
+import { getCollection } from "../../store/calls/getCollection.js";
+import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
 import "./Gallery.css";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);
-  const { tagInUrl } = useParams();
+  const { tagInUrl, collectionId } = useParams();
+  const [picturesCollection, setPictureCollection] = useState([]);
 
   useEffect(() => {
-    if (pictureStore.galleryNeedsRefresh) {
+    if (pictureStore.galleryNeedsRefresh && !collectionId) {
       pictureStore.fetchPictures();
       pictureStore.setGalleryNeedsRefresh(false);
     }
-    // eslint-disable-next-line
   }, [pictureStore.galleryNeedsRefresh]);
 
   useEffect(() => {
@@ -115,18 +117,31 @@ export const Gallery = observer(() => {
     authStore.setHasAccess(true);
   };
 
+  const fetchCollection = async (id) => {
+    try {
+      const collection = await getCollection(id);
+      const fetchedPictures = await getPicturesFromId(collection.pictures);
+      setPictureCollection(fetchedPictures);
+      pictureStore.setIsGalleryLoading(false);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   useEffect(() => {
     if (tagInUrl) {
       if (!authStore.hasAccess) {
         giveGuestAccess();
       }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
+    } else if (collectionId) {
+      fetchCollection(parseInt(collectionId));
     }
-  }, [tagInUrl, authStore.hasAccess]);
+  }, [tagInUrl, collectionId]);
 
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader tagInUrl={tagInUrl} />
+      <GalleryHeader tagInUrl={tagInUrl} hideFilter={collectionId} />
       {pageStore.showFavorite && <FavoritesDrawer />}
       {pageStore.showCollections && <CollectionsDrawer />}
       {pictureStore.isGalleryLoading ? (
@@ -137,9 +152,9 @@ export const Gallery = observer(() => {
       ) : (
         <Fragment>
           {pictureStore.showOverlay && <GalleryOverlay />}
-          <div>
+          {picturesCollection.length ? (
             <div className="gallery__main" id="gallery-main">
-              {pictureStore.allPictures.map((picture, index) => {
+              {picturesCollection.map((picture, index) => {
                 return (
                   <div className="gallery__picture" key={index}>
                     <PictureThumb picture={picture} key={picture.id} />
@@ -147,8 +162,21 @@ export const Gallery = observer(() => {
                 );
               })}
             </div>
-            <GalleryFooter />
-          </div>
+          ) : (
+            <div>
+              <div className="gallery__main" id="gallery-main">
+                {pictureStore.allPictures.map((picture, index) => {
+                  return (
+                    <div className="gallery__picture" key={index}>
+                      <PictureThumb picture={picture} key={picture.id} />
+                    </div>
+                  );
+                })}
+              </div>
+              <GalleryFooter />
+            </div>
+          )}
+
           <FloatButton.BackTop />
         </Fragment>
       )}
