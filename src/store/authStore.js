@@ -8,6 +8,7 @@ import { userStore } from "./userStore.js";
 export class AuthStore {
   isGuest = false;
   hasAccess = false;
+  loading = true;
 
   constructor() {
     makeObservable(this, {
@@ -17,6 +18,8 @@ export class AuthStore {
       setIsGuest: action,
       hasAccess: observable,
       setHasAccess: action,
+      loading: observable,
+      setLoading: action,
     });
   }
 
@@ -45,6 +48,7 @@ export class AuthStore {
   checkAccess = async () => {
     const resultCheckAccess = await getHasAccess();
     this.setHasAccess(resultCheckAccess.access);
+    this.setLoading(false);
   };
 
   setIsGuest = (isGuest) => {
@@ -53,6 +57,10 @@ export class AuthStore {
 
   setHasAccess = (hasAccess) => {
     this.hasAccess = hasAccess;
+  };
+
+  setLoading = (loading) => {
+    this.loading = loading;
   };
 }
 

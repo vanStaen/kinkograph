@@ -7,6 +7,7 @@ import {
 } from "@ant-design/icons";
 
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
 import "./GalleryOverlay.css";
 
@@ -16,7 +17,8 @@ export const GalleryOverlaySimple = (props) => {
     key = props.picKey;
   }
   const [pic, setPic] = useState(null);
-  const [isLoading, setIsloading] = useState(true);
+  const [s3SignedUrl, setS3SignedUrl] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isFound, setIsFound] = useState(true);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight,
@@ -32,15 +34,25 @@ export const GalleryOverlaySimple = (props) => {
     };
   }, [resetWindowInnerHeight]);
 
-  const fetchSinglePicture = useCallback(async () => {
-    try {
+  const fetchSinglePicture = async () => {
+      setIsLoading(true);
+      // TODO: use createdBy as folder
       const res = await getSinglePicture(key);
+      const url = await getPictureUrl(`1/${key}`, "photos");
+      try {
+        await new Promise((resolve, reject) => {
+          const loadImg = new Image();
+          loadImg.src = url;
+          loadImg.onload = () => resolve(url);
+        });     
+       } catch (e) {
+        setIsFound(false);
+        console.log(e);
+      }
       setPic(res);
-    } catch (err) {
-      setIsFound(false);
-    }
-    setIsloading(false);
-  }, [key]);
+      setS3SignedUrl(url);
+      setIsLoading(false);
+    };
 
   const copyLinkHandler = () => {
     if (props.picKey) {
@@ -67,7 +79,7 @@ export const GalleryOverlaySimple = (props) => {
 
   useEffect(() => {
     fetchSinglePicture();
-  }, [fetchSinglePicture]);
+  }, [key]);
 
   return isFound ? (
     <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
@@ -123,7 +135,7 @@ export const GalleryOverlaySimple = (props) => {
           </div>
           <img
             className="overlay__picture"
-            src={pic.url_med}
+            src={s3SignedUrl}
             alt={pic.id}
             key={`img__${pic.id}`}
           />
