@@ -46,6 +46,8 @@ export const GalleryOverlay = observer(() => {
   const isLastPicLastPage =
     pictureStore.lastPageReached &&
     pictureStore.allPictures.length === pictureStore.selected + 1;
+  const isSmallPicture =
+    selected.maxHeight && selected.maxHeight < window.innerHeight * 0.8;
 
   const loadImage = async () => {
     setIsLoading(true);
@@ -364,11 +366,9 @@ export const GalleryOverlay = observer(() => {
 
           {selected && (
             <img
-              className={`${
-                selected.adult_content && authStore.isGuest
-                  ? "overlay__pictureAdult"
-                  : ""
-              } overlay__picture`}
+              className={`${selected.adult_content && authStore.isGuest && "overlay__pictureAdult"} 
+              ${isSmallPicture && "overlay__smallPicture"}    
+              overlay__picture`}
               src={s3SignedUrl}
               alt={selected.id}
               key={`img__${selected.id}`}
