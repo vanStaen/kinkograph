@@ -1,9 +1,11 @@
 import { Collection } from "../../models/Collection.js";
+import { uuid } from "../../helpers/uuid.js";
 
 export const collectionService = {
   async getCollection(userId, collectionId) {
     return await Collection.findOne({
-      // TODO check if userId is the owner, or if present in sharedWith array
+      // TODO check if userId is the owner, 
+      // or if set as private and userId to be found in sharedWith array
       where: {
         id: collectionId,
       },
@@ -30,6 +32,7 @@ export const collectionService = {
       const newCollecion = new Collection({
         userId,
         title,
+        uuid: uuid(),
       });
       return await newCollecion.save();
     } catch (err) {

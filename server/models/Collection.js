@@ -8,6 +8,10 @@ export const Collection = sequelize.sequelize.define("collection", {
     autoIncrement: true,
     primaryKey: true,
   },
+  uuid: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   title: {
     type: DataTypes.STRING,
     allowNull: false,

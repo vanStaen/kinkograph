@@ -35,6 +35,23 @@ export const Collection = observer(({ collection }) => {
     fetchPicturesFromIds();
   }, []);
 
+   const copyCollectionLinkHandler = () => {
+    if (collection.uuid) {
+      const link = `http://kinkograph.com/collection/${collection.uuid}`;
+      navigator.clipboard.writeText(link).then(
+        function () {
+          console.log("Copying to clipboard was successful!");
+        },
+        function (err) {
+          console.error("Async: Could not copy text: ", err);
+        },
+      );
+    }
+  };
+
+  // TODO replace getLink feat modal to set accessiblibity
+  // Like in google doc: Set to private, shared with, public
+
   return (
     <div
       className={"collectionsDrawer__collectionContainer"}
@@ -48,6 +65,7 @@ export const Collection = observer(({ collection }) => {
           <Tooltip title={"Direct link to this collection"} placement="left">
             <LinkOutlined
               className={"collectionsDrawer__collectionTitleIcon"}
+              onClick={copyCollectionLinkHandler}
             />
           </Tooltip>
           <Popconfirm
