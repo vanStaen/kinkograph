@@ -9,7 +9,9 @@ import {
   ReconciliationOutlined,
   HeartOutlined,
   AppstoreOutlined,
+  SignatureOutlined,
 } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 
 import { userStore } from "../../../../store/userStore";
 import { authStore } from "../../../../store/authStore";
@@ -17,13 +19,14 @@ import { pageStore } from "../../../../store/pageStore";
 
 import "./Menu.css";
 
-export const Menu = observer(() => {
+export const Menu = observer(({ isGuest }) => {
   const [showOpenLock, setShowOpenLock] = useState(false);
+  const { t } = useTranslation();
 
   const handleClickLogOut = () => {
     authStore.logout();
     setTimeout(function () {
-      window.location.reload();
+      window.location.replace(window.location.origin);
     }, 500);
   };
 
@@ -58,29 +61,42 @@ export const Menu = observer(() => {
         className="menu__Container"
         id="menuContainer"
       >
-        <div
-          className="link menu__element"
-          onClick={() => pageStore.setShowFavorite(true)}
-        >
-          <HeartOutlined className="menu__elementIcon" />
-          <span className="menu__elementTitle">Favorites</span>
-        </div>
-        <div
-          className=" link menu__element"
-          onClick={() => pageStore.setShowCollections(true)}
-        >
-          <AppstoreOutlined className="menu__elementIcon" />
-          <span className="menu__elementTitle">Collections</span>
-        </div>
-
-        <div className="menu__elementDisabled">
-          <UserOutlined className="menu__elementIcon" />
-          <span className="menu__elementTitle">Profile</span>
-        </div>
-        <div className="menu__elementDisabled">
-          <SettingOutlined className="menu__elementIcon" />
-          <span className="menu__elementTitle">Settings</span>
-        </div>
+        { isGuest ? (
+          <>
+            <div
+              className="link menu__element"
+              onClick={() => window.location.href = window.location.origin + '/signup'}
+            >
+              <SignatureOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">{t('login.signUp')}</span>
+            </div>
+          </>
+          ) : (
+          <>
+            <div
+              className="link menu__element"
+              onClick={() => pageStore.setShowFavorite(true)}
+            >
+              <HeartOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Favorites</span>
+            </div>
+            <div
+              className=" link menu__element"
+              onClick={() => pageStore.setShowCollections(true)}
+            >
+              <AppstoreOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Collections</span>
+            </div>
+            <div className="menu__elementDisabled">
+              <UserOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Profile</span>
+            </div>
+            <div className="menu__elementDisabled">
+              <SettingOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Settings</span>
+            </div>{" "}
+          </>
+        )}
 
         <div className="menu__whiteline"></div>
         <div

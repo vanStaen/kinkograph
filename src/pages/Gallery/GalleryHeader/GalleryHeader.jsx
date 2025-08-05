@@ -25,9 +25,20 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
         kinkograph
         {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
       </div>
-      
+
       <div className="galleryHeader__profile">
-        {!authStore.isGuest && (
+        {authStore.isGuest ? (
+          <span
+            onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
+            className="link"
+          >
+            <Avatar
+              src={diaboliAvatar}
+              className="galleryHeader__avatar"
+              size={50}
+            />
+          </span>
+        ) : (
           <span
             onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
             className="link"
@@ -48,7 +59,7 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
             </Badge>
           </span>
         )}
-        {pageStore.showMenu && <Menu />}
+        {pageStore.showMenu && <Menu isGuest={authStore.isGuest} />}
       </div>
     </div>
   );

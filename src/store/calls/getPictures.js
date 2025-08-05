@@ -41,8 +41,7 @@ export const getPicturesPerPage = async (pageNumber, pageSize, filter = "") => {
   return response.data;
 };
 
-
-export const getPicturesCollection  = async (collectionId) => {
+export const getPicturesCollection = async (collectionId) => {
   const requestBody = {
     collectionId,
   };
