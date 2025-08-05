@@ -48,7 +48,6 @@
     visibility: hidden;
     opacity: 0;
     transition: visibility 0s, opacity 0.3s linear;
-    padding-top: 10%;
 }
 
 .picture__gray {

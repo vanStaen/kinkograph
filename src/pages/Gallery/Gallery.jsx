@@ -130,6 +130,7 @@ export const Gallery = observer(() => {
       const fetchedPictures = await getPicturesFromId(collection.pictures);
       setPictureCollection(fetchedPictures);
       setCollectionName(collection.title);
+      pictureStore.setAllPictures(fetchedPictures);
       pictureStore.setIsGalleryLoading(false);
     } catch (err) {
       console.log(err);
@@ -138,17 +139,17 @@ export const Gallery = observer(() => {
 
   useEffect(() => {
     if (tagInUrl) {
-      if (!authStore.hasAccess) {
-        giveGuestAccess();
-      }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
     } else if (collectionUuId) {
-      if (!authStore.hasAccess) {
-        giveGuestAccess();
-      }
       fetchCollectionByUuid(collectionUuId);
     }
-  }, [tagInUrl, collectionUuId]);
+    if (tagInUrl || collectionUuId) {
+      if (!authStore.hasAccess && !authStore.loading){
+        console.log('authStore.hasAccess', authStore.hasAccess);
+        giveGuestAccess();
+      }
+    }
+  }, [tagInUrl, collectionUuId, authStore.loading]);
 
   return (
     <div className="gallery" id="gallery">
