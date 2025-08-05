@@ -9,7 +9,7 @@ import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter
 
 import "./Filter.css";
 
-export const Filter = observer(({ tagInUrl, hideFilter }) => {
+export const Filter = observer(({ tagInUrl }) => {
   const { Option } = Select;
   const [showTransition, setShowTransition] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
@@ -60,7 +60,7 @@ export const Filter = observer(({ tagInUrl, hideFilter }) => {
         elementFilter.style.opacity = 0;
         setTimeout(() => {
           setShowFilter(showTransition);
-          elementHeader.style.minheight = "70px";
+          elementHeader.style.height = "70px";
         }, 300);
       }
     }
@@ -71,9 +71,7 @@ export const Filter = observer(({ tagInUrl, hideFilter }) => {
     history.push("/");
   };
 
-  return hideFilter ? (
-    <div className="filter__container"></div>
-  ) : (
+  return (
     <div
       className="filter__container"
       onFocus={() => {

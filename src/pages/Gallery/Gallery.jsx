@@ -156,7 +156,7 @@ export const Gallery = observer(() => {
       <GalleryHeader
         tagInUrl={tagInUrl}
         subTitle={collectionName}
-        hideFilter={collectionName}
+        hideFilter={!!collectionName}
       />
       {pageStore.showFavorite && <FavoritesDrawer />}
       {pageStore.showCollections && <CollectionsDrawer />}

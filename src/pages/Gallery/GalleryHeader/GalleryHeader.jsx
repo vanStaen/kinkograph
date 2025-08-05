@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { observer } from "mobx-react";
 import { Avatar, Badge, Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
@@ -18,9 +18,22 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
     <LoadingOutlined style={{ fontSize: 24, color: "goldenrod" }} spin />
   );
 
+  useEffect(() => {
+    const elementHeader = document.getElementById("galleryHeader__main");
+    if (elementHeader && hideFilter) {
+      setTimeout(() => {
+        elementHeader.style.height = "110px";
+      }, 500);
+    }
+  }, [subTitle]);
+
   return (
     <div className="galleryHeader__main" id="galleryHeader__main">
-      <Filter tagInUrl={tagInUrl} hideFilter={hideFilter} />
+      {hideFilter ? (
+        <div className="filter__container"></div>
+      ) : (
+        <Filter tagInUrl={tagInUrl} hideFilter={hideFilter} />
+      )}
       <div className="galleryHeader__title">
         kinkograph
         {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
