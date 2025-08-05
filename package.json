@@ -58,7 +58,8 @@
     "react-i18next": "^11.16.1",
     "react-router-dom": "^5.2.0",
     "regenerator-runtime": "^0.13.11",
-    "sequelize": "^6.32.1"
+    "sequelize": "^6.32.1",
+    "uuid": "^11.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
