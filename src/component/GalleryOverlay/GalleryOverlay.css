@@ -116,6 +116,16 @@
   -o-user-select: none;
 }
 
+.overlay__infoAction {
+  width: 100%;
+  max-width: 75vw;
+  font-weight: 200;
+  letter-spacing: 2px;
+  font-size: .6em;
+  padding-bottom: .3em;
+  display: inline-flex;
+}
+
 .overlay__picture {
   max-width: 75vw;
   max-height: 80vh;
@@ -127,14 +137,8 @@
   -o-user-select: none;
 }
 
-.overlay__infoAction {
-  width: 100%;
-  max-width: 75vw;
-  font-weight: 200;
-  letter-spacing: 2px;
-  font-size: .6em;
-  padding-bottom: .3em;
-  display: inline-flex;
+.overlay__smallPicture {
+  min-height: 70vh;
 }
 
 .overlay__info {
