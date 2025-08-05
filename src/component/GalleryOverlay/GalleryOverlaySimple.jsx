@@ -35,24 +35,24 @@ export const GalleryOverlaySimple = (props) => {
   }, [resetWindowInnerHeight]);
 
   const fetchSinglePicture = async () => {
-      setIsLoading(true);
-      // TODO: use createdBy as folder
-      const res = await getSinglePicture(key);
-      const url = await getPictureUrl(`1/${key}`, "photos");
-      try {
-        await new Promise((resolve, reject) => {
-          const loadImg = new Image();
-          loadImg.src = url;
-          loadImg.onload = () => resolve(url);
-        });     
-       } catch (e) {
-        setIsFound(false);
-        console.log(e);
-      }
-      setPic(res);
-      setS3SignedUrl(url);
-      setIsLoading(false);
-    };
+    setIsLoading(true);
+    // TODO: use createdBy as folder
+    const res = await getSinglePicture(key);
+    const url = await getPictureUrl(`1/${key}`, "photos");
+    try {
+      await new Promise((resolve, reject) => {
+        const loadImg = new Image();
+        loadImg.src = url;
+        loadImg.onload = () => resolve(url);
+      });
+    } catch (e) {
+      setIsFound(false);
+      console.log(e);
+    }
+    setPic(res);
+    setS3SignedUrl(url);
+    setIsLoading(false);
+  };
 
   const copyLinkHandler = () => {
     if (props.picKey) {

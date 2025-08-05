@@ -144,8 +144,8 @@ export const Gallery = observer(() => {
       fetchCollectionByUuid(collectionUuId);
     }
     if (tagInUrl || collectionUuId) {
-      if (!authStore.hasAccess && !authStore.loading){
-        console.log('authStore.hasAccess', authStore.hasAccess);
+      if (!authStore.hasAccess && !authStore.loading) {
+        console.log("authStore.hasAccess", authStore.hasAccess);
         giveGuestAccess();
       }
     }
