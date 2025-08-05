@@ -8,6 +8,10 @@ import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
 import "./CollectionsDrawer.css";
 
+// TODO Loading state
+// TODO Error state
+// TODO Delete collection
+
 export const Collection = observer(({ collection }) => {
   const [picturesLoading, setPicturesLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -81,6 +85,8 @@ export const Collection = observer(({ collection }) => {
       </div>
       {picturesLoading ? (
         "loading"
+      ) : error ? (
+        "error"
       ) : (
         <div className="collectionsDrawer__main">
           {collection.pictures.map((pictureId, index) => {

@@ -1,6 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
 import { deleteLogout } from "./calls/deleteLogout.js";
+import { deleteGuestAccess } from "./calls/deleteGuestAccess.js";
 import { postLogin } from "./calls/postLogin.js";
 import { getHasAccess } from "./calls/getHasAccess.js";
 import { userStore } from "./userStore.js";
@@ -49,6 +50,11 @@ export class AuthStore {
     const resultCheckAccess = await getHasAccess();
     this.setHasAccess(resultCheckAccess.access);
     this.setLoading(false);
+  };
+
+  resetIsGuest = async () => {
+    await deleteGuestAccess();
+    this.isGuest = false;
   };
 
   setIsGuest = (isGuest) => {

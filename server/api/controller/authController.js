@@ -36,12 +36,26 @@ router.delete("/logout", async (req, res) => {
   try {
     const logoutSuccess = await authService.logout(req);
     if (logoutSuccess) {
-      res.status(200).json({
+      res.status(204).json({
         success: logoutSuccess,
       });
     } else {
       throw new Error("Error during Logout!");
     }
+  } catch (err) {
+    res.status(400).json({
+      error: `${err}`,
+    });
+  }
+});
+
+// ResetGuestAccess
+router.delete("/resetGuestAccess", async (req, res) => {
+  try {
+    const resetGuestAccess = await authService.resetGuestAccess(req);
+    res.status(204).json({
+      success: resetGuestAccess,
+    });
   } catch (err) {
     res.status(400).json({
       error: `${err}`,

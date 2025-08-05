@@ -26,7 +26,7 @@ export const Menu = observer(({ isGuest }) => {
   const handleClickLogOut = () => {
     authStore.logout();
     setTimeout(function () {
-      window.location.replace(window.location.origin);
+      window.location.href = window.location.origin;
     }, 500);
   };
 
@@ -96,24 +96,23 @@ export const Menu = observer(({ isGuest }) => {
             <div className="menu__elementDisabled">
               <SettingOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Settings</span>
-            </div>{" "}
+            </div>
+            <div className="menu__whiteline"></div>
+            <div
+              className="link menu__element"
+              onMouseEnter={() => setShowOpenLock(true)}
+              onMouseLeave={() => setShowOpenLock(false)}
+              onClick={handleClickLogOut}
+            >
+              {showOpenLock ? (
+                <UnlockOutlined className="menu__elementIcon" />
+              ) : (
+                <LockOutlined className="menu__elementIcon" />
+              )}
+              <span className="menu__elementTitle">Logout</span>
+            </div>
           </>
         )}
-
-        <div className="menu__whiteline"></div>
-        <div
-          className="link menu__element"
-          onMouseEnter={() => setShowOpenLock(true)}
-          onMouseLeave={() => setShowOpenLock(false)}
-          onClick={handleClickLogOut}
-        >
-          {showOpenLock ? (
-            <UnlockOutlined className="menu__elementIcon" />
-          ) : (
-            <LockOutlined className="menu__elementIcon" />
-          )}
-          <span className="menu__elementTitle">Logout</span>
-        </div>
 
         {userStore.isAdmin && (
           <>

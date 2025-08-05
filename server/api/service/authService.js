@@ -78,6 +78,15 @@ export const authService = {
     return true;
   },
 
+  async resetGuestAccess(req) {
+    if (req.userId === "guest") {
+      // delete all session cookie
+      req.session = null;
+      // Return true if success
+      return true;
+    }
+  },
+
   async access(req) {
     if (req.isAuth === true) {
       // Return true if has access
