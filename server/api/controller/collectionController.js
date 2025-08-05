@@ -8,7 +8,10 @@ router.get("/single/id/:id/", async (req, res) => {
   try {
     const userId = req.userId;
     const collectionId = req.params.id;
-    const result = await collectionService.getCollectionById(userId, collectionId);
+    const result = await collectionService.getCollectionById(
+      userId,
+      collectionId,
+    );
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
@@ -22,7 +25,10 @@ router.get("/single/Uuid/:id/", async (req, res) => {
   try {
     const userId = req.userId;
     const collectionUuid = req.params.id;
-    const result = await collectionService.getCollectionByUuid(userId, collectionUuid);
+    const result = await collectionService.getCollectionByUuid(
+      userId,
+      collectionUuid,
+    );
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({

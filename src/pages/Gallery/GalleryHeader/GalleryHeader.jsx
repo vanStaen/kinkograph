@@ -13,15 +13,19 @@ import diaboliAvatar from "../../../img/diaboliAvatar.png";
 
 import "./GalleryHeader.css";
 
-export const GalleryHeader = observer(({ tagInUrl, hideFilter }) => {
+export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
   const spinIcon = (
     <LoadingOutlined style={{ fontSize: 24, color: "goldenrod" }} spin />
   );
 
   return (
     <div className="galleryHeader__main" id="galleryHeader__main">
-      {!hideFilter && <Filter tagInUrl={tagInUrl} />}
-      <div className="galleryHeader__title">kinkograph</div>
+      <Filter tagInUrl={tagInUrl} hideFilter={hideFilter} />
+      <div className="galleryHeader__title">
+        kinkograph
+        {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
+      </div>
+      
       <div className="galleryHeader__profile">
         {!authStore.isGuest && (
           <span
