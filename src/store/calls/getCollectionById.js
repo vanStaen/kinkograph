@@ -1,8 +1,8 @@
 import axios from "axios";
 
-export const getCollection = async (collectionId) => {
+export const getCollectionById = async (collectionId) => {
   const response = await axios({
-    url: process.env.API_URL + `/collections/single/${collectionId}/`,
+    url: process.env.API_URL + `/collections/single/id/${collectionId}/`,
     method: "GET",
   });
 
