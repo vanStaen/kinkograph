@@ -143,6 +143,9 @@ export const Gallery = observer(() => {
       }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
     } else if (collectionUuId) {
+      if (!authStore.hasAccess) {
+        giveGuestAccess();
+      }
       fetchCollectionByUuid(collectionUuId);
     }
   }, [tagInUrl, collectionUuId]);
