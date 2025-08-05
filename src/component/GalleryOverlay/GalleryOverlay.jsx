@@ -16,6 +16,7 @@ import {
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
+import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
@@ -340,7 +341,17 @@ export const GalleryOverlay = observer(() => {
             <CloseOutlined id="unheart" className="overlay__heart" />
 
             {selected.adult_content && authStore.isGuest ? (
-              <Tooltip title="Create an account to see those.">
+              <Tooltip
+                title={
+                  <span>
+                    Create an{" "}
+                    <Link to="/signup" style={{ color: "Goldenrod" }}>
+                      account
+                    </Link>{" "}
+                    to see those
+                  </span>
+                }
+              >
                 <EyeInvisibleOutlined
                   style={{ fontSize: "90px", opacity: ".75" }}
                 />
