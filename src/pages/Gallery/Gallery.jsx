@@ -30,6 +30,7 @@ export const Gallery = observer(() => {
   const throttling = useRef(false);
   const { tagInUrl, collectionUuId } = useParams();
   const [picturesCollection, setPictureCollection] = useState([]);
+  const [collectionName, setCollectionName] = useState(null);
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh && !collectionUuId) {
@@ -128,6 +129,7 @@ export const Gallery = observer(() => {
       const collection = await getCollectionByUuid(uuid);
       const fetchedPictures = await getPicturesFromId(collection.pictures);
       setPictureCollection(fetchedPictures);
+      setCollectionName(collection.title);
       pictureStore.setIsGalleryLoading(false);
     } catch (err) {
       console.log(err);
@@ -147,7 +149,11 @@ export const Gallery = observer(() => {
 
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader tagInUrl={tagInUrl} hideFilter={collectionUuId} />
+      <GalleryHeader
+        tagInUrl={tagInUrl}
+        subTitle={collectionName}
+        hideFilter={collectionName}
+      />
       {pageStore.showFavorite && <FavoritesDrawer />}
       {pageStore.showCollections && <CollectionsDrawer />}
       {pictureStore.isGalleryLoading ? (

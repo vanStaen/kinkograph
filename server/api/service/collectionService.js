@@ -4,7 +4,7 @@ import { uuid } from "../../helpers/uuid.js";
 export const collectionService = {
   async getCollectionById(userId, collectionId) {
     return await Collection.findOne({
-      // TODO check if userId is the owner, 
+      // TODO check if userId is the owner,
       // or if set as private and userId to be found in sharedWith array
       where: {
         id: collectionId,
@@ -14,7 +14,7 @@ export const collectionService = {
 
   async getCollectionByUuid(userId, collectionUuid) {
     return await Collection.findOne({
-      // TODO check if userId is the owner, 
+      // TODO check if userId is the owner,
       // or if set as private and userId to be found in sharedWith array
       where: {
         uuid: collectionUuid,

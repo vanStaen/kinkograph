@@ -35,7 +35,7 @@ export const Collection = observer(({ collection }) => {
     fetchPicturesFromIds();
   }, []);
 
-   const copyCollectionLinkHandler = () => {
+  const copyCollectionLinkHandler = () => {
     if (collection.uuid) {
       const link = `http://kinkograph.com/collection/${collection.uuid}`;
       navigator.clipboard.writeText(link).then(
