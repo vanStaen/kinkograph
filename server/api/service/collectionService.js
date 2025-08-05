@@ -2,12 +2,22 @@ import { Collection } from "../../models/Collection.js";
 import { uuid } from "../../helpers/uuid.js";
 
 export const collectionService = {
-  async getCollection(userId, collectionId) {
+  async getCollectionById(userId, collectionId) {
     return await Collection.findOne({
       // TODO check if userId is the owner, 
       // or if set as private and userId to be found in sharedWith array
       where: {
         id: collectionId,
+      },
+    });
+  },
+
+  async getCollectionByUuid(userId, collectionUuid) {
+    return await Collection.findOne({
+      // TODO check if userId is the owner, 
+      // or if set as private and userId to be found in sharedWith array
+      where: {
+        uuid: collectionUuid,
       },
     });
   },

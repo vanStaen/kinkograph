@@ -21,18 +21,18 @@ import { CollectionsDrawer } from "../../component/CollectionsDrawer/Collections
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
-import { getCollection } from "../../store/calls/getCollection.js";
+import { getCollectionByUuid } from "../../store/calls/getCollectionByUuid.js";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
 import "./Gallery.css";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);
-  const { tagInUrl, collectionId } = useParams();
+  const { tagInUrl, collectionUuId } = useParams();
   const [picturesCollection, setPictureCollection] = useState([]);
 
   useEffect(() => {
-    if (pictureStore.galleryNeedsRefresh && !collectionId) {
+    if (pictureStore.galleryNeedsRefresh && !collectionUuId) {
       pictureStore.fetchPictures();
       pictureStore.setGalleryNeedsRefresh(false);
     }
@@ -123,9 +123,9 @@ export const Gallery = observer(() => {
     authStore.setHasAccess(true);
   };
 
-  const fetchCollection = async (id) => {
+  const fetchCollectionByUuid = async (uuid) => {
     try {
-      const collection = await getCollection(id);
+      const collection = await getCollectionByUuid(uuid);
       const fetchedPictures = await getPicturesFromId(collection.pictures);
       setPictureCollection(fetchedPictures);
       pictureStore.setIsGalleryLoading(false);
@@ -140,14 +140,14 @@ export const Gallery = observer(() => {
         giveGuestAccess();
       }
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
-    } else if (collectionId) {
-      fetchCollection(parseInt(collectionId));
+    } else if (collectionUuId) {
+      fetchCollectionByUuid(collectionUuId);
     }
-  }, [tagInUrl, collectionId]);
+  }, [tagInUrl, collectionUuId]);
 
   return (
     <div className="gallery" id="gallery">
-      <GalleryHeader tagInUrl={tagInUrl} hideFilter={collectionId} />
+      <GalleryHeader tagInUrl={tagInUrl} hideFilter={collectionUuId} />
       {pageStore.showFavorite && <FavoritesDrawer />}
       {pageStore.showCollections && <CollectionsDrawer />}
       {pictureStore.isGalleryLoading ? (

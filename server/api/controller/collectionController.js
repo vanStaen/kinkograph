@@ -3,12 +3,26 @@ import { collectionService } from "../service/collectionService.js";
 
 const router = Router();
 
-// GET collection (userId, collectionId)
-router.get("/single/:id/", async (req, res) => {
+// GET collection by Id (userId, collectionId)
+router.get("/single/id/:id/", async (req, res) => {
   try {
     const userId = req.userId;
     const collectionId = req.params.id;
-    const result = await collectionService.getCollection(userId, collectionId);
+    const result = await collectionService.getCollectionById(userId, collectionId);
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({
+      error: `${err})`,
+    });
+  }
+});
+
+// GET collection by Uuid (userId, collectionUuid)
+router.get("/single/Uuid/:id/", async (req, res) => {
+  try {
+    const userId = req.userId;
+    const collectionUuid = req.params.id;
+    const result = await collectionService.getCollectionByUuid(userId, collectionUuid);
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({

@@ -86,7 +86,7 @@ const App = observer(() => {
             <Route path="/tag/:tagInUrl">
               <Gallery />
             </Route>
-            <Route path="/collection/:collectionId">
+            <Route path="/collection/:collectionUuId">
               <Gallery />
             </Route>
             <Route path="/:key">
