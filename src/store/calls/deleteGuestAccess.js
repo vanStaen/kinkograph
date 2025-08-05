@@ -5,9 +5,6 @@ export const deleteGuestAccess = async () => {
     url: process.env.API_URL + `/auth/resetGuestAccess/`,
     method: "DELETE",
   });
-
-  console.log("response", response);
-
   if (response.status !== 204) {
     throw new Error(`Error during Logout! Status ${response.status}`);
   }

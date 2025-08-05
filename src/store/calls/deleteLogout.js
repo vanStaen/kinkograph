@@ -5,9 +5,6 @@ export const deleteLogout = async () => {
     url: process.env.API_URL + `/auth/logout/`,
     method: "DELETE",
   });
-
-  console.log("response", response);
-
   if (response.status !== 204) {
     throw new Error(`Error during Logout! Status ${response.status}`);
   }
