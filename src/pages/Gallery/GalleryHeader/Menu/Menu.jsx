@@ -61,17 +61,19 @@ export const Menu = observer(({ isGuest }) => {
         className="menu__Container"
         id="menuContainer"
       >
-        { isGuest ? (
+        {isGuest ? (
           <>
             <div
               className="link menu__element"
-              onClick={() => window.location.href = window.location.origin + '/signup'}
+              onClick={() =>
+                (window.location.href = window.location.origin + "/signup")
+              }
             >
               <SignatureOutlined className="menu__elementIcon" />
-              <span className="menu__elementTitle">{t('login.signUp')}</span>
+              <span className="menu__elementTitle">{t("login.signUp")}</span>
             </div>
           </>
-          ) : (
+        ) : (
           <>
             <div
               className="link menu__element"
