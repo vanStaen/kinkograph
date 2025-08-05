@@ -31,6 +31,7 @@ const App = observer(() => {
   const { i18n } = useTranslation();
 
   useEffect(() => {
+    authStore.resetIsGuest(false);
     authStore.checkAccess();
     userStore.fetchUserData();
   }, []);
