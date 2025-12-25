@@ -15,6 +15,12 @@
   max-width: 85vw;
 }
 
+.signup__full .signup__formbutton:hover,
+.signup__full .signup__formbutton .ant-btn-primary:focus {
+  background: rgba(0, 0, 0, .5) !important;
+  border-color: rgba(50, 50, 50, .6) !important;
+}
+
 .signup__full .signup__terms {
   text-align: left;
   color: white;
