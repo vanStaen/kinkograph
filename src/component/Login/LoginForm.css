@@ -14,6 +14,12 @@
   width: 100%;
 }
 
+.login__full .login__formbutton:hover,
+.login__full .login__formbutton .ant-btn-primary:focus {
+  background: rgba(0, 0, 0, .5) !important;
+  border-color: rgba(50, 50, 50, .6) !important;
+}
+
 .login__full .login__remember,
 .login__full .login__recover {
   text-align: left;
