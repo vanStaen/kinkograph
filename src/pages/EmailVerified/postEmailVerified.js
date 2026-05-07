@@ -1,14 +1,12 @@
-import axios from "axios";
-
 export const postEmailVerified = async (token) => {
   const requestBody = {
     token,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/user/emailverified`,
+  const response = await fetch(process.env.API_URL + `/user/emailverified`, {
     method: "POST",
-    data: requestBody,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody),
   });
 
   if ((response.status !== 200) & (response.status !== 201)) {
@@ -19,5 +17,6 @@ export const postEmailVerified = async (token) => {
     }
   }
 
-  return response.data.emailVerified;
+  const data = await response.json();
+  return data.emailVerified;
 };

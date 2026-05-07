@@ -1,17 +1,17 @@
-import axios from "axios";
-
 export const deleteTag = async (tag) => {
   const requestBody = {
     tagToDelete: tag,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/tags/`,
+  const response = await fetch(process.env.API_URL + `/tags/`, {
     method: "DELETE",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -19,5 +19,5 @@ export const deleteTag = async (tag) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };

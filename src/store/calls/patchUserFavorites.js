@@ -1,5 +1,3 @@
-import axios from "axios";
-
 export const patchUserFavorites = async (favorites) => {
   const requestBody = {
     input: {
@@ -7,13 +5,15 @@ export const patchUserFavorites = async (favorites) => {
     },
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/user`,
+  const response = await fetch(process.env.API_URL + `/user`, {
     method: "PATCH",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {

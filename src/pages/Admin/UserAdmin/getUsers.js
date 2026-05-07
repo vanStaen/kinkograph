@@ -1,8 +1,5 @@
-import axios from "axios";
-
 export const getUsers = async () => {
-  const response = await axios({
-    url: process.env.API_URL + `/user/all`,
+  const response = await fetch(process.env.API_URL + `/user/all`, {
     method: "GET",
   });
 
@@ -14,5 +11,6 @@ export const getUsers = async () => {
     }
   }
 
-  return response.data.getAllUser;
+  const data = await response.json();
+  return data.getAllUser;
 };

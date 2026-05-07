@@ -1,17 +1,17 @@
-import axios from "axios";
-
 export const getPicturesFromId = async (favorites) => {
   const requestBody = {
     favorites,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/favorites/`,
+  const response = await fetch(process.env.API_URL + `/pictures/favorites/`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -19,5 +19,5 @@ export const getPicturesFromId = async (favorites) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };

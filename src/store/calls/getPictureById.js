@@ -1,12 +1,9 @@
-import axios from "axios";
-
 export const getPictureById = async (id) => {
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/${id}/}`,
+  const response = await fetch(process.env.API_URL + `/pictures/${id}/}`, {
     method: "GET",
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -14,5 +11,5 @@ export const getPictureById = async (id) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
