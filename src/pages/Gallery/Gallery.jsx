@@ -24,7 +24,7 @@ import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { getCollectionByUuid } from "../../store/calls/getCollectionByUuid.js";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
-import "./Gallery.css";
+import "./Gallery.less";
 
 export const Gallery = observer(() => {
   const throttling = useRef(false);

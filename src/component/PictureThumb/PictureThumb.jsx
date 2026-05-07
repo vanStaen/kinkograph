@@ -18,7 +18,7 @@ import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
-import "./PictureThumb.css";
+import "./PictureThumb.less";
 
 // TODO refactor contextMenu out
 

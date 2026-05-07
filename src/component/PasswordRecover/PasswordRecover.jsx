@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { postEmailExist } from "./postEmailExist";
 import { postSendRecoverLink } from "./postSendRecoverLink";
 
-import "./PasswordRecover.css";
+import "./PasswordRecover.less";
 
 export const PasswordRecover = (props) => {
   const [emailDoNotExist, setEmailDoNotExist] = useState(undefined);

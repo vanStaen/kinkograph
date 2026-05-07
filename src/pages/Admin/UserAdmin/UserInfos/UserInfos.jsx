@@ -4,7 +4,7 @@ import { HistoryOutlined } from "@ant-design/icons";
 
 import { getPicturesFromId } from "../../../../store/calls/getPicturesFromId";
 
-import "./UserInfos.css";
+import "./UserInfos.less";
 
 export const UserInfos = (props) => {
   const [favorites, setFavorites] = useState([]);

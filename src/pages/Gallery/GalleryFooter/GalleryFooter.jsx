@@ -4,7 +4,7 @@ import { observer } from "mobx-react";
 
 import { pictureStore } from "../../../store/pictureStore";
 
-import "./GalleryFooter.css";
+import "./GalleryFooter.less";
 
 export const GalleryFooter = observer(() => {
   return pictureStore.lastPageReached ? (

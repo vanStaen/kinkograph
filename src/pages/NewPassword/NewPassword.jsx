@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
-import "./NewPassword.css";
+import "./NewPassword.less";
 
 export const NewPassword = () => {
   const [isLoading, setIsLoading] = useState(false);

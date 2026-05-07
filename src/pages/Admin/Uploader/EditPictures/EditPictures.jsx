@@ -8,7 +8,7 @@ import {
 import { EditPage } from "../EditPage/EditPage";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
-import "./EditPictures.css";
+import "./EditPictures.less";
 
 export const EditPictures = (props) => {
   const [isLoading, setIsLoading] = useState(true);

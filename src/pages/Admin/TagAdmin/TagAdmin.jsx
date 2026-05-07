@@ -18,7 +18,7 @@ import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
 import { patchEditTag } from "../../../store/calls/patchEditTag";
 import { deleteTag } from "../../../store/calls/deleteTag";
 
-import "./TagAdmin.css";
+import "./TagAdmin.less";
 
 const { Option } = Select;
 

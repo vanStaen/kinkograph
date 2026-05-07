@@ -7,7 +7,7 @@ import { useHistory } from "react-router-dom";
 import { pictureStore } from "../../../../store/pictureStore";
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
 
-import "./Filter.css";
+import "./Filter.less";
 
 export const Filter = observer(({ tagInUrl }) => {
   const { Option } = Select;

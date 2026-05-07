@@ -9,7 +9,7 @@ import {
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
-import "./GalleryOverlay.css";
+import "./GalleryOverlay.less";
 
 export const GalleryOverlaySimple = (props) => {
   let { key } = useParams();

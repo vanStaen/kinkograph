@@ -23,7 +23,7 @@ import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
-import "./GalleryOverlay.css";
+import "./GalleryOverlay.less";
 
 export const GalleryOverlay = observer(() => {
   const [isLoading, setIsLoading] = useState(true);

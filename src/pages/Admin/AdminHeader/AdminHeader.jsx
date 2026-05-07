@@ -6,7 +6,7 @@ import {
   TeamOutlined,
 } from "@ant-design/icons";
 
-import "./AdminHeader.css";
+import "./AdminHeader.less";
 
 export const AdminHeader = (props) => {
   const [selected, setSelected] = useState("upload");

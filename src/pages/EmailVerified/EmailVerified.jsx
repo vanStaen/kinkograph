@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import { postEmailVerified } from "./postEmailVerified";
 import { LanguageDropDown } from "../../component/LanguageDropDown/LanguageDropDown";
 
-import "./EmailVerified.css";
+import "./EmailVerified.less";
 
 export const EmailVerified = () => {
   const [isLoading, setIsLoading] = useState(true);

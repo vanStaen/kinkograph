@@ -17,7 +17,7 @@ import { userStore } from "../../../../store/userStore";
 import { authStore } from "../../../../store/authStore";
 import { pageStore } from "../../../../store/pageStore";
 
-import "./Menu.css";
+import "./Menu.less";
 
 export const Menu = observer(({ isGuest }) => {
   const [showOpenLock, setShowOpenLock] = useState(false);
