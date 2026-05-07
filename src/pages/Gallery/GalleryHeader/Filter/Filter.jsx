@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { observer } from "mobx-react";
 import { Badge, Select, Tooltip } from "antd";
 import { SearchOutlined, RollbackOutlined } from "@ant-design/icons";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { pictureStore } from "../../../../store/pictureStore";
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
@@ -14,7 +14,7 @@ export const Filter = observer(({ tagInUrl }) => {
   const [showTransition, setShowTransition] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
   const throttling = useRef(false);
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const handleTagChange = (fitlerArray) => {
     pictureStore.setIsGalleryLoading(true);
@@ -68,7 +68,7 @@ export const Filter = observer(({ tagInUrl }) => {
 
   const backToHomePageHandler = () => {
     pictureStore.setFilter([]);
-    history.push("/");
+    navigate("/");
   };
 
   return (

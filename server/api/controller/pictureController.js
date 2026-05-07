@@ -1,5 +1,5 @@
 import sizeOf from "buffer-image-size";
-import Jimp from "jimp";
+import { Jimp } from "jimp";
 import fs from "fs";
 import path from "path";
 import multer, { memoryStorage } from "multer";

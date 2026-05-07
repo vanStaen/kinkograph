@@ -8,7 +8,7 @@ import {
   SmileOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { postUsernameTaken } from "./postUsernameTaken";
 import { postEmailTaken } from "./postEmailTaken";
@@ -23,7 +23,7 @@ export const SignUpForm = (props) => {
   const [isValidUsername, setIsValidUsername] = useState(undefined); // validateStatus: validate status of form components which could be 'success', 'warning', 'error', 'validating'.
   const [errorMsgUsername, setErrorMsgUsername] = useState(undefined); // validateStatus: validate status of form components which could be 'success', 'warning', 'error', 'validating'.
   const { t, i18n } = useTranslation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const language = i18n.language.slice(0, 2);
 
   const changeUserNameHandler = async (e) => {
@@ -90,7 +90,7 @@ export const SignUpForm = (props) => {
           duration: 0,
         });
         props.setShowSignUp(false);
-        history.push("/");
+        navigate("/");
       } else {
         notification.error({
           message: response.errors[0].message,
