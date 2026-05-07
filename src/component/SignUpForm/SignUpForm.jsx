@@ -15,7 +15,7 @@ import { postEmailTaken } from "./postEmailTaken";
 import { postVerifyEmailLink } from "../Login/postVerifyEmailLink";
 import { postAddUser } from "./postAddUser";
 
-import "./SignUpForm.css";
+import "./SignUpForm.less";
 
 export const SignUpForm = (props) => {
   const [isLoading, setIsLoading] = useState(false);

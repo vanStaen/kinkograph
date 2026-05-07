@@ -8,7 +8,7 @@ import { EditPage } from "../Uploader/EditPage/EditPage";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
 import { PicThumbAdmin } from "./PicThumbAdmin";
 
-import "./PicAdmin.css";
+import "./PicAdmin.less";
 
 const LIMIT_PICTURE_TO_FETCH = 500;
 

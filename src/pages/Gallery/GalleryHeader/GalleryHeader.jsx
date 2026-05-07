@@ -11,7 +11,7 @@ import { Filter } from "./Filter/Filter";
 
 import diaboliAvatar from "../../../img/diaboliAvatar.png";
 
-import "./GalleryHeader.css";
+import "./GalleryHeader.less";
 
 export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
   const spinIcon = (

@@ -5,7 +5,7 @@ import { getUsers } from "./getUsers";
 import { UserInfos } from "./UserInfos/UserInfos";
 import { GalleryOverlaySimple } from "../../../component/GalleryOverlay/GalleryOverlaySimple";
 
-import "./UserAdmin.css";
+import "./UserAdmin.less";
 
 export const UserAdmin = () => {
   const [isLoading, setisLoading] = useState(true);

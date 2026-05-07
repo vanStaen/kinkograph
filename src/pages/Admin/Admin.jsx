@@ -10,7 +10,7 @@ import { UserAdmin } from "./UserAdmin/UserAdmin";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
 
-import "./Admin.css";
+import "./Admin.less";
 
 export const Admin = observer(() => {
   const [display, setDisplay] = useState("upload");

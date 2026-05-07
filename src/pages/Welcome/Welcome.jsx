@@ -14,7 +14,7 @@ import { getTagsCount } from "../../store/calls/getTags";
 import { authStore } from "../../store/authStore";
 import { isMobileCheck } from "../../helpers/checkMobileTablet";
 
-import "./Welcome.css";
+import "./Welcome.less";
 
 const COUNT_PICTURE_SINCE_DAYS = 30;
 

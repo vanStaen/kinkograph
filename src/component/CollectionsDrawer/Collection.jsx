@@ -6,7 +6,7 @@ import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
 
-import "./CollectionsDrawer.css";
+import "./CollectionsDrawer.less";
 
 // TODO Loading state
 // TODO Error state

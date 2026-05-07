@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 
-import "./info.css";
+import "./info.less";
 
 export const Info = () => {
   return (

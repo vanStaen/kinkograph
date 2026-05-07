@@ -5,7 +5,7 @@ import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
 import { getPictureUrl } from "../../../helpers/picture/getPictureUrl.js";
 
-import "./PicAdmin.css";
+import "./PicAdmin.less";
 
 export const PicThumbAdmin = (props) => {
   const [isLoading, setIsLoading] = useState(true);

@@ -3,7 +3,7 @@ import { Menu, Dropdown } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import "./LanguageDropDown.css";
+import "./LanguageDropDown.less";
 
 export const LanguageDropDown = () => {
   const { i18n } = useTranslation();

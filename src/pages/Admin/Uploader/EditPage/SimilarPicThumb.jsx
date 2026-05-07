@@ -4,7 +4,7 @@ import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 
-import "./EditPage.css";
+import "./EditPage.less";
 
 export const SimilarPicThumb = (props) => {
   const [s3SignedUrl, setS3SignedUrl] = useState(null);

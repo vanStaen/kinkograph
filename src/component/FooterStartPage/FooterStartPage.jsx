@@ -8,7 +8,7 @@ import {
   // BulbOutlined,
 } from "@ant-design/icons";
 
-import "./FooterStartPage.css";
+import "./FooterStartPage.less";
 
 export const FooterStartPage = (props) => {
   return (

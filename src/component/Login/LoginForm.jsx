@@ -14,7 +14,7 @@ import { authStore } from "../../store/authStore";
 import { postVerifyEmailLink } from "./postVerifyEmailLink";
 import { validateEmail } from "../../helpers/validateEmail";
 
-import "./LoginForm.css";
+import "./LoginForm.less";
 
 export const LoginForm = () => {
   const [isLoading, setIsLoading] = useState(false);

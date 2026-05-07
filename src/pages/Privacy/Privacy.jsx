@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 
-import "./Privacy.css";
+import "./Privacy.less";
 
 export const Privacy = () => {
   return (

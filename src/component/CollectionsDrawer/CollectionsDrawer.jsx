@@ -6,7 +6,7 @@ import { pageStore } from "../../store/pageStore";
 import { collectionStore } from "../../store/collectionStore";
 import { Collection } from "./Collection";
 
-import "./CollectionsDrawer.css";
+import "./CollectionsDrawer.less";
 
 export const CollectionsDrawer = observer(() => {
   return (

@@ -6,7 +6,7 @@ import { pageStore } from "../../store/pageStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
 
-import "./FavoritesDrawer.css";
+import "./FavoritesDrawer.less";
 
 export const FavoritesDrawer = observer(() => {
   useEffect(() => {

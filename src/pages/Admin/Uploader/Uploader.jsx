@@ -15,7 +15,7 @@ import {
   getTagsMissingCountAll,
 } from "../../../store/calls/getTagsMissing";
 
-import "./Uploader.css";
+import "./Uploader.less";
 
 const SIZE_PICTURE_MISSING_TAG = window.innerWidth < 400 ? 100 : 150;
 

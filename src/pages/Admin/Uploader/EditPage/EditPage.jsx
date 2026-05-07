@@ -19,7 +19,7 @@ import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateF
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { SimilarPicThumb } from "./SimilarPicThumb";
 
-import "./EditPage.css";
+import "./EditPage.less";
 
 const { Option } = Select;
 

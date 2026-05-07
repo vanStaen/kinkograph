@@ -11,7 +11,7 @@ import { LoginForm } from "./LoginForm";
 import { SignUpForm } from "../SignUpForm/SignUpForm";
 import { AlreadyMember } from "./AlreadyMember";
 
-import "./Login.css";
+import "./Login.less";
 
 export const Login = ({ signup, loginWithCode }) => {
   const [showSignUp, setShowSignUp] = useState(signup);

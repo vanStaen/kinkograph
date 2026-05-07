@@ -18,7 +18,7 @@ import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
 
 import "../src/lib/i18n";
-import "./App.css";
+import "./App.less";
 
 const defineVariableHeight = () => {
   const vh = window.innerHeight * 0.01;

@@ -3,7 +3,7 @@ import { Input } from "antd";
 
 import { isMobileOrTabletCheck } from "../../helpers/checkMobileTablet";
 
-import "./PinInput.css";
+import "./PinInput.less";
 
 export const PinInput = (props) => {
   const [lastFiledInput, setLastFiledInput] = useState(1);
