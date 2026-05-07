@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useEffect } from "react";
-import { BrowserRouter as Router, Switch, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
@@ -59,46 +59,27 @@ const App = observer(() => {
     <Router>
       <div className="App">
         <div className="App__main">
-          <Switch>
-            <Route path="/recoverpwd/:key">
-              <NewPassword />
-            </Route>
-            <Route path="/emailverify/:verifyCode">
-              <EmailVerified />
-            </Route>
-            <Route path="/admin">
-              <Admin />
-            </Route>
-            <Route path="/info">
-              <Info />
-            </Route>
-            <Route path="/service">
-              <Service />
-            </Route>
-            <Route path="/privacy">
-              <Privacy />
-            </Route>
-            <Route path="/settings">
-              <Settings />
-            </Route>
-            <Route path="/signup">
-              <Welcome signup={true} />
-            </Route>
-            <Route path="/tag/:tagInUrl">
-              <Gallery />
-            </Route>
-            <Route path="/collection/:collectionUuId">
-              <Gallery />
-            </Route>
-            <Route path="/:key">
-              <GalleryOverlaySimple />
-            </Route>
-            <Route path="/">
-              <div className="App__flex">
-                {authStore.hasAccess ? <Home /> : <Welcome />}
-              </div>
-            </Route>
-          </Switch>
+          <Routes>
+            <Route path="/recoverpwd/:key" element={<NewPassword />} />
+            <Route path="/emailverify/:verifyCode" element={<EmailVerified />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/info" element={<Info />} />
+            <Route path="/service" element={<Service />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/signup" element={<Welcome signup={true} />} />
+            <Route path="/tag/:tagInUrl" element={<Gallery />} />
+            <Route path="/collection/:collectionUuId" element={<Gallery />} />
+            <Route path="/:key" element={<GalleryOverlaySimple />} />
+            <Route
+              path="/"
+              element={
+                <div className="App__flex">
+                  {authStore.hasAccess ? <Home /> : <Welcome />}
+                </div>
+              }
+            />
+          </Routes>
         </div>
       </div>
     </Router>
