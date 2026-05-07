@@ -1,5 +1,3 @@
-import axios from "axios";
-
 export const postAddUser = async (
   firstname,
   lastname,
@@ -21,20 +19,11 @@ export const postAddUser = async (
     },
   };
 
-  const headers = {
-    "Content-Type": "application/json",
-  };
-
-  const response = await axios(
-    {
-      url: process.env.API_URL + `/user`,
-      method: "POST",
-      data: requestBody,
-    },
-    {
-      headers,
-    },
-  );
+  const response = await fetch(process.env.API_URL + `/user`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody),
+  });
 
   if ((response.status !== 200) & (response.status !== 201)) {
     if (response.status === 401) {
@@ -44,5 +33,5 @@ export const postAddUser = async (
     }
   }
 
-  return response.data;
+  return response.json();
 };

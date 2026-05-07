@@ -1,17 +1,17 @@
-import axios from "axios";
-
 export const postLoginToken = async (refreshToken) => {
   const requestBody = {
     refreshToken,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/login/token`,
+  const response = await fetch(process.env.API_URL + `/login/token`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {

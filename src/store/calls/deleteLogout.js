@@ -1,8 +1,5 @@
-import axios from "axios";
-
 export const deleteLogout = async () => {
-  const response = await axios({
-    url: process.env.API_URL + `/auth/logout/`,
+  const response = await fetch(process.env.API_URL + `/auth/logout/`, {
     method: "DELETE",
   });
   if (response.status !== 204) {

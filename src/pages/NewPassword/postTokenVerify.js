@@ -1,14 +1,12 @@
-import axios from "axios";
-
 export const postTokenVerify = async (token) => {
   const requestBody = {
     token,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/user/validtoken`,
+  const response = await fetch(process.env.API_URL + `/user/validtoken`, {
     method: "POST",
-    data: requestBody,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody),
   });
 
   if ((response.status !== 200) & (response.status !== 201)) {
@@ -19,6 +17,7 @@ export const postTokenVerify = async (token) => {
     }
   }
 
-  const valid = response.data.valid;
+  const data = await response.json();
+  const valid = data.valid;
   return valid;
 };

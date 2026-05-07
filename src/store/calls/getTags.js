@@ -1,12 +1,9 @@
-import axios from "axios";
-
 export const getTags = async () => {
-  const response = await axios({
-    url: process.env.API_URL + `/tags/`,
+  const response = await fetch(process.env.API_URL + `/tags/`, {
     method: "GET",
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -14,7 +11,7 @@ export const getTags = async () => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
 
 export const getFilteredTags = async (filter) => {
@@ -22,13 +19,15 @@ export const getFilteredTags = async (filter) => {
     filter,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/tags/filter`,
+  const response = await fetch(process.env.API_URL + `/tags/filter`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -36,16 +35,15 @@ export const getFilteredTags = async (filter) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
 
 export const getTagsCount = async () => {
-  const response = await axios({
-    url: process.env.API_URL + `/tags/count/`,
+  const response = await fetch(process.env.API_URL + `/tags/count/`, {
     method: "GET",
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -53,5 +51,5 @@ export const getTagsCount = async () => {
     }
   }
 
-  return response.data;
+  return response.json();
 };

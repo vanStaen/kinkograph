@@ -1,8 +1,5 @@
-import axios from "axios";
-
 export const deleteGuestAccess = async () => {
-  const response = await axios({
-    url: process.env.API_URL + `/auth/resetGuestAccess/`,
+  const response = await fetch(process.env.API_URL + `/auth/resetGuestAccess/`, {
     method: "DELETE",
   });
   if (response.status !== 204) {

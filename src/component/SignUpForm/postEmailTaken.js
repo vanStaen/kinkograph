@@ -1,14 +1,12 @@
-import axios from "axios";
-
 export const postEmailTaken = async (email) => {
   const requestBody = {
     email,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/user/email/`,
+  const response = await fetch(process.env.API_URL + `/user/email/`, {
     method: "POST",
-    data: requestBody,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody),
   });
 
   if ((response.status !== 200) & (response.status !== 201)) {
@@ -19,6 +17,7 @@ export const postEmailTaken = async (email) => {
     }
   }
 
-  const exist = response.data.exist;
+  const data = await response.json();
+  const exist = data.exist;
   return exist;
 };

@@ -1,21 +1,21 @@
-import axios from "axios";
-
 export const postLoginCode = async (code) => {
   const requestBody = {
     code,
   };
 
   try {
-    const response = await axios({
-      url: process.env.API_URL + `/auth/code`,
+    const response = await fetch(process.env.API_URL + `/auth/code`, {
       method: "POST",
-      data: requestBody,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody),
     });
 
     return response;
   } catch (err) {
-    if ("response" in err && err.response.status >= 400) {
-      throw new Error(`${err.response.data.error}`);
+    if (err instanceof Error) {
+      throw new Error(`${err.message}`);
     }
     throw err;
   }

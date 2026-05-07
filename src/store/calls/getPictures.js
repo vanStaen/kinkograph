@@ -1,12 +1,9 @@
-import axios from "axios";
-
 export const getPictures = async (limit, showMissing) => {
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/all/${limit}/${showMissing}`,
+  const response = await fetch(process.env.API_URL + `/pictures/all/${limit}/${showMissing}`, {
     method: "GET",
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -14,7 +11,7 @@ export const getPictures = async (limit, showMissing) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
 
 export const getPicturesPerPage = async (pageNumber, pageSize, filter = "") => {
@@ -24,13 +21,15 @@ export const getPicturesPerPage = async (pageNumber, pageSize, filter = "") => {
     filter,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/page`,
+  const response = await fetch(process.env.API_URL + `/pictures/page`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -38,7 +37,7 @@ export const getPicturesPerPage = async (pageNumber, pageSize, filter = "") => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
 
 export const getPicturesCollection = async (collectionId) => {
@@ -46,13 +45,15 @@ export const getPicturesCollection = async (collectionId) => {
     collectionId,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/collection`,
+  const response = await fetch(process.env.API_URL + `/pictures/collection`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
@@ -60,7 +61,7 @@ export const getPicturesCollection = async (collectionId) => {
     }
   }
 
-  return response.data;
+  return response.json();
 };
 
 export const getTotalPictures = async (filter = "") => {
@@ -68,29 +69,30 @@ export const getTotalPictures = async (filter = "") => {
     filter,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/total/`,
+  const response = await fetch(process.env.API_URL + `/pictures/total/`, {
     method: "POST",
-    data: requestBody,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(requestBody),
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {
       throw new Error(`Error! Status ${response.status}`);
     }
   }
-  return response.data;
+  return response.json();
 };
 
 export const getNewPicSinceDays = async (days) => {
-  const response = await axios({
-    url: process.env.API_URL + `/pictures/total/${days}`,
+  const response = await fetch(process.env.API_URL + `/pictures/total/${days}`, {
     method: "GET",
   });
 
-  if ((response.status !== 200) & (response.status !== 201)) {
+  if (response.status !== 200 && response.status !== 201) {
     if (response.status === 401) {
       throw new Error(`Error! Unauthorized(401)`);
     } else {

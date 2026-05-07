@@ -1,15 +1,13 @@
-import axios from "axios";
-
 export const postVerifyEmailLink = async (email, language = "en") => {
   const requestBody = {
     sendto: email,
     language,
   };
 
-  const response = await axios({
-    url: process.env.API_URL + `/mail/emailverify`,
+  const response = await fetch(process.env.API_URL + `/mail/emailverify`, {
     method: "POST",
-    data: requestBody,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requestBody),
   });
 
   if ((response.status !== 200) & (response.status !== 201)) {
