@@ -34,6 +34,15 @@ module.exports = {
   ],
   resolve: {
     extensions: ["*", ".js", ".jsx", ".tsx", ".ts"],
+    alias: {
+      "@components": path.resolve(__dirname, "src/component/"),
+      "@pages": path.resolve(__dirname, "src/pages/"),
+      "@store": path.resolve(__dirname, "src/store/"),
+      "@helpers": path.resolve(__dirname, "src/helpers/"),
+      "@lib": path.resolve(__dirname, "src/lib/"),
+      "@img": path.resolve(__dirname, "src/img/"),
+      "@api": path.resolve(__dirname, "src/store/calls/"),
+    },
   },
   module: {
     rules: [

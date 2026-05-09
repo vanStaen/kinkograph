@@ -23,6 +23,8 @@ import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
 
+const MIN_SWIPE_DISTANCE = 50;
+
 import "./GalleryOverlay.less";
 
 export const GalleryOverlay = observer(() => {
@@ -67,11 +69,8 @@ export const GalleryOverlay = observer(() => {
     setIsLoading(false);
   };
 
-  // the required distance between touchStart and touchEnd to be detected as a swipe
-  const minSwipeDistance = 50;
-
   const onTouchStart = (e) => {
-    setTouchEnd(null); // otherwise the swipe is fired even with usual touch events
+    setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
   };
 
@@ -80,8 +79,8 @@ export const GalleryOverlay = observer(() => {
   const onTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
     const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
+    const isLeftSwipe = distance > MIN_SWIPE_DISTANCE;
+    const isRightSwipe = distance < -MIN_SWIPE_DISTANCE;
     if (throttling.current === false) {
       throttling.current = true;
       if (isRightSwipe) {
