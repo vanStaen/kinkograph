@@ -28,7 +28,7 @@ jest.mock('react-i18next', () => ({
 }));
 
 // Mock the stores
-jest.mock('./store/authStore', () => ({
+jest.mock('../store/authStore', () => ({
   authStore: {
     hasAccess: false,
     resetIsGuest: jest.fn(),
@@ -36,7 +36,7 @@ jest.mock('./store/authStore', () => ({
   },
 }));
 
-jest.mock('./store/userStore', () => ({
+jest.mock('../store/userStore', () => ({
   userStore: {
     language: 'en',
     fetchUserData: jest.fn(),
@@ -44,19 +44,19 @@ jest.mock('./store/userStore', () => ({
 }));
 
 // Mock child components to simplify testing
-jest.mock('./pages/Gallery/Gallery', () => ({
+jest.mock('../pages/Gallery/Gallery', () => ({
   Gallery: () => <div data-testid="gallery">Gallery</div>,
 }));
 
-jest.mock('./component/GalleryOverlay/GalleryOverlaySimple', () => ({
+jest.mock('../component/GalleryOverlay/GalleryOverlaySimple', () => ({
   GalleryOverlaySimple: () => <div data-testid="gallery-overlay">Gallery Overlay</div>,
 }));
 
-jest.mock('./pages/Home/Home', () => ({
+jest.mock('../pages/Home/Home', () => ({
   Home: () => <div data-testid="home">Home</div>,
 }));
 
-jest.mock('./pages/Welcome/Welcome', () => ({
+jest.mock('../pages/Welcome/Welcome', () => ({
   Welcome: ({ signup }) => (
     <div data-testid={signup ? 'welcome-signup' : 'welcome'}>
       Welcome {signup ? '- Sign Up' : ''}
@@ -64,38 +64,38 @@ jest.mock('./pages/Welcome/Welcome', () => ({
   ),
 }));
 
-jest.mock('./pages/Info/Info', () => ({
+jest.mock('../pages/Info/Info', () => ({
   Info: () => <div data-testid="info">Info</div>,
 }));
 
-jest.mock('./pages/Service/Service', () => ({
+jest.mock('../pages/Service/Service', () => ({
   Service: () => <div data-testid="service">Service</div>,
 }));
 
-jest.mock('./pages/Privacy/Privacy', () => ({
+jest.mock('../pages/Privacy/Privacy', () => ({
   Privacy: () => <div data-testid="privacy">Privacy</div>,
 }));
 
-jest.mock('./pages/Settings/Settings', () => ({
+jest.mock('../pages/Settings/Settings', () => ({
   Settings: () => <div data-testid="settings">Settings</div>,
 }));
 
-jest.mock('./pages/Admin/Admin', () => ({
+jest.mock('../pages/Admin/Admin', () => ({
   Admin: () => <div data-testid="admin">Admin</div>,
 }));
 
-jest.mock('./pages/EmailVerified/EmailVerified', () => ({
+jest.mock('../pages/EmailVerified/EmailVerified', () => ({
   EmailVerified: () => <div data-testid="email-verified">Email Verified</div>,
 }));
 
-jest.mock('./pages/NewPassword/NewPassword', () => ({
+jest.mock('../pages/NewPassword/NewPassword', () => ({
   NewPassword: () => <div data-testid="new-password">New Password</div>,
 }));
 
 // Import after mocking
-import App from './App';
-import * as authStore from './store/authStore';
-import * as userStore from './store/userStore';
+import App from '../App';
+import * as authStore from '../store/authStore';
+import * as userStore from '../store/userStore';
 
 describe('App Component', () => {
   beforeEach(() => {
