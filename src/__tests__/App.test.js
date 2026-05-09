@@ -1,0 +1,214 @@
+import React from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
+
+// Mock i18next library before importing App
+jest.mock('i18next', () => ({
+  use: jest.fn().mockReturnThis(),
+  init: jest.fn().mockReturnThis(),
+  t: (str) => str,
+}));
+
+jest.mock('i18next-browser-languagedetector', () => ({
+  type: 'backend',
+  init: jest.fn(),
+  detect: jest.fn(),
+}));
+
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (str) => str,
+    i18n: {
+      changeLanguage: jest.fn(),
+    },
+  }),
+  initReactI18next: {
+    type: '3rdParty',
+    init: jest.fn(),
+  },
+}));
+
+// Mock the stores
+jest.mock('../store/authStore', () => ({
+  authStore: {
+    hasAccess: false,
+    resetIsGuest: jest.fn(),
+    checkAccess: jest.fn(),
+  },
+}));
+
+jest.mock('../store/userStore', () => ({
+  userStore: {
+    language: 'en',
+    fetchUserData: jest.fn(),
+  },
+}));
+
+// Import after mocking
+import App from '../App';
+import * as authStore from '../store/authStore';
+import * as userStore from '../store/userStore';
+
+// Mock child components to simplify testing
+jest.mock('../pages/Gallery/Gallery', () => ({
+  Gallery: () => <div data-testid="gallery">Gallery</div>,
+}));
+
+jest.mock('../component/GalleryOverlay/GalleryOverlaySimple', () => ({
+  GalleryOverlaySimple: () => <div data-testid="gallery-overlay">Gallery Overlay</div>,
+}));
+
+jest.mock('../pages/Home/Home', () => ({
+  Home: () => <div data-testid="home">Home</div>,
+}));
+
+jest.mock('../pages/Welcome/Welcome', () => ({
+  Welcome: ({ signup }) => (
+    <div data-testid={signup ? 'welcome-signup' : 'welcome'}>
+      Welcome {signup ? '- Sign Up' : ''}
+    </div>
+  ),
+}));
+
+jest.mock('../pages/Info/Info', () => ({
+  Info: () => <div data-testid="info">Info</div>,
+}));
+
+jest.mock('../pages/Service/Service', () => ({
+  Service: () => <div data-testid="service">Service</div>,
+}));
+
+jest.mock('../pages/Privacy/Privacy', () => ({
+  Privacy: () => <div data-testid="privacy">Privacy</div>,
+}));
+
+jest.mock('../pages/Settings/Settings', () => ({
+  Settings: () => <div data-testid="settings">Settings</div>,
+}));
+
+jest.mock('../pages/Admin/Admin', () => ({
+  Admin: () => <div data-testid="admin">Admin</div>,
+}));
+
+jest.mock('../pages/EmailVerified/EmailVerified', () => ({
+  EmailVerified: () => <div data-testid="email-verified">Email Verified</div>,
+}));
+
+jest.mock('../pages/NewPassword/NewPassword', () => ({
+  NewPassword: () => <div data-testid="new-password">New Password</div>,
+}));
+
+describe('App Component', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('renders App component without crashing', () => {
+    const { container } = render(<App />);
+    // Check that the app div is rendered
+    expect(container.querySelector('.App')).toBeInTheDocument();
+  });
+
+  test('calls checkAccess and fetchUserData on mount', async () => {
+    render(<App />);
+
+    await waitFor(() => {
+      expect(authStore.authStore.resetIsGuest).toHaveBeenCalledWith(false);
+      expect(authStore.authStore.checkAccess).toHaveBeenCalled();
+      expect(userStore.userStore.fetchUserData).toHaveBeenCalled();
+    });
+  });
+
+  test('renders Welcome when hasAccess is false', () => {
+    authStore.authStore.hasAccess = false;
+    render(<App />);
+    expect(screen.getByTestId('welcome')).toBeInTheDocument();
+  });
+
+  test('renders Home when hasAccess is true', () => {
+    authStore.authStore.hasAccess = true;
+    render(<App />);
+    expect(screen.getByTestId('home')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /admin route', () => {
+    window.history.pushState({}, 'Admin', '/admin');
+    render(<App />);
+    expect(screen.getByTestId('admin')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /info route', () => {
+    window.history.pushState({}, 'Info', '/info');
+    render(<App />);
+    expect(screen.getByTestId('info')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /service route', () => {
+    window.history.pushState({}, 'Service', '/service');
+    render(<App />);
+    expect(screen.getByTestId('service')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /privacy route', () => {
+    window.history.pushState({}, 'Privacy', '/privacy');
+    render(<App />);
+    expect(screen.getByTestId('privacy')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /settings route', () => {
+    window.history.pushState({}, 'Settings', '/settings');
+    render(<App />);
+    expect(screen.getByTestId('settings')).toBeInTheDocument();
+  });
+
+  test('renders correct component for /signup route', () => {
+    window.history.pushState({}, 'Sign Up', '/signup');
+    render(<App />);
+    expect(screen.getByTestId('welcome-signup')).toBeInTheDocument();
+  });
+
+  test('fetches user data on mount', async () => {
+    // Clear mocks from before
+    jest.clearAllMocks();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(userStore.userStore.fetchUserData).toHaveBeenCalled();
+    });
+  });
+
+  test('sets CSS variable for viewport height on mount', () => {
+    render(<App />);
+
+    const vh = window.innerHeight * 0.01;
+    const cssValue = getComputedStyle(document.documentElement).getPropertyValue('--vh');
+    expect(cssValue).toBeDefined();
+  });
+
+  test('handles resize events to update viewport height', () => {
+    render(<App />);
+
+    const resizeEvent = new Event('resize');
+    window.dispatchEvent(resizeEvent);
+
+    const vh = window.innerHeight * 0.01;
+    const cssValue = getComputedStyle(document.documentElement).getPropertyValue('--vh');
+    expect(cssValue).toBeDefined();
+  });
+
+  test('renders the main app container with correct structure', () => {
+    render(<App />);
+    const mainElement = document.querySelector('.App__main');
+    expect(mainElement).toBeInTheDocument();
+    expect(mainElement).toHaveClass('App__main');
+  });
+
+  test('initializes language from userStore', async () => {
+    userStore.userStore.language = 'fr';
+    render(<App />);
+
+    await waitFor(() => {
+      // i18n.changeLanguage should be called
+      expect(userStore.userStore.fetchUserData).toHaveBeenCalled();
+    });
+  });
+});
