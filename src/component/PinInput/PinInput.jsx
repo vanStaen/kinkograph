@@ -5,6 +5,8 @@ import { isMobileOrTabletCheck } from "../../helpers/checkMobileTablet";
 
 import "./PinInput.less";
 
+const PIN_CODE_LENGTH = 6;
+
 export const PinInput = (props) => {
   const [lastFiledInput, setLastFiledInput] = useState(1);
   const [codeFromInput, setCodeFromInput] = useState(undefined);
@@ -25,7 +27,7 @@ export const PinInput = (props) => {
         } else {
           document.getElementById(lastFiledInput).value = keyPressed;
           setLastFiledInput(lastFiledInput + 1);
-          if (lastFiledInput + 1 === 7) {
+          if (lastFiledInput + 1 === PIN_CODE_LENGTH + 1) {
             setLastFiledInput(1);
             const code =
               document.getElementById(1).value +

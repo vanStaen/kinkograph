@@ -11,7 +11,6 @@ import { PicThumbAdmin } from "./PicThumbAdmin";
 import "./PicAdmin.less";
 
 const LIMIT_PICTURE_TO_FETCH = 500;
-
 const { Option } = Select;
 
 export const PicAdmin = () => {

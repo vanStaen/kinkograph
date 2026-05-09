@@ -4,20 +4,27 @@ import {
   LoadingOutlined,
   FileAddOutlined,
 } from "@ant-design/icons";
-import { notification } from "antd";
 import { observer } from "mobx-react";
 
 import { EditPictures } from "./EditPictures/EditPictures";
-import { postPicture } from "../../../store/calls/postPicture";
-import { getDuplicate } from "../../../store/calls/getDuplicate";
+import { postPicture } from "@api/postPicture";
+import { getDuplicate } from "@api/getDuplicate";
 import {
   getTagsMissing,
   getTagsMissingCountAll,
-} from "../../../store/calls/getTagsMissing";
+} from "@api/getTagsMissing";
+import {
+  getSizePictureMissingTag,
+  getFileNameWithoutExtension,
+  calculatePictureGridLimit,
+  showUploadNotification,
+  showDuplicateWarning,
+} from "@helpers/upload";
 
 import "./Uploader.less";
 
-const SIZE_PICTURE_MISSING_TAG = window.innerWidth < 400 ? 100 : 150;
+const REFRESH_DELAY_SINGLE_FILE = 500;
+const REFRESH_DELAY_MULTIPLE_FILES = 1000;
 
 export const Uploader = observer(() => {
   const [isUploading, setIsUploading] = useState(false);
@@ -27,201 +34,230 @@ export const Uploader = observer(() => {
   const [limit, setLimit] = useState(null);
   const [missingCountAll, setMissingCountAll] = useState(null);
 
-  const submitHandler = useCallback(async (file) => {
+  const uploadFile = useCallback(async (file) => {
     const result = await postPicture(file);
-    notification[result]({
-      message: `Upload ${result}`,
-      description: `File: ${file.name}`,
-    });
+    showUploadNotification(result, file.name);
   }, []);
 
-  const fetchTagsMissingCountAll = useCallback(async () => {
+  const refreshMissingTagsCount = useCallback(async () => {
     try {
-      const count = await getTagsMissingCountAll();
-      const countMinusLimit = count - limit;
-      setMissingCountAll(countMinusLimit);
+      const totalCount = await getTagsMissingCountAll();
+      const countBeyondLimit = totalCount - limit;
+      setMissingCountAll(countBeyondLimit);
     } catch (err) {
-      console.log(err);
+      console.error("Failed to fetch missing tags count:", err);
     }
   }, [limit]);
 
-  const calculateMissingTagPicLimit = useCallback(() => {
-    const pageWidth = window.innerWidth;
-    const pageHeight = window.innerHeight;
-    const missingPicContainerWidth = pageWidth;
-    const missingPicContainerHeight = Math.floor(pageHeight * (1 - 0.25));
-    const numOfPicFittingInContainer =
-      Math.floor(missingPicContainerWidth / (SIZE_PICTURE_MISSING_TAG + 34)) *
-      Math.floor(missingPicContainerHeight / (SIZE_PICTURE_MISSING_TAG + 10));
-    setLimit(numOfPicFittingInContainer - 1); // -1 for the uploader
-    return numOfPicFittingInContainer - 1;
+  const calculateAndSetLimit = useCallback(() => {
+    const newLimit = calculatePictureGridLimit();
+    setLimit(newLimit);
+    return newLimit;
   }, []);
 
-  const fetchPicsTagsMissing = useCallback(async () => {
+  const loadPicturesWithMissingTags = useCallback(async () => {
     try {
-      const limit = await calculateMissingTagPicLimit();
-      const picsTagsMissing = await getTagsMissing(limit);
-      await fetchTagsMissingCountAll();
-      setPicsTagsMissing(picsTagsMissing);
+      const newLimit = calculateAndSetLimit();
+      const pictures = await getTagsMissing(newLimit);
+      await refreshMissingTagsCount();
+      setPicsTagsMissing(pictures);
     } catch (err) {
-      console.log(err);
+      console.error("Failed to load pictures with missing tags:", err);
     }
-  }, [fetchTagsMissingCountAll, calculateMissingTagPicLimit]);
+  }, [calculateAndSetLimit, refreshMissingTagsCount]);
 
-  const fileSelectHandler = useCallback(
+  const handleSingleFileSelect = useCallback(
     async (event) => {
       setIsUploading(true);
-      if (event.target.files[0]) {
-        const fullname = event.target.files[0].name;
-        const name = fullname.substring(0, fullname.lastIndexOf("."));
-        const alreadyIn = await getDuplicate(name);
-        if (alreadyIn.length === 0) {
-          await submitHandler(event.target.files[0]);
+      const file = event.target.files?.[0];
+      
+      if (file) {
+        const fileName = getFileNameWithoutExtension(file.name);
+        const existingFiles = await getDuplicate(fileName);
+        
+        if (existingFiles.length === 0) {
+          await uploadFile(file);
         } else {
-          notification.warning({
-            message: `Duplicate? `,
-            description: `There is already a file named '${event.target.files[0].name}'`,
-          });
+          showDuplicateWarning(file.name);
         }
       }
+      
       setIsUploading(false);
       setTimeout(() => {
-        fetchPicsTagsMissing(limit);
-      }, 500);
+        loadPicturesWithMissingTags();
+      }, REFRESH_DELAY_SINGLE_FILE);
     },
-    [fetchPicsTagsMissing, limit, submitHandler],
+    [uploadFile, loadPicturesWithMissingTags],
   );
 
-  useEffect(() => {
-    fetchPicsTagsMissing();
-    window.addEventListener("resize", calculateMissingTagPicLimit);
-    return () => {
-      window.removeEventListener("resize", calculateMissingTagPicLimit);
-    };
-  }, [fetchPicsTagsMissing, calculateMissingTagPicLimit]);
-
-  const handleDragEnter = (e) => {
+  const handleDragEnter = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragDroping(true);
-  };
-  const handleDragLeave = (e) => {
+  }, []);
+
+  const handleDragLeave = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragDroping(false);
-  };
-  const handleDragOver = (e) => {
+  }, []);
+
+  const handleDragOver = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
-  };
-  const handleDrop = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const objectOfFiles = e.dataTransfer.files;
-    const numberOfFiles = objectOfFiles.length;
-    setUploadProgress([0, numberOfFiles]);
-    for (let i = 0; i < numberOfFiles; i++) {
+  }, []);
+
+  const handleDropFiles = useCallback(
+    async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsDragDroping(false);
+
+      const files = Array.from(e.dataTransfer.files);
+      const totalFiles = files.length;
+      
+      setUploadProgress([0, totalFiles]);
       setIsUploading(true);
-      setUploadProgress([i, numberOfFiles]);
-      if (objectOfFiles[i]) {
-        const file = objectOfFiles[i];
-        const name = file.name.split(".")[0];
-        const alreadyIn = await getDuplicate(name);
-        if (alreadyIn.length === 0) {
-          await submitHandler(file);
+
+      for (let i = 0; i < totalFiles; i++) {
+        setUploadProgress([i + 1, totalFiles]);
+        const file = files[i];
+        const fileName = getFileNameWithoutExtension(file.name);
+        const existingFiles = await getDuplicate(fileName);
+
+        if (existingFiles.length === 0) {
+          await uploadFile(file);
         } else {
-          notification.warning({
-            message: `Duplicate? `,
-            description: `There is already a file named '${name}'`,
-          });
+          showDuplicateWarning(file.name);
         }
       }
-    }
-    setUploadProgress([0, 0]);
-    setIsUploading(false);
-    setTimeout(() => {
-      fetchPicsTagsMissing(limit);
-    }, 1000);
-  };
+
+      setUploadProgress([0, 0]);
+      setIsUploading(false);
+      
+      setTimeout(() => {
+        loadPicturesWithMissingTags();
+      }, REFRESH_DELAY_MULTIPLE_FILES);
+    },
+    [uploadFile, loadPicturesWithMissingTags],
+  );
+
+  useEffect(() => {
+    loadPicturesWithMissingTags();
+    
+    const handleWindowResize = () => {
+      calculateAndSetLimit();
+    };
+    
+    window.addEventListener("resize", handleWindowResize);
+    return () => {
+      window.removeEventListener("resize", handleWindowResize);
+    };
+  }, [loadPicturesWithMissingTags, calculateAndSetLimit]);
+
+  const labelClassName = `label ${
+    picsTagsMissing.length === 0 ? "fullScreen" : "small"
+  }`;
+  const pictureSizeForDisplay = getSizePictureMissingTag();
 
   return (
     <div className="Uploader__container">
       <div className="Uploader__missingContent">
         <div className="Uploader__formContent">
-          <form onSubmit={submitHandler}>
+          <form onSubmit={(e) => e.preventDefault()}>
             <input
               type="file"
               className="inputfile"
               name="inputfile"
               id="file"
-              onChange={fileSelectHandler}
+              onChange={handleSingleFileSelect}
             />
+            
             {isUploading ? (
-              <label
-                htmlFor="file"
-                className={`label ${
-                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                }`}
-              >
-                <LoadingOutlined className="Uploader__spinner" />
-                {uploadProgress[1] ? (
-                  <p className="form-upload-text">
-                    {uploadProgress[0]} of {uploadProgress[1]}
-                  </p>
-                ) : (
-                  <p className="form-upload-text">Loading</p>
-                )}
-              </label>
+              <UploadingLabel 
+                className={labelClassName}
+                uploadProgress={uploadProgress}
+              />
             ) : (
-              <label
-                htmlFor="file"
-                className={`label ${
-                  picsTagsMissing.length === 0 ? "fullScreen" : "small"
-                }`}
-                onDrop={handleDrop}
-                onDragOver={(e) => handleDragOver(e)}
-                onDragEnter={(e) => handleDragEnter(e)}
-                onDragLeave={(e) => handleDragLeave(e)}
-              >
-                {!isDragDroping ? (
-                  <Fragment>
-                    <p className="form-upload-drag-icon">
-                      <PictureOutlined />
-                    </p>
-                    <p className="form-upload-hint">
-                      Click, or drag here a file <br />
-                      <i>jpg and png file only</i>
-                    </p>
-                  </Fragment>
-                ) : (
-                  <Fragment>
-                    <p className="form-upload-drag-icon">
-                      <FileAddOutlined />
-                    </p>
-                    <p className="form-upload-hint">
-                      Drop your files here <br />
-                      <i>Multiple files supported</i>
-                    </p>
-                    <p className="form-upload-text"></p>
-                  </Fragment>
-                )}
-              </label>
+              <DropZoneLabel
+                className={labelClassName}
+                isDragging={isDragDroping}
+                onDrop={handleDropFiles}
+                onDragOver={handleDragOver}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+              />
             )}
           </form>
         </div>
 
-        {picsTagsMissing.map((picture, index) => {
-          return (
-            <EditPictures
-              picture={picture}
-              size={SIZE_PICTURE_MISSING_TAG}
-              key={picture.id}
-              reload={fetchPicsTagsMissing}
-              totalMissingTag={index + 1 === limit ? missingCountAll : null}
-            />
-          );
-        })}
+        {picsTagsMissing.map((picture, index) => (
+          <EditPictures
+            key={picture.id}
+            picture={picture}
+            size={pictureSizeForDisplay}
+            reload={loadPicturesWithMissingTags}
+            totalMissingTag={
+              index + 1 === limit ? missingCountAll : null
+            }
+          />
+        ))}
       </div>
     </div>
   );
 });
+
+const UploadingLabel = ({ className, uploadProgress }) => (
+  <label htmlFor="file" className={className}>
+    <LoadingOutlined className="Uploader__spinner" />
+    <p className="form-upload-text">
+      {uploadProgress[1] > 0 ? (
+        <>
+          {uploadProgress[0]} of {uploadProgress[1]}
+        </>
+      ) : (
+        "Loading"
+      )}
+    </p>
+  </label>
+);
+
+const DropZoneLabel = ({
+  className,
+  isDragging,
+  onDrop,
+  onDragOver,
+  onDragEnter,
+  onDragLeave,
+}) => (
+  <label
+    htmlFor="file"
+    className={className}
+    onDrop={onDrop}
+    onDragOver={onDragOver}
+    onDragEnter={onDragEnter}
+    onDragLeave={onDragLeave}
+  >
+    {!isDragging ? (
+      <Fragment>
+        <p className="form-upload-drag-icon">
+          <PictureOutlined />
+        </p>
+        <p className="form-upload-hint">
+          Click, or drag here a file <br />
+          <i>jpg and png file only</i>
+        </p>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <p className="form-upload-drag-icon">
+          <FileAddOutlined />
+        </p>
+        <p className="form-upload-hint">
+          Drop your files here <br />
+          <i>Multiple files supported</i>
+        </p>
+      </Fragment>
+    )}
+  </label>
+);
