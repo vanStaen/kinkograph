@@ -21,7 +21,7 @@ import { Link } from "react-router-dom";
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
+import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
 
 const MIN_SWIPE_DISTANCE = 50;
 

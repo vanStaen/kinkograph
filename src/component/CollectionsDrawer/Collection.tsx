@@ -4,7 +4,7 @@ import { Popconfirm, Tooltip } from "antd";
 import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
 
 import { PictureThumb } from "../PictureThumb/PictureThumb";
-import { getPicturesFromId } from "../../store/calls/getPicturesFromId.js";
+import { getPicturesFromId } from '../../store/calls/getPicturesFromId';
 
 import "./CollectionsDrawer.less";
 

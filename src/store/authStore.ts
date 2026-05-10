@@ -1,10 +1,10 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { deleteLogout } from "./calls/deleteLogout.js";
-import { deleteGuestAccess } from "./calls/deleteGuestAccess.js";
-import { postLogin } from "./calls/postLogin.js";
-import { getHasAccess } from "./calls/getHasAccess.js";
-import { userStore } from "./userStore.js";
+import { deleteLogout } from './calls/deleteLogout';
+import { deleteGuestAccess } from './calls/deleteGuestAccess';
+import { postLogin } from './calls/postLogin';
+import { getHasAccess } from './calls/getHasAccess';
+import { userStore } from './userStore';
 
 export class AuthStore {
   isGuest = false;

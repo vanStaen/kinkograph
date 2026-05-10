@@ -6,14 +6,15 @@ export default {
     '\\.(png|jpg|jpeg|gif|svg)$': '<rootDir>/__mocks__/fileMock.js',
   },
   transform: {
-    '^.+\\.(js|jsx)$': 'babel-jest',
+    '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
   },
-  testMatch: ['**/__tests__/**/*.test.js', '**/?(*.)+(spec|test).js'],
+  testMatch: ['**/__tests__/**/*.test.(js|ts|tsx)', '**/?(*.)+(spec|test).(js|ts|tsx)'],
   collectCoverageFrom: [
-    'src/**/*.{js,jsx}',
-    '!src/index.js',
-    '!src/sw.js',
+    'src/**/*.{js,jsx,ts,tsx}',
+    '!src/index.tsx',
+    '!src/sw.ts',
     '!src/lib/**',
   ],
   moduleDirectories: ['node_modules', 'src'],
 };
+

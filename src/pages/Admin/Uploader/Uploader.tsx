@@ -19,7 +19,7 @@ import {
   calculatePictureGridLimit,
   showUploadNotification,
   showDuplicateWarning,
-} from "@helpers/upload";
+} from "@helpers/upload/index";
 
 import "./Uploader.less";
 

@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getCollections } from "./calls/getCollections.js";
-import { patchCollection } from "./calls/patchCollection.js";
+import { getCollections } from './calls/getCollections';
+import { patchCollection } from './calls/patchCollection';
 
 export class CollectionStore {
   loading = true;

@@ -1,4 +1,4 @@
-import { getPictureUrl } from "./getPictureUrl.js";
+import { getPictureUrl } from './getPictureUrl';
 import eventPlaceholder from "../../img/artworks/eventPlaceholder.jpg";
 import kitkatPlaceholder from "../../img/artworks/kitkatclub.png";
 import insomniaPlaceholder from "../../img/artworks/insomniaberlin.jpg";

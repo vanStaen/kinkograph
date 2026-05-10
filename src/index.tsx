@@ -3,11 +3,11 @@ import ReactDOM from "react-dom/client";
 // import "core-js/stable";
 // import "regenerator-runtime/runtime";
 
-import { consoleGreetings } from "./helpers/dev/consoleGreetings.js";
-import App from "./App.jsx";
+import { consoleGreetings } from "./helpers/dev/consoleGreetings";
+import App from "./App";
 
 /* if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").then(() => {
+  navigator.serviceWorker.register("./sw.ts").then(() => {
     console.log("Service Worker Registered");
   });
 } */
