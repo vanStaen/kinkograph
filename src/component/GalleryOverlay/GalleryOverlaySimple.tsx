@@ -7,7 +7,7 @@ import {
 } from "@ant-design/icons";
 
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
+import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
 
 import "./GalleryOverlay.less";
 

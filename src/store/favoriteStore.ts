@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getPicturesFromId } from "./calls/getPicturesFromId.js";
-import { patchUserFavorites } from "./calls/patchUserFavorites.js";
+import { getPicturesFromId } from './calls/getPicturesFromId';
+import { patchUserFavorites } from './calls/patchUserFavorites';
 
 export class FavoriteStore {
   favoritesId = [];

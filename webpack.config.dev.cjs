@@ -11,7 +11,7 @@ module.exports = {
     liveReload: true,
     hot: false,
   },
-  entry: { index: "./src/index.js" },
+  entry: { index: "./src/index.tsx" },
   mode: "development",
   output: {
     path: path.resolve(__dirname, "build"),
@@ -36,7 +36,7 @@ module.exports = {
     }),
   ],
   resolve: {
-    extensions: ["*", ".js", ".jsx", ".tsx", ".ts"],
+    extensions: [".ts", ".tsx", ".js", ".jsx"],
     alias: {
       "@components": path.resolve(__dirname, "src/component/"),
       "@pages": path.resolve(__dirname, "src/pages/"),

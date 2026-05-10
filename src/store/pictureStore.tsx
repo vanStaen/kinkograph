@@ -3,9 +3,9 @@ import { action, makeObservable, observable } from "mobx";
 import { notification } from "antd";
 import { CameraOutlined } from "@ant-design/icons";
 
-import { getFilteredTags } from "./calls/getTags.js";
-import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures.js";
-import { userStore } from "./userStore.js";
+import { getFilteredTags } from './calls/getTags';
+import { getPicturesPerPage, getTotalPictures } from './calls/getPictures';
+import { userStore } from './userStore';
 
 export class PictureStore {
   PAGE_SIZE = 10;

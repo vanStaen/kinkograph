@@ -16,7 +16,7 @@ import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl.js";
+import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
 
 import "./PictureThumb.less";
 

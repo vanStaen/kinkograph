@@ -3,7 +3,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
-import { getPictureUrl } from "../../../helpers/picture/getPictureUrl.js";
+import { getPictureUrl } from '../../../helpers/picture/getPictureUrl';
 
 import "./PicAdmin.less";
 
