@@ -37,6 +37,12 @@ const upload = multer({ storage, limits: sizeLimits, fileFilter });
 
 // Get file object from s3 (via signed URL)
 router.post("/url/", async (req, res) => {
+  if (!req.isAuth) {
+    res.status(401).json({
+      error: "Unauthorized",
+    });
+    return;
+  }
   try {
     const url = await getUrlFromS3(req.body.path, req.body.bucket);
     return res.send({ url });
@@ -54,6 +60,7 @@ router.post("/", upload.single("file"), async (req, res) => {
       res.status(403).json({
         error: "Unauthorized!",
       });
+      return;
     }
 
     const key = uuid();
