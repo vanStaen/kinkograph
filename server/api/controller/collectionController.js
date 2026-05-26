@@ -5,6 +5,12 @@ const router = Router();
 
 // GET collection by Id (userId, collectionId)
 router.get("/single/id/:id/", async (req, res) => {
+  if (!req.isAuth) {
+    res.status(401).json({
+      error: "Unauthorized",
+    });
+    return;
+  }
   try {
     const userId = req.userId;
     const collectionId = req.params.id;
@@ -22,6 +28,12 @@ router.get("/single/id/:id/", async (req, res) => {
 
 // GET collection by Uuid (userId, collectionUuid)
 router.get("/single/Uuid/:id/", async (req, res) => {
+  if (!req.isAuth) {
+    res.status(401).json({
+      error: "Unauthorized",
+    });
+    return;
+  }
   try {
     const userId = req.userId;
     const collectionUuid = req.params.id;
