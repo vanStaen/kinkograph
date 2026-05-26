@@ -4,12 +4,6 @@ const router = Router();
 
 // Mail
 router.post("/", async (req, res) => {
-  if (!req.isAuth) {
-    res.status(401).json({
-      error: "Unauthorized",
-    });
-    return;
-  }
   try {
     if (!req.body.sendto) {
       throw new Error("Please provide a recipient!");
