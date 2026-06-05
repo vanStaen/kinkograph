@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "run-p dev:frontend dev:backend",
     "dev:frontend": "webpack serve --config webpack.config.dev.cjs --hot --open",
-    "dev:backend": "nodemon server/index.js ----node-options --trace-deprecation",
+    "dev:backend": "nodemon server/index.js --node-options --trace-deprecation",
     "server": "npm run build; pm2 start server/index.js",
     "start": "node server/index.js",
     "prebuild": "rm -rf ./build",
