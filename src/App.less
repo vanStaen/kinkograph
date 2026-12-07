@@ -177,3 +177,18 @@ body {
   bottom: 25px;
   right: 35px;
 }
+
+/* Prevent iOS Safari from auto-zooming when focusing a form field.
+   Mobile browsers zoom in on any input whose font-size is below 16px
+   (antd defaults to 14px), so bump it on touch / small screens. */
+@media (max-width: 768px), (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-input-password input,
+  .ant-select-selection-search-input {
+    font-size: 16px !important;
+  }
+}
