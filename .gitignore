@@ -1,3 +1,10 @@
 node_modules
 .env
 server/ressources/pictures
+# Never commit database dumps, API collections with tokens, or local env files
+*_db_*.json
+*_db.json
+db_backup*.json
+db_backups/
+*.postman_collection.json
+.env.*
