@@ -22,6 +22,7 @@ import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
+import { SaveToMoodboard } from "../SaveToMoodboard/SaveToMoodboard";
 
 const MIN_SWIPE_DISTANCE = 50;
 
@@ -155,6 +156,16 @@ export const GalleryOverlay = observer(() => {
 
   const keyDownHandler = useCallback(
     (event) => {
+      // Let users type in inputs (e.g. the "new moodboard" field)
+      const target = event.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       event.preventDefault();
       const keyPressed = event.key.toLowerCase();
       const nextButton = document.getElementById(`nextButton`);
@@ -334,6 +345,11 @@ export const GalleryOverlay = observer(() => {
                   "Doubleclick/Enter to mark as favorite."
                 ))}
             </div>
+            {selected && (
+              <div className="overlay__save">
+                <SaveToMoodboard pictureId={selected.id} />
+              </div>
+            )}
           </div>
 
           <div className="overlay__pictureHover">

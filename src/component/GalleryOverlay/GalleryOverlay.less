@@ -154,7 +154,7 @@
 .overlay__action {
   position: relative;
   right: 0;
-  width: 83%;
+  flex: 1;
   padding-right: .3em;
   display: inline-block;
   text-align: right;
@@ -211,7 +211,8 @@
 
 @media only screen and (max-width: 420px) {
   .overlay__info {
-    width: 80%;
+    width: auto;
+    flex: 1;
   }
 
   .overlay__action {
@@ -223,4 +224,10 @@
   .overlay__columnRight {
     display: none;
   }
+}
+.overlay__save {
+  position: relative;
+  padding-left: 1em;
+  white-space: nowrap;
+  z-index: 10;
 }

@@ -79,23 +79,31 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const handleAddRemovePicToCollection = (
+  const handleAddRemovePicToCollection = async (
     pictureIsInCollection,
     collectionId,
   ) => {
     showHideContextMenu();
-    if (pictureIsInCollection) {
-      collectionStore.deleteFromCollection(collectionId, props.picture.id);
-      message.success({
-        content: "Photo removed from collection",
-        icon: <MinusOutlined />,
-      });
-    } else {
-      collectionStore.addToCollection(collectionId, props.picture.id);
-      message.success({
-        content: "Photo added to collection",
-        icon: <PlusOutlined />,
-      });
+    try {
+      if (pictureIsInCollection) {
+        await collectionStore.deleteFromCollection(
+          collectionId,
+          props.picture.id,
+        );
+        message.success({
+          content: "Photo removed from collection",
+          icon: <MinusOutlined />,
+        });
+      } else {
+        await collectionStore.addToCollection(collectionId, props.picture.id);
+        message.success({
+          content: "Photo added to collection",
+          icon: <PlusOutlined />,
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("Something went wrong, please try again.");
     }
   };
 
@@ -142,8 +150,9 @@ export const PictureThumb = observer((props) => {
   ];
 
   collectionStore.collections?.forEach((collection, index) => {
-    const pictureIsInCollection =
-      collection.pictures.find((id) => id === props.picture.id) >= 0;
+    const pictureIsInCollection = collection.pictures.includes(
+      props.picture.id,
+    );
     items.push({
       key: index,
       label: (
@@ -160,7 +169,13 @@ export const PictureThumb = observer((props) => {
   });
 
   if (items.length === 1) {
-    // console.log("create new collection");
+    items.push({
+      key: "noCollection",
+      disabled: true,
+      label: (
+        <div>Open the picture and use "Save" to create a moodboard</div>
+      ),
+    });
   }
 
   useEffect(() => {

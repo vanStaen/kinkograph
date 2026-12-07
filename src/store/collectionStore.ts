@@ -2,6 +2,7 @@ import { action, makeObservable, observable } from "mobx";
 
 import { getCollections } from './calls/getCollections';
 import { patchCollection } from './calls/patchCollection';
+import { postCollection } from './calls/postCollection';
 
 export class CollectionStore {
   loading = true;
@@ -19,6 +20,8 @@ export class CollectionStore {
       fetchCollections: action,
       addToCollection: action,
       deleteFromCollection: action,
+      createCollection: action,
+      saveToNewCollection: action,
     });
   }
 
@@ -44,32 +47,83 @@ export class CollectionStore {
     this.setLoading(false);
   };
 
-  addToCollection = (collectionId, pictureId) => {
-    const collectionIndex = this.collections.findIndex(
-      (collection) => collectionId === collection.id,
+  isPictureInCollection = (collectionId, pictureId) => {
+    const collection = this.collections.find(
+      (collection) => collection.id === collectionId,
     );
-    const pictureIndex = this.collections[collectionIndex].pictures.findIndex(
-      (id) => pictureId === id,
-    );
-    if (pictureIndex < 0) {
-      this.collections[collectionIndex].pictures.push(pictureId);
-    }
-    patchCollection(collectionId, {
-      pictures: this.collections[collectionIndex].pictures,
-    });
+    return !!collection && collection.pictures.includes(pictureId);
   };
 
-  deleteFromCollection = (collectionId, pictureId) => {
-    const collectionIndex = this.collections.findIndex(
+  addToCollection = async (collectionId, pictureId) => {
+    const collection = this.collections.find(
       (collection) => collectionId === collection.id,
     );
-    const pictureIndex = this.collections[collectionIndex].pictures.findIndex(
-      (id) => pictureId === id,
+    if (!collection || collection.pictures.includes(pictureId)) {
+      return;
+    }
+    collection.pictures.push(pictureId);
+    try {
+      await patchCollection(collectionId, {
+        pictures: collection.pictures,
+      });
+    } catch (err) {
+      // Roll back the optimistic update
+      this.removePictureLocally(collectionId, pictureId);
+      throw err;
+    }
+  };
+
+  deleteFromCollection = async (collectionId, pictureId) => {
+    const collection = this.collections.find(
+      (collection) => collectionId === collection.id,
     );
-    this.collections[collectionIndex].pictures.splice(pictureIndex, 1);
-    patchCollection(collectionId, {
-      pictures: this.collections[collectionIndex].pictures,
-    });
+    if (!collection || !collection.pictures.includes(pictureId)) {
+      return;
+    }
+    this.removePictureLocally(collectionId, pictureId);
+    try {
+      await patchCollection(collectionId, {
+        pictures: collection.pictures,
+      });
+    } catch (err) {
+      // Roll back the optimistic update
+      this.addPictureLocally(collectionId, pictureId);
+      throw err;
+    }
+  };
+
+  addPictureLocally = action((collectionId, pictureId) => {
+    const collection = this.collections.find((c) => c.id === collectionId);
+    if (collection && !collection.pictures.includes(pictureId)) {
+      collection.pictures.push(pictureId);
+    }
+  });
+
+  removePictureLocally = action((collectionId, pictureId) => {
+    const collection = this.collections.find((c) => c.id === collectionId);
+    if (collection) {
+      const index = collection.pictures.indexOf(pictureId);
+      index >= 0 && collection.pictures.splice(index, 1);
+    }
+  });
+
+  createCollection = async (title) => {
+    const trimmedTitle = title?.trim();
+    if (!trimmedTitle) {
+      throw new Error("A moodboard needs a title");
+    }
+    const newCollection = await postCollection(trimmedTitle);
+    this.setCollections([
+      { ...newCollection, pictures: newCollection.pictures || [] },
+      ...this.collections,
+    ]);
+    return newCollection;
+  };
+
+  saveToNewCollection = async (title, pictureId) => {
+    const newCollection = await this.createCollection(title);
+    await this.addToCollection(newCollection.id, pictureId);
+    return newCollection;
   };
 }
 

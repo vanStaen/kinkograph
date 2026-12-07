@@ -1,0 +1,76 @@
+.saveToMoodboard__button {
+  cursor: pointer;
+  padding: 0.1em 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 1em;
+  white-space: nowrap;
+  opacity: 0.8;
+  transition: opacity 200ms, background-color 200ms;
+}
+
+.saveToMoodboard__button:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.saveToMoodboard__button--saved {
+  color: goldenrod;
+  border-color: goldenrod;
+  opacity: 1;
+}
+
+.saveToMoodboard__content {
+  width: 240px;
+  max-width: 75vw;
+}
+
+.saveToMoodboard__list {
+  list-style: none;
+  margin: 0 0 0.5em 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.saveToMoodboard__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.3em 0.5em;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.saveToMoodboard__item:hover {
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.saveToMoodboard__item--saved {
+  color: goldenrod;
+}
+
+.saveToMoodboard__itemTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 0.5em;
+}
+
+.saveToMoodboard__empty {
+  opacity: 0.6;
+  margin-bottom: 0.5em;
+}
+
+.saveToMoodboard__new {
+  display: flex;
+  gap: 0.3em;
+}
+
+/* Prevent auto-zoom on input focus on mobile */
+.saveToMoodboard__new input {
+  font-size: 16px;
+}
+
+.saveToMoodboard__signup {
+  color: goldenrod;
+}

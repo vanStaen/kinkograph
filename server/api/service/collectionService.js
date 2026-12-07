@@ -1,4 +1,5 @@
 import { Collection } from "../../models/Collection.js";
+import { User } from "../../models/User.js";
 import { uuid } from "../../helpers/uuid.js";
 
 export const collectionService = {
@@ -13,13 +14,25 @@ export const collectionService = {
   },
 
   async getCollectionByUuid(userId, collectionUuid) {
-    return await Collection.findOne({
+    const collection = await Collection.findOne({
       // TODO check if userId is the owner,
       // or if set as private and userId to be found in sharedWith array
       where: {
         uuid: collectionUuid,
       },
+      include: [{ model: User, attributes: ["username"] }],
     });
+    if (!collection) {
+      throw new Error("Collection not found");
+    }
+    // Expose who owns the moodboard, and whether the visitor is the owner,
+    // without leaking any other information about the owner.
+    const { user, ...data } = collection.get({ plain: true });
+    return {
+      ...data,
+      ownerUsername: user ? user.username : null,
+      isOwner: !!userId && String(data.userId) === String(userId),
+    };
   },
 
   async getCollections(userId) {

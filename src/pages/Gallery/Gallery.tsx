@@ -129,7 +129,11 @@ export const Gallery = observer(() => {
       const collection = await getCollectionByUuid(uuid);
       const fetchedPictures = await getPicturesFromId(collection.pictures);
       setPictureCollection(fetchedPictures);
-      setCollectionName(collection.title);
+      setCollectionName(
+        collection.ownerUsername && !collection.isOwner
+          ? `${collection.title} · by ${collection.ownerUsername}`
+          : collection.title,
+      );
       pictureStore.setAllPictures(fetchedPictures);
       pictureStore.setIsGalleryLoading(false);
     } catch (err) {
