@@ -8,13 +8,13 @@
 }
 
 .inputfile + label {
-  color: #f0f0f0;
-  background: rgba(0, 0, 0, 0.75);
-  border: 1px dashed rgba(255, 255, 255, 0.5);
-  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.3s, background 0.3s, color 0.3s;
-  font-size: 10px;
+  font-size: 12px;
   font-variant: tabular-nums;
   line-height: 1.5715;
   list-style: none;
@@ -26,8 +26,9 @@
 }
 
 .fullScreen {
-  height: 90vh !important;
-  width: 90vw !important;
+  // viewport minus the 60px admin header and the drop zone's margins
+  height: calc(100vh - 60px - 70px) !important;
+  width: calc(100vw - 4vw - 30px) !important;
 }
 .small {
   height: 150px;
@@ -36,19 +37,36 @@
 
 .inputfile:focus + label,
 .inputfile + label:hover {
-  border: 1px dashed rgba(255, 255, 255, 1);
-  background: rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
 }
 
 .form-upload-drag-icon {
   color: #fff;
   font-size: 36px;
-  margin-bottom: 0 !important;
+  margin-bottom: 8px !important;
+  opacity: 0.8;
+}
+
+.fullScreen .form-upload-drag-icon {
+  font-size: 56px;
 }
 
 .form-upload-hint {
   font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  line-height: 1.8;
+
+  i {
+    opacity: 0.5;
+  }
+}
+
+.fullScreen .form-upload-hint {
+  font-size: 15px;
+  letter-spacing: 2px;
 }
 
 .form-upload-text {
@@ -74,7 +92,8 @@
   display: inline-block;
   text-align: center;
   margin-top: 20px;
-  width: 100%; 
+  padding: 0 2vw;
+  width: 100%;
 }
 
 .Uploader__spinner {

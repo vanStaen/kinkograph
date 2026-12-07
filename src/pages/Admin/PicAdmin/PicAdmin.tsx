@@ -72,7 +72,9 @@ export const PicAdmin = () => {
             <div className="picAdmin__tagSelector">
               <Select
                 className={
-                  adultContentSelected && "picAdmin__tagSelectorDeactivated"
+                  adultContentSelected
+                    ? "picAdmin__tagSelectorDeactivated"
+                    : undefined
                 }
                 showSearch={true}
                 allowClear={true}
@@ -80,7 +82,7 @@ export const PicAdmin = () => {
                 placeholder="Select a tag to manage"
                 disabled={adultContentSelected}
                 onChange={(value) => {
-                  setTagSelected(value);
+                  setTagSelected(value ?? null);
                 }}
               >
                 {allTags.map((tag) => {
@@ -93,8 +95,8 @@ export const PicAdmin = () => {
               </Select>
             </div>
             {tagSelected ? (
-              <div className="picAdmin__adultContentFlag">
-                Only matching pictures&nbsp;&nbsp;&nbsp;
+              <label className="picAdmin__adultContentFlag">
+                <span>Only matching pictures</span>
                 <Switch
                   size="small"
                   defaultChecked={showOnlyMatchingPictures}
@@ -102,19 +104,13 @@ export const PicAdmin = () => {
                     setShowOnlyMatchingPictures(!showOnlyMatchingPictures)
                   }
                 />
-              </div>
+              </label>
             ) : (
-              <div className="picAdmin__adultContentFlag">
-                &nbsp;
-                <span
-                  style={
-                    adultContentSelected ? { opacity: ".1" } : { opacity: ".3" }
-                  }
-                >
-                  or edit the{" "}
+              <label className="picAdmin__adultContentFlag">
+                <span className="picAdmin__or">or</span>
+                <span>
+                  edit the <i>adult-content</i> flag
                 </span>
-                &nbsp;
-                <i>Adult-content</i> flag &nbsp;
                 <Switch
                   size="small"
                   defaultChecked={adultContentSelected}
@@ -122,8 +118,15 @@ export const PicAdmin = () => {
                     setAdultContentSelected(!adultContentSelected)
                   }
                 />
-              </div>
+              </label>
             )}
+          </div>
+          <div className="picAdmin__hint">
+            {tagSelected
+              ? `Click a picture to add or remove the tag "${tagSelected}".`
+              : adultContentSelected
+                ? "Click a picture to toggle its adult-content flag."
+                : "Click a picture to edit it."}
           </div>
           <div className="picAdmin__main">
             {allPictures.map((picture, index) => {

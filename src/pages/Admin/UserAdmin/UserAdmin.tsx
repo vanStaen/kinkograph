@@ -15,7 +15,6 @@ export const UserAdmin = () => {
 
   const fetchAllUser = useCallback(async () => {
     const allUsers = await getUsers();
-    console.log("allUsers", allUsers);
     setAllUsers(allUsers);
     setisLoading(false);
   }, []);
@@ -39,16 +38,25 @@ export const UserAdmin = () => {
         </div>
       ) : (
         <div className="userAdmin__main">
-          {allUsers.map((user) => {
-            return (
-              <UserInfos
-                user={user}
-                key={user.id}
-                setSinglePicKey={setSinglePicKey}
-                setShowSingleGallery={setShowSingleGallery}
-              />
-            );
-          })}
+          <div className="admin__sectionHeader">
+            <h2 className="admin__sectionTitle">Users</h2>
+            <span className="admin__sectionSubtitle">
+              {allUsers.length} users &middot; click a user to see their
+              favorites
+            </span>
+          </div>
+          <div className="userAdmin__list">
+            {allUsers.map((user) => {
+              return (
+                <UserInfos
+                  user={user}
+                  key={user.id}
+                  setSinglePicKey={setSinglePicKey}
+                  setShowSingleGallery={setShowSingleGallery}
+                />
+              );
+            })}
+          </div>
         </div>
       )}
     </Fragment>

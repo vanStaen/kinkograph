@@ -1,12 +1,50 @@
+.admin__main {
+  min-height: 100vh;
+  background-color: #0b0b0b;
+}
+
 .admin__noAccess {
-  padding: 0 10vw 0 10vw;
+  padding: 0 10vw;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1em;
   height: 100vh;
   letter-spacing: 2px;
   font-weight: 200;
   font-size: 1em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.admin__noAccessIcon {
+  font-size: 2.5em;
+  opacity: 0.35;
+}
+
+// Shared section toolbar / title used by the admin panels
+.admin__sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5em 1.5em;
+  padding: 1.5em 2vw 1em 2vw;
+}
+
+.admin__sectionTitle {
+  margin: 0;
+  color: #fff;
+  font-size: 1em;
+  font-weight: 200;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.admin__sectionSubtitle {
+  font-size: 0.6em;
+  font-weight: 300;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
 }

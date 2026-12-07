@@ -1,42 +1,105 @@
 .tagAdmin__main {
-  padding: 1.2em 0 3em 4vw;
-  background-color: rgba(33, 33, 33, 0.95);
+  min-height: calc(100vh - 60px);
+  padding-bottom: 3em;
+}
+
+.tagAdmin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  padding: 0 2vw;
 }
 
 .tagAdmin__tag {
-  width: 19vw;
-  padding: 0.2em;
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 0.7em;
   font-weight: 200;
   letter-spacing: 2px;
-  font-size: 0.75em;
+  text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.6);
+    outline-offset: 2px;
+  }
+}
+
+.tagAdmin__tag--rare {
+  border-left-color: rgba(230, 60, 60, 0.9);
+  background-color: rgba(230, 60, 60, 0.07);
+
+  .tagAdmin__occur {
+    color: #ff7b7b;
+    background-color: rgba(230, 60, 60, 0.18);
+  }
+}
+
+.tagAdmin__tagName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tagAdmin__occur {
+  flex-shrink: 0;
+  min-width: 2.4em;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9em;
   font-weight: 300;
-  opacity: 0.75;
-  letter-spacing: 2px;
-  font-size: 0.65em;
+  letter-spacing: 1px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tagAdmin__legendRare {
+  color: #ff7b7b;
 }
 
 .tagAdmin__Title {
   font-weight: 200;
-  opacity: 0.75;
   letter-spacing: 2px;
-  margin-bottom: 10px;
 }
 
 .tagAdmin__drawer .ant-select-selector {
   color: #fff !important;
 }
 
-.red {
-  font-weight: 500;
-  color: red;
+.tagAdmin__drawerSection {
+  margin-bottom: 2.5em;
+}
+
+.tagAdmin__drawerLabel {
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .Drawer__button {
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
   margin-top: 11px;
   position: relative;
   border-radius: 2px;

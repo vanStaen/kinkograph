@@ -1,45 +1,78 @@
 .adminHeader__main {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.75);
-  width: 100vw;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  width: 100%;
   height: 60px;
-  text-align: center;
-  vertical-align: middle;
-  letter-spacing: 2px;
-  font-weight: 200;
-  font-size: 18px;
-  cursor: pointer;
+  background-color: rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .adminHeader__element {
-  display: inline-block;
-  width: 25%;
-  height: 5vh;
-  transition: background-color .3s, font-weight .3s, color .3s;
-  height: 100%;
-}
-
-.adminHeader__close:hover {
-  background-color: rgb(102, 0, 0);
-}
-
-.adminHeader__elementTitle {
-  text-align: center;
+  position: relative;
+  flex: 1 1 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   height: 100%;
-  font-size: 28px;
-}
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.25s, background-color 0.25s;
 
-.adminHeader__element:Hover {
-  background-color: rgba(255, 255, 255, 0.75);
-  color: rgba(0, 0, 0, 1);
-  font-weight: 400;
+  // active indicator
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 0;
+    height: 2px;
+    background-color: #fff;
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+  }
+
+  &:hover {
+    color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.6);
+    outline-offset: -4px;
+  }
 }
 
 .adminHeader__elementSelected {
-  background-color: rgba(255, 255, 255, 0.15);
-  height: 100%;
+  color: #fff;
+
+  &::after {
+    width: 60%;
+  }
+}
+
+.adminHeader__elementIcon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.adminHeader__elementLabel {
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  .adminHeader__elementLabel {
+    display: none;
+  }
 }

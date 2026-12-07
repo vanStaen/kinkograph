@@ -3,7 +3,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
-import { getPictureUrl } from '../../../helpers/picture/getPictureUrl';
+import { getPictureUrl } from "../../../helpers/picture/getPictureUrl";
 
 import "./PicAdmin.less";
 
@@ -70,7 +70,6 @@ export const PicThumbAdmin = (props) => {
       await patchPictureAdult(!props.picture.adult_content, props.picture.id);
       props.fetchAllPictures();
     } else {
-      props.setShowDrawer(true);
       props.setPictureSelected(picture);
     }
   };
@@ -86,7 +85,7 @@ export const PicThumbAdmin = (props) => {
   return (
     <>
       {isLoading ? (
-        <div className="EditPictures__loader">
+        <div className="picAdmin__loader">
           <LoadingOutlined style={{ fontSize: 24 }} spin />
         </div>
       ) : (
@@ -108,11 +107,12 @@ export const PicThumbAdmin = (props) => {
         />
       )}
 
-      <span className="picAdmin__isAdult">
-        {props.picture.adult_content && "+18"}
-      </span>
-      {props.picture.adult_content && " "}
-      <span className="picAdmin__id">#{props.picture.id}</span>
+      <div className="picAdmin__caption">
+        <span className="picAdmin__id">#{props.picture.id}</span>
+        {props.picture.adult_content && (
+          <span className="picAdmin__isAdult">18+</span>
+        )}
+      </div>
     </>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Tooltip } from "antd";
-import { HistoryOutlined } from "@ant-design/icons";
+import { HistoryOutlined, RightOutlined } from "@ant-design/icons";
 
 import { getPicturesFromId } from "../../../../store/calls/getPicturesFromId";
 
@@ -18,14 +18,6 @@ export const UserInfos = (props) => {
   }, [props.user.favorites]);
 
   const clickHandler = () => {
-    const showDetailElement = document.getElementById(
-      `userInfos__detail__${props.user.id}`,
-    );
-    if (showDetail) {
-      showDetailElement.style.display = "none";
-    } else {
-      showDetailElement.style.display = "block";
-    }
     setShowDetail(!showDetail);
   };
 
@@ -38,44 +30,52 @@ export const UserInfos = (props) => {
     fetchFavorites();
   }, [fetchFavorites]);
 
+  const { user } = props;
+
   return (
-    <div className="userInfos__user" key={`user_${props.user.id}`}>
-      <div className="userInfos__title" onClick={clickHandler}>
-        <div className="userInfos__titleLeft">
-          {props.user.last_login && (
-            <Tooltip title={Date(props.user.last_login).toString()}>
+    <div
+      className={`userInfos__user${showDetail ? " userInfos__user--open" : ""}`}
+    >
+      <button
+        type="button"
+        className="userInfos__title"
+        onClick={clickHandler}
+        aria-expanded={showDetail}
+        aria-controls={`userInfos__detail__${user.id}`}
+      >
+        <RightOutlined className="userInfos__chevron" />
+        <span className="userInfos__name">
+          {user.firstname.toUpperCase()}
+          {user.access_code && (
+            <span className="userInfos__accessCode">{user.access_code}</span>
+          )}
+        </span>
+        <span className="userInfos__meta">
+          {user.email && <span>{user.email}</span>}
+          {user.username && <span>@{user.username}</span>}
+        </span>
+        <span className="userInfos__favCount">
+          {user.favorites ? user.favorites.length : 0} fav
+        </span>
+        <span className="userInfos__lastOnlineSlot">
+          {user.last_login && (
+            <Tooltip
+              title={`Last login: ${new Date(user.last_login).toLocaleString()}`}
+            >
               <HistoryOutlined className="userInfos__lastOnline" />
             </Tooltip>
           )}
-          {props.user.firstname.toUpperCase()}
-          <span className="smallFont">
-            {props.user.access_code && ` ${props.user.access_code} `}
-          </span>
-        </div>
-        <div className="userInfos__titleRight">
-          <span style={{ color: "#555" }}>
-            {props.user.email && ` ${props.user.email} `}
-          </span>
-          <span style={{ color: "#555" }}>
-            {props.user.email && props.user.username && ` | `}
-          </span>
-          <span style={{ color: "#555" }}>
-            {props.user.username && ` ${props.user.username} `}
-          </span>
-        </div>
-      </div>
-      <div
-        className="userInfos__detail"
-        id={`userInfos__detail__${props.user.id}`}
-      >
-        {favorites.length > 0
-          ? favorites.map((fav, index) => {
+        </span>
+      </button>
+      {showDetail && (
+        <div className="userInfos__detail" id={`userInfos__detail__${user.id}`}>
+          {favorites.length > 0 ? (
+            favorites.map((fav, index) => {
               return (
                 <div
                   key={`user${index}`}
                   className="userInfos__pictureContainer"
                 >
-                  <div className="smallFont"> #{fav.id}</div>
                   <img
                     className="userInfos__picture"
                     src={fav.url_med}
@@ -83,11 +83,15 @@ export const UserInfos = (props) => {
                     key={fav.id}
                     onClick={() => pictureClickHandler(fav.key)}
                   />
+                  <div className="userInfos__pictureId">#{fav.id}</div>
                 </div>
               );
             })
-          : "nothing yet"}
-      </div>
+          ) : (
+            <div className="userInfos__empty">No favorites yet</div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

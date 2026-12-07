@@ -1,51 +1,41 @@
-.picAdmin__main {
-  background-color: rgba(33, 33, 33, 0.95);
-  padding: 0.8em 1em 2em 1em;
-  min-height: calc(100vh - 110px);
-  /* Prevent vertical gaps */
-  line-height: 0;
-  -webkit-column-count: 7;
-  -webkit-column-gap: 0px;
-  -moz-column-count: 7;
-  -moz-column-gap: 0px;
-  column-count: 7;
-  column-gap: 0px;
-}
-
-.picAdmin__main img {
-  /* Just in case there are inline attributes */
-  width: 100% !important;
-  height: auto !important;
-  cursor: pointer;
-}
-
-.picAdmin__picture {
-  padding: 10px;
-}
-
 .picAdmin__headerBackground {
-  background-color: rgba(33, 33, 33, 0.95);
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 14px 2vw;
+  background-color: rgba(10, 10, 10, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .picAdmin__tagSelector {
-  padding: 1em 1.2em 0em 1.5em;
-  width: calc(100% - 280px);
-  display: inline-block;
-  vertical-align: bottom;
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
 .picAdmin__tagSelectorDeactivated {
-  opacity: .2;
+  opacity: 0.2;
 }
 
 .picAdmin__adultContentFlag {
-  background-color: rgba(33, 33, 33, 0.95);
-  font-size: 14px;
-  width: 280px;
-  height: 32px;
-  padding-top: 5px;
-  display: inline-block;
-  vertical-align: bottom;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.picAdmin__or {
+  color: rgba(255, 255, 255, 0.3);
 }
 
 .picAdmin__headerBackground .picAdmin__adultContentFlag .ant-switch-checked {
@@ -65,78 +55,122 @@
   color: white !important;
 }
 
-
-.picAdmin__tagHalo {
-  box-shadow: 0px 0px 7px 7px pink;
+.picAdmin__hint {
+  padding: 12px 2vw 0 2vw;
+  font-size: 0.55em;
+  font-weight: 200;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
 }
 
+.picAdmin__main {
+  min-height: calc(100vh - 160px);
+  padding: 8px calc(2vw - 8px) 3em calc(2vw - 8px);
+  column-count: 7;
+  column-gap: 0;
+}
+
+.picAdmin__main img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: filter 0.2s, box-shadow 0.2s;
+}
+
+.picAdmin__picture {
+  padding: 8px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+.picAdmin__loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.picAdmin__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  min-height: 16px;
+  line-height: 1;
+}
+
+.picAdmin__id {
+  font-size: 10px;
+  font-weight: 200;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.picAdmin__isAdult {
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: rgba(182, 0, 0, 0.85);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+// Tag mode: pictures carrying the selected tag glow
+.picAdmin__tagHalo {
+  box-shadow: 0 0 0 3px #ff9fd0, 0 0 14px 4px rgba(255, 159, 208, 0.6);
+}
+
+// Tag mode: pictures without the tag are dimmed until hovered
 .picAdmin__tagBlur {
-  filter: blur(0px) brightness(100%);
+  filter: brightness(55%) grayscale(0.6);
 }
 
 .picAdmin__tagBlur:hover {
-  filter: blur(0px) brightness(120%);
-  box-shadow: 0px 0px 7px 7px white;
+  filter: brightness(110%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
 }
 
 .picAdmin__noFilter:hover {
   filter: brightness(50%) grayscale(1);
 }
 
-.picAdmin__id {
-  font-weight: 200;
-  opacity: 0.25;
-  letter-spacing: 2px;
-  font-size: 0.35em;
-}
-
+// Adult-content mode: flagged pictures get a red ring
 .picAdmin__tagAdult {
-  box-shadow: 0px 0px 7px 7px rgba(182, 0, 0, 0.95);
+  box-shadow: 0 0 0 3px rgba(220, 0, 0, 0.95), 0 0 14px 4px rgba(220, 0, 0, 0.5);
 }
 
-.picAdmin__isAdult {
-  font-weight: 200;
-  font-size: 0.35em;
-  color: rgba(182, 0, 0, 0.95);
+@media (max-width: 1400px) {
+  .picAdmin__main {
+    column-count: 6;
+  }
 }
 
 @media (max-width: 1200px) {
   .picAdmin__main {
-    -moz-column-count: 5;
-    -webkit-column-count: 5;
     column-count: 5;
   }
 }
 
 @media (max-width: 1000px) {
   .picAdmin__main {
-    -moz-column-count: 4;
-    -webkit-column-count: 4;
     column-count: 4;
   }
 }
 
 @media (max-width: 800px) {
   .picAdmin__main {
-    -moz-column-count: 3;
-    -webkit-column-count: 3;
     column-count: 3;
-  }
-
-  .picAdmin__tagSelector {
-    width: 100%;
-  }
-
-  .picAdmin__adultContentFlag {
-    padding-left: 1.5em;
-    padding-top: 15px;
   }
 }
 
 @media (max-width: 600px) {
-  .gallery__main {
-    -moz-column-count: 2;
-    -webkit-column-count: 2;
+  .picAdmin__main {
     column-count: 2;
   }
 }

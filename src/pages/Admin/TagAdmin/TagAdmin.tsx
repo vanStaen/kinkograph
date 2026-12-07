@@ -21,6 +21,7 @@ import { deleteTag } from "../../../store/calls/deleteTag";
 import "./TagAdmin.less";
 
 const { Option } = Select;
+const RARE_TAG_THRESHOLD = 5;
 
 export const TagAdmin = () => {
   const [allTags, setAllTags] = useState([]);
@@ -110,53 +111,55 @@ export const TagAdmin = () => {
           key={`drawer${allTags[selected.current].tag}`}
           width="42.5%"
         >
-          <Select
-            allowClear={false}
-            style={{ width: "100%" }}
-            defaultValue={allTags[selected.current].tag}
-            onChange={(value) => {
-              selectChangeHandler(value);
-            }}
-          >
-            {allTags.map((tag) => {
-              return (
-                <Option key={capitalizeFirstLetter(tag.tag)}>
-                  {capitalizeFirstLetter(tag.tag)} ({tag.occur})
-                </Option>
-              );
-            })}
-          </Select>
-          <div
-            className={
-              replaceValue === allTags[selected.current].tag
-                ? "Drawer__buttonDisabled"
-                : "Drawer__button"
-            }
-            onClick={submitReplaceHandler}
-          >
-            <SaveOutlined /> &nbsp; REPLACE THIS TAG
+          <div className="tagAdmin__drawerSection">
+            <div className="tagAdmin__drawerLabel">Merge into another tag</div>
+            <Select
+              allowClear={false}
+              style={{ width: "100%" }}
+              defaultValue={allTags[selected.current].tag}
+              onChange={(value) => {
+                selectChangeHandler(value);
+              }}
+            >
+              {allTags.map((tag) => {
+                return (
+                  <Option key={capitalizeFirstLetter(tag.tag)}>
+                    {capitalizeFirstLetter(tag.tag)} ({tag.occur})
+                  </Option>
+                );
+              })}
+            </Select>
+            <div
+              className={
+                replaceValue === allTags[selected.current].tag
+                  ? "Drawer__buttonDisabled"
+                  : "Drawer__button"
+              }
+              onClick={submitReplaceHandler}
+            >
+              <SaveOutlined /> &nbsp; REPLACE THIS TAG
+            </div>
           </div>
-          <br />
-          <br />
-          <Input
-            defaultValue={allTags[selected.current].tag}
-            onChange={(event) => {
-              setRenameValue(event.target.value);
-            }}
-            placeholder="Basic usage"
-          />
-          <div
-            className={
-              renameValue === allTags[selected.current].tag
-                ? "Drawer__buttonDisabled"
-                : "Drawer__button"
-            }
-            onClick={submitRenameHandler}
-          >
-            <SaveOutlined /> &nbsp; RENAME THIS TAG
+          <div className="tagAdmin__drawerSection">
+            <div className="tagAdmin__drawerLabel">Rename</div>
+            <Input
+              defaultValue={allTags[selected.current].tag}
+              onChange={(event) => {
+                setRenameValue(event.target.value);
+              }}
+              placeholder="New tag name"
+            />
+            <div
+              className={
+                renameValue === allTags[selected.current].tag
+                  ? "Drawer__buttonDisabled"
+                  : "Drawer__button"
+              }
+              onClick={submitRenameHandler}
+            >
+              <SaveOutlined /> &nbsp; RENAME THIS TAG
+            </div>
           </div>
-          <br />
-          <br />
 
           <div className="Drawer__buttonContainer">
             <div
@@ -180,20 +183,38 @@ export const TagAdmin = () => {
           </div>
         </Drawer>
       )}
-      <div className="tagAdmin__main">
-        {allTags.map((e, index) => {
-          return (
-            <div
-              className={`tagAdmin__tag ${e.occur < 5 && `red`}`}
-              onClick={() => tagClickHandler(index)}
-              key={`tag_index_${index}`}
-            >
-              {e.tag ? e.tag : <i>null</i>}
-              <span className="tagAdmin__occur"> ({e.occur})</span>
-            </div>
-          );
-        })}
-      </div>
+      {!isLoading && (
+        <div className="tagAdmin__main">
+          <div className="admin__sectionHeader">
+            <h2 className="admin__sectionTitle">Tags</h2>
+            <span className="admin__sectionSubtitle">
+              {allTags.length} tags &middot;{" "}
+              <span className="tagAdmin__legendRare">
+                used fewer than {RARE_TAG_THRESHOLD} times
+              </span>
+            </span>
+          </div>
+          <div className="tagAdmin__grid">
+            {allTags.map((e, index) => {
+              return (
+                <button
+                  type="button"
+                  className={`tagAdmin__tag${
+                    e.occur < RARE_TAG_THRESHOLD ? " tagAdmin__tag--rare" : ""
+                  }`}
+                  onClick={() => tagClickHandler(index)}
+                  key={`tag_index_${index}`}
+                >
+                  <span className="tagAdmin__tagName">
+                    {e.tag ? e.tag : <i>null</i>}
+                  </span>
+                  <span className="tagAdmin__occur">{e.occur}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </Fragment>
   );
 };
