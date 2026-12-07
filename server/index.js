@@ -57,8 +57,10 @@ app.use(function (req, res, next) {
   cors(corsOptions)(req, res, next);
 });
 
-// Sync sequelize
-db.sequelize.sync();
+// Sync sequelize to create tables
+db.sequelize.sync().catch(err => {
+  console.warn("Database sync failed:", err.message);
+});
 
 // Router to API endpoints
 app.use("/user", UserRouter);

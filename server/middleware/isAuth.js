@@ -13,7 +13,8 @@ const devMode = true;
 export default async (req, _, next) => {
   // if in development mode
   if (devMode) {
-    if (req.get("host") === "localhost:5009") {
+    const host = req.get("host");
+    if (host && host.startsWith("localhost")) {
       console.log(">>>> Developement Mode <<<<<");
       req.isAuth = true;
       req.isAdmin = true;
