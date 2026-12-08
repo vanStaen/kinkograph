@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CloseOutlined,
   LoadingOutlined,
@@ -13,10 +14,12 @@ import { preloadImage } from "../../helpers/picture/preloadImage";
 import { DarkScope } from "../DarkScope/DarkScope";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { getErrorKind } from "../../helpers/errors";
+import { NotFound } from "../../pages/NotFound/NotFound";
 
 import "./GalleryOverlay.less";
 
 export const GalleryOverlaySimple = (props) => {
+  const { t } = useTranslation();
   let { key } = useParams();
   if (props.picKey) {
     key = props.picKey;
@@ -99,6 +102,12 @@ export const GalleryOverlaySimple = (props) => {
   // Pictures are looked at on black, whatever the theme
   if (loadError !== null) {
     return <ErrorState error={loadError} onRetry={fetchSinglePicture} />;
+  }
+
+  // Any path of one segment is read as a picture key (/:key): a key that
+  // matches no picture is a page that doesn't exist
+  if (!isFound && !props.picKey) {
+    return <NotFound message={t("notFound.picture")} />;
   }
 
   return isFound ? (

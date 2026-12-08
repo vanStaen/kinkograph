@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import db from "./models/index.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
+import { getSpaStatus } from "./lib/spaStatus.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
@@ -76,6 +77,8 @@ const BUILD_DIR = path.join(__dirname, "..", "build");
 // Serve the React app (built by `npm run build`)
 app.use(express.static(BUILD_DIR));
 app.get(/.+/, (req, res) => {
+  // The app renders its 404 page, the status tells it to crawlers too
+  res.status(getSpaStatus(req.path));
   res.sendFile(path.join(BUILD_DIR, "index.html"));
 });
 

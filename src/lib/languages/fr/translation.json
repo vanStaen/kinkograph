@@ -151,5 +151,11 @@
       "collection": "La collection n'a pas pu être enregistrée",
       "login": "La connexion a échoué"
     }
+  },
+  "notFound": {
+    "text": "Cette page n'existe pas.",
+    "picture": "Cette photo n'existe pas, ou elle a été supprimée.",
+    "tag": "Aucune photo n'a le tag « {{tag}} ».",
+    "collection": "Cette collection n'existe pas, ou elle a été supprimée."
   }
 }

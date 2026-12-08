@@ -151,5 +151,11 @@
       "collection": "The collection could not be saved",
       "login": "You could not be logged in"
     }
+  },
+  "notFound": {
+    "text": "This page doesn't exist.",
+    "picture": "This picture doesn't exist, or it has been removed.",
+    "tag": "No picture is tagged “{{tag}}”.",
+    "collection": "This collection doesn't exist, or it has been deleted."
   }
 }

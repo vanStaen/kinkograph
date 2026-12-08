@@ -150,5 +150,11 @@
       "collection": "Die Sammlung konnte nicht gespeichert werden",
       "login": "Die Anmeldung ist fehlgeschlagen"
     }
+  },
+  "notFound": {
+    "text": "Diese Seite existiert nicht.",
+    "picture": "Dieses Bild existiert nicht oder wurde entfernt.",
+    "tag": "Kein Bild hat den Tag „{{tag}}“.",
+    "collection": "Diese Sammlung existiert nicht oder wurde gelöscht."
   }
 }

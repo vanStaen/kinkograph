@@ -23,7 +23,7 @@
   - [ ] Detect if images is a duplicate on Tag selection
   - [ ] Admin page to identify image with almost identical hash
 - [ ] Footer EndOfInternet, only on NoFilterMode
-- [ ] 404
+- [x] 404
 
 ## Completed ✓
 

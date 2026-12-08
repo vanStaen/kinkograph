@@ -224,4 +224,16 @@ describe("App Component", () => {
     act(() => themeStore.setThemeMode("dark"));
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+
+  test("renders the 404 page for unknown paths", () => {
+    window.history.pushState({}, "Unknown", "/some/unknown/page");
+    render(<App />);
+    expect(screen.getByTestId("not-found")).toBeInTheDocument();
+  });
+
+  test("reads a path of one segment as a picture", () => {
+    window.history.pushState({}, "Picture", "/somekey");
+    render(<App />);
+    expect(screen.getByTestId("gallery-overlay")).toBeInTheDocument();
+  });
 });

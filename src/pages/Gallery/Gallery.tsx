@@ -9,6 +9,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 import { FloatButton } from "antd";
 import { observer } from "mobx-react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { pictureStore } from "../../store/pictureStore";
 import { pageStore } from "../../store/pageStore";
@@ -24,6 +25,9 @@ import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { getCollectionByUuid } from "../../store/calls/getCollectionByUuid";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { ErrorState } from "../../component/ErrorState/ErrorState";
+import { NotFound } from "../NotFound/NotFound";
+import { getErrorKind } from "../../helpers/errors";
+import { getTotalPictures } from "../../store/calls/getPictures";
 
 import "./Gallery.less";
 
@@ -33,6 +37,9 @@ export const Gallery = observer(() => {
   const [picturesCollection, setPictureCollection] = useState([]);
   const [collectionName, setCollectionName] = useState(null);
   const [collectionError, setCollectionError] = useState<unknown>(null);
+  // The tag of the url, when no picture has it
+  const [missingTag, setMissingTag] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh && !collectionUuId) {
@@ -149,6 +156,23 @@ export const Gallery = observer(() => {
       ? fetchCollectionByUuid(collectionUuId)
       : pictureStore.retryFetchPictures();
 
+  // A tag no picture has is a page that doesn't exist
+  useEffect(() => {
+    setMissingTag(null);
+    if (!tagInUrl) return;
+    const tag = capitalizeFirstLetter(tagInUrl);
+    let cancelled = false;
+    getTotalPictures([tag])
+      .then((total) => {
+        if (!cancelled && total === 0) setMissingTag(tag);
+      })
+      // The gallery shows what went wrong, if the pictures fail to load too
+      .catch(console.error);
+    return () => {
+      cancelled = true;
+    };
+  }, [tagInUrl]);
+
   useEffect(() => {
     if (tagInUrl) {
       pictureStore.setFilter([capitalizeFirstLetter(tagInUrl)]);
@@ -162,6 +186,13 @@ export const Gallery = observer(() => {
       }
     }
   }, [tagInUrl, collectionUuId, authStore.loading]);
+
+  if (missingTag) {
+    return <NotFound message={t("notFound.tag", { tag: missingTag })} />;
+  }
+  if (collectionUuId && getErrorKind(collectionError) === "notFound") {
+    return <NotFound message={t("notFound.collection")} />;
+  }
 
   return (
     <div className="gallery" id="gallery">

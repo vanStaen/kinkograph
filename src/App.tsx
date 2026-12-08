@@ -18,6 +18,7 @@ import { themeStore } from "./store/themeStore";
 import { Welcome } from "./pages/Welcome/Welcome";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
+import { NotFound } from "./pages/NotFound/NotFound";
 
 import "../src/lib/i18n";
 import "./style/theme.less";
@@ -89,6 +90,7 @@ const App = observer(() => {
               <Route path="/signup" element={<Welcome signup={true} />} />
               <Route path="/tag/:tagInUrl" element={<Gallery />} />
               <Route path="/collection/:collectionUuId" element={<Gallery />} />
+              {/* A picture: shows the 404 page when there is none */}
               <Route path="/:key" element={<GalleryOverlaySimple />} />
               <Route
                 path="/"
@@ -98,6 +100,7 @@ const App = observer(() => {
                   </div>
                 }
               />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
         </div>
