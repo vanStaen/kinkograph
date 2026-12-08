@@ -53,12 +53,22 @@ const loadRights = async (userId) => {
   return user ? { userId: user.id, isAdmin: Boolean(user.is_admin) } : null;
 };
 
+let reportedRemoteAddress = false;
+
 export default async (req, _, next) => {
-  if (isDevBypassEnabled() && isLoopbackRequest(req)) {
-    req.isAuth = true;
-    req.isAdmin = true;
-    req.userId = Number(process.env.DEV_USER_ID) || 1;
-    return next();
+  if (isDevBypassEnabled()) {
+    if (isLoopbackRequest(req)) {
+      req.isAuth = true;
+      req.isAdmin = true;
+      req.userId = Number(process.env.DEV_USER_ID) || 1;
+      return next();
+    }
+    if (!reportedRemoteAddress) {
+      reportedRemoteAddress = true;
+      console.warn(
+        `>>>> DEV_AUTH_BYPASS: request from ${req.socket?.remoteAddress} is not local (loopback), so it is not logged in automatically <<<<`,
+      );
+    }
   }
 
   req.isAuth = false;
