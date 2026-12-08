@@ -25,19 +25,25 @@ export class AuthStore {
   }
 
   login = async (email, username, password, remind) => {
-    if (!remind) {
-      remind = false;
-    }
+    remind = remind === true;
     // Call login endpoint
-    const resultLogIn = await postLogin(email, username, password, remind);
-    if (resultLogIn.result.access) {
+    let resultLogIn;
+    try {
+      resultLogIn = await postLogin(email, username, password, remind);
+    } catch (err) {
+      console.error(err);
+      return "Error: Login failed, please try again.";
+    }
+    if (resultLogIn?.result?.access) {
       this.setHasAccess(true);
       this.setIsGuest(false);
       userStore.setNumberOfPicAtLastLogin(
         resultLogIn.result.nb_picture_at_last_login,
       );
     } else {
-      return resultLogIn.result.error;
+      return (
+        resultLogIn?.result?.error || "Error: Login failed, please try again."
+      );
     }
   };
 

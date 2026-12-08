@@ -6,12 +6,16 @@ const router = Router();
 // GET collection by Id (userId, collectionId)
 router.get("/single/id/:id/", async (req, res) => {
   try {
-    const userId = req.userId;
+    const viewer = { userId: req.userId, isAdmin: req.isAdmin === true };
     const collectionId = req.params.id;
     const result = await collectionService.getCollectionById(
-      userId,
+      viewer,
       collectionId,
     );
+    if (!result) {
+      res.status(404).json({ error: "Collection not found" });
+      return;
+    }
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({
@@ -23,12 +27,16 @@ router.get("/single/id/:id/", async (req, res) => {
 // GET collection by Uuid (userId, collectionUuid)
 router.get("/single/Uuid/:id/", async (req, res) => {
   try {
-    const userId = req.userId;
+    const viewer = { userId: req.userId, isAdmin: req.isAdmin === true };
     const collectionUuid = req.params.id;
     const result = await collectionService.getCollectionByUuid(
-      userId,
+      viewer,
       collectionUuid,
     );
+    if (!result) {
+      res.status(404).json({ error: "Collection not found" });
+      return;
+    }
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({

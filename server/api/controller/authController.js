@@ -8,6 +8,14 @@ router.post("/login", async (req, res) => {
     if (!req.body.email && !req.body.username) {
       throw new Error("Please provide at least an 'Email' or a 'Username'");
     }
+    for (const field of ["email", "username", "pwd"]) {
+      if (
+        req.body[field] !== undefined &&
+        typeof req.body[field] !== "string"
+      ) {
+        throw new Error(`'${field}' must be a string`);
+      }
+    }
     if (req.body.remind === undefined) {
       throw new Error("The 'remind me'-flag shoud not be missing!");
     }
@@ -86,7 +94,7 @@ router.get("/access", async (req, res) => {
 // Has validCode?
 router.post("/code", async (req, res) => {
   try {
-    if (!req.body.code) {
+    if (!req.body.code || typeof req.body.code !== "string") {
       throw new Error("Please provide a code to login!");
     }
     const result = await authService.code(req, req.body.code);

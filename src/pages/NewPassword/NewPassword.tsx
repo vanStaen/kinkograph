@@ -24,7 +24,7 @@ export const NewPassword = () => {
       const success = await postChangePassword(token, password);
       if (success === true) {
         notification.success({
-          message: t("login.passwordReseted"),
+          title: t("login.passwordReseted"),
           placement: "topLeft",
         });
         setTimeout(() => {
@@ -32,13 +32,13 @@ export const NewPassword = () => {
         }, 3000);
       } else {
         notification.warning({
-          message: t("login.passwordNotChanged"),
+          title: t("login.passwordNotChanged"),
           placement: "topLeft",
         });
       }
     } catch (error) {
       notification.warning({
-        message: error.message,
+        title: error.message,
         placement: "topLeft",
       });
       console.log(error);
@@ -52,7 +52,7 @@ export const NewPassword = () => {
     if (!tokenValid) {
       setIsValid(false);
       notification.error({
-        message: t("login.linkNotValid"),
+        title: t("login.linkNotValid"),
         placement: "topLeft",
         duration: 0,
       });

@@ -78,7 +78,13 @@ const App = observer(() => {
               path="/"
               element={
                 <div className="App__flex">
-                  {authStore.hasAccess ? <Home /> : <Welcome />}
+                  {/* Wait for the access check (and its retries) before
+                      showing the login screen to a logged-in user */}
+                  {authStore.hasAccess ? (
+                    <Home />
+                  ) : authStore.loading ? null : (
+                    <Welcome />
+                  )}
                 </div>
               }
             />

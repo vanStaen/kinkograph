@@ -4,30 +4,40 @@ import { User } from "../../models/User.js";
 import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
 
-// Never send password hashes to the client.
-const PUBLIC_ATTRIBUTES = { exclude: ["pwd"] };
+import {
+  ADMIN_USER_FIELDS,
+  OWN_USER_FIELDS,
+  serializeOwnUser,
+  serializeUserForAdmin,
+} from "../../helpers/serializers.js";
 
 export const userService = {
+  // For admins. The access_code is read only to tell whether a user has one:
+  // the serializer never sends it.
   async getUsers() {
-    return await User.findAll({
-      attributes: PUBLIC_ATTRIBUTES,
+    const users = await User.findAll({
+      attributes: [...ADMIN_USER_FIELDS, "access_code"],
       order: [
         ["id", "ASC"],
         ["last_login", "DESC"],
       ],
     });
+    return users.map(serializeUserForAdmin);
   },
 
   async getUser(userId) {
-    return await User.findAll({
-      attributes: PUBLIC_ATTRIBUTES,
+    const users = await User.findAll({
+      attributes: OWN_USER_FIELDS,
       where: {
         id: userId,
       },
     });
+    return users.map(serializeOwnUser);
   },
 
-  async addUser(input) {
+  // Only admins may create users that log in with an access code: the code
+  // login skips the email verification.
+  async addUser(input, { isAdmin = false } = {}) {
     const foundUserEmail = await User.findOne({
       where: {
         email: input.email,
@@ -55,7 +65,7 @@ export const userService = {
         username: input.username,
         language: input.language,
         email: input.email,
-        access_code: input.access_code,
+        access_code: isAdmin ? input.access_code || undefined : undefined,
         pwd: hashedPassword,
       });
       return await user.save();
