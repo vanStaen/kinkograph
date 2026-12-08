@@ -61,7 +61,7 @@ export const LoginForm = () => {
                   postVerifyEmailLink(isEmail.current);
                   notification.success({
                     duration: 0,
-                    message: t("login.checkPostBoxForVerificationLink"),
+                    title: t("login.checkPostBoxForVerificationLink"),
                     placement: "topLeft",
                     className: "app__blackNotification",
                   });
@@ -74,7 +74,7 @@ export const LoginForm = () => {
           );
           notification.error({
             duration: 0,
-            message: errorMessage,
+            title: errorMessage,
             placement: "topLeft",
             className: "app__blackNotification",
           });
@@ -91,13 +91,13 @@ export const LoginForm = () => {
             </>
           );
           notification.error({
-            message: errorMessage,
+            title: errorMessage,
             placement: "topLeft",
             className: "app__blackNotification",
           });
         } else {
           notification.error({
-            message: error,
+            title: error,
             placement: "topLeft",
             className: "app__blackNotification",
           });
@@ -108,7 +108,7 @@ export const LoginForm = () => {
     } catch (error) {
       console.log(error);
       notification.error({
-        message: error,
+        title: error,
         placement: "topLeft",
         className: "app__blackNotification",
       });

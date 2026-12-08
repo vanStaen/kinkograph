@@ -32,7 +32,7 @@ export const Login = ({ signup, loginWithCode }) => {
     } catch (err) {
       console.log(err);
       notification.error({
-        message: err.message,
+        title: err.message,
         placement: "topLeft",
         className: "app__blackNotification",
       });

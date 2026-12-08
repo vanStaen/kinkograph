@@ -26,13 +26,13 @@ export const PasswordRecover = (props) => {
       try {
         await postSendRecoverLink(email);
         notification.success({
-          message: t("login.recoverEmailSent"),
+          title: t("login.recoverEmailSent"),
           placement: "topLeft",
         });
         props.setIsRecovery(false);
       } catch (error) {
         notification.warning({
-          message: error.message,
+          title: error.message,
           placement: "topLeft",
         });
       }
