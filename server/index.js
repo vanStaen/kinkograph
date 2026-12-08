@@ -1,3 +1,5 @@
+// First: stop early on an unsupported Node.js version
+import "./helpers/checkNodeVersion.js";
 import path from "path";
 import express from "express";
 import cors from "cors";
