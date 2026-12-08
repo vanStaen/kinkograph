@@ -1,4 +1,4 @@
-import { apiFetch } from "./apiClient";
+import { apiFetch, apiErrorFromResponse } from "../../helpers/api";
 
 export interface LoginResult {
   result: {
@@ -23,8 +23,8 @@ export const postLogin = async (
     method: "POST",
     body: { email, username, pwd: password, remind },
   });
-  if (response.status === 401) {
-    throw new Error("Error! Unauthorized(401)");
+  if (response.status === 401 || response.status >= 500) {
+    throw await apiErrorFromResponse(response);
   }
   return response.json();
 };

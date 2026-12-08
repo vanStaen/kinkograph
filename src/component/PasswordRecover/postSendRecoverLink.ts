@@ -1,4 +1,4 @@
-import { apiRequest } from "../../store/calls/apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const postSendRecoverLink = async (email: string, language = "en") => {
   await apiRequest("/mail/recover", {

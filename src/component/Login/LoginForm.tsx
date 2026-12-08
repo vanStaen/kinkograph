@@ -13,6 +13,7 @@ import { PasswordRecover } from "../PasswordRecover/PasswordRecover";
 import { authStore } from "../../store/authStore";
 import { postVerifyEmailLink } from "./postVerifyEmailLink";
 import { validateEmail } from "../../helpers/validateEmail";
+import { notifyError } from "../../helpers/notifyError";
 
 import "./LoginForm.less";
 
@@ -106,12 +107,7 @@ export const LoginForm = () => {
         navigate("/");
       }
     } catch (error) {
-      console.log(error);
-      notification.error({
-        message: error,
-        placement: "topLeft",
-        className: "app__blackNotification",
-      });
+      notifyError(error, t("errors.actions.login"));
     }
     setIsLoading(false);
   };

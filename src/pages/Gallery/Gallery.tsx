@@ -23,6 +23,7 @@ import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { getCollectionByUuid } from "../../store/calls/getCollectionByUuid";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
+import { ErrorState } from "../../component/ErrorState/ErrorState";
 
 import "./Gallery.less";
 
@@ -31,6 +32,7 @@ export const Gallery = observer(() => {
   const { tagInUrl, collectionUuId } = useParams();
   const [picturesCollection, setPictureCollection] = useState([]);
   const [collectionName, setCollectionName] = useState(null);
+  const [collectionError, setCollectionError] = useState<unknown>(null);
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh && !collectionUuId) {
@@ -125,17 +127,27 @@ export const Gallery = observer(() => {
   };
 
   const fetchCollectionByUuid = async (uuid) => {
+    pictureStore.setIsGalleryLoading(true);
     try {
       const collection = await getCollectionByUuid(uuid);
       const fetchedPictures = await getPicturesFromId(collection.pictures);
       setPictureCollection(fetchedPictures);
       setCollectionName(collection.title);
       pictureStore.setAllPictures(fetchedPictures);
-      pictureStore.setIsGalleryLoading(false);
+      setCollectionError(null);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setCollectionError(err);
     }
+    pictureStore.setIsGalleryLoading(false);
   };
+
+  // What went wrong when loading the pictures of the page, if anything
+  const loadError = collectionUuId ? collectionError : pictureStore.loadError;
+  const retryLoad = () =>
+    collectionUuId
+      ? fetchCollectionByUuid(collectionUuId)
+      : pictureStore.retryFetchPictures();
 
   useEffect(() => {
     if (tagInUrl) {
@@ -165,6 +177,8 @@ export const Gallery = observer(() => {
           <LoadingOutlined className="Gallery__spinner" />
           <div className="gallery__spinnerText">loading</div>
         </div>
+      ) : loadError ? (
+        <ErrorState error={loadError} onRetry={retryLoad} />
       ) : (
         <Fragment>
           {pictureStore.showOverlay && <GalleryOverlay />}

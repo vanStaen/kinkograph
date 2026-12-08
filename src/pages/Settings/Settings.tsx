@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Segmented, notification } from "antd";
+import { Segmented } from "antd";
 import {
   ArrowLeftOutlined,
   DesktopOutlined,
@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { themeStore, ThemeMode } from "../../store/themeStore";
 import { authStore } from "../../store/authStore";
 import { userStore } from "../../store/userStore";
+import { notifyError } from "../../helpers/notifyError";
 
 import "./Settings.less";
 
@@ -24,12 +25,9 @@ export const ThemeSetting = observer(() => {
     themeStore.setThemeMode(themeMode);
     // Visitors and guests keep their choice in this browser only
     if (authStore.hasAccess && !authStore.isGuest && userStore.username) {
-      userStore.updateProfilSettings({ theme: themeMode }).catch(() => {
-        notification.error({
-          message: t("settings.themeSaveFailed"),
-          placement: "bottomRight",
-        });
-      });
+      userStore
+        .updateProfilSettings({ theme: themeMode })
+        .catch((err) => notifyError(err, t("settings.themeSaveFailed")));
     }
   };
 

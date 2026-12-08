@@ -15,6 +15,8 @@ export class PictureStore {
   lastPageReached = false;
   showOverlay = false;
   isGalleryLoading = true;
+  // What went wrong when loading the pictures (null when they loaded)
+  loadError: unknown = null;
   isGalleryLazyLoading = false;
   isGalleryLazyMode = false;
   galleryNeedsRefresh = true;
@@ -42,6 +44,8 @@ export class PictureStore {
       addFilter: action,
       setFilter: action,
       isGalleryLoading: observable,
+      loadError: observable,
+      setLoadError: action,
       setIsGalleryLoading: action,
       isGalleryLazyLoading: observable,
       isGalleryLazyMode: observable,
@@ -75,6 +79,7 @@ export class PictureStore {
       pictureStore.setTags(tags);
       this.setAllPictures(pictures);
       this.setTotalPictures(totalPictures);
+      this.setLoadError(null);
 
       if (
         totalPictures > userStore.numberOfPicAtLastLogin &&
@@ -93,7 +98,8 @@ export class PictureStore {
         });
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      this.setLoadError(err);
     }
     pictureStore.setIsGalleryLoading(false);
   };
@@ -112,9 +118,13 @@ export class PictureStore {
       }
       const concatArrayPictures = this.allPictures.concat(nextPictures);
       this.setAllPictures(concatArrayPictures);
-      this.isGalleryLazyLoading = false;
+      return true;
     } catch (err) {
-      console.log(err);
+      // The page is tried again on the next scroll
+      console.error(err);
+      return false;
+    } finally {
+      this.isGalleryLazyLoading = false;
     }
   };
 
@@ -138,8 +148,9 @@ export class PictureStore {
     if (!this.isGalleryLazyLoading && !this.lastPageReached) {
       const nextPage = this.pageNumber + 1;
       this.isGalleryLazyLoading = true;
-      await this.fetchNewAndAddPictures(nextPage);
-      this.setPageNumber(nextPage);
+      if (await this.fetchNewAndAddPictures(nextPage)) {
+        this.setPageNumber(nextPage);
+      }
     }
   };
 
@@ -203,6 +214,16 @@ export class PictureStore {
     pictureStore.setIsGalleryLoading(true);
     this.setPageNumber(1);
     pictureStore.fetchPictures();
+  };
+
+  setLoadError = (loadError: unknown) => {
+    this.loadError = loadError;
+  };
+
+  /** Loads the current page again, after an error */
+  retryFetchPictures = () => {
+    this.setIsGalleryLoading(true);
+    return this.fetchPictures();
   };
 
   setIsGalleryLoading = (isGalleryLoading) => {

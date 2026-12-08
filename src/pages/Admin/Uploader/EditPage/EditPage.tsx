@@ -19,6 +19,7 @@ import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateF
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { preloadImage } from "../../../../helpers/picture/preloadImage";
 import { confirmDialog } from "../../../../helpers/confirmAction";
+import { notifyError } from "../../../../helpers/notifyError";
 import { SimilarPicThumb } from "./SimilarPicThumb";
 
 import "./EditPage.less";
@@ -96,8 +97,12 @@ export const EditPage = (props) => {
   }, []);
 
   const handleSwitchIsAdult = async () => {
-    await patchPictureAdult(!isAdult, props.picture.id);
-    setIsAdult(!isAdult);
+    try {
+      await patchPictureAdult(!isAdult, props.picture.id);
+      setIsAdult(!isAdult);
+    } catch (err) {
+      notifyError(err, t("errors.actions.adultFlag"));
+    }
   };
 
   const submitHandler = useCallback(async () => {
@@ -117,10 +122,15 @@ export const EditPage = (props) => {
         return undefined;
       });
       // Path picture
-      await patchPicture(tags, props.picture.id);
+      try {
+        await patchPicture(tags, props.picture.id);
+      } catch (err) {
+        notifyError(err, t("errors.actions.saveTags"));
+        return;
+      }
       closePage(true);
     }
-  }, [tags, allTags, closePage, props.picture.id]);
+  }, [tags, allTags, closePage, props.picture.id, t]);
 
   const deleteHandler = useCallback(
     (key) => {
@@ -131,7 +141,12 @@ export const EditPage = (props) => {
         okText: t("confirm.delete"),
         cancelText: t("confirm.cancel"),
         onOk: async () => {
-          await deletePicture(key);
+          try {
+            await deletePicture(key);
+          } catch (err) {
+            notifyError(err, t("errors.actions.deletePicture"));
+            return;
+          }
           closePage(true);
         },
       });

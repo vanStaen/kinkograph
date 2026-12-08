@@ -7,11 +7,11 @@ import { useTranslation } from "react-i18next";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { Confirm } from "../Confirm/Confirm";
+import { ErrorState } from "../ErrorState/ErrorState";
 
 import "./CollectionsDrawer.less";
 
 // TODO Loading state
-// TODO Error state
 // TODO Delete collection
 
 export const Collection = observer(({ collection }) => {
@@ -26,13 +26,14 @@ export const Collection = observer(({ collection }) => {
 
   const fetchPicturesFromIds = async () => {
     setPicturesLoading(true);
+    setError(null);
     try {
       if (collection.pictures.length > 0) {
         const fetchedPictures = await getPicturesFromId(collection.pictures);
         setPictures(fetchedPictures);
       }
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setError(err);
     }
     setPicturesLoading(false);
@@ -92,7 +93,11 @@ export const Collection = observer(({ collection }) => {
       {picturesLoading ? (
         "loading"
       ) : error ? (
-        "error"
+        <ErrorState
+          error={error}
+          onRetry={fetchPicturesFromIds}
+          fullPage={false}
+        />
       ) : (
         <div className="collectionsDrawer__main">
           {collection.pictures.map((pictureId, index) => {

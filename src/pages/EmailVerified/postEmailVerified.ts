@@ -1,4 +1,4 @@
-import { apiRequest } from "../../store/calls/apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const postEmailVerified = async (token: string): Promise<boolean> => {
   const data = await apiRequest("/user/emailverified", {

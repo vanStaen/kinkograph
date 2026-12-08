@@ -5,6 +5,7 @@ import { Drawer } from "antd";
 import { pageStore } from "../../store/pageStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { PictureThumb } from "../PictureThumb/PictureThumb";
+import { ErrorState } from "../ErrorState/ErrorState";
 
 import "./FavoritesDrawer.less";
 
@@ -29,6 +30,12 @@ export const FavoritesDrawer = observer(() => {
     >
       {favoriteStore.favoriteObjectLoading ? (
         <div> Loading... </div>
+      ) : favoriteStore.favoriteObjectError ? (
+        <ErrorState
+          error={favoriteStore.favoriteObjectError}
+          onRetry={favoriteStore.fetchFavoriteObject}
+          fullPage={false}
+        />
       ) : (
         <div className="FavoritesDrawer__main">
           {favoriteStore.favoriteObject.map((picture, index) => {

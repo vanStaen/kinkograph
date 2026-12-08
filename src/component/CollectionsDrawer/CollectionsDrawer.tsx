@@ -5,6 +5,7 @@ import { Drawer } from "antd";
 import { pageStore } from "../../store/pageStore";
 import { collectionStore } from "../../store/collectionStore";
 import { Collection } from "./Collection";
+import { ErrorState } from "../ErrorState/ErrorState";
 
 import "./CollectionsDrawer.less";
 
@@ -25,6 +26,12 @@ export const CollectionsDrawer = observer(() => {
     >
       {collectionStore.loading ? (
         <div> Loading... </div>
+      ) : collectionStore.error ? (
+        <ErrorState
+          error={collectionStore.error}
+          onRetry={collectionStore.fetchCollections}
+          fullPage={false}
+        />
       ) : (
         collectionStore.collections.map((collection, index) => (
           <Collection collection={collection} key={`collection${index}`} />

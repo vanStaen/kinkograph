@@ -11,6 +11,8 @@ import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 
 import { DarkScope } from "../DarkScope/DarkScope";
+import { ErrorState } from "../ErrorState/ErrorState";
+import { getErrorKind } from "../../helpers/errors";
 
 import "./GalleryOverlay.less";
 
@@ -23,6 +25,7 @@ export const GalleryOverlaySimple = (props) => {
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFound, setIsFound] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight,
   );
@@ -39,8 +42,21 @@ export const GalleryOverlaySimple = (props) => {
 
   const fetchSinglePicture = async () => {
     setIsLoading(true);
+    setLoadError(null);
+    let res;
+    try {
+      res = await getSinglePicture(key);
+    } catch (err) {
+      if (getErrorKind(err) === "notFound") {
+        setIsFound(false);
+      } else {
+        console.error(err);
+        setLoadError(err);
+      }
+      setIsLoading(false);
+      return;
+    }
     // TODO: use createdBy as folder
-    const res = await getSinglePicture(key);
     const url = await getPictureUrl(`1/${key}`, "photos");
     try {
       await preloadImage(url);
@@ -81,6 +97,10 @@ export const GalleryOverlaySimple = (props) => {
   }, [key]);
 
   // Pictures are looked at on black, whatever the theme
+  if (loadError !== null) {
+    return <ErrorState error={loadError} onRetry={fetchSinglePicture} />;
+  }
+
   return isFound ? (
     <DarkScope>
       <div className="overlay__overlay" style={{ height: windowInnerHeight }}>

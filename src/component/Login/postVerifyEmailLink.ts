@@ -1,4 +1,4 @@
-import { apiRequest } from "../../store/calls/apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const postVerifyEmailLink = async (email: string, language = "en") => {
   await apiRequest("/mail/emailverify", {

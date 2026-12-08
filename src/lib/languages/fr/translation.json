@@ -107,5 +107,49 @@
     "deleteTagText": "Il est retiré de la liste des tags. Cette action est définitive.",
     "deleteCollection": "Supprimer la collection « {{title}} » ?",
     "deleteCollectionText": "Seule la collection est supprimée : ses photos restent dans la galerie."
+  },
+  "errors": {
+    "tryAgain": "Réessayer",
+    "logIn": "Se connecter",
+    "goHome": "Retour à la galerie",
+    "details": "Détails",
+    "offline": {
+      "title": "Pas de connexion internet",
+      "description": "Vous semblez hors ligne. Vérifiez votre connexion : nous réessaierons dès que vous serez de nouveau en ligne."
+    },
+    "network": {
+      "title": "Serveur injoignable",
+      "description": "Le serveur de Kinkograph est injoignable. Vérifiez votre connexion ou réessayez dans un instant."
+    },
+    "unauthorized": {
+      "title": "Non connecté",
+      "description": "Votre session a expiré ou vous n'êtes pas connecté. Veuillez vous reconnecter."
+    },
+    "forbidden": {
+      "title": "Accès refusé",
+      "description": "Vous n'avez pas les droits pour voir ceci."
+    },
+    "notFound": {
+      "title": "Introuvable",
+      "description": "Ce que vous cherchez n'existe pas ou a été supprimé."
+    },
+    "server": {
+      "title": "Erreur du serveur",
+      "description": "Un problème est survenu de notre côté. Veuillez réessayer dans un instant."
+    },
+    "unknown": {
+      "title": "Un problème est survenu",
+      "description": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    },
+    "actions": {
+      "saveTags": "Les tags n'ont pas pu être enregistrés",
+      "deletePicture": "La photo n'a pas pu être supprimée",
+      "adultFlag": "Le marquage adulte n'a pas pu être modifié",
+      "editTag": "Le tag n'a pas pu être modifié",
+      "deleteTag": "Le tag n'a pas pu être supprimé",
+      "favorites": "Vos favoris n'ont pas pu être enregistrés",
+      "collection": "La collection n'a pas pu être enregistrée",
+      "login": "La connexion a échoué"
+    }
   }
 }

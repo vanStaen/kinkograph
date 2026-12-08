@@ -2,11 +2,18 @@ import { action, makeObservable, observable } from "mobx";
 
 import { getPicturesFromId } from "./calls/getPicturesFromId";
 import { patchUser } from "./calls/patchUser";
+import { notifyError } from "../helpers/notifyError";
+import i18n from "i18next";
+
+const notifyFavoritesError = (err: unknown) =>
+  notifyError(err, i18n.t("errors.actions.favorites"));
 
 export class FavoriteStore {
   favoritesId = [];
   favoriteObjectLoading = true;
   favoriteObject = [];
+  // What went wrong when loading the favorites (null when they loaded)
+  favoriteObjectError: unknown = null;
 
   constructor() {
     makeObservable(this, {
@@ -14,6 +21,8 @@ export class FavoriteStore {
       setFavoriteObject: action,
       favoriteObjectLoading: observable,
       setFavoriteObjectLoading: action,
+      favoriteObjectError: observable,
+      setFavoriteObjectError: action,
       fetchFavoriteObject: action,
       favoritesId: observable,
       addToFavoritesId: action,
@@ -28,14 +37,20 @@ export class FavoriteStore {
         const fetchedFavoriteObject = await getPicturesFromId(this.favoritesId);
         this.setFavoriteObject(fetchedFavoriteObject);
       }
+      this.setFavoriteObjectError(null);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      this.setFavoriteObjectError(err);
     }
     this.setFavoriteObjectLoading(false);
   };
 
   setFavoriteObject = (favoriteObject) => {
     this.favoriteObject = favoriteObject;
+  };
+
+  setFavoriteObjectError = (favoriteObjectError: unknown) => {
+    this.favoriteObjectError = favoriteObjectError;
   };
 
   setFavoriteObjectLoading = (favoriteObjectLoading) => {
@@ -47,7 +62,7 @@ export class FavoriteStore {
     if (index < 0) {
       this.favoritesId.push(id);
     }
-    patchUser({ favorites: this.favoritesId }).catch(console.error);
+    patchUser({ favorites: this.favoritesId }).catch(notifyFavoritesError);
   };
 
   deleteFromFavoritesId = (id) => {
@@ -56,7 +71,7 @@ export class FavoriteStore {
       return;
     }
     this.favoritesId.splice(index, 1);
-    patchUser({ favorites: this.favoritesId }).catch(console.error);
+    patchUser({ favorites: this.favoritesId }).catch(notifyFavoritesError);
   };
 
   setFavoritesId = (favoritesId) => {

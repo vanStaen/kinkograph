@@ -107,5 +107,49 @@
     "deleteTagText": "It is removed from the list of tags. This can't be undone.",
     "deleteCollection": "Delete the collection “{{title}}”?",
     "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery."
+  },
+  "errors": {
+    "tryAgain": "Try again",
+    "logIn": "Log in",
+    "goHome": "Back to the gallery",
+    "details": "Details",
+    "offline": {
+      "title": "No internet connection",
+      "description": "You seem to be offline. Check your connection: we will try again as soon as you are back online."
+    },
+    "network": {
+      "title": "Server unreachable",
+      "description": "We couldn't reach the Kinkograph server. Check your connection or try again in a moment."
+    },
+    "unauthorized": {
+      "title": "Not logged in",
+      "description": "Your session has expired or you are not logged in. Please log in again."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You don't have the rights to see this."
+    },
+    "notFound": {
+      "title": "Not found",
+      "description": "What you are looking for doesn't exist or has been removed."
+    },
+    "server": {
+      "title": "Server error",
+      "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again."
+    },
+    "actions": {
+      "saveTags": "The tags could not be saved",
+      "deletePicture": "The picture could not be deleted",
+      "adultFlag": "The adult flag could not be changed",
+      "editTag": "The tag could not be changed",
+      "deleteTag": "The tag could not be deleted",
+      "favorites": "Your favorites could not be saved",
+      "collection": "The collection could not be saved",
+      "login": "You could not be logged in"
+    }
   }
 }

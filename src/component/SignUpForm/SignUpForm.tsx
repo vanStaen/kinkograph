@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { postUsernameTaken } from "./postUsernameTaken";
-import { postEmailTaken } from "./postEmailTaken";
+import { postEmailExist } from "../../store/calls/postEmailExist";
 import { postVerifyEmailLink } from "../Login/postVerifyEmailLink";
 import { postAddUser } from "./postAddUser";
 
@@ -59,7 +59,7 @@ export const SignUpForm = (props) => {
 
   const changeEmailHandler = async (e) => {
     const email = e.target.value;
-    const isEmailTaken = await postEmailTaken(email);
+    const isEmailTaken = await postEmailExist(email);
     setEmailIsTaken(isEmailTaken);
     console.log("taken:", isEmailTaken);
   };

@@ -2,16 +2,25 @@ import { action, makeObservable, observable } from "mobx";
 
 import { getCollections } from "./calls/getCollections";
 import { patchCollection } from "./calls/patchCollection";
+import { notifyError } from "../helpers/notifyError";
+import i18n from "i18next";
+
+const notifyCollectionError = (err: unknown) =>
+  notifyError(err, i18n.t("errors.actions.collection"));
 
 export class CollectionStore {
   loading = true;
   collections = [];
   selectedCollection = null;
+  // What went wrong when loading the collections (null when they loaded)
+  error: unknown = null;
 
   constructor() {
     makeObservable(this, {
       loading: observable,
       setLoading: action,
+      error: observable,
+      setError: action,
       collections: observable,
       setCollections: action,
       selectedCollection: observable,
@@ -30,16 +39,23 @@ export class CollectionStore {
     this.loading = loading;
   };
 
+  setError = (error: unknown) => {
+    this.error = error;
+  };
+
   setSelectedCollection = (selectedCollection) => {
     this.selectedCollection = selectedCollection;
   };
 
   fetchCollections = async () => {
+    this.setLoading(true);
     try {
       const fetchedCollections = await getCollections();
       this.setCollections(fetchedCollections);
+      this.setError(null);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      this.setError(err);
     }
     this.setLoading(false);
   };
@@ -56,7 +72,7 @@ export class CollectionStore {
     }
     patchCollection(collectionId, {
       pictures: this.collections[collectionIndex].pictures,
-    }).catch(console.error);
+    }).catch(notifyCollectionError);
   };
 
   deleteFromCollection = (collectionId, pictureId) => {
@@ -72,7 +88,7 @@ export class CollectionStore {
     this.collections[collectionIndex].pictures.splice(pictureIndex, 1);
     patchCollection(collectionId, {
       pictures: this.collections[collectionIndex].pictures,
-    }).catch(console.error);
+    }).catch(notifyCollectionError);
   };
 }
 
