@@ -21,7 +21,8 @@ import { Link } from "react-router-dom";
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../helpers/picture/preloadImage";
 
 const MIN_SWIPE_DISTANCE = 50;
 
@@ -57,11 +58,7 @@ export const GalleryOverlay = observer(() => {
     const url = await getPictureUrl(`1/${selected.key}`, "photos");
 
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-      });
+      await preloadImage(url);
     } catch (e) {
       console.log(e);
     }
@@ -95,7 +92,7 @@ export const GalleryOverlay = observer(() => {
   };
 
   useEffect(() => {
-    selected && loadImage(selected.url_med);
+    selected && loadImage();
     // sroll to selected
     try {
       const clientTop =
@@ -115,10 +112,10 @@ export const GalleryOverlay = observer(() => {
     const closeButton = document.getElementById(`closeButton`);
     if (hover) {
       closeButton.style.visibility = "hidden";
-      closeButton.style.opacity = 0;
+      closeButton.style.opacity = "0";
     } else {
       closeButton.style.visibility = "visible";
-      closeButton.style.opacity = 1;
+      closeButton.style.opacity = "1";
     }
   };
 
@@ -129,21 +126,21 @@ export const GalleryOverlay = observer(() => {
         const unheart = document.getElementById(`unheart`);
         if (!isFavorite) {
           heart.style.visibility = "visible";
-          heart.style.opacity = 0.5;
+          heart.style.opacity = "0.5";
           heart.style.fontSize = "50em";
           setTimeout(() => {
             heart.style.visibility = "hidden";
-            heart.style.opacity = 0;
+            heart.style.opacity = "0";
             heart.style.fontSize = "1em";
           }, 500);
           favoriteStore.addToFavoritesId(id);
         } else {
           unheart.style.visibility = "visible";
-          unheart.style.opacity = 0.5;
+          unheart.style.opacity = "0.5";
           unheart.style.fontSize = "30em";
           setTimeout(() => {
             unheart.style.visibility = "hidden";
-            unheart.style.opacity = 0;
+            unheart.style.opacity = "0";
             unheart.style.fontSize = "1em";
           }, 500);
           favoriteStore.deleteFromFavoritesId(id);
@@ -214,11 +211,11 @@ export const GalleryOverlay = observer(() => {
     if (selected.key) {
       const linkLogo = document.getElementById(`link`);
       linkLogo.style.visibility = "visible";
-      linkLogo.style.opacity = 0.25;
+      linkLogo.style.opacity = "0.25";
       linkLogo.style.fontSize = "50em";
       setTimeout(() => {
         linkLogo.style.visibility = "hidden";
-        linkLogo.style.opacity = 0;
+        linkLogo.style.opacity = "0";
         linkLogo.style.fontSize = "1em";
       }, 500);
       const link = `http://kinkograph.com/${selected.key}`;

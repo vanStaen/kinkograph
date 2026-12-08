@@ -6,6 +6,19 @@ import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js"
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 
+// Tags are stored as a JSON array in a string column: '["tag1","tag2"]'.
+const tagFilter = (tags) => ({
+  [Op.and]: tags.map((tag) => ({ [Op.like]: `%"${tag}"%` })),
+});
+
+const buildWhere = (showMissing, filter) => {
+  const where = { tags_missing: showMissing };
+  if (Array.isArray(filter) && filter.length > 0) {
+    where.tags = tagFilter(filter);
+  }
+  return where;
+};
+
 export const pictureService = {
   async addPicture(
     original_name,
@@ -34,73 +47,32 @@ export const pictureService = {
 
   async deletePicture(key, userId) {
     try {
+      await deleteFileFromS3(`${userId}/${key}`, "photos");
+      await deleteFileFromS3(`${userId}/${key}_t`, "photos");
       await Picture.destroy({
         where: {
           key,
         },
       });
-      await deleteFileFromS3(`${userId}/${key}`, "photos");
-      await deleteFileFromS3(`${userId}/${key}_t`, "photos");
     } catch (err) {
-      console.log(err);
-      throw new Error(`Error when deleting the picture in the database!`);
+      console.error(err);
+      throw new Error(`Error when deleting the picture!`);
     }
   },
 
   async getPictures(showMissing, limit, offset, filter, order) {
-    let limitFormated = limit;
-    if (parseInt(limit) === 0) {
-      limitFormated = null;
-    }
-    if (filter) {
-      const filterFormated = filter.map((element) => ({
-        [Op.like]: `%"${element}"%`,
-      }));
-      return await Picture.findAll({
-        where: {
-          tags_missing: showMissing,
-          tags: {
-            [Op.and]: filterFormated,
-          },
-        },
-        limit: limitFormated,
-        offset,
-        order: [["id", order]],
-      });
-    } else {
-      return await Picture.findAll({
-        where: {
-          tags_missing: showMissing,
-        },
-        limit: limitFormated,
-        offset,
-        order: [["id", order]],
-      });
-    }
+    return await Picture.findAll({
+      where: buildWhere(showMissing, filter),
+      limit: parseInt(limit) === 0 ? null : limit,
+      offset,
+      order: [["id", order]],
+    });
   },
 
   async countPictures(showMissing, filter) {
-    if (filter) {
-      const filterFormated = filter.map((element) => ({
-        [Op.like]: `%"${element}"%`,
-      }));
-      const { count } = await Picture.findAndCountAll({
-        where: {
-          tags_missing: showMissing,
-          tags: {
-            [Op.and]: filterFormated,
-          },
-        },
-      });
-      return count;
-    } else {
-      const { count } = await Picture.findAndCountAll({
-        where: {
-          tags_missing: showMissing,
-        },
-      });
-      return count;
-    }
+    return await Picture.count({
+      where: buildWhere(showMissing, filter),
+    });
   },
 
   async countPicturesSinceDays(days) {
@@ -108,14 +80,13 @@ export const pictureService = {
     const formatedDateTimeMinusDays = dateTimeMinusDays
       .toString()
       .split("T")[0];
-    const { count } = await Picture.findAndCountAll({
+    return await Picture.count({
       where: {
         createdAt: {
           [Op.gte]: `${formatedDateTimeMinusDays} 00:00:00.000+00`,
         },
       },
     });
-    return count;
   },
 
   async getPictureByName(name) {
@@ -178,12 +149,12 @@ export const pictureService = {
   },
 
   async getFavoritePictureById(ids) {
-    const filterFormated = ids.map((id) => ({
-      id,
-    }));
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return [];
+    }
     return await Picture.findAll({
       where: {
-        [Op.or]: filterFormated,
+        id: { [Op.in]: ids },
       },
     });
   },
@@ -237,17 +208,9 @@ export const pictureService = {
   },
 
   async getPicturesByTag(showMissing, tags, order) {
-    const filterFormated = tags.map((element) => ({
-      [Op.like]: `%"${element}"%`,
-    }));
     return await Picture.findAll({
       attributes: ["id", "tags"],
-      where: {
-        tags_missing: showMissing,
-        tags: {
-          [Op.and]: filterFormated,
-        },
-      },
+      where: buildWhere(showMissing, tags),
       order: [["id", order]],
     });
   },

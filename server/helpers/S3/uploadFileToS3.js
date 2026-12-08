@@ -1,28 +1,20 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getBucketId } from "./getBuketId.js";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { s3, getBucketId } from "./s3Client.js";
 
-const s3 = new S3Client({
-  region: "eu-central-1",
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY,
-    secretAccessKey: process.env.AWS_ACCESS_SECRET_KEY,
-  },
-});
-
+/**
+ * Uploads a file to `<userId>/<key>` in the given bucket.
+ * @param {string} key
+ * @param {{ buffer: Buffer, mimetype: string }} file
+ * @param {string} bucket
+ * @param {number|string} userId
+ */
 export const uploadFileToS3 = async (key, file, bucket, userId) => {
-  const path = `${userId}/${key}`;
-  const s3BucketId = getBucketId(bucket);
-
-  try {
-    const putObjectOriginal = new PutObjectCommand({
-      Bucket: s3BucketId,
-      Key: path,
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: getBucketId(bucket),
+      Key: `${userId}/${key}`,
       Body: file.buffer,
       ContentType: file.mimetype,
-    });
-    await s3.send(putObjectOriginal);
-    return true;
-  } catch (e) {
-    return e;
-  }
+    }),
+  );
 };

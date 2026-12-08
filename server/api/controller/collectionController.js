@@ -40,7 +40,10 @@ router.get("/single/Uuid/:id/", async (req, res) => {
 // GET collections (userId)
 router.get("/", async (req, res) => {
   if (!req.isAuth) {
-    throw new Error("Unauthorized!");
+    res.status(401).json({
+      error: "Unauthorized",
+    });
+    return;
   }
   try {
     const userId = req.userId;
@@ -127,7 +130,10 @@ router.delete("/single/:id/", async (req, res) => {
   }
   try {
     const collectionId = req.params.id;
-    const result = await collectionService.deleteCollection(collectionId);
+    const result = await collectionService.deleteCollection(
+      req.userId,
+      collectionId,
+    );
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({

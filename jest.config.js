@@ -1,20 +1,22 @@
 export default {
-  testEnvironment: 'jsdom',
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  testEnvironment: "jsdom",
+  setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
   moduleNameMapper: {
-    '\\.(css|less)$': 'identity-obj-proxy',
-    '\\.(png|jpg|jpeg|gif|svg)$': '<rootDir>/__mocks__/fileMock.js',
+    "\\.(css|less)$": "identity-obj-proxy",
+    "\\.(png|jpg|jpeg|gif|svg)$": "<rootDir>/src/tests/mocks/fileMock.ts",
   },
   transform: {
-    '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
+    "^.+\\.(js|jsx|ts|tsx)$": "babel-jest",
   },
-  testMatch: ['**/__tests__/**/*.test.(js|ts|tsx)', '**/?(*.)+(spec|test).(js|ts|tsx)'],
-  collectCoverageFrom: [
-    'src/**/*.{js,jsx,ts,tsx}',
-    '!src/index.tsx',
-    '!src/sw.ts',
-    '!src/lib/**',
+  testMatch: [
+    "**/__tests__/**/*.test.(js|ts|tsx)",
+    "**/?(*.)+(spec|test).(js|ts|tsx)",
   ],
-  moduleDirectories: ['node_modules', 'src'],
+  collectCoverageFrom: [
+    "src/**/*.{js,jsx,ts,tsx}",
+    "!src/index.tsx",
+    "!src/sw.ts",
+    "!src/lib/**",
+  ],
+  moduleDirectories: ["node_modules", "src"],
 };
-

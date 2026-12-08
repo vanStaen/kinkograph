@@ -1,17 +1,12 @@
-export const getSinglePicture = async (key) => {
-  const response = await fetch(process.env.API_URL + `/pictures/${key}`, {
-    method: "GET",
-  });
+import { ApiError, apiRequest } from "./apiClient";
 
-  if (response.status !== 200 && response.status !== 201) {
-    if (response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    } else if (response.status === 400) {
+export const getSinglePicture = async (key: string) => {
+  try {
+    return await apiRequest(`/pictures/${key}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 400) {
       throw new Error(`Picture key ${key} not found`);
-    } else {
-      throw new Error(`Error! Status ${response.status}`);
     }
+    throw err;
   }
-
-  return response.json();
 };

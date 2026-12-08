@@ -35,7 +35,7 @@ export const Menu = observer(({ isGuest }) => {
       const elementBackground = document.getElementById("silentBackground");
       const elementContainer = document.getElementById("menuContainer");
       elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
-      elementContainer.style.opacity = 1;
+      elementContainer.style.opacity = "1";
     }
   });
 
@@ -43,7 +43,7 @@ export const Menu = observer(({ isGuest }) => {
     const elementBackground = document.getElementById("silentBackground");
     const elementContainer = document.getElementById("menuContainer");
     elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
-    elementContainer.style.opacity = 0;
+    elementContainer.style.opacity = "0";
     setTimeout(function () {
       pageStore.setShowMenu(false);
     }, 300);

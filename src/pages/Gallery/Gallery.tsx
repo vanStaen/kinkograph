@@ -21,8 +21,8 @@ import { CollectionsDrawer } from "../../component/CollectionsDrawer/Collections
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
-import { getCollectionByUuid } from '../../store/calls/getCollectionByUuid';
-import { getPicturesFromId } from '../../store/calls/getPicturesFromId';
+import { getCollectionByUuid } from "../../store/calls/getCollectionByUuid";
+import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 
 import "./Gallery.less";
 

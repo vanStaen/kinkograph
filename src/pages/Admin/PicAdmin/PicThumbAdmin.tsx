@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useCallback, Fragment } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
-import { getPictureUrl } from '../../../helpers/picture/getPictureUrl';
+import { getPictureUrl } from "../../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../../helpers/picture/preloadImage";
 
 import "./PicAdmin.less";
 
@@ -16,11 +17,7 @@ export const PicThumbAdmin = (props) => {
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-      });
+      await preloadImage(url);
     } catch (e) {
       console.error(e);
     }

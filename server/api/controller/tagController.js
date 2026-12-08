@@ -1,191 +1,150 @@
 import { Router } from "express";
+import _ from "lodash";
+
 import { pictureService } from "../service/pictureService.js";
 import { tagService } from "../service/tagService.js";
-import _ from "lodash/core.js";
+import { requireAdmin, requireAuth } from "../../middleware/guards.js";
 
 const router = Router();
 
-// GET all tags
-router.get("/", async (req, res) => {
-  if (!req.isAuth) {
-    res.status(401).json({
-      error: "Unauthorized",
-    });
-    return;
+const sendError = (res, err, status = 400) =>
+  res.status(status).json({ error: `${err}` });
+
+// Tags of a picture are stored as a JSON array in a string column.
+const parseTags = (tags) => {
+  try {
+    const parsed = JSON.parse(tags);
+    return Array.isArray(parsed) ? parsed.filter((tag) => tag !== null) : [];
+  } catch {
+    return [];
   }
+};
+
+// Rewrites the tags of every (tagged) picture containing `tag`.
+const updatePicturesWithTag = async (tag, updateTags) => {
+  const pictures = await pictureService.getPicturesByTag(false, [tag], "DESC");
+  await Promise.all(
+    pictures.map((picture) => {
+      const updatedTags = _.uniq(updateTags(parseTags(picture.tags)));
+      return pictureService.patchPictureById(
+        picture.id,
+        JSON.stringify(updatedTags),
+      );
+    }),
+  );
+  return pictures.length;
+};
+
+// GET all tags
+router.get("/", requireAuth, async (req, res) => {
   try {
     const tags = await tagService.getTags();
     res.status(201).json(tags);
   } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
+    sendError(res, err);
   }
 });
 
 // GET tags count
 router.get("/count/", async (req, res) => {
   try {
-    const tags = await tagService.getTagsCount();
-    res.status(201).json(tags);
+    const count = await tagService.getTagsCount();
+    res.status(201).json(count);
   } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
+    sendError(res, err);
   }
 });
 
-// POST return tags coresponding to a filter
-router.post("/filter/", async (req, res) => {
-  if (!req.isAuth) {
-    res.status(401).json({
-      error: "Unauthorized",
-    });
-    return;
-  }
+// POST: tags of the pictures matching a filter, with their occurrences.
+router.post("/filter/", requireAuth, async (req, res) => {
   try {
-    const arrayFilter = req.body.filter;
-    const tagsFilter = await pictureService.getPicturesByTag(
+    const filter = Array.isArray(req.body.filter) ? req.body.filter : [];
+    const pictures = await pictureService.getPicturesByTag(
       false,
-      arrayFilter,
+      filter,
       "DESC",
     );
-    const allTagsFromFilter = [];
-    tagsFilter.forEach((row) => {
-      const tags = JSON.parse(row.tags);
-      tags.forEach((tag) => {
-        const findIndex = allTagsFromFilter.findIndex((e) => e.tag === tag);
-        const isInFilter = arrayFilter.findIndex((e) => e.tag === tag);
-        if (isInFilter < 0) {
-          if (findIndex < 0) {
-            allTagsFromFilter.push({ tag, occur: 1 });
-          } else {
-            const increment = allTagsFromFilter[findIndex].occur + 1;
-            allTagsFromFilter[findIndex].occur = increment;
-          }
-        }
+    const occurrences = {};
+    pictures.forEach((picture) => {
+      parseTags(picture.tags).forEach((tag) => {
+        occurrences[tag] = (occurrences[tag] ?? 0) + 1;
       });
     });
-    const allTagsFromFilterSorted = _.sortBy(allTagsFromFilter, "tag");
-    res.status(201).json(allTagsFromFilterSorted);
+    const tags = Object.entries(occurrences).map(([tag, occur]) => ({
+      tag,
+      occur,
+    }));
+    res.status(201).json(_.sortBy(tags, "tag"));
   } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
+    sendError(res, err);
   }
 });
 
 // POST new tag in DB
-router.post("/", async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(401).json({
-      error: "You do not have administrator rights.",
-    });
-    return;
-  }
+router.post("/", requireAdmin, async (req, res) => {
   try {
-    const tagsExistAlready = await tagService.checkTagExist(req.body.tag);
-    if (tagsExistAlready) {
-      res.status(201).json({
+    const tag = req.body.tag;
+    if (!tag) {
+      return sendError(res, "Please provide a tag");
+    }
+    if (await tagService.checkTagExist(tag)) {
+      return res.status(201).json({
         value: "failed",
-        message: `the tag '${req.body.tag}' exist already!`,
-      });
-    } else {
-      await tagService.addTag(req.body.tag);
-      res.status(201).json({
-        value: "success",
-        message: `${req.body.tag} was added to the table 'tags'`,
+        message: `the tag '${tag}' exist already!`,
       });
     }
-  } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
+    await tagService.addTag(tag);
+    res.status(201).json({
+      value: "success",
+      message: `${tag} was added to the table 'tags'`,
     });
+  } catch (err) {
+    sendError(res, err);
   }
 });
 
-// POST edit tags
-router.patch("/", async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(401).json({
-      error: "You do not have administrator rights.",
-    });
-    return;
-  }
+// PATCH: rename a tag (in the tag table and in every picture)
+router.patch("/", requireAdmin, async (req, res) => {
   try {
-    const oldtag = req.body.oldtag;
-    const newtag = req.body.newtag;
-    // Rename in picture all from oldtag to newtag
-    const picturesWithTag = await pictureService.getPicturesByTag(
-      false,
-      [oldtag],
-      "DESC",
-    );
-    if (picturesWithTag.length < 1) {
-      res.status(400).json({
-        error: `No picture found with the tag '${oldtag}'`,
-      });
-      return;
-    } else {
-      picturesWithTag.forEach(async (picture) => {
-        const updatedTags = picture.tags.replace(oldtag, newtag);
-        await pictureService.patchPictureById(picture.id, updatedTags);
-      });
+    const { oldtag, newtag } = req.body;
+    if (!oldtag || !newtag) {
+      return sendError(res, "Please provide 'oldtag' and 'newtag'");
     }
-    // Check if new Tag exist in the tag_table already
-    const doesTagExist = await tagService.checkTagExist(newtag);
-    if (!doesTagExist) {
-      // if no, Create new Tag in tag_table
+    const updatedCount = await updatePicturesWithTag(oldtag, (tags) =>
+      tags.map((tag) => (tag === oldtag ? newtag : tag)),
+    );
+    if (updatedCount < 1) {
+      return sendError(res, `No picture found with the tag '${oldtag}'`);
+    }
+    if (!(await tagService.checkTagExist(newtag))) {
       await tagService.addTag(newtag);
     }
-    // Delete the old tag form the tag_table
     await tagService.deleteTag(oldtag);
     res.status(201).json({
       message: `Tag '${oldtag}' was updated to '${newtag}'`,
     });
   } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
+    sendError(res, err);
   }
 });
 
-// DELETE  tags
-router.delete("/", async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(401).json({
-      error: "You do not have administrator rights.",
-    });
-    return;
-  }
+// DELETE a tag (from the tag table and from every picture)
+router.delete("/", requireAdmin, async (req, res) => {
   try {
     const tagToDelete = req.body.tagToDelete;
-    await tagService.deleteTag(tagToDelete);
-    // Delete Tag in picture
-    const picturesWithTag = await pictureService.getPicturesByTag(
-      false,
-      [tagToDelete],
-      "DESC",
-    );
-    if (picturesWithTag.length < 1) {
-      res.status(400).json({
-        error: `No picture found with the tag '${tagToDelete}'`,
-      });
-      return;
-    } else {
-      picturesWithTag.forEach(async (picture) => {
-        const updatedTags = picture.tags.replace(`"${tagToDelete}"`, null);
-        await pictureService.patchPictureById(picture.id, updatedTags);
-      });
+    if (!tagToDelete) {
+      return sendError(res, "Please provide 'tagToDelete'");
     }
+    await tagService.deleteTag(tagToDelete);
+    await updatePicturesWithTag(tagToDelete, (tags) =>
+      tags.filter((tag) => tag !== tagToDelete),
+    );
     res.status(201).json({
       value: "success",
       message: `Tag '${tagToDelete}' was deleted.`,
     });
   } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
+    sendError(res, err);
   }
 });
 

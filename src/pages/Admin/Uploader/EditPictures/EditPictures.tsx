@@ -7,6 +7,7 @@ import {
 
 import { EditPage } from "../EditPage/EditPage";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../../../helpers/picture/preloadImage";
 
 import "./EditPictures.less";
 
@@ -22,12 +23,7 @@ export const EditPictures = (props) => {
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-        loadImg.onerror = (err) => reject(err);
-      });
+      await preloadImage(url);
     } catch (e) {
       setIsError(true);
       console.log(e);

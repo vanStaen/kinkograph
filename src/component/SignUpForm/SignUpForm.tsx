@@ -168,7 +168,6 @@ export const SignUpForm = (props) => {
           <Form.Item
             name="username"
             validateStatus={isValidUsername}
-            onChange={changeUserNameHandler}
             hasFeedback
             rules={[
               {
@@ -186,6 +185,7 @@ export const SignUpForm = (props) => {
             ]}
           >
             <Input
+              onChange={changeUserNameHandler}
               prefix={<UserOutlined className="site-form-item-icon" />}
               placeholder={t("login.pickUsername")}
             />
@@ -198,7 +198,6 @@ export const SignUpForm = (props) => {
           <Form.Item
             name="email"
             validateStatus={emailIsTaken ? "error" : "success"}
-            onChange={changeEmailHandler}
             rules={[
               {
                 type: "email",
@@ -208,6 +207,7 @@ export const SignUpForm = (props) => {
             ]}
           >
             <Input
+              onChange={changeEmailHandler}
               prefix={<MailOutlined className="site-form-item-icon" />}
               placeholder="Email"
             />

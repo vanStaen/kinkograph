@@ -43,7 +43,7 @@ export const UserInfos = (props) => {
       <div className="userInfos__title" onClick={clickHandler}>
         <div className="userInfos__titleLeft">
           {props.user.last_login && (
-            <Tooltip title={Date(props.user.last_login).toString()}>
+            <Tooltip title={new Date(props.user.last_login).toString()}>
               <HistoryOutlined className="userInfos__lastOnline" />
             </Tooltip>
           )}

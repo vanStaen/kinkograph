@@ -1,23 +1,25 @@
 # kinkograph.com
-Photo gallery
 
+Photo gallery
 
 ### Help from the internet
 
 # Gallery
+
 Gallery v1 based on css from https://css-tricks.com/seamless-responsive-photo-grid/
 Gallery v2 and v3 based on css from https://css-tricks.com/piecing-together-approaches-for-a-css-masonry-layout/
 
 # PWA
+
 A2HS (Add2HomeScreen) https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Add_to_home_screen
 
 # Image fingerprints
-https://medium.com/nerd-for-tech/detect-duplicate-images-with-perceptual-hashing-and-map-data-structure-in-node-js-e4a65bf5f10a
 
+https://medium.com/nerd-for-tech/detect-duplicate-images-with-perceptual-hashing-and-map-data-structure-in-node-js-e4a65bf5f10a
 
 ### Ressources
 
-### Email API : SendGrid 
+### Email API : SendGrid
 
 Mail are send voia the SendGrid Api. To integerate the API into node,the package `@sendgrid/mail` is used. See its use in the Mail Service (API/Service). More in the documentation under https://app.sendgrid.com/
 
@@ -28,5 +30,6 @@ Track email sent: https://app.sendgrid.com/email_activity
 ### Marketing (kindof)
 
 Good description and explaination about what is Erotic photography:
+
 - https://redsashphotography.com/erotic-photography
 - https://scene360.com/art/105129/erotic-photographers/

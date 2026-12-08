@@ -1,14 +1,3 @@
-export const getGiveGuestAccess = async (code) => {
-  try {
-    const response = await fetch(process.env.API_URL + `/auth/guest`, {
-      method: "GET",
-    });
+import { apiRequest } from "./apiClient";
 
-    return response;
-  } catch (err) {
-    if (err instanceof Error) {
-      throw new Error(`${err.message}`);
-    }
-    throw err;
-  }
-};
+export const getGiveGuestAccess = () => apiRequest("/auth/guest");

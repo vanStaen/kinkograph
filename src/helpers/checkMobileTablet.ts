@@ -11,7 +11,7 @@ export const isMobileCheck = () => {
       )
     )
       check = true;
-  })(navigator.userAgent || navigator.vendor || window.opera);
+  })(navigator.userAgent || navigator.vendor || (window as any).opera);
   return check;
 };
 
@@ -28,6 +28,6 @@ export const isMobileOrTabletCheck = () => {
       )
     )
       check = true;
-  })(navigator.userAgent || navigator.vendor || window.opera);
+  })(navigator.userAgent || navigator.vendor || (window as any).opera);
   return check;
 };

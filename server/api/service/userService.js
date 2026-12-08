@@ -4,9 +4,13 @@ import { User } from "../../models/User.js";
 import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
 
+// Never send password hashes to the client.
+const PUBLIC_ATTRIBUTES = { exclude: ["pwd"] };
+
 export const userService = {
   async getUsers() {
     return await User.findAll({
+      attributes: PUBLIC_ATTRIBUTES,
       order: [
         ["id", "ASC"],
         ["last_login", "DESC"],
@@ -16,6 +20,7 @@ export const userService = {
 
   async getUser(userId) {
     return await User.findAll({
+      attributes: PUBLIC_ATTRIBUTES,
       where: {
         id: userId,
       },
@@ -41,7 +46,9 @@ export const userService = {
     }
 
     try {
-      const hashedPassword = await bcrypt.hash(input.pwd, 12);
+      const hashedPassword = input.pwd
+        ? await bcrypt.hash(input.pwd, 12)
+        : undefined;
       const user = new User({
         firstname: input.firstname,
         lastname: input.lastname,
@@ -50,16 +57,16 @@ export const userService = {
         email: input.email,
         access_code: input.access_code,
         pwd: hashedPassword,
-        lastActive: Date.now(),
       });
       return await user.save();
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      throw new Error("Error when creating the user!");
     }
   },
 
   async updateUser(userId, data) {
-    const updateFields = [];
+    const updateFields = {};
     const updatableFields = [
       "avatar",
       "firstname",
@@ -78,7 +85,7 @@ export const userService = {
       }
     });
     if (data.input.password) {
-      updateFields.password = await bcrypt.hash(data.input.password, 12);
+      updateFields.pwd = await bcrypt.hash(data.input.password, 12);
     }
     try {
       const updatedUser = await User.update(updateFields, {
@@ -92,21 +99,9 @@ export const userService = {
       // updatedUser[1]: rows updated
       return updatedUser[1];
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      throw new Error("Error when updating the user!");
     }
-  },
-
-  async deleteUser(args, req) {
-    if (!req.isAuth) {
-      throw new Error("Unauthorized!");
-    }
-    await User.destroy({
-      where: {
-        id: req.userId,
-      },
-    });
-    req.session = null;
-    return true;
   },
 
   async taken(username) {
@@ -152,7 +147,7 @@ export const userService = {
         },
       );
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   },
@@ -181,7 +176,7 @@ export const userService = {
         `The following email has just been validated: ${email}`,
       );
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   },
@@ -189,22 +184,9 @@ export const userService = {
   async validtoken(token) {
     try {
       jsonwebtoken.verify(token, process.env.AUTH_SECRET_KEY_RECOVERY);
-    } catch (err) {
+    } catch {
       return false;
     }
     return true;
-  },
-
-  async nbPictureAtLastLogin(userId) {
-    try {
-      const foundUser = await User.findOne({
-        where: {
-          id: userId,
-        },
-      });
-      return foundUser.nb_picture_at_last_login;
-    } catch (err) {
-      return false;
-    }
   },
 };

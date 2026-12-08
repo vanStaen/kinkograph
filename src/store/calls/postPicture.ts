@@ -1,14 +1,14 @@
-export const postPicture = async (file) => {
+export const postPicture = async (file: File): Promise<"success" | "error"> => {
   const formData = new FormData();
   formData.append("file", file);
   try {
-    await fetch(process.env.API_URL_UPLOAD, {
+    const response = await fetch(process.env.API_URL_UPLOAD, {
       method: "POST",
       body: formData,
     });
-    return "success";
+    return response.ok ? "success" : "error";
   } catch (err) {
-    console.log(err);
+    console.error(err);
     return "error";
   }
 };

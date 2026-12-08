@@ -1,23 +1,9 @@
-export const postEmailTaken = async (email) => {
-  const requestBody = {
-    email,
-  };
+import { apiRequest } from "../../store/calls/apiClient";
 
-  const response = await fetch(process.env.API_URL + `/user/email/`, {
+export const postEmailTaken = async (email: string): Promise<boolean> => {
+  const data = await apiRequest("/user/email/", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(requestBody),
+    body: { email },
   });
-
-  if ((response.status !== 200) & (response.status !== 201)) {
-    if (response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    } else {
-      throw new Error(`Error! Status ${response.status}`);
-    }
-  }
-
-  const data = await response.json();
-  const exist = data.exist;
-  return exist;
+  return data.exist;
 };

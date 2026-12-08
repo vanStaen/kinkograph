@@ -3,6 +3,7 @@ import { Tooltip } from "antd";
 import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../../../helpers/picture/preloadImage";
 
 import "./EditPage.less";
 
@@ -17,12 +18,7 @@ export const SimilarPicThumb = (props) => {
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${picture.key}`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-        loadImg.onerror = (err) => reject(err);
-      });
+      await preloadImage(url);
     } catch (e) {
       setIsError(true);
       console.log(e);

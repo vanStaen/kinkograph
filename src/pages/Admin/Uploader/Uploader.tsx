@@ -9,10 +9,7 @@ import { observer } from "mobx-react";
 import { EditPictures } from "./EditPictures/EditPictures";
 import { postPicture } from "@api/postPicture";
 import { getDuplicate } from "@api/getDuplicate";
-import {
-  getTagsMissing,
-  getTagsMissingCountAll,
-} from "@api/getTagsMissing";
+import { getTagsMissing, getTagsMissingCountAll } from "@api/getTagsMissing";
 import {
   getSizePictureMissingTag,
   getFileNameWithoutExtension,
@@ -70,18 +67,18 @@ export const Uploader = observer(() => {
     async (event) => {
       setIsUploading(true);
       const file = event.target.files?.[0];
-      
+
       if (file) {
         const fileName = getFileNameWithoutExtension(file.name);
         const existingFiles = await getDuplicate(fileName);
-        
+
         if (existingFiles.length === 0) {
           await uploadFile(file);
         } else {
           showDuplicateWarning(file.name);
         }
       }
-      
+
       setIsUploading(false);
       setTimeout(() => {
         loadPicturesWithMissingTags();
@@ -113,9 +110,9 @@ export const Uploader = observer(() => {
       e.stopPropagation();
       setIsDragDroping(false);
 
-      const files = Array.from(e.dataTransfer.files);
+      const files = Array.from(e.dataTransfer.files) as File[];
       const totalFiles = files.length;
-      
+
       setUploadProgress([0, totalFiles]);
       setIsUploading(true);
 
@@ -134,7 +131,7 @@ export const Uploader = observer(() => {
 
       setUploadProgress([0, 0]);
       setIsUploading(false);
-      
+
       setTimeout(() => {
         loadPicturesWithMissingTags();
       }, REFRESH_DELAY_MULTIPLE_FILES);
@@ -144,11 +141,11 @@ export const Uploader = observer(() => {
 
   useEffect(() => {
     loadPicturesWithMissingTags();
-    
+
     const handleWindowResize = () => {
       calculateAndSetLimit();
     };
-    
+
     window.addEventListener("resize", handleWindowResize);
     return () => {
       window.removeEventListener("resize", handleWindowResize);
@@ -172,9 +169,9 @@ export const Uploader = observer(() => {
               id="file"
               onChange={handleSingleFileSelect}
             />
-            
+
             {isUploading ? (
-              <UploadingLabel 
+              <UploadingLabel
                 className={labelClassName}
                 uploadProgress={uploadProgress}
               />
@@ -197,9 +194,7 @@ export const Uploader = observer(() => {
             picture={picture}
             size={pictureSizeForDisplay}
             reload={loadPicturesWithMissingTags}
-            totalMissingTag={
-              index + 1 === limit ? missingCountAll : null
-            }
+            totalMissingTag={index + 1 === limit ? missingCountAll : null}
           />
         ))}
       </div>

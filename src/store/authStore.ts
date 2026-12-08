@@ -1,10 +1,10 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { deleteLogout } from './calls/deleteLogout';
-import { deleteGuestAccess } from './calls/deleteGuestAccess';
-import { postLogin } from './calls/postLogin';
-import { getHasAccess } from './calls/getHasAccess';
-import { userStore } from './userStore';
+import { deleteLogout } from "./calls/deleteLogout";
+import { deleteGuestAccess } from "./calls/deleteGuestAccess";
+import { postLogin } from "./calls/postLogin";
+import { getHasAccess } from "./calls/getHasAccess";
+import { userStore } from "./userStore";
 
 export class AuthStore {
   isGuest = false;
@@ -47,14 +47,23 @@ export class AuthStore {
   };
 
   checkAccess = async () => {
-    const resultCheckAccess = await getHasAccess();
-    this.setHasAccess(resultCheckAccess.access);
+    try {
+      const resultCheckAccess = await getHasAccess();
+      this.setHasAccess(resultCheckAccess.access);
+    } catch (err) {
+      console.error(err);
+      this.setHasAccess(false);
+    }
     this.setLoading(false);
   };
 
   resetIsGuest = async () => {
-    await deleteGuestAccess();
-    this.isGuest = false;
+    try {
+      await deleteGuestAccess();
+    } catch (err) {
+      console.error(err);
+    }
+    this.setIsGuest(false);
   };
 
   setIsGuest = (isGuest) => {

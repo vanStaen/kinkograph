@@ -9,14 +9,14 @@ export const calculatePictureGridLimit = () => {
   const pageWidth = window.innerWidth;
   const pageHeight = window.innerHeight;
   const availableHeight = Math.floor(pageHeight * (1 - CONTENT_HEIGHT_RATIO));
-  
+
   const columnsPerRow = Math.floor(
-    pageWidth / (pictureSize + PICTURE_MARGIN_HORIZONTAL)
+    pageWidth / (pictureSize + PICTURE_MARGIN_HORIZONTAL),
   );
   const rowsAvailable = Math.floor(
-    availableHeight / (pictureSize + PICTURE_MARGIN_VERTICAL)
+    availableHeight / (pictureSize + PICTURE_MARGIN_VERTICAL),
   );
-  
+
   const totalCapacity = columnsPerRow * rowsAvailable;
   return Math.max(0, totalCapacity - 1);
 };

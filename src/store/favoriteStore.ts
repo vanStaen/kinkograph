@@ -1,7 +1,7 @@
 import { action, makeObservable, observable } from "mobx";
 
-import { getPicturesFromId } from './calls/getPicturesFromId';
-import { patchUserFavorites } from './calls/patchUserFavorites';
+import { getPicturesFromId } from "./calls/getPicturesFromId";
+import { patchUserFavorites } from "./calls/patchUserFavorites";
 
 export class FavoriteStore {
   favoritesId = [];
@@ -47,13 +47,16 @@ export class FavoriteStore {
     if (index < 0) {
       this.favoritesId.push(id);
     }
-    patchUserFavorites(this.favoritesId);
+    patchUserFavorites(this.favoritesId).catch(console.error);
   };
 
   deleteFromFavoritesId = (id) => {
     const index = this.favoritesId.findIndex((pictureId) => pictureId === id);
+    if (index < 0) {
+      return;
+    }
     this.favoritesId.splice(index, 1);
-    patchUserFavorites(this.favoritesId);
+    patchUserFavorites(this.favoritesId).catch(console.error);
   };
 
   setFavoritesId = (favoritesId) => {
