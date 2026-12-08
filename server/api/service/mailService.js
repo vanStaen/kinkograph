@@ -1,13 +1,7 @@
 import jsonwebtoken from "jsonwebtoken";
 import sgMail from "@sendgrid/mail";
-import path from "path";
-import dotenv from "dotenv";
-import { fileURLToPath } from "url";
+import "../../helpers/loadEnv.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-dotenv.config({ path: __dirname + "/./../../.env" });
 sgMail.setApiKey(process.env.KINKOGRAPH_SENDGRID_API_KEY);
 
 const mainDomain = "kinkograph.com";
@@ -71,7 +65,7 @@ export const mailService = {
   },
 
   async recover(sendto) {
-    const recoveryToken = await jsonwebtoken.sign(
+    const recoveryToken = jsonwebtoken.sign(
       { email: sendto },
       process.env.AUTH_SECRET_KEY_RECOVERY,
       { expiresIn: "10m" },
@@ -106,7 +100,7 @@ export const mailService = {
   },
 
   async emailVerify(sendto) {
-    const emailVerifyToken = await jsonwebtoken.sign(
+    const emailVerifyToken = jsonwebtoken.sign(
       { email: sendto },
       process.env.AUTH_SECRET_KEY_EMAILVERIFY,
       { expiresIn: "24h" },

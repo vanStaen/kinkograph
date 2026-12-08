@@ -1,22 +1,18 @@
-export const getPictureUrl = async (path, bucket) => {
+import { apiRequest } from "../../store/calls/apiClient";
+
+/** Returns a short-lived signed URL for a file stored on S3. */
+export const getPictureUrl = async (
+  path: string,
+  bucket: string,
+): Promise<string | undefined> => {
   try {
-    const data = {
-      path,
-      bucket,
-    };
-    const endpoint = process.env.API_URL + "/pictures/url";
-    const options = {
+    const data = await apiRequest<{ url: string }>("/pictures/url", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    };
-    const response = await fetch(endpoint, options);
-    const responseJson = await response.json();
-    return responseJson.url;
+      body: { path, bucket },
+    });
+    return data.url;
   } catch (error) {
-    console.log(error);
-    return error;
+    console.error(error);
+    return undefined;
   }
 };

@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { mailService } from "../service/mailService.js";
+import { requireAdmin } from "../../middleware/guards.js";
+
 const router = Router();
 
-// Mail
-router.post("/", async (req, res) => {
+// Send a free-form email (admin only: this must not be an open mail relay)
+router.post("/", requireAdmin, async (req, res) => {
   try {
     if (!req.body.sendto) {
       throw new Error("Please provide a recipient!");

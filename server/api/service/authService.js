@@ -18,17 +18,20 @@ export const authService = {
     }
 
     if (!foundUser) {
-      console.log("User does not exist!");
       throw new Error("User does not exist!");
     } else {
       const isValid = await bcrypt.compare(password, foundUser.pwd);
       if (!isValid) {
-        console.log("Password is incorrect!");
         throw new Error("Password is incorrect!");
       }
 
+      // Users must validate their email before being able to log in
+      if (foundUser.verifiedEmail === false) {
+        throw new Error("Email is not verified!");
+      }
+
       // Set token in session cookie
-      const accessToken = await jsonwebtoken.sign(
+      const accessToken = jsonwebtoken.sign(
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
         process.env.AUTH_SECRET_KEY,
         { expiresIn: "15m" },
@@ -37,7 +40,7 @@ export const authService = {
 
       // Set refreshtoken in session cookie
       if (remindMe) {
-        const refreshToken = await jsonwebtoken.sign(
+        const refreshToken = jsonwebtoken.sign(
           { userId: foundUser.id, isAdmin: foundUser.is_admin },
           process.env.AUTH_SECRET_KEY_REFRESH,
           { expiresIn: "7d" },
@@ -46,7 +49,7 @@ export const authService = {
       }
 
       // Update lastLogin and nb_picture_at_last_login in user table
-      const { count } = await Picture.findAndCountAll({
+      const count = await Picture.count({
         where: {
           tags_missing: false,
         },
@@ -55,12 +58,6 @@ export const authService = {
         { last_login: Date.now(), nb_picture_at_last_login: count },
         { where: { id: foundUser.id } },
       );
-
-      // check if user has validated his email
-      if (foundUser.verifiedEmail === false) {
-        console.log("Email is not verified!");
-        throw new Error("Email is not verified!");
-      }
 
       // Return some data if success
       return {
@@ -105,7 +102,7 @@ export const authService = {
       throw new Error("Wrong access code!");
     } else {
       // Set token in session cookie
-      const accessToken = await jsonwebtoken.sign(
+      const accessToken = jsonwebtoken.sign(
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
         process.env.AUTH_SECRET_KEY,
         { expiresIn: "15m" },
@@ -113,7 +110,7 @@ export const authService = {
       req.session.token = accessToken;
 
       // Update lastLogin and nb_picture_at_last_login in user table
-      const { count } = await Picture.findAndCountAll({
+      const count = await Picture.count({
         where: {
           tags_missing: false,
         },
@@ -134,7 +131,7 @@ export const authService = {
 
   async guest(req) {
     // Set token in session cookie
-    const accessToken = await jsonwebtoken.sign(
+    const accessToken = jsonwebtoken.sign(
       { userId: "guest", isAdmin: false },
       process.env.AUTH_SECRET_KEY,
       { expiresIn: "15m" },

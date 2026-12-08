@@ -31,13 +31,13 @@ export const NewPassword = () => {
           document.location.href = "/";
         }, 3000);
       } else {
-        notification.warn({
+        notification.warning({
           message: t("login.passwordNotChanged"),
           placement: "topLeft",
         });
       }
     } catch (error) {
-      notification.warn({
+      notification.warning({
         message: error.message,
         placement: "topLeft",
       });

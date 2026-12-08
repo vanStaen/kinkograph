@@ -1,37 +1,25 @@
-export const postAddUser = async (
-  firstname,
-  lastname,
-  username,
-  email,
-  password,
-  access_code,
-  language,
-) => {
-  const requestBody = {
-    userInput: {
-      firstname,
-      lastname,
-      username,
-      email,
-      pwd: password,
-      access_code,
-      language,
-    },
-  };
+import { apiRequest } from "../../store/calls/apiClient";
 
-  const response = await fetch(process.env.API_URL + `/user`, {
+export const postAddUser = (
+  firstname: string,
+  lastname: string,
+  username: string,
+  email: string,
+  password: string,
+  access_code: string,
+  language: string,
+) =>
+  apiRequest("/user", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(requestBody),
+    body: {
+      userInput: {
+        firstname,
+        lastname,
+        username,
+        email,
+        pwd: password,
+        access_code,
+        language,
+      },
+    },
   });
-
-  if ((response.status !== 200) & (response.status !== 201)) {
-    if (response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    } else {
-      throw new Error(`Error! Status ${response.status}`);
-    }
-  }
-
-  return response.json();
-};

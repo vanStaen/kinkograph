@@ -54,10 +54,10 @@ export const Filter = observer(({ tagInUrl }) => {
         elementHeader.style.height = "122px";
         setTimeout(() => {
           setShowFilter(showTransition);
-          elementFilter.style.opacity = 1;
+          elementFilter.style.opacity = "1";
         }, 300);
       } else {
-        elementFilter.style.opacity = 0;
+        elementFilter.style.opacity = "0";
         setTimeout(() => {
           setShowFilter(showTransition);
           elementHeader.style.height = "70px";
@@ -124,7 +124,7 @@ export const Filter = observer(({ tagInUrl }) => {
                   if (!option.value) {
                     return false;
                   }
-                  return option.value.includes(
+                  return String(option.value).includes(
                     capitalizeFirstLetter(inputValue),
                   );
                 }}

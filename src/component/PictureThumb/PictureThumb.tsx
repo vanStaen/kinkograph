@@ -10,13 +10,15 @@ import {
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip, Dropdown, message } from "antd";
+import type { MenuProps } from "antd";
 import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
-import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../helpers/picture/preloadImage";
 
 import "./PictureThumb.less";
 
@@ -35,12 +37,7 @@ export const PictureThumb = observer((props) => {
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-        loadImg.onerror = (err) => reject(err);
-      });
+      await preloadImage(url);
     } catch (e) {
       console.log(e);
     }
@@ -53,11 +50,11 @@ export const PictureThumb = observer((props) => {
     const picture = document.getElementById(`pic_${props.picture.id}`);
     if (hover) {
       element.style.visibility = "visible";
-      element.style.opacity = 1;
+      element.style.opacity = "1";
       picture.style.filter = "brightness(50%) grayscale(1)";
     } else {
       element.style.visibility = "hidden";
-      element.style.opacity = 0;
+      element.style.opacity = "0";
       picture.style.filter = "brightness(100%) grayscale(0)";
     }
   };
@@ -116,7 +113,7 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const items = [
+  const items: NonNullable<MenuProps["items"]> = [
     {
       key: "header",
       disabled: true,
@@ -142,10 +139,11 @@ export const PictureThumb = observer((props) => {
   ];
 
   collectionStore.collections?.forEach((collection, index) => {
-    const pictureIsInCollection =
-      collection.pictures.find((id) => id === props.picture.id) >= 0;
+    const pictureIsInCollection = collection.pictures.includes(
+      props.picture.id,
+    );
     items.push({
-      key: index,
+      key: String(index),
       label: (
         <div
           onClick={() =>
@@ -167,7 +165,7 @@ export const PictureThumb = observer((props) => {
     loadImage();
   }, []);
 
-  const showHideContextMenu = (e) => {
+  const showHideContextMenu = (e?: React.MouseEvent) => {
     if (authStore.isGuest) {
       console.error("Guest can't use the context menu");
       // Nothing
@@ -179,16 +177,16 @@ export const PictureThumb = observer((props) => {
         `pictureSilentBackground${props.picture.id}`,
       );
       if (showContextMenu) {
-        pictureElement.style.zIndex = 1;
+        pictureElement.style.zIndex = "1";
         elementBackground.style.display = "none";
         elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
         setShowContextMenu(false);
       } else {
-        pictureElement.style.zIndex = 10;
+        pictureElement.style.zIndex = "10";
         elementBackground.style.display = "block";
         elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
         setShowContextMenu(true);
-        e.preventDefault();
+        e?.preventDefault();
       }
     }
   };

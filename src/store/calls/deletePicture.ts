@@ -1,15 +1,4 @@
-export const deletePicture = async (key) => {
-  const response = await fetch(process.env.API_URL + `/pictures/${key}`, {
-    method: "DELETE",
-  });
+import { apiRequest } from "./apiClient";
 
-  if (response.status !== 200 && response.status !== 201) {
-    if (response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    } else {
-      throw new Error(`Error! Status ${response.status}`);
-    }
-  }
-
-  return response.json();
-};
+export const deletePicture = (key: string) =>
+  apiRequest(`/pictures/${key}`, { method: "DELETE" });

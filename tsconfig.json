@@ -8,23 +8,28 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "strict": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "baseUrl": ".",
+    "types": ["node", "jest", "@testing-library/jest-dom"],
+
+    // The codebase is migrated to TypeScript progressively: strict mode is
+    // off for now. Tighten these flags as files get properly typed.
+    "strict": false,
+    "noImplicitAny": false,
+    "noFallthroughCasesInSwitch": true,
+
     "paths": {
-      "@components/*": ["src/component/*"],
-      "@pages/*": ["src/pages/*"],
-      "@store/*": ["src/store/*"],
-      "@helpers/*": ["src/helpers/*"],
-      "@lib/*": ["src/lib/*"],
-      "@img/*": ["src/img/*"],
-      "@api/*": ["src/store/calls/*"]
+      "@components/*": ["./src/component/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@store/*": ["./src/store/*"],
+      "@helpers/*": ["./src/helpers/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@img/*": ["./src/img/*"],
+      "@api/*": ["./src/store/calls/*"]
     }
   },
   "include": ["src"],
-  "exclude": ["node_modules", "build"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "exclude": ["node_modules", "build"]
 }

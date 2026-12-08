@@ -4,7 +4,7 @@ import { Popconfirm, Tooltip } from "antd";
 import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
 
 import { PictureThumb } from "../PictureThumb/PictureThumb";
-import { getPicturesFromId } from '../../store/calls/getPicturesFromId';
+import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 
 import "./CollectionsDrawer.less";
 
@@ -15,7 +15,7 @@ import "./CollectionsDrawer.less";
 export const Collection = observer(({ collection }) => {
   const [picturesLoading, setPicturesLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [pictures, setPictures] = useState(true);
+  const [pictures, setPictures] = useState([]);
 
   const deleteCollectionHandler = (id) => {
     console.log(id);

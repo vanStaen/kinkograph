@@ -1,19 +1,14 @@
+// Dumps the pictures, tags and users tables as JSON files into
+// ../database-backups/kinkograph/ (run from this folder: `npm run backup`).
 import fs from "fs";
 import pg from "pg";
-import path from "path";
-import dotenv from "dotenv";
-import { fileURLToPath } from "url";
+import "./loadEnv.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
-
-// init Postgres
+// init Postgres (Heroku Postgres uses self-signed certificates)
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL,
-  ssl: true,
+  ssl: { rejectUnauthorized: false },
 });
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0; // This bypasses the SSL verification
 
 // Connect to Postgres
 client.connect((err) => {

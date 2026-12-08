@@ -1,5 +1,5 @@
-describe('PictureThumb Component', () => {
-  test('PictureThumb component - Testing structure', () => {
+describe("PictureThumb Component", () => {
+  test("PictureThumb component - Testing structure", () => {
     expect(true).toBe(true);
   });
 });

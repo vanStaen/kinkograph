@@ -1,22 +1,7 @@
-export const postLoginCode = async (code) => {
-  const requestBody = {
-    code,
-  };
+import { apiRequest } from "./apiClient";
 
-  try {
-    const response = await fetch(process.env.API_URL + `/auth/code`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
-
-    return response;
-  } catch (err) {
-    if (err instanceof Error) {
-      throw new Error(`${err.message}`);
-    }
-    throw err;
-  }
-};
+export const postLoginCode = (code: string) =>
+  apiRequest<{ access: boolean; id?: number | "guest" }>("/auth/code", {
+    method: "POST",
+    body: { code },
+  });

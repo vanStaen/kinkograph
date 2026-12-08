@@ -1,34 +1,27 @@
 import jsonwebtoken from "jsonwebtoken";
 import { User } from "../models/User.js";
-import path from "path";
-import dotenv from "dotenv";
-import { fileURLToPath } from "url";
+import "../helpers/loadEnv.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
-
-const devMode = true;
+// In local development (`npm run dev` sets NODE_ENV=development), requests to
+// localhost are treated as coming from the admin user, so that the app can be
+// used without logging in. Never enabled in any other environment.
+const devMode = process.env.NODE_ENV === "development";
 
 export default async (req, _, next) => {
   // if in development mode
   if (devMode) {
     const host = req.get("host");
     if (host && host.startsWith("localhost")) {
-      console.log(">>>> Developement Mode <<<<<");
       req.isAuth = true;
       req.isAdmin = true;
-      req.userId = 1;
-      req.email = "clement.vanstaen@gmail.com";
+      req.userId = Number(process.env.DEV_USER_ID) || 1;
       return next();
     }
   }
 
   // Authorization: Bearer <token>
-  const token = req.session.token;
-  const refreshToken = req.session.refreshToken;
-  // console.log("token", token)
-  // console.log("refreshToken", refreshToken)
+  const token = req.session?.token;
+  const refreshToken = req.session?.refreshToken;
 
   // Check tokens are valid:
   if (!token || token === "undefined" || token === "") {
@@ -38,15 +31,14 @@ export default async (req, _, next) => {
   let decodedToken;
   try {
     decodedToken = jsonwebtoken.verify(token, process.env.AUTH_SECRET_KEY);
-  } catch (err) {
+  } catch {
     try {
       // if refreshToken exist = user checked remind me
       decodedToken = jsonwebtoken.verify(
         refreshToken,
         process.env.AUTH_SECRET_KEY_REFRESH,
       );
-    } catch (err) {
-      console.log(err);
+    } catch {
       req.isAuth = false;
       return next();
     }
@@ -58,32 +50,34 @@ export default async (req, _, next) => {
   req.userId = decodedToken.userId;
 
   // Update token in session cookie
-  const accessToken = await jsonwebtoken.sign(
+  const accessToken = jsonwebtoken.sign(
     { userId: decodedToken.userId, isAdmin: decodedToken.isAdmin },
     process.env.AUTH_SECRET_KEY,
     { expiresIn: "15m" },
   );
 
-  // console.log("accessToken updated!");
   req.session.token = accessToken;
 
   // Update refrehstoken in session cookie
   if (refreshToken) {
-    const refreshToken = await jsonwebtoken.sign(
+    const refreshToken = jsonwebtoken.sign(
       { userId: decodedToken.userId, isAdmin: decodedToken.isAdmin },
       process.env.AUTH_SECRET_KEY_REFRESH,
       { expiresIn: "7d" },
     );
-    // console.log("refreshToken updated!");
     req.session.refreshToken = refreshToken;
   }
 
   if (decodedToken.userId !== "guest" && decodedToken.userId) {
     // Update lastLogin in user table
-    await User.update(
-      { last_login: Date.now() },
-      { where: { id: decodedToken.userId } },
-    );
+    try {
+      await User.update(
+        { last_login: Date.now() },
+        { where: { id: decodedToken.userId } },
+      );
+    } catch (err) {
+      console.error("Could not update last_login:", err.message);
+    }
   }
 
   next();

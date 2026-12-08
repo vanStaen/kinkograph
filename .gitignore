@@ -8,3 +8,7 @@ db_backup*.json
 db_backups/
 *.postman_collection.json
 .env.*
+!.env.example
+.DS_Store
+build
+coverage

@@ -12,7 +12,7 @@ export const PasswordRecover = (props) => {
   const [emailDoNotExist, setEmailDoNotExist] = useState(undefined);
   const { t } = useTranslation();
 
-  const changeEmailHandler = async (e) => {
+  const changeEmailHandler = () => {
     setEmailDoNotExist(undefined);
   };
 
@@ -31,7 +31,7 @@ export const PasswordRecover = (props) => {
         });
         props.setIsRecovery(false);
       } catch (error) {
-        notification.warn({
+        notification.warning({
           message: error.message,
           placement: "topLeft",
         });
@@ -51,7 +51,6 @@ export const PasswordRecover = (props) => {
       >
         <Form.Item
           name="email"
-          onChange={changeEmailHandler}
           rules={[
             {
               type: "email",
@@ -61,6 +60,7 @@ export const PasswordRecover = (props) => {
           ]}
         >
           <Input
+            onChange={changeEmailHandler}
             prefix={<MailOutlined className="site-form-item-icon" />}
             placeholder="Email"
           />

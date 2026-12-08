@@ -17,6 +17,7 @@ import { patchPictureAdult } from "../../../../store/calls/patchPictureAdult";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../../../helpers/picture/preloadImage";
 import { SimilarPicThumb } from "./SimilarPicThumb";
 
 import "./EditPage.less";
@@ -39,12 +40,7 @@ export const EditPage = (props) => {
     // TODO: use createdBy as folder
     const url = await getPictureUrl(`1/${props.picture.key}`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-        loadImg.onerror = (err) => reject(err);
-      });
+      await preloadImage(url);
     } catch (e) {
       setIsError(true);
       console.log(e);

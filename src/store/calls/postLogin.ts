@@ -1,28 +1,30 @@
-export const postLogin = async (email, username, password, remind) => {
-  const requestBody = {
-    email,
-    username,
-    pwd: password,
-    remind,
-  };
+import { apiFetch } from "./apiClient";
 
-  try {
-    const response = await fetch(process.env.API_URL + `/auth/login/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-    });
-    const data = await response.json();
-    if (response.status === 401) {
-      throw new Error(`Error! Unauthorized(401)`);
-    }
-    return data;
-  } catch (err) {
-    if (err.message.includes("401")) {
-      throw new Error(`Error! Unauthorized(401)`);
-    }
-    throw err;
+export interface LoginResult {
+  result: {
+    access: boolean;
+    id?: number;
+    nb_picture_at_last_login?: number;
+    error?: string;
+  };
+}
+
+/**
+ * Log in with email or username. A failed login is answered by the backend
+ * with `{ result: { access: false, error } }`, which is returned as is.
+ */
+export const postLogin = async (
+  email: string,
+  username: string,
+  password: string,
+  remind: boolean,
+): Promise<LoginResult> => {
+  const response = await apiFetch("/auth/login/", {
+    method: "POST",
+    body: { email, username, pwd: password, remind },
+  });
+  if (response.status === 401) {
+    throw new Error("Error! Unauthorized(401)");
   }
+  return response.json();
 };

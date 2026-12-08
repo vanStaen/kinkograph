@@ -31,7 +31,7 @@ const App = observer(() => {
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    authStore.resetIsGuest(false);
+    authStore.resetIsGuest();
     authStore.checkAccess();
     userStore.fetchUserData();
   }, []);
@@ -61,7 +61,10 @@ const App = observer(() => {
         <div className="App__main">
           <Routes>
             <Route path="/recoverpwd/:key" element={<NewPassword />} />
-            <Route path="/emailverify/:verifyCode" element={<EmailVerified />} />
+            <Route
+              path="/emailverify/:verifyCode"
+              element={<EmailVerified />}
+            />
             <Route path="/admin" element={<Admin />} />
             <Route path="/info" element={<Info />} />
             <Route path="/service" element={<Service />} />

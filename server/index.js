@@ -12,8 +12,8 @@ import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
 import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as TagRouter } from "./api/controller/tagController.js";
-import { router as PictureController } from "./api/controller/pictureController.js";
-import { router as CollectionController } from "./api/controller/collectionController.js";
+import { router as PictureRouter } from "./api/controller/pictureController.js";
+import { router as CollectionRouter } from "./api/controller/collectionController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -35,7 +35,7 @@ app.use(cookieSession);
 app.use(isAuth);
 
 // Allow cross origin request
-app.use(function (req, res, next) {
+app.use((req, res, next) => {
   let corsOptions = {};
   if (req.get("host") === "localhost:5009") {
     corsOptions = {
@@ -58,7 +58,7 @@ app.use(function (req, res, next) {
 });
 
 // Sync sequelize to create tables
-db.sequelize.sync().catch(err => {
+db.sequelize.sync().catch((err) => {
   console.warn("Database sync failed:", err.message);
 });
 
@@ -67,16 +67,26 @@ app.use("/user", UserRouter);
 app.use("/auth", AuthRouter);
 app.use("/mail", MailRouter);
 app.use("/tags", TagRouter);
-app.use("/pictures", PictureController);
-app.use("/collections", CollectionController);
+app.use("/pictures", PictureRouter);
+app.use("/collections", CollectionRouter);
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BUILD_DIR = path.join(__dirname, "..", "build");
 
-// Set up for React
-app.use(express.static(path.join(__dirname, "../build")));
+// Serve the React app (built by `npm run build`)
+app.use(express.static(BUILD_DIR));
 app.get(/.+/, (req, res) => {
-  res.sendFile(path.join(__dirname, "../build", "index.html"));
+  res.sendFile(path.join(BUILD_DIR, "index.html"));
+});
+
+// Last resort error handler: answer JSON instead of an HTML stack trace.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status ?? err.statusCode ?? 500;
+  res
+    .status(status)
+    .json({ error: status === 500 ? "Internal error" : `${err.message}` });
 });
 
 // Listen on a port

@@ -1,6 +1,7 @@
 # Kinkograph
 
 ## Backlog:
+
 - [ ] Legal
   - [ ] Privacy Policy
   - [ ] Terms of Services
@@ -23,15 +24,15 @@
   - [ ] Admin page to identify image with almost identical hash
 - [ ] Footer EndOfInternet, only on NoFilterMode
 - [ ] 404
-  
+
 ## Completed ✓
 
 - [x] Create App (BE and FE)
-- [x] CSS grid-based Gallery 
+- [x] CSS grid-based Gallery
 - [x] Create Upload endpoint (to AWS S3)
-- [x] Create PostGresQL Database 
+- [x] Create PostGresQL Database
 - [x] Design Gallery + Overlay
-- [x] Pagination 
+- [x] Pagination
   - [x] SQL Paggination
   - [x] Pagination in Gallery
   - [x] Pagination in Overlay
@@ -44,8 +45,8 @@
   - [x] Store Favorite in MobX
   - [x] Show Favorite count in header
   - [x] Store Favorite on DB
-  - [x] Show List of favorites 
-- [x] Auth Management 
+  - [x] Show List of favorites
+- [x] Auth Management
   - [x] Middelware in Backend
   - [x] Storing Token As cookie
   - [x] Refresh Token -> Token

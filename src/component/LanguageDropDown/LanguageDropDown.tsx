@@ -1,9 +1,16 @@
 import React, { useState } from "react";
-import { Menu, Dropdown } from "antd";
+import { Dropdown } from "antd";
+import type { MenuProps } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import "./LanguageDropDown.less";
+
+const LANGUAGES = [
+  { code: "en", locale: "en-US", label: "EN" },
+  { code: "de", locale: "de-DE", label: "DE" },
+  { code: "fr", locale: "fr-FR", label: "FR" },
+];
 
 export const LanguageDropDown = () => {
   const { i18n } = useTranslation();
@@ -12,49 +19,20 @@ export const LanguageDropDown = () => {
     initLanguage === "US" ? "EN" : initLanguage,
   );
 
-  const onLanguageChangeHandler = (value) => {
-    if (value === "en") {
-      i18n.changeLanguage("en-US");
-      setLanguage("EN");
-    } else if (value === "fr") {
-      i18n.changeLanguage("fr-FR");
-      setLanguage("FR");
-    } else if (value === "de") {
-      i18n.changeLanguage("de-DE");
-      setLanguage("DE");
-    }
-  };
-
-  const menu = (
-    <Menu>
-      <Menu.Item
-        onClick={() => {
-          onLanguageChangeHandler("en");
-        }}
-      >
-        <div className="languageDropdown__item">EN</div>
-      </Menu.Item>
-      <Menu.Item
-        onClick={() => {
-          onLanguageChangeHandler("de");
-        }}
-      >
-        <div className="languageDropdown__item">DE</div>
-      </Menu.Item>
-      <Menu.Item
-        onClick={() => {
-          onLanguageChangeHandler("fr");
-        }}
-      >
-        <div className="languageDropdown__item">FR</div>
-      </Menu.Item>
-    </Menu>
+  const items: MenuProps["items"] = LANGUAGES.map(
+    ({ code, locale, label }) => ({
+      key: code,
+      label: <div className="languageDropdown__item">{label}</div>,
+      onClick: () => {
+        i18n.changeLanguage(locale);
+        setLanguage(label);
+      },
+    }),
   );
 
   return (
     <div className="languageDropdown">
-      <Dropdown overlay={menu} trigger={"click"}>
-        {/* eslint-disable-next-line */}
+      <Dropdown menu={{ items }} trigger={["click"]}>
         <a
           className="ant-dropdown-link"
           onClick={(e) => {

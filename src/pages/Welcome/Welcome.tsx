@@ -43,7 +43,7 @@ export const Welcome = ({ signup = false }) => {
             icon: <CameraOutlined style={{ color: "#666" }} />,
           });
         }
-      }, "3000");
+      }, 3000);
     }
 
     setTimeout(() => {
@@ -60,11 +60,11 @@ export const Welcome = ({ signup = false }) => {
           icon: <FileImageOutlined style={{ color: "#666" }} />,
         });
       }
-    }, "6000");
+    }, 6000);
   };
 
   useEffect(() => {
-    if (!isMobileCheck) {
+    if (!isMobileCheck()) {
       teaserNotifications().catch(console.error);
     }
   }, []);

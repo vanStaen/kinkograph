@@ -19,13 +19,13 @@ export const Login = ({ signup, loginWithCode }) => {
 
   const checkPin = async (code) => {
     try {
-      const res = await postLoginCode(code);
-      if (res.status === 200) {
-        if (res.data.id === "guest") {
+      const result = await postLoginCode(code);
+      if (result.access) {
+        if (result.id === "guest") {
           authStore.setIsGuest(true);
         } else {
           authStore.setIsGuest(false);
-          userStore.fetchuserData();
+          userStore.fetchUserData();
         }
         authStore.setHasAccess(true);
       }
@@ -40,9 +40,13 @@ export const Login = ({ signup, loginWithCode }) => {
   };
 
   const giveGuestAccess = async () => {
-    await getGiveGuestAccess();
-    authStore.setIsGuest(true);
-    authStore.setHasAccess(true);
+    try {
+      await getGiveGuestAccess();
+      authStore.setIsGuest(true);
+      authStore.setHasAccess(true);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (

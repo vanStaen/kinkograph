@@ -1,11 +1,7 @@
 import cookieSession from "cookie-session";
-import path from "path";
-import dotenv from "dotenv";
-import { fileURLToPath } from "url";
+import "../helpers/loadEnv.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: __dirname + "/./../../.env" });
+const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default cookieSession({
   name: "session",
@@ -15,8 +11,8 @@ export default cookieSession({
     process.env.COOKIE_KEY_3,
   ],
   cookie: {
-    secure: true, // true for https only
+    secure: true, // https only
     domain: "kinkograph.com",
-    maxAge: 604800000, // 7day x 24h x 60min x 60sec x 1000ms
+    maxAge: SEVEN_DAYS_IN_MS,
   },
 });

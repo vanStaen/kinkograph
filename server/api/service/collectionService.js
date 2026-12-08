@@ -1,5 +1,5 @@
 import { Collection } from "../../models/Collection.js";
-import { uuid } from "../../helpers/uuid.js";
+import { v4 as uuid } from "uuid";
 
 export const collectionService = {
   async getCollectionById(userId, collectionId) {
@@ -52,7 +52,7 @@ export const collectionService = {
   },
 
   async updateCollection(userId, collectionId, data) {
-    const updateFields = [];
+    const updateFields = {};
     const updatableFields = [
       "title",
       "desc",
@@ -79,15 +79,18 @@ export const collectionService = {
       // updatedCollection[1]: rows updated
       return updatedCollection[1];
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      throw new Error(`Error when updating the collection!`);
     }
   },
 
-  async deleteCollection(collectionId) {
+  async deleteCollection(userId, collectionId) {
     try {
+      // Only the owner of a collection can delete it.
       await Collection.destroy({
         where: {
           id: collectionId,
+          userId,
         },
       });
       return true;

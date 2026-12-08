@@ -3,9 +3,9 @@ import { action, makeObservable, observable } from "mobx";
 import { notification } from "antd";
 import { CameraOutlined } from "@ant-design/icons";
 
-import { getFilteredTags } from './calls/getTags';
-import { getPicturesPerPage, getTotalPictures } from './calls/getPictures';
-import { userStore } from './userStore';
+import { getFilteredTags } from "./calls/getTags";
+import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures";
+import { userStore } from "./userStore";
 
 export class PictureStore {
   PAGE_SIZE = 10;
@@ -21,7 +21,7 @@ export class PictureStore {
   isTagInputActive = false;
   allPictures = [];
   tags = [];
-  filter = [];
+  filter: string[] = [];
 
   constructor() {
     makeObservable(this, {
@@ -123,11 +123,11 @@ export class PictureStore {
     if (next) {
       const nextPage = this.pageNumber + 1;
       this.pageNumber = nextPage;
-      await this.fetchPictures(nextPage);
+      await this.fetchPictures();
     } else {
       const previousPage = this.pageNumber - 1;
       this.pageNumber = previousPage;
-      await this.fetchPictures(previousPage);
+      await this.fetchPictures();
     }
   };
 
@@ -146,7 +146,7 @@ export class PictureStore {
   goToPageHandler = async (page) => {
     pictureStore.setIsGalleryLoading(true);
     this.pageNumber = parseInt(page);
-    await this.fetchPictures(page);
+    await this.fetchPictures();
   };
 
   setPageNumber = (pageNumber) => {
@@ -194,12 +194,8 @@ export class PictureStore {
   };
 
   addFilter = (newFilter) => {
-    const newFilterArray = this.filter;
-    newFilterArray.push(newFilter);
-    pictureStore.setFilter(newFilterArray);
-    pictureStore.setIsGalleryLoading(true);
-    pictureStore.setPageNumber(1);
-    pictureStore.fetchPictures();
+    // setFilter resets the page and fetches the pictures.
+    this.setFilter([...this.filter, newFilter]);
   };
 
   setFilter = (filter) => {

@@ -1,24 +1,13 @@
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { getBucketId } from "./getBuketId.js";
+import { s3, getBucketId } from "./s3Client.js";
 
-const s3 = new S3Client({
-  region: "eu-central-1",
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY,
-    secretAccessKey: process.env.AWS_ACCESS_SECRET_KEY,
-  },
-});
+const URL_VALIDITY_IN_SECONDS = 900;
 
-export const getUrlFromS3 = async (path, bucket) => {
-  const s3BucketId = getBucketId(bucket);
-
-  try {
-    const command = new GetObjectCommand({ Bucket: s3BucketId, Key: path });
-    const url = await getSignedUrl(s3, command, { expiresIn: 900 });
-    return url;
-  } catch (e) {
-    console.error(e);
-    return { e };
-  }
-};
+/** Returns a signed URL giving temporary read access to an S3 object. */
+export const getUrlFromS3 = (path, bucket) =>
+  getSignedUrl(
+    s3,
+    new GetObjectCommand({ Bucket: getBucketId(bucket), Key: path }),
+    { expiresIn: URL_VALIDITY_IN_SECONDS },
+  );

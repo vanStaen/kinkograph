@@ -7,7 +7,8 @@ import {
 } from "@ant-design/icons";
 
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
-import { getPictureUrl } from '../../helpers/picture/getPictureUrl';
+import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
+import { preloadImage } from "../../helpers/picture/preloadImage";
 
 import "./GalleryOverlay.less";
 
@@ -40,11 +41,7 @@ export const GalleryOverlaySimple = (props) => {
     const res = await getSinglePicture(key);
     const url = await getPictureUrl(`1/${key}`, "photos");
     try {
-      await new Promise((resolve, reject) => {
-        const loadImg = new Image();
-        loadImg.src = url;
-        loadImg.onload = () => resolve(url);
-      });
+      await preloadImage(url);
     } catch (e) {
       setIsFound(false);
       console.log(e);
@@ -58,11 +55,11 @@ export const GalleryOverlaySimple = (props) => {
     if (props.picKey) {
       const linkLogo = document.getElementById(`heart`);
       linkLogo.style.visibility = "visible";
-      linkLogo.style.opacity = 0.25;
+      linkLogo.style.opacity = "0.25";
       linkLogo.style.fontSize = "50em";
       setTimeout(() => {
         linkLogo.style.visibility = "hidden";
-        linkLogo.style.opacity = 0;
+        linkLogo.style.opacity = "0";
         linkLogo.style.fontSize = "1em";
       }, 500);
       const link = `http://kinkograph.com/${pic.key}`;
