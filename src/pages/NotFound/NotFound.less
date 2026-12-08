@@ -1,3 +1,5 @@
+// Black and gold whatever the theme: the 404 speaks for the brand.
+// Professional, minimal, cold: hairlines, wide letter spacing, no ornament.
 .notFound {
   position: relative;
   display: flex;
@@ -7,126 +9,113 @@
   width: 100%;
   min-height: 100vh;
   min-height: calc(var(--vh, 1vh) * 100);
-  // Room for the frame above the 404 and the text below it
-  padding: 200px 24px 120px;
+  padding: 96px 24px;
   box-sizing: border-box;
-  background: var(--kg-bg);
-  color: var(--kg-text);
+  background: var(--kg-brand-black);
+  color: var(--kg-brand-text);
   text-align: center;
 
   // The wordmark of the gallery header, as the way back home
   &__brand {
     position: absolute;
-    top: 30px;
+    top: 32px;
     left: 50%;
     transform: translateX(-50%);
-    padding-left: 17px; // balances the letter spacing after the last letter
-    color: var(--kg-text-subtle);
-    font-size: 20px;
-    font-weight: 200;
-    letter-spacing: 17px;
+    padding-left: 0.6em; // balances the spacing after the last letter
+    color: var(--kg-brand-muted);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.6em;
     text-decoration: none;
+    text-transform: uppercase;
     transition: color 0.3s;
 
-    &:hover {
-      color: var(--kg-text);
+    &:hover,
+    &:focus-visible {
+      color: var(--kg-gold);
     }
   }
 
-  // The 404 is centred on the page. The frame above it and the text below
-  // are out of the flow, so they do not push it off the middle
-  &__sign {
-    position: relative;
-    // Scales down on narrow screens; the frame is sized in em to follow
-    font-size: clamp(110px, 26vw, 220px);
-  }
-
-  &__illustration {
-    position: absolute;
-    // Tuck the top of the digits under the frame
-    bottom: calc(100% - 0.06em);
-    left: 50%;
-    width: 1.4em;
-    height: auto;
-    overflow: visible;
-    transform: translateX(-50%);
-  }
-
+  // The viewfinder and the 404 inside it
   &__frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(560px, 84vw);
+    aspect-ratio: 300 / 160;
+  }
+
+  &__viewfinder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__corners {
+    transform-origin: 150px 80px;
+    animation: notFound-focus 6s ease-in-out infinite;
     fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    // Swings gently from the nail
-    transform-origin: 100px 12px;
-    animation: notFound-sway 5s ease-in-out infinite;
-  }
-
-  &__string {
-    stroke: var(--kg-text-subtle);
+    stroke: var(--kg-gold);
     stroke-width: 1.5;
-  }
-
-  &__border {
-    stroke: var(--kg-text-muted);
-    stroke-width: 4;
-  }
-
-  &__placeholder {
-    stroke: var(--kg-text-faint);
-    stroke-width: 1.5;
-    stroke-dasharray: 4 4;
-  }
-
-  &__sun,
-  &__hills {
-    stroke: var(--kg-text-faint);
-    stroke-width: 2;
-  }
-
-  &__nail {
-    fill: var(--kg-accent);
+    vector-effect: non-scaling-stroke;
   }
 
   &__code {
+    position: relative;
     margin: 0;
-    color: var(--kg-text);
-    font-size: 1em;
+    padding-left: 0.08em; // the letter spacing also follows the last digit
+    color: var(--kg-brand-text);
+    font-size: clamp(88px, 19vw, 168px);
     font-weight: 100;
     line-height: 1;
-    letter-spacing: 0.06em;
-    // The letter spacing also follows the last digit: keep it centred
-    padding-left: 0.06em;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__rule {
+    width: 48px;
+    height: 1px;
+    margin: 40px 0 24px;
+    background: var(--kg-gold);
+  }
+
+  &__title {
+    margin: 0 0 10px;
+    padding-left: 0.4em;
+    color: var(--kg-gold);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
   }
 
   &__text {
-    position: absolute;
-    top: calc(100% + 16px);
-    left: 50%;
-    width: max-content;
     max-width: min(420px, 90vw);
     margin: 0;
-    transform: translateX(-50%);
-    color: var(--kg-text-subtle);
-    font-size: 15px;
+    color: var(--kg-brand-muted);
+    font-size: 14px;
     font-weight: 300;
-    letter-spacing: 2px;
+    letter-spacing: 0.04em;
     line-height: 1.6;
   }
 }
 
-@keyframes notFound-sway {
+@keyframes notFound-focus {
   0%,
   100% {
-    transform: rotate(-2.5deg);
+    transform: scale(1);
   }
 
   50% {
-    transform: rotate(2.5deg);
+    transform: scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notFound__frame {
+  .notFound__corners {
     animation: none;
   }
 }

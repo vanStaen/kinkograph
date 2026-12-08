@@ -9,33 +9,25 @@ interface NotFoundProps {
   message?: string;
 }
 
-/** An empty picture frame, hanging from a nail: the 404 hangs under it */
-const EmptyFrame: React.FC = () => (
+/**
+ * The corners of a camera viewfinder, framing the 404: an empty frame, with
+ * nothing in focus. Drawn in gold; the corners close in and back, slowly,
+ * like a lens hunting for focus.
+ */
+const Viewfinder: React.FC = () => (
   <svg
-    className="notFound__illustration"
-    viewBox="0 0 200 120"
+    className="notFound__viewfinder"
+    viewBox="0 0 300 160"
+    preserveAspectRatio="none"
     aria-hidden="true"
     focusable="false"
   >
-    <g className="notFound__frame">
-      {/* The string, from the nail to the top corners of the frame */}
-      <path className="notFound__string" d="M64 44 L100 12 L136 44" />
-      <rect className="notFound__border" x="52" y="42" width="96" height="72" />
-      {/* Where the picture should be: only its outline is left */}
-      <rect
-        className="notFound__placeholder"
-        x="62"
-        y="52"
-        width="76"
-        height="52"
-      />
-      <circle className="notFound__sun" cx="82" cy="67" r="5" />
-      <path
-        className="notFound__hills"
-        d="M66 98 L88 78 L100 89 L114 74 L134 98"
-      />
+    <g className="notFound__corners">
+      <path d="M1 25 V1 H25" />
+      <path d="M275 1 H299 V25" />
+      <path d="M299 135 V159 H275" />
+      <path d="M25 159 H1 V135" />
     </g>
-    <circle className="notFound__nail" cx="100" cy="12" r="3.5" />
   </svg>
 );
 
@@ -47,11 +39,13 @@ export const NotFound: React.FC<NotFoundProps> = ({ message }) => {
       <Link className="notFound__brand" to="/">
         kinkograph
       </Link>
-      <div className="notFound__sign">
-        <EmptyFrame />
+      <div className="notFound__frame">
+        <Viewfinder />
         <h1 className="notFound__code">404</h1>
-        <p className="notFound__text">{message ?? t("notFound.text")}</p>
       </div>
+      <div className="notFound__rule" aria-hidden="true" />
+      <p className="notFound__title">{t("notFound.title")}</p>
+      <p className="notFound__text">{message ?? t("notFound.text")}</p>
     </div>
   );
 };

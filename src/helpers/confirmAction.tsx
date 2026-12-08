@@ -13,8 +13,8 @@ export interface ConfirmDialogOptions {
   okText: React.ReactNode;
   cancelText: React.ReactNode;
   /**
-   * Destructive action (default): red badge and red confirm button.
-   * Otherwise a neutral badge, for actions that can be undone
+   * Destructive action (default): the action button is filled with gold.
+   * Otherwise it is outlined only, for actions that can be undone
    */
   danger?: boolean;
   onOk: () => unknown;
@@ -22,8 +22,9 @@ export interface ConfirmDialogOptions {
 
 /**
  * The confirmation dialog of the app, styled by .kgConfirm in
- * style/confirm.less: centred, a round icon badge, a short title and its
- * explanation, two full-width buttons, the focus on Cancel. Every
+ * style/confirm.less: black and gold whatever the theme, a gold rule on top,
+ * a small gold icon, a short title and its explanation, Cancel and the
+ * action side by side on the right, the focus on Cancel. Every
  * confirmation goes through it, directly or with the <Confirm> component.
  * Pass the `confirm` function of `Modal.useModal()` (so the dialog follows
  * the theme of the app).
@@ -50,7 +51,7 @@ export const confirmDialog = (
     okButtonProps: { danger },
     autoFocusButton: "cancel",
     centered: true,
-    width: 400,
+    width: 440,
     onOk,
   });
 };

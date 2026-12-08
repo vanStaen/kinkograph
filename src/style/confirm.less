@@ -1,103 +1,122 @@
-/* The confirmation dialog of the app (helpers/confirmAction.tsx) */
+/*
+ * The confirmation dialog of the app (helpers/confirmAction.tsx).
+ * Black and gold whatever the theme: square, hairlines, no ornament.
+ */
 .kgConfirm {
   // .ant-modal-container in antd 6, .ant-modal-content before
   .ant-modal-container,
   .ant-modal-content {
-    padding: 28px 28px 24px !important;
-    border: 1px solid var(--kg-border-subtle);
-    border-radius: 16px !important;
-    background: var(--kg-surface-solid) !important;
-    box-shadow: 0 16px 48px var(--kg-shadow) !important;
+    padding: 28px 28px 22px !important;
+    border: 1px solid var(--kg-brand-line);
+    border-top: 2px solid var(--kg-gold);
+    border-radius: 2px !important;
+    background: var(--kg-brand-surface) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important;
   }
 
   .ant-modal-confirm-body {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
   }
 
-  // The icon, in a round badge above the title
+  // A small gold sign, no badge
   .ant-modal-confirm-body > .anticon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    margin: 0 0 16px !important;
-    border-radius: 50%;
-    background: var(--kg-danger-badge);
-    color: #fff !important;
-    font-size: 22px !important;
-  }
-
-  .ant-modal-confirm-paragraph {
-    max-width: 100%;
-    align-items: center;
+    margin: 3px 16px 0 0 !important;
+    color: var(--kg-gold) !important;
+    font-size: 18px !important;
   }
 
   .ant-modal-confirm-title {
-    color: var(--kg-text) !important;
-    font-size: 18px !important;
-    font-weight: 400 !important;
-    letter-spacing: 1px;
+    color: var(--kg-brand-text) !important;
+    font-size: 17px !important;
+    font-weight: 300 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.3px;
   }
 
   .ant-modal-confirm-content {
-    margin-top: 6px !important;
-    color: var(--kg-text-subtle) !important;
+    margin-top: 8px !important;
+    color: var(--kg-brand-muted) !important;
+    font-size: 13px;
     font-weight: 300;
-    line-height: 1.5;
-    letter-spacing: 0.3px;
+    line-height: 1.6;
+    letter-spacing: 0.2px;
   }
 
   .ant-modal-confirm-btns {
     display: flex;
-    gap: 10px;
-    margin-top: 24px !important;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 28px !important;
+    padding-top: 18px;
+    border-top: 1px solid var(--kg-brand-line);
 
     .ant-btn {
-      flex: 1;
-      height: 40px;
+      min-width: 112px;
+      height: 36px;
       margin: 0 !important;
-      border-radius: 10px;
-      letter-spacing: 1px;
+      border-radius: 0;
+      box-shadow: none !important;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
 
       &:focus-visible {
-        outline: 2px solid var(--kg-border-strong) !important;
+        outline: 1px solid rgba(255, 255, 255, 0.35) !important;
         outline-offset: 2px;
-      }
-    }
-
-    /* Cancel: neutral on hover / focus, instead of antd's blue */
-    .ant-btn-default:not(:disabled) {
-      &:hover,
-      &:focus,
-      &:active {
-        border-color: var(--kg-border-strong) !important;
-        background: var(--kg-hover-soft) !important;
-        color: var(--kg-text) !important;
-        box-shadow: none;
       }
 
       .ant-wave {
-        --wave-color: var(--kg-border-strong) !important;
+        display: none;
+      }
+    }
+
+    // Cancel: a hairline, lit on hover
+    .ant-btn-default,
+    .ant-btn-default:not(:disabled):hover,
+    .ant-btn-default:not(:disabled):active {
+      border: 1px solid var(--kg-brand-line) !important;
+      background: transparent !important;
+      color: var(--kg-brand-muted) !important;
+    }
+
+    .ant-btn-default:not(:disabled):hover {
+      border-color: var(--kg-brand-faint) !important;
+      color: var(--kg-brand-text) !important;
+    }
+
+    // The action: gold
+    .ant-btn-primary {
+      border: 1px solid var(--kg-gold) !important;
+      background: var(--kg-gold) !important;
+      color: var(--kg-brand-black) !important;
+
+      &:not(:disabled):hover {
+        border-color: var(--kg-gold-bright) !important;
+        background: var(--kg-gold-bright) !important;
       }
     }
   }
 }
 
-/* Actions that can be undone: a neutral badge */
-.kgConfirm--neutral .ant-modal-confirm-body > .anticon {
-  background: var(--kg-invert-bg-strong);
-  color: var(--kg-invert-text) !important;
+/* Actions that can be undone: the action is only outlined in gold */
+.kgConfirm--neutral .ant-modal-confirm-btns .ant-btn-primary {
+  background: transparent !important;
+  color: var(--kg-gold) !important;
+
+  &:not(:disabled):hover {
+    background: var(--kg-gold-wash) !important;
+    color: var(--kg-gold-bright) !important;
+  }
 }
 
-.kgConfirm--neutral .ant-modal-confirm-btns .ant-btn-primary:not(:disabled) {
-  border-color: transparent;
-  background: var(--kg-text);
-  color: var(--kg-bg);
-
-  &:hover {
-    background: var(--kg-text-muted);
+@media (max-width: 480px) {
+  .kgConfirm .ant-modal-confirm-btns .ant-btn {
+    flex: 1;
+    min-width: 0;
   }
 }

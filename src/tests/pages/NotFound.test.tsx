@@ -16,6 +16,7 @@ describe("NotFound", () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole("heading", { name: "404" })).toBeInTheDocument();
+    expect(screen.getByText("notFound.title")).toBeInTheDocument();
     expect(screen.getByText("notFound.text")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "kinkograph" })).toHaveAttribute(
       "href",
