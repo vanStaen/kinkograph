@@ -1,0 +1,122 @@
+/*
+ * The confirmation dialog of the app (helpers/confirmAction.tsx).
+ * Black and gold whatever the theme: square, hairlines, no ornament.
+ */
+.kgConfirm {
+  // .ant-modal-container in antd 6, .ant-modal-content before
+  .ant-modal-container,
+  .ant-modal-content {
+    padding: 28px 28px 22px !important;
+    border: 1px solid var(--kg-brand-line);
+    border-top: 2px solid var(--kg-gold);
+    border-radius: 2px !important;
+    background: var(--kg-brand-surface) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .ant-modal-confirm-body {
+    align-items: flex-start;
+  }
+
+  // A small gold sign, no badge
+  .ant-modal-confirm-body > .anticon {
+    margin: 3px 16px 0 0 !important;
+    color: var(--kg-gold) !important;
+    font-size: 18px !important;
+  }
+
+  .ant-modal-confirm-title {
+    color: var(--kg-brand-text) !important;
+    font-size: 17px !important;
+    font-weight: 300 !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.3px;
+  }
+
+  .ant-modal-confirm-content {
+    margin-top: 8px !important;
+    color: var(--kg-brand-muted) !important;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.6;
+    letter-spacing: 0.2px;
+  }
+
+  .ant-modal-confirm-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 28px !important;
+    padding-top: 18px;
+    border-top: 1px solid var(--kg-brand-line);
+
+    .ant-btn {
+      min-width: 112px;
+      height: 36px;
+      margin: 0 !important;
+      border-radius: 0;
+      box-shadow: none !important;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+
+      &:focus-visible {
+        outline: 1px solid rgba(255, 255, 255, 0.35) !important;
+        outline-offset: 2px;
+      }
+
+      .ant-wave {
+        display: none;
+      }
+    }
+
+    // Cancel: a hairline, lit on hover
+    .ant-btn-default,
+    .ant-btn-default:not(:disabled):hover,
+    .ant-btn-default:not(:disabled):active {
+      border: 1px solid var(--kg-brand-line) !important;
+      background: transparent !important;
+      color: var(--kg-brand-muted) !important;
+    }
+
+    .ant-btn-default:not(:disabled):hover {
+      border-color: var(--kg-brand-faint) !important;
+      color: var(--kg-brand-text) !important;
+    }
+
+    // The action: gold
+    .ant-btn-primary {
+      border: 1px solid var(--kg-gold) !important;
+      background: var(--kg-gold) !important;
+      color: var(--kg-brand-black) !important;
+
+      &:not(:disabled):hover {
+        border-color: var(--kg-gold-bright) !important;
+        background: var(--kg-gold-bright) !important;
+      }
+    }
+  }
+}
+
+/* Actions that can be undone: the action is only outlined in gold */
+.kgConfirm--neutral .ant-modal-confirm-btns .ant-btn-primary {
+  background: transparent !important;
+  color: var(--kg-gold) !important;
+
+  &:not(:disabled):hover {
+    background: var(--kg-gold-wash) !important;
+    color: var(--kg-gold-bright) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .kgConfirm .ant-modal-confirm-btns .ant-btn {
+    flex: 1;
+    min-width: 0;
+  }
+}

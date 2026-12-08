@@ -3,6 +3,29 @@ import { action, makeObservable, observable } from "mobx";
 import { getUserInfo } from "./calls/getUserInfo";
 import { favoriteStore } from "./favoriteStore";
 import { collectionStore } from "./collectionStore";
+import { themeStore } from "./themeStore";
+import { patchUser } from "./calls/patchUser";
+
+/** Settings of the user, saved as JSON in `profilSettings` */
+export interface ProfilSettings {
+  theme?: string;
+  [key: string]: unknown;
+}
+
+const parseProfilSettings = (value: unknown): ProfilSettings => {
+  if (value && typeof value === "object") {
+    return value as ProfilSettings;
+  }
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+};
 
 export class UserStore {
   isLoading = true;
@@ -15,6 +38,7 @@ export class UserStore {
   language = null;
   lastLogin = null; // last_login
   numberOfPicAtLastLogin = null; // nb_picture_at_last_login
+  profilSettings: ProfilSettings = {};
 
   constructor() {
     makeObservable(this, {
@@ -39,6 +63,8 @@ export class UserStore {
       avatar: observable,
       setAvatar: action,
       setIsAdmin: action,
+      profilSettings: observable,
+      setProfilSettings: action,
     });
   }
 
@@ -82,6 +108,20 @@ export class UserStore {
     this.numberOfPicAtLastLogin = numberOfPicAtLastLogin;
   };
 
+  setProfilSettings = (profilSettings: ProfilSettings) => {
+    this.profilSettings = profilSettings;
+  };
+
+  /**
+   * Saves some settings of the user (merged into the ones already saved).
+   * Rejects when the server could not save them.
+   */
+  updateProfilSettings = async (settings: ProfilSettings) => {
+    const profilSettings = { ...this.profilSettings, ...settings };
+    this.setProfilSettings(profilSettings);
+    await patchUser({ profilSettings: JSON.stringify(profilSettings) });
+  };
+
   fetchUserData = async () => {
     let userData;
     try {
@@ -99,6 +139,10 @@ export class UserStore {
       userStore.setUsername(userData.username);
       userStore.setLastLogin(userData.last_login);
       userStore.setAvatar(userData.avatar);
+      const profilSettings = parseProfilSettings(userData.profilSettings);
+      userStore.setProfilSettings(profilSettings);
+      // The theme follows the user from one device to the other
+      themeStore.setThemeMode(profilSettings.theme);
       if (userData.favorites) {
         favoriteStore.setFavoritesId(userData.favorites);
       }

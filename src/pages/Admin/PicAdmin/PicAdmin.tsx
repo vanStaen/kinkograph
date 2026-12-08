@@ -7,6 +7,7 @@ import { getPictures } from "../../../store/calls/getPictures";
 import { EditPage } from "../Uploader/EditPage/EditPage";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
 import { PicThumbAdmin } from "./PicThumbAdmin";
+import { ErrorState } from "../../../component/ErrorState/ErrorState";
 
 import "./PicAdmin.less";
 
@@ -15,6 +16,7 @@ const { Option } = Select;
 
 export const PicAdmin = () => {
   const [isLoading, setIsloading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [allPictures, setAllPictures] = useState([]);
   const [pictureSelected, setPictureSelected] = useState(null);
   const [allTags, setAllTags] = useState([]);
@@ -29,8 +31,10 @@ export const PicAdmin = () => {
       const fetchedTags = await getFilteredTags([]);
       setAllPictures(fetchedPics);
       setAllTags(fetchedTags);
+      setLoadError(null);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setLoadError(err);
     }
     setIsloading(false);
   }, []);
@@ -65,6 +69,14 @@ export const PicAdmin = () => {
           <LoadingOutlined className="Gallery__spinner" />
           <div className="gallery__spinnerText">loading</div>
         </div>
+      ) : loadError !== null ? (
+        <ErrorState
+          error={loadError}
+          onRetry={() => {
+            setIsloading(true);
+            fetchAllPictures();
+          }}
+        />
       ) : (
         <Fragment>
           {pictureSelected && <EditPage picture={pictureSelected} />}

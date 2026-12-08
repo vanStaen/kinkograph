@@ -4,19 +4,26 @@ import { LoadingOutlined } from "@ant-design/icons";
 import { getUsers } from "./getUsers";
 import { UserInfos } from "./UserInfos/UserInfos";
 import { GalleryOverlaySimple } from "../../../component/GalleryOverlay/GalleryOverlaySimple";
+import { ErrorState } from "../../../component/ErrorState/ErrorState";
 
 import "./UserAdmin.less";
 
 export const UserAdmin = () => {
   const [isLoading, setisLoading] = useState(true);
   const [allUsers, setAllUsers] = useState([]);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [showSingleGallery, setShowSingleGallery] = useState(false);
   const [singlePicKey, setSinglePicKey] = useState(null);
 
   const fetchAllUser = useCallback(async () => {
-    const allUsers = await getUsers();
-    console.log("allUsers", allUsers);
-    setAllUsers(allUsers);
+    setisLoading(true);
+    try {
+      setAllUsers(await getUsers());
+      setLoadError(null);
+    } catch (err) {
+      console.error(err);
+      setLoadError(err);
+    }
     setisLoading(false);
   }, []);
 
@@ -37,6 +44,8 @@ export const UserAdmin = () => {
           <LoadingOutlined className="Gallery__spinner" />
           <div className="gallery__spinnerText">loading</div>
         </div>
+      ) : loadError !== null ? (
+        <ErrorState error={loadError} onRetry={fetchAllUser} />
       ) : (
         <div className="userAdmin__main">
           {allUsers.map((user) => {

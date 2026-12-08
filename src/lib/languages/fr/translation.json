@@ -86,5 +86,77 @@
     "aTotalOf": "En tout",
     "picOrganisedWith": "photos, organisées a l'aide de",
     "tagsKeywords": "mot-clefs"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "display": "Affichage",
+    "theme": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "themeHelp": "Le sombre met le mieux les photos en valeur. Système suit le réglage de votre ordinateur ou de votre téléphone.",
+    "themeSaveFailed": "Votre thème n'a pas pu être enregistré",
+    "back": "Retour à la galerie"
+  },
+  "confirm": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deletePicture": "Supprimer cette photo ?",
+    "deletePictureText": "La photo est retirée de la galerie et du stockage. Cette action est définitive.",
+    "deleteTag": "Supprimer le tag « {{tag}} » ?",
+    "deleteTagText": "Il est retiré de la liste des tags. Cette action est définitive.",
+    "deleteCollection": "Supprimer la collection « {{title}} » ?",
+    "deleteCollectionText": "Seule la collection est supprimée : ses photos restent dans la galerie."
+  },
+  "errors": {
+    "tryAgain": "Réessayer",
+    "logIn": "Se connecter",
+    "goHome": "Retour à la galerie",
+    "details": "Détails",
+    "offline": {
+      "title": "Pas de connexion internet",
+      "description": "Vous semblez hors ligne. Vérifiez votre connexion : nous réessaierons dès que vous serez de nouveau en ligne."
+    },
+    "network": {
+      "title": "Serveur injoignable",
+      "description": "Le serveur de Kinkograph est injoignable. Vérifiez votre connexion ou réessayez dans un instant."
+    },
+    "unauthorized": {
+      "title": "Non connecté",
+      "description": "Votre session a expiré ou vous n'êtes pas connecté. Veuillez vous reconnecter."
+    },
+    "forbidden": {
+      "title": "Accès refusé",
+      "description": "Vous n'avez pas les droits pour voir ceci."
+    },
+    "notFound": {
+      "title": "Introuvable",
+      "description": "Ce que vous cherchez n'existe pas ou a été supprimé."
+    },
+    "server": {
+      "title": "Erreur du serveur",
+      "description": "Un problème est survenu de notre côté. Veuillez réessayer dans un instant."
+    },
+    "unknown": {
+      "title": "Un problème est survenu",
+      "description": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    },
+    "actions": {
+      "saveTags": "Les tags n'ont pas pu être enregistrés",
+      "deletePicture": "La photo n'a pas pu être supprimée",
+      "adultFlag": "Le marquage adulte n'a pas pu être modifié",
+      "editTag": "Le tag n'a pas pu être modifié",
+      "deleteTag": "Le tag n'a pas pu être supprimé",
+      "favorites": "Vos favoris n'ont pas pu être enregistrés",
+      "collection": "La collection n'a pas pu être enregistrée",
+      "login": "La connexion a échoué"
+    }
+  },
+  "notFound": {
+    "text": "Cette page n'existe pas.",
+    "picture": "Cette photo n'existe pas, ou elle a été supprimée.",
+    "tag": "Aucune photo n'a le tag « {{tag}} ».",
+    "collection": "Cette collection n'existe pas, ou elle a été supprimée.",
+    "title": "Page introuvable"
   }
 }

@@ -3,7 +3,7 @@ import { Form, Input, Button, notification } from "antd";
 import { MailOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { postEmailExist } from "./postEmailExist";
+import { postEmailExist } from "../../store/calls/postEmailExist";
 import { postSendRecoverLink } from "./postSendRecoverLink";
 
 import "./PasswordRecover.less";

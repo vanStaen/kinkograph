@@ -1,4 +1,4 @@
-import { apiRequest } from "./apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const postSimilarFingerprint = (
   id: number,

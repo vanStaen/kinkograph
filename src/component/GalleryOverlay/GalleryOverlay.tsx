@@ -26,6 +26,8 @@ import { preloadImage } from "../../helpers/picture/preloadImage";
 
 const MIN_SWIPE_DISTANCE = 50;
 
+import { DarkScope } from "../DarkScope/DarkScope";
+
 import "./GalleryOverlay.less";
 
 export const GalleryOverlay = observer(() => {
@@ -230,163 +232,169 @@ export const GalleryOverlay = observer(() => {
     }
   };
 
+  // Pictures are looked at on black, whatever the theme
   return (
-    <div
-      className="overlay__overlay"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-      style={{ height: windowInnerHeight }}
-    >
+    <DarkScope>
       <div
-        className="overlay__background"
-        onClick={() => {
-          pictureStore.setShowOverlay(false);
-        }}
-      ></div>
-      {!isFirstPicFirstPage && (
-        <div
-          className="overlay__columnLeft"
-          id="previousButton"
-          onClick={() => {
-            pictureStore.changeSelected(false);
-          }}
-        >
-          <LeftOutlined />
-        </div>
-      )}
-      {!isLastPicLastPage && (
-        <div
-          className="overlay__columnRight"
-          id="nextButton"
-          onMouseEnter={() => mouseHoverHandler(true)}
-          onMouseLeave={() => mouseHoverHandler(false)}
-          onClick={() => {
-            pictureStore.changeSelected(true);
-          }}
-        >
-          <RightOutlined />
-        </div>
-      )}
-      <Tooltip
-        placement="bottomLeft"
-        title={
-          <span>
-            <b>TIP: </b> The keys ← and → will let you navigate through the
-            pictures. You can use the <i>esc</i> key, or click outside the
-            picture to go back to the gallery.
-          </span>
-        }
+        className="overlay__overlay"
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        style={{ height: windowInnerHeight }}
       >
         <div
-          className="overlay__closeButton"
-          id="closeButton"
+          className="overlay__background"
           onClick={() => {
             pictureStore.setShowOverlay(false);
           }}
+        ></div>
+        {!isFirstPicFirstPage && (
+          <div
+            className="overlay__columnLeft"
+            id="previousButton"
+            onClick={() => {
+              pictureStore.changeSelected(false);
+            }}
+          >
+            <LeftOutlined />
+          </div>
+        )}
+        {!isLastPicLastPage && (
+          <div
+            className="overlay__columnRight"
+            id="nextButton"
+            onMouseEnter={() => mouseHoverHandler(true)}
+            onMouseLeave={() => mouseHoverHandler(false)}
+            onClick={() => {
+              pictureStore.changeSelected(true);
+            }}
+          >
+            <RightOutlined />
+          </div>
+        )}
+        <Tooltip
+          placement="bottomLeft"
+          title={
+            <span>
+              <b>TIP: </b> The keys ← and → will let you navigate through the
+              pictures. You can use the <i>esc</i> key, or click outside the
+              picture to go back to the gallery.
+            </span>
+          }
         >
-          <CloseOutlined />
-        </div>
-      </Tooltip>
-      {isLoading ? (
-        <LoadingOutlined className="overlay__spinner" />
-      ) : (
-        <div
-          className="overlay__pictureContainer"
-          onDoubleClick={() => {
-            doubleClickHandler(selected.id);
-          }}
-        >
-          <div className="overlay__infoAction">
-            {selected && (
-              <div className="overlay__info">
+          <div
+            className="overlay__closeButton"
+            id="closeButton"
+            onClick={() => {
+              pictureStore.setShowOverlay(false);
+            }}
+          >
+            <CloseOutlined />
+          </div>
+        </Tooltip>
+        {isLoading ? (
+          <LoadingOutlined className="overlay__spinner" />
+        ) : (
+          <div
+            className="overlay__pictureContainer"
+            onDoubleClick={() => {
+              doubleClickHandler(selected.id);
+            }}
+          >
+            <div className="overlay__infoAction">
+              {selected && (
+                <div className="overlay__info">
+                  <Tooltip
+                    placement="bottomLeft"
+                    title={
+                      <span>
+                        <b>TIP: </b> copy a direct link to this picture
+                      </span>
+                    }
+                  >
+                    {selected.key && <LinkOutlined onClick={copyLinkHandler} />}
+                  </Tooltip>{" "}
+                  {selected.id}
+                </div>
+              )}
+
+              <div className="overlay__action">
+                {!authStore.isGuest &&
+                  (isFavorite ? (
+                    <Fragment>
+                      <span
+                        role="img"
+                        aria-label="heart"
+                        style={{ fontSize: ".75em" }}
+                      >
+                        ❤️
+                      </span>{" "}
+                      Marked as favorite!
+                    </Fragment>
+                  ) : (
+                    "Doubleclick/Enter to mark as favorite."
+                  ))}
+              </div>
+            </div>
+
+            <div className="overlay__pictureHover">
+              <HeartFilled id="heart" className="overlay__heart" />
+              <LinkOutlined id="link" className="overlay__heart" />
+              <CloseOutlined id="unheart" className="overlay__heart" />
+
+              {selected.adult_content && authStore.isGuest ? (
                 <Tooltip
-                  placement="bottomLeft"
                   title={
                     <span>
-                      <b>TIP: </b> copy a direct link to this picture
+                      Create an{" "}
+                      <Link to="/signup" style={{ color: "Goldenrod" }}>
+                        account
+                      </Link>{" "}
+                      to see those
                     </span>
                   }
                 >
-                  {selected.key && <LinkOutlined onClick={copyLinkHandler} />}
-                </Tooltip>{" "}
-                {selected.id}
-              </div>
-            )}
-
-            <div className="overlay__action">
-              {!authStore.isGuest &&
-                (isFavorite ? (
-                  <Fragment>
-                    <span
-                      role="img"
-                      aria-label="heart"
-                      style={{ fontSize: ".75em" }}
-                    >
-                      ❤️
-                    </span>{" "}
-                    Marked as favorite!
-                  </Fragment>
-                ) : (
-                  "Doubleclick/Enter to mark as favorite."
-                ))}
-            </div>
-          </div>
-
-          <div className="overlay__pictureHover">
-            <HeartFilled id="heart" className="overlay__heart" />
-            <LinkOutlined id="link" className="overlay__heart" />
-            <CloseOutlined id="unheart" className="overlay__heart" />
-
-            {selected.adult_content && authStore.isGuest ? (
-              <Tooltip
-                title={
-                  <span>
-                    Create an{" "}
-                    <Link to="/signup" style={{ color: "Goldenrod" }}>
-                      account
-                    </Link>{" "}
-                    to see those
-                  </span>
-                }
-              >
-                <EyeInvisibleOutlined
-                  style={{ fontSize: "90px", opacity: ".75" }}
-                />
-                <div className="picture__adult">Adult content!</div>
-              </Tooltip>
-            ) : (
-              <div className="overlay__pictureWatermark">KINKOGRAPH</div>
-            )}
-          </div>
-
-          {selected && (
-            <img
-              className={`${selected.adult_content && authStore.isGuest && "overlay__pictureAdult"} 
-              ${isSmallPicture && "overlay__smallPicture"}    
-              overlay__picture`}
-              src={s3SignedUrl}
-              alt={selected.id}
-              key={`img__${selected.id}`}
-            />
-          )}
-          {selected && (
-            <div className="overlay__tags">
-              {JSON.parse(selected.tags).map((tag) => (
-                <>
-                  <span key={`${tag?.id}`} onClick={() => tagClickHander(tag)}>
-                    #{tag}
-                  </span>
-                  &nbsp;
-                </>
-              ))}
-              {selected.adult_content && authStore.isGuest && (
-                <span className="overlay__tagAdult">+18</span>
+                  <EyeInvisibleOutlined
+                    style={{ fontSize: "90px", opacity: ".75" }}
+                  />
+                  <div className="picture__adult">Adult content!</div>
+                </Tooltip>
+              ) : (
+                <div className="overlay__pictureWatermark">KINKOGRAPH</div>
               )}
             </div>
-          )}
-        </div>
-      )}
-    </div>
+
+            {selected && (
+              <img
+                className={`${selected.adult_content && authStore.isGuest && "overlay__pictureAdult"} 
+              ${isSmallPicture && "overlay__smallPicture"}    
+              overlay__picture`}
+                src={s3SignedUrl}
+                alt={selected.id}
+                key={`img__${selected.id}`}
+              />
+            )}
+            {selected && (
+              <div className="overlay__tags">
+                {JSON.parse(selected.tags).map((tag) => (
+                  <>
+                    <span
+                      key={`${tag?.id}`}
+                      onClick={() => tagClickHander(tag)}
+                    >
+                      #{tag}
+                    </span>
+                    &nbsp;
+                  </>
+                ))}
+                {selected.adult_content && authStore.isGuest && (
+                  <span className="overlay__tagAdult">+18</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </DarkScope>
   );
 });

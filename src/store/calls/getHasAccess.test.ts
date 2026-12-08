@@ -1,8 +1,9 @@
 import { getHasAccess } from "./getHasAccess";
-import { ApiError, apiRequest } from "./apiClient";
+import { apiRequest } from "../../helpers/api";
+import { ApiError } from "../../helpers/errors";
 
-jest.mock("./apiClient", () => {
-  const actual = jest.requireActual("./apiClient");
+jest.mock("../../helpers/api", () => {
+  const actual = jest.requireActual("../../helpers/api");
   return { ...actual, apiRequest: jest.fn() };
 });
 
@@ -24,16 +25,26 @@ describe("getHasAccess", () => {
     expect(mockedApiRequest).toHaveBeenCalledTimes(2);
   });
 
+  it("retries when the server cannot be reached (network ApiError)", async () => {
+    mockedApiRequest
+      .mockRejectedValueOnce(new ApiError("network"))
+      .mockResolvedValue({ access: true });
+    await expect(getHasAccess([0, 0])).resolves.toEqual({ access: true });
+    expect(mockedApiRequest).toHaveBeenCalledTimes(2);
+  });
+
   it("retries after a server error", async () => {
     mockedApiRequest
-      .mockRejectedValueOnce(new ApiError("Error! Status 503", 503))
+      .mockRejectedValueOnce(new ApiError("server", "Server error (503)", 503))
       .mockResolvedValue({ access: false });
     await expect(getHasAccess([0, 0])).resolves.toEqual({ access: false });
     expect(mockedApiRequest).toHaveBeenCalledTimes(2);
   });
 
   it("does not retry a client error", async () => {
-    mockedApiRequest.mockRejectedValue(new ApiError("Bad request", 400));
+    mockedApiRequest.mockRejectedValue(
+      new ApiError("unknown", "Bad request", 400),
+    );
     await expect(getHasAccess([0, 0])).rejects.toThrow("Bad request");
     expect(mockedApiRequest).toHaveBeenCalledTimes(1);
   });

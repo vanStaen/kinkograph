@@ -17,7 +17,7 @@
   top: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.15;
+  opacity: var(--kg-pattern-opacity);
   background-image: url("../../img/diaboli.png");
   background-size: cover;
   background-attachment: fixed;
@@ -30,7 +30,7 @@
   z-index: 2;
   width: 90vw;
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--kg-text-soft);
   margin: 0 0 2em 0;
   font-weight: 300;
   letter-spacing: 2px;
@@ -38,35 +38,78 @@
 }
 
 .settings__paragraph span {
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--kg-veil);
 }
 
 .settings__returnLink {
   z-index: 2;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--kg-text-muted);
   padding: 0 10px 0 10px;
   border-radius: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--kg-border);
   background-color: transparent;
   font-size: 33px;
   margin: 30px;
 }
 
 .settings__returnLink:hover {
-  color: rgba(255, 255, 255, 1);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background-color: rgba(0, 0, 0, 0.5);
+  color: var(--kg-text);
+  border: 1px solid var(--kg-border-strong);
+  background-color: var(--kg-veil);
 }
 
 .settings__title {
   font-size: 17px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--kg-text-muted);
   margin: 2em 0;
   font-weight: 100;
   letter-spacing: 10px;
 }
 
 .settings__bold {
-  color: rgba(255, 255, 255, 1);
+  color: var(--kg-text);
   font-weight: 600;
+}
+
+.settings__section {
+  z-index: 2;
+  width: min(90vw, 560px);
+  margin: 0 0 1em 0;
+  padding: 20px 24px;
+  border: 1px solid var(--kg-border);
+  border-radius: 12px;
+  background-color: var(--kg-surface);
+  text-align: left;
+  letter-spacing: 1px;
+}
+
+.settings__sectionTitle {
+  margin: 0 0 16px 0;
+  color: var(--kg-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings__label {
+  color: var(--kg-text);
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.settings__help {
+  margin: 12px 0 0 0;
+  color: var(--kg-text-subtle);
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.5;
 }

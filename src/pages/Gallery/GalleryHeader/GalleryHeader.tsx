@@ -15,7 +15,7 @@ import "./GalleryHeader.less";
 
 export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
   const spinIcon = (
-    <LoadingOutlined style={{ fontSize: 24, color: "goldenrod" }} spin />
+    <LoadingOutlined style={{ fontSize: 24, color: "var(--kg-accent)" }} spin />
   );
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CloseOutlined,
   LoadingOutlined,
@@ -10,9 +11,15 @@ import { getSinglePicture } from "../../store/calls/getSinglePicture";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 
+import { DarkScope } from "../DarkScope/DarkScope";
+import { ErrorState } from "../ErrorState/ErrorState";
+import { getErrorKind } from "../../helpers/errors";
+import { NotFound } from "../../pages/NotFound/NotFound";
+
 import "./GalleryOverlay.less";
 
 export const GalleryOverlaySimple = (props) => {
+  const { t } = useTranslation();
   let { key } = useParams();
   if (props.picKey) {
     key = props.picKey;
@@ -21,6 +28,7 @@ export const GalleryOverlaySimple = (props) => {
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isFound, setIsFound] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight,
   );
@@ -37,8 +45,21 @@ export const GalleryOverlaySimple = (props) => {
 
   const fetchSinglePicture = async () => {
     setIsLoading(true);
+    setLoadError(null);
+    let res;
+    try {
+      res = await getSinglePicture(key);
+    } catch (err) {
+      if (getErrorKind(err) === "notFound") {
+        setIsFound(false);
+      } else {
+        console.error(err);
+        setLoadError(err);
+      }
+      setIsLoading(false);
+      return;
+    }
     // TODO: use createdBy as folder
-    const res = await getSinglePicture(key);
     const url = await getPictureUrl(`1/${key}`, "photos");
     try {
       await preloadImage(url);
@@ -78,67 +99,80 @@ export const GalleryOverlaySimple = (props) => {
     fetchSinglePicture();
   }, [key]);
 
-  return isFound ? (
-    <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
-      <div
-        className="overlay__background"
-        onClick={() => {
-          if (props.picKey) {
-            props.setShowSingleGallery(false);
-          }
-        }}
-      ></div>
-      {props.picKey && (
-        <div
-          className="overlay__closeButton"
-          id="closeButton"
-          onClick={() => {
-            props.setShowSingleGallery(false);
-          }}
-        >
-          <CloseOutlined />
-        </div>
-      )}
-      {isLoading ? (
-        <LoadingOutlined className="overlay__spinner" />
-      ) : (
-        <div
-          className="overlay__pictureContainer"
-          onDoubleClick={copyLinkHandler}
-        >
-          <div className="overlay__infoAction">
-            {props.picKey ? (
-              <div className="overlay__info">#{pic.id}</div>
-            ) : (
-              <div>
-                <span style={{ opacity: ".5" }}>kinkograph | </span>#{pic.id}
-              </div>
-            )}
+  // Pictures are looked at on black, whatever the theme
+  if (loadError !== null) {
+    return <ErrorState error={loadError} onRetry={fetchSinglePicture} />;
+  }
 
-            {props.picKey && (
-              <div className="overlay__action">
-                Doubleclick to copy link <LinkOutlined />
-              </div>
-            )}
-          </div>
-          <div
-            className="overlay__pictureHover"
-            style={
-              !props.picKey ? { cursor: "default" } : { cursor: "pointer" }
+  // Any path of one segment is read as a picture key (/:key): a key that
+  // matches no picture is a page that doesn't exist
+  if (!isFound && !props.picKey) {
+    return <NotFound message={t("notFound.picture")} />;
+  }
+
+  return isFound ? (
+    <DarkScope>
+      <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
+        <div
+          className="overlay__background"
+          onClick={() => {
+            if (props.picKey) {
+              props.setShowSingleGallery(false);
             }
+          }}
+        ></div>
+        {props.picKey && (
+          <div
+            className="overlay__closeButton"
+            id="closeButton"
+            onClick={() => {
+              props.setShowSingleGallery(false);
+            }}
           >
-            <div className="overlay__pictureWatermark">KINKOGRAPH</div>
-            <LinkOutlined id="heart" className="overlay__heart" />
+            <CloseOutlined />
           </div>
-          <img
-            className="overlay__picture"
-            src={s3SignedUrl}
-            alt={pic.id}
-            key={`img__${pic.id}`}
-          />
-        </div>
-      )}
-    </div>
+        )}
+        {isLoading ? (
+          <LoadingOutlined className="overlay__spinner" />
+        ) : (
+          <div
+            className="overlay__pictureContainer"
+            onDoubleClick={copyLinkHandler}
+          >
+            <div className="overlay__infoAction">
+              {props.picKey ? (
+                <div className="overlay__info">#{pic.id}</div>
+              ) : (
+                <div>
+                  <span style={{ opacity: ".5" }}>kinkograph | </span>#{pic.id}
+                </div>
+              )}
+
+              {props.picKey && (
+                <div className="overlay__action">
+                  Doubleclick to copy link <LinkOutlined />
+                </div>
+              )}
+            </div>
+            <div
+              className="overlay__pictureHover"
+              style={
+                !props.picKey ? { cursor: "default" } : { cursor: "pointer" }
+              }
+            >
+              <div className="overlay__pictureWatermark">KINKOGRAPH</div>
+              <LinkOutlined id="heart" className="overlay__heart" />
+            </div>
+            <img
+              className="overlay__picture"
+              src={s3SignedUrl}
+              alt={pic.id}
+              key={`img__${pic.id}`}
+            />
+          </div>
+        )}
+      </div>
+    </DarkScope>
   ) : (
     <div className="Uploader__noAccess">
       Picture not found!

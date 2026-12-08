@@ -14,6 +14,8 @@ import { getTagsCount } from "../../store/calls/getTags";
 import { authStore } from "../../store/authStore";
 import { isMobileCheck } from "../../helpers/checkMobileTablet";
 
+import { DarkScope } from "../../component/DarkScope/DarkScope";
+
 import "./Welcome.less";
 
 const COUNT_PICTURE_SINCE_DAYS = 30;
@@ -61,7 +63,7 @@ export const Welcome = ({ signup = false }) => {
             placement: "bottomLeft",
             className: "app__blackNotification",
             duration: 0,
-            icon: <CameraOutlined style={{ color: "#666" }} />,
+            icon: <CameraOutlined style={{ color: "var(--kg-text-subtle)" }} />,
           }),
         );
       }
@@ -73,7 +75,9 @@ export const Welcome = ({ signup = false }) => {
           placement: "bottomLeft",
           className: "app__blackNotification",
           duration: 0,
-          icon: <FileImageOutlined style={{ color: "#666" }} />,
+          icon: (
+            <FileImageOutlined style={{ color: "var(--kg-text-subtle)" }} />
+          ),
         }),
       );
     };
@@ -88,17 +92,20 @@ export const Welcome = ({ signup = false }) => {
     };
   }, [t]);
 
+  // The welcome page is laid over a photo: it keeps its look in both themes
   return (
-    <div className="welcome__main">
-      <LanguageDropDown />
-      <div className="welcome__container">
-        <div className="App__title">&nbsp;kinkograph</div>
-        <Login loginWithCode={loginWithCode} signup={signup} />
+    <DarkScope antd="default">
+      <div className="welcome__main">
+        <LanguageDropDown />
+        <div className="welcome__container">
+          <div className="App__title">&nbsp;kinkograph</div>
+          <Login loginWithCode={loginWithCode} signup={signup} />
+        </div>
+        <FooterStartPage
+          loginWithCode={loginWithCode}
+          setLoginWithCode={setLoginWithCode}
+        />
       </div>
-      <FooterStartPage
-        loginWithCode={loginWithCode}
-        setLoginWithCode={setLoginWithCode}
-      />
-    </div>
+    </DarkScope>
   );
 };

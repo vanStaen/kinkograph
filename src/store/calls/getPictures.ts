@@ -1,4 +1,4 @@
-import { apiRequest } from "./apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const getPictures = (limit: number, showMissing: boolean) =>
   apiRequest(`/pictures/all/${limit}/${showMissing}`);

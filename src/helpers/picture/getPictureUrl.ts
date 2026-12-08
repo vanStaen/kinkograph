@@ -1,18 +1,16 @@
-import { apiRequest } from "../../store/calls/apiClient";
+import { fetchJson } from "../api";
 
-/** Returns a short-lived signed URL for a file stored on S3. */
+/**
+ * Returns a short-lived signed URL for a file stored on S3, or undefined
+ * when it could not be signed (the picture then shows as not loaded).
+ */
 export const getPictureUrl = async (
   path: string,
   bucket: string,
 ): Promise<string | undefined> => {
-  try {
-    const data = await apiRequest<{ url: string }>("/pictures/url", {
-      method: "POST",
-      body: { path, bucket },
-    });
-    return data.url;
-  } catch (error) {
-    console.error(error);
-    return undefined;
-  }
+  const data = await fetchJson<{ url: string }>("/pictures/url", {
+    method: "POST",
+    body: { path, bucket },
+  });
+  return data?.url;
 };

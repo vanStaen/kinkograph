@@ -7,6 +7,7 @@ import {
 import { observer } from "mobx-react";
 
 import { EditPictures } from "./EditPictures/EditPictures";
+import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { postPicture } from "@api/postPicture";
 import { getDuplicate } from "@api/getDuplicate";
 import { getTagsMissing, getTagsMissingCountAll } from "@api/getTagsMissing";
@@ -30,6 +31,7 @@ export const Uploader = observer(() => {
   const [uploadProgress, setUploadProgress] = useState([0, 0]);
   const [limit, setLimit] = useState(null);
   const [missingCountAll, setMissingCountAll] = useState(null);
+  const [missingError, setMissingError] = useState<unknown>(null);
 
   const uploadFile = useCallback(async (file) => {
     const result = await postPicture(file);
@@ -58,8 +60,10 @@ export const Uploader = observer(() => {
       const pictures = await getTagsMissing(newLimit);
       await refreshMissingTagsCount();
       setPicsTagsMissing(pictures);
+      setMissingError(null);
     } catch (err) {
       console.error("Failed to load pictures with missing tags:", err);
+      setMissingError(err);
     }
   }, [calculateAndSetLimit, refreshMissingTagsCount]);
 
@@ -188,6 +192,13 @@ export const Uploader = observer(() => {
           </form>
         </div>
 
+        {missingError !== null && (
+          <ErrorState
+            error={missingError}
+            onRetry={loadPicturesWithMissingTags}
+            fullPage={false}
+          />
+        )}
         {picsTagsMissing.map((picture, index) => (
           <EditPictures
             key={picture.id}

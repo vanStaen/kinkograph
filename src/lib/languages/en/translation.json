@@ -86,5 +86,77 @@
     "aTotalOf": "A total of",
     "picOrganisedWith": "pictures, organised with the help of",
     "tagsKeywords": "tags/keywords"
+  },
+  "settings": {
+    "title": "Settings",
+    "display": "Display",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "themeHelp": "Dark suits pictures best. System follows the setting of your computer or phone.",
+    "themeSaveFailed": "Your theme could not be saved",
+    "back": "Back to the gallery"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deletePicture": "Delete this picture?",
+    "deletePictureText": "The picture is removed from the gallery and from the storage. This can't be undone.",
+    "deleteTag": "Delete the tag “{{tag}}”?",
+    "deleteTagText": "It is removed from the list of tags. This can't be undone.",
+    "deleteCollection": "Delete the collection “{{title}}”?",
+    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery."
+  },
+  "errors": {
+    "tryAgain": "Try again",
+    "logIn": "Log in",
+    "goHome": "Back to the gallery",
+    "details": "Details",
+    "offline": {
+      "title": "No internet connection",
+      "description": "You seem to be offline. Check your connection: we will try again as soon as you are back online."
+    },
+    "network": {
+      "title": "Server unreachable",
+      "description": "We couldn't reach the Kinkograph server. Check your connection or try again in a moment."
+    },
+    "unauthorized": {
+      "title": "Not logged in",
+      "description": "Your session has expired or you are not logged in. Please log in again."
+    },
+    "forbidden": {
+      "title": "Access denied",
+      "description": "You don't have the rights to see this."
+    },
+    "notFound": {
+      "title": "Not found",
+      "description": "What you are looking for doesn't exist or has been removed."
+    },
+    "server": {
+      "title": "Server error",
+      "description": "Something went wrong on our side. Please try again in a moment."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again."
+    },
+    "actions": {
+      "saveTags": "The tags could not be saved",
+      "deletePicture": "The picture could not be deleted",
+      "adultFlag": "The adult flag could not be changed",
+      "editTag": "The tag could not be changed",
+      "deleteTag": "The tag could not be deleted",
+      "favorites": "Your favorites could not be saved",
+      "collection": "The collection could not be saved",
+      "login": "You could not be logged in"
+    }
+  },
+  "notFound": {
+    "text": "This page doesn't exist.",
+    "picture": "This picture doesn't exist, or it has been removed.",
+    "tag": "No picture is tagged “{{tag}}”.",
+    "collection": "This collection doesn't exist, or it has been deleted.",
+    "title": "Page not found"
   }
 }

@@ -72,6 +72,16 @@ export const Menu = observer(({ isGuest }) => {
               <SignatureOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">{t("login.signUp")}</span>
             </div>
+            <div className="link menu__element">
+              <Link
+                className="link menu__link"
+                to="/settings"
+                onClick={handleHideMenu}
+              >
+                <SettingOutlined className="menu__elementIcon" />
+                <span className="menu__elementTitle">Settings</span>
+              </Link>
+            </div>
           </>
         ) : (
           <>
@@ -93,9 +103,15 @@ export const Menu = observer(({ isGuest }) => {
               <UserOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Profile</span>
             </div>
-            <div className="menu__elementDisabled">
-              <SettingOutlined className="menu__elementIcon" />
-              <span className="menu__elementTitle">Settings</span>
+            <div className="link menu__element">
+              <Link
+                className="link menu__link"
+                to="/settings"
+                onClick={handleHideMenu}
+              >
+                <SettingOutlined className="menu__elementIcon" />
+                <span className="menu__elementTitle">Settings</span>
+              </Link>
             </div>
             <div className="menu__whiteline"></div>
             <div

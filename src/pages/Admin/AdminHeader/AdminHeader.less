@@ -1,6 +1,6 @@
 .adminHeader__main {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.75);
+  border-bottom: 1px solid var(--kg-border);
+  color: var(--kg-text-muted);
   width: 100vw;
   height: 60px;
   text-align: center;
@@ -23,7 +23,7 @@
 }
 
 .adminHeader__close:hover {
-  background-color: rgb(102, 0, 0);
+  background-color: var(--kg-danger);
 }
 
 .adminHeader__elementTitle {
@@ -37,12 +37,12 @@
 }
 
 .adminHeader__element:hover {
-  background-color: rgba(255, 255, 255, 0.75);
-  color: rgba(0, 0, 0, 1);
+  background-color: var(--kg-invert-bg-strong);
+  color: var(--kg-invert-text);
   font-weight: 400;
 }
 
 .adminHeader__elementSelected {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: var(--kg-hover-soft);
   height: 100%;
 }

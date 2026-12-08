@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
+import { ConfigProvider, theme } from "antd";
 
 import { Gallery } from "./pages/Gallery/Gallery";
 import { GalleryOverlaySimple } from "./component/GalleryOverlay/GalleryOverlaySimple";
@@ -13,11 +14,14 @@ import { Settings } from "./pages/Settings/Settings";
 import { Admin } from "./pages/Admin/Admin";
 import { authStore } from "./store/authStore";
 import { userStore } from "./store/userStore";
+import { themeStore } from "./store/themeStore";
 import { Welcome } from "./pages/Welcome/Welcome";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
+import { NotFound } from "./pages/NotFound/NotFound";
 
 import "../src/lib/i18n";
+import "./style/theme.less";
 import "./App.less";
 
 const defineVariableHeight = () => {
@@ -27,8 +31,20 @@ const defineVariableHeight = () => {
 
 window.addEventListener("resize", defineVariableHeight);
 
+// antd follows the theme: its dark algorithm on the black of the app
+const DARK_ANTD_THEME = {
+  algorithm: theme.darkAlgorithm,
+  token: { colorBgBase: "#000" },
+};
+
 const App = observer(() => {
   const { i18n } = useTranslation();
+  const isDark = themeStore.isDark;
+
+  // Before paint, so the page never flashes in the other theme
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  }, [isDark]);
 
   useEffect(() => {
     authStore.resetIsGuest();
@@ -56,42 +72,46 @@ const App = observer(() => {
   }, []);
 
   return (
-    <Router>
-      <div className="App">
-        <div className="App__main">
-          <Routes>
-            <Route path="/recoverpwd/:key" element={<NewPassword />} />
-            <Route
-              path="/emailverify/:verifyCode"
-              element={<EmailVerified />}
-            />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/info" element={<Info />} />
-            <Route path="/service" element={<Service />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/signup" element={<Welcome signup={true} />} />
-            <Route path="/tag/:tagInUrl" element={<Gallery />} />
-            <Route path="/collection/:collectionUuId" element={<Gallery />} />
-            <Route path="/:key" element={<GalleryOverlaySimple />} />
-            <Route
-              path="/"
-              element={
-                <div className="App__flex">
-                  {/* Wait for the access check (and its retries) before
+    <ConfigProvider theme={isDark ? DARK_ANTD_THEME : undefined}>
+      <Router>
+        <div className="App">
+          <div className="App__main">
+            <Routes>
+              <Route path="/recoverpwd/:key" element={<NewPassword />} />
+              <Route
+                path="/emailverify/:verifyCode"
+                element={<EmailVerified />}
+              />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/info" element={<Info />} />
+              <Route path="/service" element={<Service />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/signup" element={<Welcome signup={true} />} />
+              <Route path="/tag/:tagInUrl" element={<Gallery />} />
+              <Route path="/collection/:collectionUuId" element={<Gallery />} />
+              {/* A picture: shows the 404 page when there is none */}
+              <Route path="/:key" element={<GalleryOverlaySimple />} />
+              <Route
+                path="/"
+                element={
+                  <div className="App__flex">
+                    {/* Wait for the access check (and its retries) before
                       showing the login screen to a logged-in user */}
-                  {authStore.hasAccess ? (
-                    <Home />
-                  ) : authStore.loading ? null : (
-                    <Welcome />
-                  )}
-                </div>
-              }
-            />
-          </Routes>
+                    {authStore.hasAccess ? (
+                      <Home />
+                    ) : authStore.loading ? null : (
+                      <Welcome />
+                    )}
+                  </div>
+                }
+              />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </div>
         </div>
-      </div>
-    </Router>
+      </Router>
+    </ConfigProvider>
   );
 });
 

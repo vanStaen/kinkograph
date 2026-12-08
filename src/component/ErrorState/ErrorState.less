@@ -1,0 +1,90 @@
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 32px auto;
+  padding: 32px 24px;
+  color: var(--kg-text);
+  text-align: center;
+
+  // In the middle of the space left under the header of the page
+  &--fullPage {
+    min-height: calc(var(--vh, 1vh) * 70);
+    margin: 0 auto;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border: 1px solid var(--kg-border);
+    border-radius: 50%;
+    background: var(--kg-hover-soft);
+    color: var(--kg-text-muted);
+    font-size: 30px;
+
+    &--server,
+    &--forbidden,
+    &--unknown {
+      border-color: transparent;
+      background: var(--kg-danger-hover);
+      color: var(--kg-danger-text);
+    }
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 2px;
+  }
+
+  &__description {
+    margin: 0 0 12px;
+    color: var(--kg-text-subtle);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+
+    // Monochrome, like the rest of the app, instead of antd's blue
+    .ant-btn-primary:not(:disabled) {
+      border-color: transparent;
+      background: var(--kg-text);
+      color: var(--kg-bg);
+      box-shadow: none;
+
+      &:hover {
+        background: var(--kg-text-muted);
+      }
+    }
+  }
+
+  &__details {
+    margin: 16px 0 0;
+    color: var(--kg-text-faint);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .errorState {
+    margin: 24px 16px;
+    padding: 24px 0;
+  }
+}

@@ -85,5 +85,77 @@
     "aTotalOf": "Insgesamt",
     "picOrganisedWith": "Bilder, organiziert mit Hilfe vom",
     "tagsKeywords": "Tags/Keyworte"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "display": "Anzeige",
+    "theme": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "themeHelp": "Dunkel passt am besten zu Bildern. System folgt der Einstellung deines Computers oder Handys.",
+    "themeSaveFailed": "Dein Design konnte nicht gespeichert werden",
+    "back": "Zurück zur Galerie"
+  },
+  "confirm": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deletePicture": "Dieses Bild löschen?",
+    "deletePictureText": "Das Bild wird aus der Galerie und dem Speicher entfernt. Das kann nicht rückgängig gemacht werden.",
+    "deleteTag": "Den Tag „{{tag}}“ löschen?",
+    "deleteTagText": "Er wird aus der Liste der Tags entfernt. Das kann nicht rückgängig gemacht werden.",
+    "deleteCollection": "Die Sammlung „{{title}}“ löschen?",
+    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie."
+  },
+  "errors": {
+    "tryAgain": "Erneut versuchen",
+    "logIn": "Anmelden",
+    "goHome": "Zurück zur Galerie",
+    "details": "Details",
+    "offline": {
+      "title": "Keine Internetverbindung",
+      "description": "Du scheinst offline zu sein. Prüfe deine Verbindung: Wir versuchen es erneut, sobald du wieder online bist."
+    },
+    "network": {
+      "title": "Server nicht erreichbar",
+      "description": "Der Kinkograph-Server ist nicht erreichbar. Prüfe deine Verbindung oder versuche es gleich noch einmal."
+    },
+    "unauthorized": {
+      "title": "Nicht angemeldet",
+      "description": "Deine Sitzung ist abgelaufen oder du bist nicht angemeldet. Bitte melde dich erneut an."
+    },
+    "forbidden": {
+      "title": "Zugriff verweigert",
+      "description": "Du hast nicht die Rechte, das zu sehen."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "description": "Was du suchst, existiert nicht oder wurde entfernt."
+    },
+    "server": {
+      "title": "Serverfehler",
+      "description": "Bei uns ist etwas schiefgelaufen. Bitte versuche es gleich noch einmal."
+    },
+    "unknown": {
+      "title": "Etwas ist schiefgelaufen",
+      "description": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
+    },
+    "actions": {
+      "saveTags": "Die Tags konnten nicht gespeichert werden",
+      "deletePicture": "Das Bild konnte nicht gelöscht werden",
+      "adultFlag": "Die Ab-18-Markierung konnte nicht geändert werden",
+      "editTag": "Der Tag konnte nicht geändert werden",
+      "deleteTag": "Der Tag konnte nicht gelöscht werden",
+      "favorites": "Deine Favoriten konnten nicht gespeichert werden",
+      "collection": "Die Sammlung konnte nicht gespeichert werden",
+      "login": "Die Anmeldung ist fehlgeschlagen"
+    }
+  },
+  "notFound": {
+    "text": "Diese Seite existiert nicht.",
+    "picture": "Dieses Bild existiert nicht oder wurde entfernt.",
+    "tag": "Kein Bild hat den Tag „{{tag}}“.",
+    "collection": "Diese Sammlung existiert nicht oder wurde gelöscht.",
+    "title": "Seite nicht gefunden"
   }
 }

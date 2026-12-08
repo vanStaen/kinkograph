@@ -1,5 +1,5 @@
 .picAdmin__main {
-  background-color: rgba(33, 33, 33, 0.95);
+  background-color: var(--kg-surface);
   padding: 0.8em 1em 2em 1em;
   min-height: calc(100vh - 110px);
   /* Prevent vertical gaps */
@@ -24,7 +24,7 @@
 }
 
 .picAdmin__headerBackground {
-  background-color: rgba(33, 33, 33, 0.95);
+  background-color: var(--kg-surface);
 }
 
 .picAdmin__tagSelector {
@@ -39,7 +39,7 @@
 }
 
 .picAdmin__adultContentFlag {
-  background-color: rgba(33, 33, 33, 0.95);
+  background-color: var(--kg-surface);
   font-size: 14px;
   width: 280px;
   height: 32px;
@@ -49,7 +49,7 @@
 }
 
 .picAdmin__headerBackground .picAdmin__adultContentFlag .ant-switch-checked {
-  background-color: rgba(182, 0, 0, 0.95);
+  background-color: var(--kg-danger);
 }
 
 .picAdmin__tagSelector .ant-select-clear {
@@ -62,7 +62,7 @@
 
 .picAdmin__tagSelector .ant-select-selection-item {
   background-color: transparent !important;
-  color: white !important;
+  color: var(--kg-text) !important;
 }
 
 .picAdmin__tagHalo {
@@ -75,7 +75,7 @@
 
 .picAdmin__tagBlur:hover {
   filter: blur(0px) brightness(120%);
-  box-shadow: 0px 0px 7px 7px white;
+  box-shadow: 0px 0px 7px 7px var(--kg-halo);
 }
 
 .picAdmin__noFilter:hover {
@@ -90,13 +90,13 @@
 }
 
 .picAdmin__tagAdult {
-  box-shadow: 0px 0px 7px 7px rgba(182, 0, 0, 0.95);
+  box-shadow: 0px 0px 7px 7px var(--kg-danger);
 }
 
 .picAdmin__isAdult {
   font-weight: 200;
   font-size: 0.35em;
-  color: rgba(182, 0, 0, 0.95);
+  color: var(--kg-danger);
 }
 
 @media (max-width: 1200px) {

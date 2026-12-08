@@ -8,15 +8,18 @@ import React, {
 import {
   SaveOutlined,
   DeleteOutlined,
-  QuestionOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
-import { Drawer, Select, Input } from "antd";
+import { Drawer, Select, Input, Modal } from "antd";
+import { useTranslation } from "react-i18next";
 
 import { getFilteredTags } from "../../../store/calls/getTags";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
 import { patchEditTag } from "../../../store/calls/patchEditTag";
 import { deleteTag } from "../../../store/calls/deleteTag";
+import { confirmDialog } from "../../../helpers/confirmAction";
+import { notifyError } from "../../../helpers/notifyError";
+import { ErrorState } from "../../../component/ErrorState/ErrorState";
 
 import "./TagAdmin.less";
 
@@ -27,7 +30,9 @@ export const TagAdmin = () => {
   const selected = useRef(0);
   const [showDrawer, setShowDrawer] = useState(false);
   const [isLoading, setisLoading] = useState(true);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const { t } = useTranslation();
+  const [modal, contextHolder] = Modal.useModal();
   const [renameValue, setRenameValue] = useState(null);
   const [replaceValue, setReplaceValue] = useState(null);
 
@@ -35,8 +40,10 @@ export const TagAdmin = () => {
     try {
       const fetchedTags = await getFilteredTags([]);
       setAllTags(fetchedTags);
+      setLoadError(null);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setLoadError(err);
     }
     setisLoading(false);
   }, []);
@@ -49,37 +56,51 @@ export const TagAdmin = () => {
   };
 
   const deleteHandler = useCallback(
-    async (tag) => {
-      if (confirmDelete === true) {
-        await deleteTag(tag);
-        await fetchAllTags();
-        setShowDrawer(false);
-      } else {
-        setConfirmDelete(true);
-        setTimeout(() => {
-          setConfirmDelete(false);
-        }, 2000);
-      }
+    (tag) => {
+      confirmDialog(modal.confirm, {
+        icon: <DeleteOutlined />,
+        title: t("confirm.deleteTag", { tag }),
+        content: t("confirm.deleteTagText"),
+        okText: t("confirm.delete"),
+        cancelText: t("confirm.cancel"),
+        onOk: async () => {
+          try {
+            await deleteTag(tag);
+          } catch (err) {
+            notifyError(err, t("errors.actions.deleteTag"));
+            return;
+          }
+          await fetchAllTags();
+          setShowDrawer(false);
+        },
+      });
     },
-    [confirmDelete, setShowDrawer, fetchAllTags],
+    [modal, t, setShowDrawer, fetchAllTags],
   );
 
   const selectChangeHandler = (value) => {
     setReplaceValue(value);
   };
 
-  const submitReplaceHandler = async () => {
-    if (replaceValue !== allTags[selected.current].tag) {
-      await patchEditTag(allTags[selected.current].tag, replaceValue);
+  const editTag = async (oldTag: string, newTag: string) => {
+    if (newTag === oldTag) {
+      return;
     }
+    try {
+      await patchEditTag(oldTag, newTag);
+    } catch (err) {
+      notifyError(err, t("errors.actions.editTag"));
+    }
+  };
+
+  const submitReplaceHandler = async () => {
+    await editTag(allTags[selected.current].tag, replaceValue);
     await fetchAllTags();
     setShowDrawer(false);
   };
 
   const submitRenameHandler = async () => {
-    if (renameValue !== allTags[selected.current].tag) {
-      await patchEditTag(allTags[selected.current].tag, renameValue);
-    }
+    await editTag(allTags[selected.current].tag, renameValue);
     await fetchAllTags();
     setShowDrawer(false);
   };
@@ -90,11 +111,14 @@ export const TagAdmin = () => {
 
   return (
     <Fragment>
+      {contextHolder}
       {isLoading ? (
         <div className="App__flex">
           <LoadingOutlined className="Gallery__spinner" />
           <div className="gallery__spinnerText">loading</div>
         </div>
+      ) : loadError !== null ? (
+        <ErrorState error={loadError} onRetry={fetchAllTags} />
       ) : (
         <Drawer
           className="tagAdmin__drawer"
@@ -160,27 +184,16 @@ export const TagAdmin = () => {
 
           <div className="Drawer__buttonContainer">
             <div
-              className={
-                confirmDelete ? "Drawer__buttonConfirmAction" : "Drawer__button"
-              }
+              className="Drawer__button"
               onClick={() => deleteHandler(allTags[selected.current].tag)}
             >
-              {confirmDelete ? (
-                <Fragment>
-                  <DeleteOutlined /> ARE YOU SURE
-                  <QuestionOutlined />
-                </Fragment>
-              ) : (
-                <Fragment>
-                  <DeleteOutlined />
-                  &nbsp; DELETE THIS TAG
-                </Fragment>
-              )}
+              <DeleteOutlined />
+              &nbsp; DELETE THIS TAG
             </div>
           </div>
         </Drawer>
       )}
-      <div className="tagAdmin__main">
+      <div className="tagAdmin__main" hidden={loadError !== null}>
         {allTags.map((e, index) => {
           return (
             <div

@@ -1,0 +1,144 @@
+// Colour tokens of the app, exposed as CSS variables so the theme can be
+// switched at runtime. App.tsx sets data-theme="light" or "dark" on <html>.
+//
+// Kinkograph is a photo gallery and has always been black: the dark values
+// are the historical colours of the app, and dark is the default theme. The
+// light theme only changes the chrome around the pictures (gallery, drawers,
+// admin, settings, text pages). Places where pictures are looked at full size
+// (the picture overlay) and the welcome / login page set data-theme="dark" on
+// their own root, so they stay dark whatever the theme.
+
+// The dark tokens, used by [data-theme="dark"] wherever it is set
+.kg-dark-tokens() {
+  color-scheme: dark;
+
+  --kg-bg: #000;
+  --kg-surface: rgba(33, 33, 33, 0.95);
+  --kg-surface-solid: #212121;
+  --kg-surface-raised: rgba(55, 55, 55, 0.95);
+  --kg-surface-header: rgba(33, 33, 33, 0.85);
+  --kg-surface-overlay: rgba(0, 0, 0, 0.9);
+  // Behind text laid over a picture or a pattern
+  --kg-veil: rgba(0, 0, 0, 0.5);
+  --kg-mask: rgba(0, 0, 0, 0.75);
+
+  --kg-text: #fff;
+  --kg-text-soft: rgba(255, 255, 255, 0.9);
+  --kg-text-muted: rgba(255, 255, 255, 0.75);
+  --kg-text-subtle: rgba(255, 255, 255, 0.5);
+  --kg-text-faint: rgba(255, 255, 255, 0.25);
+  --kg-text-ghost: rgba(255, 255, 255, 0.15);
+
+  --kg-border: rgba(255, 255, 255, 0.25);
+  --kg-border-subtle: rgba(255, 255, 255, 0.1);
+  --kg-border-strong: rgba(255, 255, 255, 0.5);
+  --kg-divider: #43464d;
+
+  // Hover / selection of rows, icons and buttons
+  --kg-hover: rgba(255, 255, 255, 0.25);
+  --kg-hover-soft: rgba(255, 255, 255, 0.15);
+  --kg-fill: rgba(255, 255, 255, 0.05);
+  // Inverted hover (menu entries, admin tabs): light block, dark text
+  --kg-invert-bg: rgba(255, 255, 255, 0.5);
+  --kg-invert-bg-strong: rgba(255, 255, 255, 0.75);
+  --kg-invert-text: #000;
+
+  --kg-accent: #daa520; // goldenrod, the colour of badges and spinners
+  --kg-danger: rgb(182, 0, 0);
+  --kg-danger-text: #ff4d4f;
+  --kg-danger-fill: rgba(255, 0, 0, 0.5);
+  --kg-danger-fill-strong: rgba(255, 0, 0, 0.85);
+  --kg-danger-border: rgb(80, 0, 0);
+  --kg-danger-hover: rgba(170, 74, 68, 0.75);
+  // Round badge of the confirmation dialog (white icon on it)
+  --kg-danger-badge: #a8322a;
+
+  --kg-tooltip-bg: rgba(255, 255, 255, 0.85);
+  --kg-tooltip-text: #000;
+  --kg-halo: #fff;
+  --kg-shadow: rgba(0, 0, 0, 0.5);
+  // The diaboli drawn behind the text pages
+  --kg-pattern-opacity: 0.15;
+}
+
+:root {
+  color-scheme: light;
+
+  --kg-bg: #f4f3f1;
+  --kg-surface: rgba(255, 255, 255, 0.95);
+  --kg-surface-solid: #fff;
+  --kg-surface-raised: rgba(250, 250, 249, 0.97);
+  --kg-surface-header: rgba(255, 255, 255, 0.9);
+  --kg-surface-overlay: rgba(255, 255, 255, 0.96);
+  --kg-veil: rgba(244, 243, 241, 0.7);
+  --kg-mask: rgba(20, 20, 20, 0.45);
+
+  --kg-text: #141414;
+  --kg-text-soft: rgba(20, 20, 20, 0.9);
+  --kg-text-muted: rgba(20, 20, 20, 0.72);
+  --kg-text-subtle: rgba(20, 20, 20, 0.55);
+  --kg-text-faint: rgba(20, 20, 20, 0.3);
+  --kg-text-ghost: rgba(20, 20, 20, 0.18);
+
+  --kg-border: rgba(0, 0, 0, 0.14);
+  --kg-border-subtle: rgba(0, 0, 0, 0.07);
+  --kg-border-strong: rgba(0, 0, 0, 0.3);
+  --kg-divider: #e2e0dc;
+
+  --kg-hover: rgba(0, 0, 0, 0.08);
+  --kg-hover-soft: rgba(0, 0, 0, 0.05);
+  --kg-fill: rgba(0, 0, 0, 0.03);
+  --kg-invert-bg: rgba(20, 20, 20, 0.85);
+  --kg-invert-bg-strong: rgba(20, 20, 20, 0.9);
+  --kg-invert-text: #fff;
+
+  --kg-accent: #b8860b; // darkgoldenrod: goldenrod lacks contrast on white
+  --kg-danger: #b42318;
+  --kg-danger-text: #b42318;
+  --kg-danger-fill: rgba(180, 35, 24, 0.85);
+  --kg-danger-fill-strong: #b42318;
+  --kg-danger-border: #8f1c13;
+  --kg-danger-hover: rgba(180, 35, 24, 0.15);
+  --kg-danger-badge: #b42318;
+
+  --kg-tooltip-bg: rgba(20, 20, 20, 0.9);
+  --kg-tooltip-text: #fff;
+  --kg-halo: rgba(20, 20, 20, 0.55);
+  --kg-shadow: rgba(20, 20, 20, 0.12);
+  --kg-pattern-opacity: 0.06;
+}
+
+[data-theme="dark"] {
+  .kg-dark-tokens();
+}
+
+// Behind a picture shown full size. Set by the theme of the page only (not
+// by the dark scopes), so the overlay stays dark on a light page.
+:root {
+  --kg-picture-backdrop: rgba(12, 12, 12, 0.92);
+}
+
+:root[data-theme="dark"] {
+  --kg-picture-backdrop: rgba(0, 0, 0, 0.75);
+}
+
+// The brand: black and gold. The same in both themes, for the screens that
+// speak for Kinkograph itself (the 404 page, the confirmation dialog)
+:root {
+  --kg-brand-black: #050505;
+  --kg-brand-surface: #0c0c0c;
+  --kg-brand-line: rgba(255, 255, 255, 0.08);
+  --kg-brand-text: #ededed;
+  --kg-brand-muted: #8c8c8c;
+  --kg-brand-faint: #5a5a5a;
+  --kg-gold: #c6a75e;
+  --kg-gold-bright: #dcc082;
+  --kg-gold-line: rgba(198, 167, 94, 0.4);
+  --kg-gold-wash: rgba(198, 167, 94, 0.08);
+}
+
+// The page background and the default text colour follow the theme
+body {
+  background-color: var(--kg-bg);
+  color: var(--kg-text);
+}

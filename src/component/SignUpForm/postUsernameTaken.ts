@@ -1,4 +1,4 @@
-import { apiRequest } from "../../store/calls/apiClient";
+import { apiRequest } from "../../helpers/api";
 
 export const postUsernameTaken = async (username: string): Promise<boolean> => {
   const data = await apiRequest("/user/taken/", {

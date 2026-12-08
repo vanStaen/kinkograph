@@ -4,7 +4,7 @@
   width: 100vw;
   height: calc(100vh - 60px);
   z-index: 10;
-  background-color: rgba(0, 0, 0, 1);
+  background-color: var(--kg-bg);
 }
 
 .editPage__picture {
@@ -32,7 +32,7 @@
 }
 
 .editPage__loadingOrError {
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--kg-border-strong);
   text-align: center;
   padding-top: 30px;
   width: 100px;
@@ -50,18 +50,18 @@
   letter-spacing: 2px;
   padding: 0px 11px;
   line-height: 30px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: var(--kg-text);
+  background: var(--kg-hover);
+  border: 1px solid var(--kg-border-strong);
   cursor: pointer;
   width: 100%;
   text-align: center;
 }
 
 .editPage__button:hover {
-  color: #000;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.75);
+  color: var(--kg-invert-text);
+  background: var(--kg-invert-bg);
+  border: 1px solid var(--kg-border-strong);
 }
 
 .editPage__buttonDisabled {
@@ -73,36 +73,12 @@
   letter-spacing: 2px;
   padding: 0px 11px;
   line-height: 30px;
-  color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--kg-text-ghost);
+  background: var(--kg-fill);
+  border: 1px solid var(--kg-border-subtle);
   cursor: not-allowed;
   width: 100%;
   text-align: center;
-}
-
-.editPage__buttonConfirmAction {
-  font-size: 16px;
-  margin-top: 20px;
-  position: relative;
-  border-radius: 2px;
-  font-weight: 200;
-  opacity: 0.75;
-  letter-spacing: 2px;
-  padding: 0px 11px;
-  line-height: 30px;
-  color: #fff;
-  background: rgba(255, 0, 0, 0.5);
-  border: 1px solid rgb(80, 0, 0);
-  cursor: pointer;
-  width: 100%;
-  text-align: center;
-}
-
-.editPage__buttonConfirmAction:hover {
-  background: rgba(255, 0, 0, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  font-weight: 500;
 }
 
 .editPage__buttonContainer {
@@ -115,7 +91,7 @@
 }
 
 .editPage__adultContentFlag .ant-switch-checked {
-  background-color: rgba(182, 0, 0, 0.95) !important;
+  background-color: var(--kg-danger) !important;
 }
 
 .editPage__adultContentFlag {
@@ -140,5 +116,5 @@
 }
 
 .editPage__closeButton:hover {
-  background-color: rgba(170, 74, 68, 0.5);
+  background-color: var(--kg-danger-hover);
 }
