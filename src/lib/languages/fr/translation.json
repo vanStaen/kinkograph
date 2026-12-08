@@ -86,5 +86,16 @@
     "aTotalOf": "En tout",
     "picOrganisedWith": "photos, organisées a l'aide de",
     "tagsKeywords": "mot-clefs"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "display": "Affichage",
+    "theme": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système",
+    "themeHelp": "Le sombre met le mieux les photos en valeur. Système suit le réglage de votre ordinateur ou de votre téléphone.",
+    "themeSaveFailed": "Votre thème n'a pas pu être enregistré",
+    "back": "Retour à la galerie"
   }
 }

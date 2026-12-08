@@ -97,7 +97,7 @@ export const Filter = observer(({ tagInUrl }) => {
               count={pictureStore.filter.length}
               offset={[5, 10]}
               size="small"
-              style={{ backgroundColor: "Goldenrod" }}
+              style={{ backgroundColor: "var(--kg-accent)" }}
             >
               <SearchOutlined
                 onClick={handleShowFilter}

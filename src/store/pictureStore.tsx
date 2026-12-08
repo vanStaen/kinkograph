@@ -89,7 +89,7 @@ export class PictureStore {
           placement: "bottomLeft",
           className: "app__blackNotification",
           duration: 5,
-          icon: <CameraOutlined style={{ color: "#666" }} />,
+          icon: <CameraOutlined style={{ color: "var(--kg-text-subtle)" }} />,
         });
       }
     } catch (err) {

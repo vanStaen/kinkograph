@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 
 // Mock i18next library before importing App
 jest.mock("i18next", () => ({
@@ -98,6 +98,7 @@ jest.mock("../pages/NewPassword/NewPassword", () => ({
 import App from "../App";
 import * as authStore from "../store/authStore";
 import * as userStore from "../store/userStore";
+import { themeStore } from "../store/themeStore";
 
 describe("App Component", () => {
   beforeEach(() => {
@@ -214,5 +215,13 @@ describe("App Component", () => {
       // i18n.changeLanguage should be called
       expect(userStore.userStore.fetchUserData).toHaveBeenCalled();
     });
+  });
+
+  test("sets the theme on the html element, and follows its changes", () => {
+    themeStore.setThemeMode("light");
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    act(() => themeStore.setThemeMode("dark"));
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

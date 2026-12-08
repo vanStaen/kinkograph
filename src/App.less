@@ -1,13 +1,9 @@
 @import "~antd/dist/reset.css";
 
-body {
-  background-color: #000;
-}
-
 .App {
   font-size: min(calc(7px + 2vmin), 25px);
-  background-color: #000;
-  color: white;
+  background-color: var(--kg-bg);
+  color: var(--kg-text);
 }
 
 .App__main {
@@ -28,21 +24,21 @@ body {
 .App__title {
   justify-content: center;
   font-size: 25px;
-  color: rgba(255, 255, 255, 1);
+  color: var(--kg-text);
   margin: 0 0 1em 0;
   font-weight: 200;
   letter-spacing: 17px;
 }
 
 .link {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--kg-text-soft);
   cursor: pointer;
   text-decoration: none;
   transition: color 0.3s;
 }
 
 .link:hover {
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--kg-text-muted);
 }
 
 .pointer {
@@ -55,68 +51,65 @@ body {
 
 /* Drawer custom */
 .ant-drawer-header {
-  background-color: rgba(33, 33, 33, 0.85) !important;
-  border-bottom: 1px solid #43464d !important;
-  color: #e1e1e1 !important;
+  background-color: var(--kg-surface-header) !important;
+  border-bottom: 1px solid var(--kg-divider) !important;
+  color: var(--kg-text-soft) !important;
 }
 
 .ant-drawer-content {
-  background-color: rgba(55, 55, 55, 0.95) !important;
-  color: #e1e1e1 !important;
+  background-color: var(--kg-surface-raised) !important;
+  color: var(--kg-text-soft) !important;
 }
 
 .anticon-close,
 .ant-drawer-title {
-  color: white;
+  color: var(--kg-text);
 }
 
 .ant-drawer-mask {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+  background-color: var(--kg-mask) !important;
 }
 
 /* Select custom */
 .ant-select-selector {
-  color: #000 !important;
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: var(--kg-text) !important;
+  background-color: var(--kg-fill) !important;
   border-top: 1px !important;
   border-right: 1px !important;
   border-left: 1px !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
+  border-color: var(--kg-border-strong) !important;
   padding-right: 8px !important;
   padding-left: 8px !important;
   padding-top: 4px !important;
   padding-bottom: 4px !important;
 }
 
+/* Chips of a multiple select: inverted, so they stand out */
 .ant-select-selection-item {
-  color: #000 !important;
-  background-color: rgba(255, 255, 255, 1) !important;
-}
-
-.ant-select-item-option-active {
-  color: #000 !important;
+  color: var(--kg-bg) !important;
+  background-color: var(--kg-text) !important;
 }
 
 .ant-select-item-option-selected {
-  color: #fff !important;
-  background-color: rgba(100, 100, 100, 0.75) !important;
+  color: var(--kg-text) !important;
+  background-color: var(--kg-hover) !important;
 }
 
 .ant-select-item-option {
-  color: #fff !important;
+  color: var(--kg-text) !important;
 }
 
 .ant-select-item-option-active {
-  color: #fff !important;
-  background-color: rgba(100, 100, 100, 0.35) !important;
+  color: var(--kg-text) !important;
+  background-color: var(--kg-hover-soft) !important;
 }
 
 .ant-select-dropdown {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+  background-color: var(--kg-surface-overlay) !important;
 }
 
 .ant-select-selection-search {
-  color: #fff !important;
+  color: var(--kg-text) !important;
 }
 
 .ant-select-focused .ant-select-selector,
@@ -127,37 +120,44 @@ body {
 }
 
 .ant-select-selection-placeholder {
-  color: rgba(255, 255, 255, 0.25) !important;
+  color: var(--kg-text-faint) !important;
 }
 
 /* Input custom */
 .ant-input {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  background-color: var(--kg-fill) !important;
+  border: 1px solid var(--kg-fill) !important;
 }
 
 /* Tooltip custom */
 .ant-tooltip {
-  color: rgba(255, 255, 255, 0.75) !important;
+  color: var(--kg-text-muted) !important;
 }
 
 .ant-tooltip-inner {
-  color: #000 !important;
-  background-color: rgba(255, 255, 255, 0.85) !important;
+  color: var(--kg-tooltip-text) !important;
+  background-color: var(--kg-tooltip-bg) !important;
 }
 
 .ant-tooltip-arrow:before {
-  background-color: rgba(255, 255, 255, 0.85) !important;
+  background-color: var(--kg-tooltip-bg) !important;
 }
 
-/* black notification */
+/* Notifications follow the theme (they are rendered outside of the app) */
+.ant-notification-notice-wrapper,
 .app__blackNotification {
-  background: rgb(33, 33, 33) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kg-surface-solid) !important;
+  border: 1px solid var(--kg-border-subtle);
 }
 
-.app__blackNotification .ant-notification-notice-message {
-  color: white !important;
+.ant-notification-notice-message,
+.ant-notification-notice-title,
+.ant-notification-notice-close {
+  color: var(--kg-text) !important;
+}
+
+.ant-notification-notice-description {
+  color: var(--kg-text-muted) !important;
 }
 
 /* dropdown custom */
@@ -166,7 +166,7 @@ body {
 }
 
 .ant-dropdown-menu-item-disabled {
-  color: black !important;
+  color: var(--kg-text) !important;
   cursor: default !important;
 }
 

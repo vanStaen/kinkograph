@@ -86,5 +86,16 @@
     "aTotalOf": "A total of",
     "picOrganisedWith": "pictures, organised with the help of",
     "tagsKeywords": "tags/keywords"
+  },
+  "settings": {
+    "title": "Settings",
+    "display": "Display",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "themeHelp": "Dark suits pictures best. System follows the setting of your computer or phone.",
+    "themeSaveFailed": "Your theme could not be saved",
+    "back": "Back to the gallery"
   }
 }

@@ -1,6 +1,6 @@
 .tagAdmin__main {
   padding: 1.2em 0 3em 4vw;
-  background-color: rgba(33, 33, 33, 0.95);
+  background-color: var(--kg-surface);
 }
 
 .tagAdmin__tag {
@@ -28,12 +28,12 @@
 }
 
 .tagAdmin__drawer .ant-select-selector {
-  color: #fff !important;
+  color: var(--kg-text) !important;
 }
 
 .red {
   font-weight: 500;
-  color: red;
+  color: var(--kg-danger-text);
 }
 
 .Drawer__button {
@@ -45,18 +45,18 @@
   letter-spacing: 2px;
   padding: 0px 11px;
   line-height: 30px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: var(--kg-text);
+  background: var(--kg-hover);
+  border: 1px solid var(--kg-border-strong);
   cursor: pointer;
   width: 100%;
   text-align: center;
 }
 
 .Drawer__button:hover {
-  color: #000;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.75);
+  color: var(--kg-invert-text);
+  background: var(--kg-invert-bg);
+  border: 1px solid var(--kg-border-strong);
 }
 
 .Drawer__buttonDisabled {
@@ -68,9 +68,9 @@
   letter-spacing: 2px;
   padding: 0px 11px;
   line-height: 30px;
-  color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--kg-text-ghost);
+  background: var(--kg-fill);
+  border: 1px solid var(--kg-border-subtle);
   cursor: not-allowed;
   width: 100%;
   text-align: center;
@@ -85,17 +85,17 @@
   letter-spacing: 2px;
   padding: 0px 11px;
   line-height: 30px;
-  color: #fff;
-  background: rgba(255, 0, 0, 0.5);
-  border: 1px solid rgb(80, 0, 0);
+  color: var(--kg-text);
+  background: var(--kg-danger-fill);
+  border: 1px solid var(--kg-danger-border);
   cursor: pointer;
   width: 100%;
   text-align: center;
 }
 
 .Drawer__buttonConfirmAction:hover {
-  background: rgba(255, 0, 0, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: var(--kg-danger-fill-strong);
+  border: 1px solid var(--kg-border-strong);
   font-weight: 500;
 }
 

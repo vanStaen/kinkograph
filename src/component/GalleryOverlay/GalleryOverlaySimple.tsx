@@ -10,6 +10,8 @@ import { getSinglePicture } from "../../store/calls/getSinglePicture";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 
+import { DarkScope } from "../DarkScope/DarkScope";
+
 import "./GalleryOverlay.less";
 
 export const GalleryOverlaySimple = (props) => {
@@ -78,67 +80,70 @@ export const GalleryOverlaySimple = (props) => {
     fetchSinglePicture();
   }, [key]);
 
+  // Pictures are looked at on black, whatever the theme
   return isFound ? (
-    <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
-      <div
-        className="overlay__background"
-        onClick={() => {
-          if (props.picKey) {
-            props.setShowSingleGallery(false);
-          }
-        }}
-      ></div>
-      {props.picKey && (
+    <DarkScope>
+      <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
         <div
-          className="overlay__closeButton"
-          id="closeButton"
+          className="overlay__background"
           onClick={() => {
-            props.setShowSingleGallery(false);
-          }}
-        >
-          <CloseOutlined />
-        </div>
-      )}
-      {isLoading ? (
-        <LoadingOutlined className="overlay__spinner" />
-      ) : (
-        <div
-          className="overlay__pictureContainer"
-          onDoubleClick={copyLinkHandler}
-        >
-          <div className="overlay__infoAction">
-            {props.picKey ? (
-              <div className="overlay__info">#{pic.id}</div>
-            ) : (
-              <div>
-                <span style={{ opacity: ".5" }}>kinkograph | </span>#{pic.id}
-              </div>
-            )}
-
-            {props.picKey && (
-              <div className="overlay__action">
-                Doubleclick to copy link <LinkOutlined />
-              </div>
-            )}
-          </div>
-          <div
-            className="overlay__pictureHover"
-            style={
-              !props.picKey ? { cursor: "default" } : { cursor: "pointer" }
+            if (props.picKey) {
+              props.setShowSingleGallery(false);
             }
+          }}
+        ></div>
+        {props.picKey && (
+          <div
+            className="overlay__closeButton"
+            id="closeButton"
+            onClick={() => {
+              props.setShowSingleGallery(false);
+            }}
           >
-            <div className="overlay__pictureWatermark">KINKOGRAPH</div>
-            <LinkOutlined id="heart" className="overlay__heart" />
+            <CloseOutlined />
           </div>
-          <img
-            className="overlay__picture"
-            src={s3SignedUrl}
-            alt={pic.id}
-            key={`img__${pic.id}`}
-          />
-        </div>
-      )}
-    </div>
+        )}
+        {isLoading ? (
+          <LoadingOutlined className="overlay__spinner" />
+        ) : (
+          <div
+            className="overlay__pictureContainer"
+            onDoubleClick={copyLinkHandler}
+          >
+            <div className="overlay__infoAction">
+              {props.picKey ? (
+                <div className="overlay__info">#{pic.id}</div>
+              ) : (
+                <div>
+                  <span style={{ opacity: ".5" }}>kinkograph | </span>#{pic.id}
+                </div>
+              )}
+
+              {props.picKey && (
+                <div className="overlay__action">
+                  Doubleclick to copy link <LinkOutlined />
+                </div>
+              )}
+            </div>
+            <div
+              className="overlay__pictureHover"
+              style={
+                !props.picKey ? { cursor: "default" } : { cursor: "pointer" }
+              }
+            >
+              <div className="overlay__pictureWatermark">KINKOGRAPH</div>
+              <LinkOutlined id="heart" className="overlay__heart" />
+            </div>
+            <img
+              className="overlay__picture"
+              src={s3SignedUrl}
+              alt={pic.id}
+              key={`img__${pic.id}`}
+            />
+          </div>
+        )}
+      </div>
+    </DarkScope>
   ) : (
     <div className="Uploader__noAccess">
       Picture not found!

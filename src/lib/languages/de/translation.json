@@ -85,5 +85,16 @@
     "aTotalOf": "Insgesamt",
     "picOrganisedWith": "Bilder, organiziert mit Hilfe vom",
     "tagsKeywords": "Tags/Keyworte"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "display": "Anzeige",
+    "theme": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "themeHelp": "Dunkel passt am besten zu Bildern. System folgt der Einstellung deines Computers oder Handys.",
+    "themeSaveFailed": "Dein Design konnte nicht gespeichert werden",
+    "back": "Zurück zur Galerie"
   }
 }

@@ -53,13 +53,13 @@ export const UserInfos = (props) => {
           </span>
         </div>
         <div className="userInfos__titleRight">
-          <span style={{ color: "#555" }}>
+          <span style={{ color: "var(--kg-text-subtle)" }}>
             {props.user.email && ` ${props.user.email} `}
           </span>
-          <span style={{ color: "#555" }}>
+          <span style={{ color: "var(--kg-text-subtle)" }}>
             {props.user.email && props.user.username && ` | `}
           </span>
-          <span style={{ color: "#555" }}>
+          <span style={{ color: "var(--kg-text-subtle)" }}>
             {props.user.username && ` ${props.user.username} `}
           </span>
         </div>

@@ -236,7 +236,7 @@ export const PictureThumb = observer((props) => {
                   title={
                     <span>
                       Create an{" "}
-                      <Link to="/signup" style={{ color: "Goldenrod" }}>
+                      <Link to="/signup" style={{ color: "var(--kg-accent)" }}>
                         account
                       </Link>{" "}
                       to see those
