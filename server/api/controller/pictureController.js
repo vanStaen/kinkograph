@@ -22,8 +22,14 @@ const upload = multer({
   },
 });
 
-// Only picture files ("<userId>/<key>" or "<userId>/<key>_t") can be signed.
-const PICTURE_PATH = /^\d+\/[\w-]+$/;
+// Only files of the photos bucket can be signed. Keys can be uuids or, for
+// older uploads, original file names (dots, spaces...): only reject paths
+// trying to escape the bucket structure.
+const isValidPicturePath = (path) =>
+  typeof path === "string" &&
+  path.length > 0 &&
+  !path.startsWith("/") &&
+  !path.split("/").includes("..");
 
 const sendError = (res, err, status = 400) =>
   res.status(status).json({ error: `${err}` });
@@ -32,7 +38,7 @@ const sendError = (res, err, status = 400) =>
 router.post("/url/", async (req, res) => {
   try {
     const { path, bucket } = req.body;
-    if (bucket !== "photos" || !PICTURE_PATH.test(path ?? "")) {
+    if (bucket !== "photos" || !isValidPicturePath(path)) {
       return sendError(res, "Invalid picture path");
     }
     const url = await getUrlFromS3(path, bucket);

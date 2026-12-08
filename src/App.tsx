@@ -56,7 +56,7 @@ const App = observer(() => {
   }, []);
 
   return (
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Router>
       <div className="App">
         <div className="App__main">
           <Routes>
