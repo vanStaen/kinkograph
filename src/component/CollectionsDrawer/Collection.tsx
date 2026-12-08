@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Popconfirm, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { DeleteOutlined, LinkOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 
 import { PictureThumb } from "../PictureThumb/PictureThumb";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
+import { Confirm } from "../Confirm/Confirm";
 
 import "./CollectionsDrawer.less";
 
@@ -13,6 +15,7 @@ import "./CollectionsDrawer.less";
 // TODO Delete collection
 
 export const Collection = observer(({ collection }) => {
+  const { t } = useTranslation();
   const [picturesLoading, setPicturesLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pictures, setPictures] = useState([]);
@@ -72,15 +75,18 @@ export const Collection = observer(({ collection }) => {
               onClick={copyCollectionLinkHandler}
             />
           </Tooltip>
-          <Popconfirm
-            title="Sure to delete?"
-            placement="left"
+          <Confirm
+            icon={<DeleteOutlined />}
+            title={t("confirm.deleteCollection", { title: collection.title })}
+            description={t("confirm.deleteCollectionText")}
+            okText={t("confirm.delete")}
+            cancelText={t("confirm.cancel")}
             onConfirm={() => deleteCollectionHandler(collection.id)}
           >
             <DeleteOutlined
               className={"collectionsDrawer__collectionTitleIcon"}
             />
-          </Popconfirm>
+          </Confirm>
         </div>
       </div>
       {picturesLoading ? (

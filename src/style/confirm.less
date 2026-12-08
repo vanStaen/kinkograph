@@ -1,0 +1,103 @@
+/* The confirmation dialog of the app (helpers/confirmAction.tsx) */
+.kgConfirm {
+  // .ant-modal-container in antd 6, .ant-modal-content before
+  .ant-modal-container,
+  .ant-modal-content {
+    padding: 28px 28px 24px !important;
+    border: 1px solid var(--kg-border-subtle);
+    border-radius: 16px !important;
+    background: var(--kg-surface-solid) !important;
+    box-shadow: 0 16px 48px var(--kg-shadow) !important;
+  }
+
+  .ant-modal-confirm-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  // The icon, in a round badge above the title
+  .ant-modal-confirm-body > .anticon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 0 16px !important;
+    border-radius: 50%;
+    background: var(--kg-danger-badge);
+    color: #fff !important;
+    font-size: 22px !important;
+  }
+
+  .ant-modal-confirm-paragraph {
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .ant-modal-confirm-title {
+    color: var(--kg-text) !important;
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    letter-spacing: 1px;
+  }
+
+  .ant-modal-confirm-content {
+    margin-top: 6px !important;
+    color: var(--kg-text-subtle) !important;
+    font-weight: 300;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+  }
+
+  .ant-modal-confirm-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px !important;
+
+    .ant-btn {
+      flex: 1;
+      height: 40px;
+      margin: 0 !important;
+      border-radius: 10px;
+      letter-spacing: 1px;
+
+      &:focus-visible {
+        outline: 2px solid var(--kg-border-strong) !important;
+        outline-offset: 2px;
+      }
+    }
+
+    /* Cancel: neutral on hover / focus, instead of antd's blue */
+    .ant-btn-default:not(:disabled) {
+      &:hover,
+      &:focus,
+      &:active {
+        border-color: var(--kg-border-strong) !important;
+        background: var(--kg-hover-soft) !important;
+        color: var(--kg-text) !important;
+        box-shadow: none;
+      }
+
+      .ant-wave {
+        --wave-color: var(--kg-border-strong) !important;
+      }
+    }
+  }
+}
+
+/* Actions that can be undone: a neutral badge */
+.kgConfirm--neutral .ant-modal-confirm-body > .anticon {
+  background: var(--kg-invert-bg-strong);
+  color: var(--kg-invert-text) !important;
+}
+
+.kgConfirm--neutral .ant-modal-confirm-btns .ant-btn-primary:not(:disabled) {
+  border-color: transparent;
+  background: var(--kg-text);
+  color: var(--kg-bg);
+
+  &:hover {
+    background: var(--kg-text-muted);
+  }
+}

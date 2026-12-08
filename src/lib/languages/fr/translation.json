@@ -97,5 +97,15 @@
     "themeHelp": "Le sombre met le mieux les photos en valeur. Système suit le réglage de votre ordinateur ou de votre téléphone.",
     "themeSaveFailed": "Votre thème n'a pas pu être enregistré",
     "back": "Retour à la galerie"
+  },
+  "confirm": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deletePicture": "Supprimer cette photo ?",
+    "deletePictureText": "La photo est retirée de la galerie et du stockage. Cette action est définitive.",
+    "deleteTag": "Supprimer le tag « {{tag}} » ?",
+    "deleteTagText": "Il est retiré de la liste des tags. Cette action est définitive.",
+    "deleteCollection": "Supprimer la collection « {{title}} » ?",
+    "deleteCollectionText": "Seule la collection est supprimée : ses photos restent dans la galerie."
   }
 }

@@ -96,5 +96,15 @@
     "themeHelp": "Dunkel passt am besten zu Bildern. System folgt der Einstellung deines Computers oder Handys.",
     "themeSaveFailed": "Dein Design konnte nicht gespeichert werden",
     "back": "Zurück zur Galerie"
+  },
+  "confirm": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deletePicture": "Dieses Bild löschen?",
+    "deletePictureText": "Das Bild wird aus der Galerie und dem Speicher entfernt. Das kann nicht rückgängig gemacht werden.",
+    "deleteTag": "Den Tag „{{tag}}“ löschen?",
+    "deleteTagText": "Er wird aus der Liste der Tags entfernt. Das kann nicht rückgängig gemacht werden.",
+    "deleteCollection": "Die Sammlung „{{title}}“ löschen?",
+    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie."
   }
 }

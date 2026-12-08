@@ -97,5 +97,15 @@
     "themeHelp": "Dark suits pictures best. System follows the setting of your computer or phone.",
     "themeSaveFailed": "Your theme could not be saved",
     "back": "Back to the gallery"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deletePicture": "Delete this picture?",
+    "deletePictureText": "The picture is removed from the gallery and from the storage. This can't be undone.",
+    "deleteTag": "Delete the tag “{{tag}}”?",
+    "deleteTagText": "It is removed from the list of tags. This can't be undone.",
+    "deleteCollection": "Delete the collection “{{title}}”?",
+    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery."
   }
 }

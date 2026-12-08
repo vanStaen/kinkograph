@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useCallback, Fragment } from "react";
-import { Select, Switch } from "antd";
+import React, { useState, useEffect, useCallback } from "react";
+import { Modal, Select, Switch } from "antd";
 import {
   SaveOutlined,
   DeleteOutlined,
-  QuestionOutlined,
   CloseOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
 import { getTags } from "../../../../store/calls/getTags";
@@ -18,6 +18,7 @@ import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFinge
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { preloadImage } from "../../../../helpers/picture/preloadImage";
+import { confirmDialog } from "../../../../helpers/confirmAction";
 import { SimilarPicThumb } from "./SimilarPicThumb";
 
 import "./EditPage.less";
@@ -29,7 +30,8 @@ export const EditPage = (props) => {
   const [tags, setTags] = useState([]);
   const [isAdult, setIsAdult] = useState(props.picture.adult_content);
   const [allTags, setAllTags] = useState([]);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { t } = useTranslation();
+  const [modal, contextHolder] = Modal.useModal();
   const [similarFingerprints, setSimilarFingerPrints] = useState([]);
   const [duplicateFingerprints, setDuplicateFingerprints] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -121,19 +123,20 @@ export const EditPage = (props) => {
   }, [tags, allTags, closePage, props.picture.id]);
 
   const deleteHandler = useCallback(
-    async (key) => {
-      if (confirmDelete === true) {
-        // Path picture
-        await deletePicture(key);
-        closePage(true);
-      } else {
-        setConfirmDelete(true);
-        setTimeout(() => {
-          setConfirmDelete(false);
-        }, 2000);
-      }
+    (key) => {
+      confirmDialog(modal.confirm, {
+        icon: <DeleteOutlined />,
+        title: t("confirm.deletePicture"),
+        content: t("confirm.deletePictureText"),
+        okText: t("confirm.delete"),
+        cancelText: t("confirm.cancel"),
+        onOk: async () => {
+          await deletePicture(key);
+          closePage(true);
+        },
+      });
     },
-    [confirmDelete, closePage],
+    [modal, t, closePage],
   );
 
   useEffect(() => {
@@ -142,6 +145,7 @@ export const EditPage = (props) => {
 
   return (
     <div className="editPage__container">
+      {contextHolder}
       <div
         className="editPage__closeButton"
         id="closeButton"
@@ -233,22 +237,11 @@ export const EditPage = (props) => {
           <SaveOutlined /> &nbsp; Save
         </div>
         <div
-          className={
-            confirmDelete ? "editPage__buttonConfirmAction" : "editPage__button"
-          }
+          className="editPage__button"
           onClick={() => deleteHandler(props.picture.key)}
         >
-          {confirmDelete ? (
-            <Fragment>
-              <DeleteOutlined /> ARE YOU SURE
-              <QuestionOutlined />
-            </Fragment>
-          ) : (
-            <Fragment>
-              <DeleteOutlined />
-              &nbsp; Delete
-            </Fragment>
-          )}
+          <DeleteOutlined />
+          &nbsp; Delete
         </div>
       </div>
     </div>
