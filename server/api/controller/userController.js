@@ -48,7 +48,11 @@ router.post("/", async (req, res) => {
     if (!req.body.userInput.username) {
       throw new Error(`No username was provided`);
     }
-    if (!req.body.userInput.pwd && !req.body.userInput.access_code) {
+    const canUseAccessCode = req.isAdmin === true;
+    if (
+      !req.body.userInput.pwd &&
+      !(canUseAccessCode && req.body.userInput.access_code)
+    ) {
       throw new Error(
         `No means of identification (Password or Access Code) were provided!`,
       );
@@ -57,7 +61,9 @@ router.post("/", async (req, res) => {
     if (emailTaken) {
       throw new Error(`Email already associated with an account!`);
     }
-    await userService.addUser(req.body.userInput);
+    await userService.addUser(req.body.userInput, {
+      isAdmin: canUseAccessCode,
+    });
     res.status(201).json({ message: "Success! User has been created." });
   } catch (err) {
     res.status(400).json({

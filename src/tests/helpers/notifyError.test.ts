@@ -12,7 +12,7 @@ describe("notifyError", () => {
     notifyError(new ApiError("offline"), undefined, api);
     expect(api.error).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "errors.offline.title",
+        title: "errors.offline.title",
         description: "errors.offline.description",
       }),
     );
@@ -23,7 +23,7 @@ describe("notifyError", () => {
     notifyError(new ApiError("server"), "The tag could not be deleted", api);
     expect(api.error).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "The tag could not be deleted",
+        title: "The tag could not be deleted",
         description: "errors.server.title: errors.server.description",
       }),
     );

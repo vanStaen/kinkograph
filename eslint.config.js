@@ -55,7 +55,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/tests/**/*.{ts,tsx}", "server/**/*.test.js", "jest.setup.js"],
+    files: [
+      "src/tests/**/*.{ts,tsx}",
+      "src/**/*.test.{ts,tsx}",
+      "server/**/*.test.js",
+      "jest.setup.js",
+    ],
     languageOptions: {
       globals: { ...globals.jest },
     },

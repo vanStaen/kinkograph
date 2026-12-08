@@ -19,59 +19,78 @@ import { DarkScope } from "../../component/DarkScope/DarkScope";
 import "./Welcome.less";
 
 const COUNT_PICTURE_SINCE_DAYS = 30;
+const TEASER_NEW_PICTURES = "welcome-teaser-new-pictures";
+const TEASER_TOTAL = "welcome-teaser-total";
 
 export const Welcome = ({ signup = false }) => {
   const { t } = useTranslation();
   const [loginWithCode, setLoginWithCode] = useState(false);
 
-  const teaserNotifications = async () => {
-    const numbNewPicSince30Days = await getNewPicSinceDays(
-      COUNT_PICTURE_SINCE_DAYS,
-    );
-    const totalPictures = await getTotalPictures();
-    const totalTags = await getTagsCount();
+  useEffect(() => {
+    if (isMobileCheck()) {
+      return;
+    }
+    // Cleared when the page unmounts (after logging in, or the double mount
+    // of React's StrictMode in development), so each teaser shows once.
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const showLater = (delay: number, show: () => void) => {
+      timers.push(
+        setTimeout(() => {
+          if (!cancelled && authStore.hasAccess === false) {
+            show();
+          }
+        }, delay),
+      );
+    };
 
-    if (numbNewPicSince30Days > 0) {
-      setTimeout(() => {
-        if (authStore.hasAccess === false) {
+    const teaserNotifications = async () => {
+      const [numbNewPicSince30Days, totalPictures, totalTags] =
+        await Promise.all([
+          getNewPicSinceDays(COUNT_PICTURE_SINCE_DAYS),
+          getTotalPictures(),
+          getTagsCount(),
+        ]);
+      if (cancelled) {
+        return;
+      }
+
+      if (numbNewPicSince30Days > 0) {
+        showLater(3000, () =>
           notification.open({
-            message: `${numbNewPicSince30Days} 
-                    ${t("welcome.newPicturesAdded")} 
-                    ${COUNT_PICTURE_SINCE_DAYS} 
-                    ${t("welcome.days")}`,
+            key: TEASER_NEW_PICTURES,
+            title: `${numbNewPicSince30Days} ${t("welcome.newPicturesAdded")} ${COUNT_PICTURE_SINCE_DAYS} ${t("welcome.days")}`,
             placement: "bottomLeft",
             className: "app__blackNotification",
             duration: 0,
             icon: <CameraOutlined style={{ color: "var(--kg-text-subtle)" }} />,
-          });
-        }
-      }, 3000);
-    }
+          }),
+        );
+      }
 
-    setTimeout(() => {
-      if (authStore.hasAccess === false) {
+      showLater(6000, () =>
         notification.open({
-          message: `${t("welcome.aTotalOf")} 
-                  ${totalPictures} 
-                  ${t("welcome.picOrganisedWith")} 
-                  ${totalTags} 
-                  ${t("welcome.tagsKeywords")}`,
+          key: TEASER_TOTAL,
+          title: `${t("welcome.aTotalOf")} ${totalPictures} ${t("welcome.picOrganisedWith")} ${totalTags} ${t("welcome.tagsKeywords")}`,
           placement: "bottomLeft",
           className: "app__blackNotification",
           duration: 0,
           icon: (
             <FileImageOutlined style={{ color: "var(--kg-text-subtle)" }} />
           ),
-        });
-      }
-    }, 6000);
-  };
+        }),
+      );
+    };
 
-  useEffect(() => {
-    if (!isMobileCheck()) {
-      teaserNotifications().catch(console.error);
-    }
-  }, []);
+    teaserNotifications().catch(console.error);
+
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+      notification.destroy(TEASER_NEW_PICTURES);
+      notification.destroy(TEASER_TOTAL);
+    };
+  }, [t]);
 
   // The welcome page is laid over a photo: it keeps its look in both themes
   return (

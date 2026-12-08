@@ -49,7 +49,7 @@ export const UserInfos = (props) => {
           )}
           {props.user.firstname.toUpperCase()}
           <span className="smallFont">
-            {props.user.access_code && ` ${props.user.access_code} `}
+            {props.user.has_access_code && " (access code) "}
           </span>
         </div>
         <div className="userInfos__titleRight">

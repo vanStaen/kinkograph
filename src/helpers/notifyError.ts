@@ -28,7 +28,7 @@ export const notifyError = (
   console.error(error);
   const { title, description } = getErrorMessages(error);
   api.error({
-    message: context ?? title,
+    title: context ?? title,
     description: context ? `${title}: ${description}` : description,
     placement: "bottomRight",
   });

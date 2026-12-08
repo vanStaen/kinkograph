@@ -1,3 +1,5 @@
+// First: stop early on an unsupported Node.js version
+import "./helpers/checkNodeVersion.js";
 import path from "path";
 import express from "express";
 import cors from "cors";
@@ -8,6 +10,7 @@ import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
+import { corsOptions } from "./middleware/corsOptions.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
@@ -35,28 +38,8 @@ app.use(cookieSession);
 // Authorization Middleware
 app.use(isAuth);
 
-// Allow cross origin request
-app.use((req, res, next) => {
-  let corsOptions = {};
-  if (req.get("host") === "localhost:5009") {
-    corsOptions = {
-      origin: "http://localhost:9000",
-      optionsSuccessStatus: 200,
-    };
-  } else {
-    corsOptions = {
-      origin: [
-        "https://www.kinkograph.com",
-        "https://kinkograph.com",
-        "http://kinkograph.herokuapp.com",
-        "https://kinkograph.herokuapp.com",
-      ],
-      credentials: true,
-      optionsSuccessStatus: 200,
-    };
-  }
-  cors(corsOptions)(req, res, next);
-});
+// Allow cross origin request (from a fixed list of origins)
+app.use(cors(corsOptions()));
 
 // Sync sequelize to create tables
 db.sequelize.sync().catch((err) => {

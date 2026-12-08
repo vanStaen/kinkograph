@@ -31,6 +31,7 @@ jest.mock("react-i18next", () => ({
 jest.mock("../store/authStore", () => ({
   authStore: {
     hasAccess: false,
+    loading: false,
     resetIsGuest: jest.fn(),
     checkAccess: jest.fn(),
   },
@@ -125,6 +126,14 @@ describe("App Component", () => {
     authStore.authStore.hasAccess = false;
     render(<App />);
     expect(screen.getByTestId("welcome")).toBeInTheDocument();
+  });
+
+  test("renders nothing on / while the access is being checked", () => {
+    authStore.authStore.hasAccess = false;
+    authStore.authStore.loading = true;
+    render(<App />);
+    expect(screen.queryByTestId("welcome")).not.toBeInTheDocument();
+    authStore.authStore.loading = false;
   });
 
   test("renders Home when hasAccess is true", () => {

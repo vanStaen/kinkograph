@@ -6,15 +6,15 @@
   "scripts": {
     "dev": "run-p dev:frontend dev:backend",
     "dev:frontend": "webpack serve --mode development --open",
-    "dev:backend": "NODE_ENV=development nodemon --watch server server/index.js",
+    "dev:backend": "NODE_ENV=development DEV_AUTH_BYPASS=true nodemon --watch server server/index.js",
     "start": "node server/index.js",
     "build": "webpack --mode production",
     "server": "npm run build; pm2 start server/index.js",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "check": "npm run prettier:check && npm run lint:check && npm run typecheck && npm test",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -117,7 +117,9 @@
     },
     "sockjs": {
       "uuid": ">=11.1.1"
-    }
+    },
+    "minimatch@>=7 <11.0.8": "^11.0.12",
+    "glob": "^14.0.9"
   },
   "engines": {
     "node": ">=22"

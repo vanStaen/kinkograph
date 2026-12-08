@@ -1,25 +1,53 @@
 import { Collection } from "../../models/Collection.js";
 import { v4 as uuid } from "uuid";
+import {
+  isCollectionOwner,
+  isSharedWith,
+  serializeCollection,
+} from "../../helpers/serializers.js";
 
 export const collectionService = {
-  async getCollectionById(userId, collectionId) {
-    return await Collection.findOne({
-      // TODO check if userId is the owner,
-      // or if set as private and userId to be found in sharedWith array
+  // By id (ids are sequential, so they can be guessed): only for the owner,
+  // the users it is shared with, and admins.
+  async getCollectionById(viewer, collectionId) {
+    const collection = await Collection.findOne({
       where: {
         id: collectionId,
       },
     });
+    if (
+      !collection ||
+      !(
+        viewer.isAdmin ||
+        isCollectionOwner(collection, viewer.userId) ||
+        isSharedWith(collection, viewer.userId)
+      )
+    ) {
+      return null;
+    }
+    return serializeCollection(collection, viewer);
   },
 
-  async getCollectionByUuid(userId, collectionUuid) {
-    return await Collection.findOne({
-      // TODO check if userId is the owner,
-      // or if set as private and userId to be found in sharedWith array
+  // By uuid: this is the share link of a collection, open to anyone who has
+  // it, unless the collection is private.
+  async getCollectionByUuid(viewer, collectionUuid) {
+    const collection = await Collection.findOne({
       where: {
         uuid: collectionUuid,
       },
     });
+    if (
+      !collection ||
+      (collection.private &&
+        !(
+          viewer.isAdmin ||
+          isCollectionOwner(collection, viewer.userId) ||
+          isSharedWith(collection, viewer.userId)
+        ))
+    ) {
+      return null;
+    }
+    return serializeCollection(collection, viewer);
   },
 
   async getCollections(userId) {

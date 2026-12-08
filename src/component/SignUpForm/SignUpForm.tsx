@@ -84,7 +84,7 @@ export const SignUpForm = (props) => {
       if (!response.errors) {
         await postVerifyEmailLink(email);
         notification.success({
-          message: t("login.pleaseConfirmEmail"),
+          title: t("login.pleaseConfirmEmail"),
           placement: "topLeft",
           className: "app__blackNotification",
           duration: 0,
@@ -93,14 +93,14 @@ export const SignUpForm = (props) => {
         navigate("/");
       } else {
         notification.error({
-          message: response.errors[0].message,
+          title: response.errors[0].message,
           placement: "topLeft",
           className: "app__blackNotification",
         });
       }
     } catch (error) {
       notification.error({
-        message: error.message,
+        title: error.message,
         placement: "topLeft",
         className: "app__blackNotification",
       });

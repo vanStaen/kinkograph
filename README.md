@@ -2,6 +2,10 @@
 
 Photo gallery
 
+### Requirements
+
+Node.js 22 or newer (see `.nvmrc`; with nvm: `nvm install && nvm use`). On an older version the server stops at startup with a clear message, and `npm install` warns (`EBADENGINE`).
+
 ### Help from the internet
 
 # Gallery
