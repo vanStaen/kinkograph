@@ -21,6 +21,12 @@ if (isDevBypassEnabled()) {
   console.warn(
     ">>>> DEV_AUTH_BYPASS: local requests are authenticated as an admin user <<<<",
   );
+} else if (process.env.NODE_ENV === "development") {
+  // e.g. `npm run dev` was started before DEV_AUTH_BYPASS was added to the
+  // dev:backend script: nodemon reloads the code, not the environment.
+  console.warn(
+    ">>>> Dev login shortcut is OFF (DEV_AUTH_BYPASS is not 'true'): restart `npm run dev` to enable it <<<<",
+  );
 }
 
 // Updating last_login is bookkeeping: it must never fail, nor slow down, the
