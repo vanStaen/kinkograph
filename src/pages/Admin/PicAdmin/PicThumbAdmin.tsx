@@ -3,8 +3,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 import { patchPicture } from "../../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
-import { getPictureUrl } from "../../../helpers/picture/getPictureUrl";
-import { preloadImage } from "../../../helpers/picture/preloadImage";
+import { loadThumbnailUrl } from "../../../helpers/picture/loadThumbnailUrl";
 
 import "./PicAdmin.less";
 
@@ -14,14 +13,11 @@ export const PicThumbAdmin = (props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await preloadImage(url);
+      setS3SignedUrl(await loadThumbnailUrl(props.picture.key));
     } catch (e) {
       console.error(e);
     }
-    setS3SignedUrl(url);
     setIsLoading(false);
   };
 

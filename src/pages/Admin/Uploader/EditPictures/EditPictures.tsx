@@ -6,8 +6,7 @@ import {
 } from "@ant-design/icons";
 
 import { EditPage } from "../EditPage/EditPage";
-import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
-import { preloadImage } from "../../../../helpers/picture/preloadImage";
+import { loadThumbnailUrl } from "../../../../helpers/picture/loadThumbnailUrl";
 
 import "./EditPictures.less";
 
@@ -20,15 +19,12 @@ export const EditPictures = (props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await preloadImage(url);
+      setS3SignedUrl(await loadThumbnailUrl(props.picture.key));
     } catch (e) {
       setIsError(true);
       console.log(e);
     }
-    setS3SignedUrl(url);
     setIsLoading(false);
   };
 

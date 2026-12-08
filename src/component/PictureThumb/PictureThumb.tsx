@@ -17,8 +17,7 @@ import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
-import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
-import { preloadImage } from "../../helpers/picture/preloadImage";
+import { loadThumbnailUrl } from "../../helpers/picture/loadThumbnailUrl";
 
 import "./PictureThumb.less";
 
@@ -34,14 +33,11 @@ export const PictureThumb = observer((props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${props.picture.key}_t`, "photos");
     try {
-      await preloadImage(url);
+      setS3SignedUrl(await loadThumbnailUrl(props.picture.key));
     } catch (e) {
       console.log(e);
     }
-    setS3SignedUrl(url);
     setIsLoading(false);
   };
 
