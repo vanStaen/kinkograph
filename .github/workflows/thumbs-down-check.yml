@@ -1,0 +1,61 @@
+name: Thumbs-down check
+
+# Marks a PR as not mergeable while its description has a 👎 reaction.
+#
+# GitHub sends no event when someone reacts, so besides the PR events this
+# also runs on a schedule (and can be started by hand) and re-checks every
+# open PR. The result is posted as the commit status "no-thumbs-down" on the
+# PR's head commit; make that status required to actually block merging.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: thumbs-down-check-${{ github.event.pull_request.number || 'all' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const CONTEXT = 'no-thumbs-down';
+
+            const prs = context.payload.pull_request
+              ? [context.payload.pull_request]
+              : await github.paginate(github.rest.pulls.list, {
+                  owner, repo, state: 'open', per_page: 100,
+                });
+
+            for (const pr of prs) {
+              const reactions = await github.paginate(
+                github.rest.reactions.listForIssue,
+                { owner, repo, issue_number: pr.number, content: '-1', per_page: 100 },
+              );
+              const who = [...new Set(reactions.map(r => r.user && r.user.login).filter(Boolean))];
+              const blocked = who.length > 0;
+              const description = blocked
+                ? `👎 by ${who.join(', ')}`.slice(0, 140)
+                : 'No 👎 reactions';
+
+              await github.rest.repos.createCommitStatus({
+                owner, repo,
+                sha: pr.head.sha,
+                state: blocked ? 'failure' : 'success',
+                context: CONTEXT,
+                description,
+                target_url: pr.html_url,
+              });
+              core.info(`#${pr.number}: ${blocked ? 'BLOCKED' : 'ok'} (${description})`);
+            }
