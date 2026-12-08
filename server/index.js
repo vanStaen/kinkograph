@@ -18,6 +18,7 @@ import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as TagRouter } from "./api/controller/tagController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
 import { router as CollectionRouter } from "./api/controller/collectionController.js";
+import { router as AdminRouter } from "./api/controller/adminController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -53,6 +54,7 @@ app.use("/mail", MailRouter);
 app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
+app.use("/admin", AdminRouter);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BUILD_DIR = path.join(__dirname, "..", "build");
