@@ -1,8 +1,26 @@
 import { User } from "../../models/User.js";
 import { Picture } from "../../models/Picture.js";
 import bcrypt from "bcryptjs";
-import jsonwebtoken from "jsonwebtoken";
 import { fn, where, col } from "sequelize";
+import { GUEST_USER_ID, setAuthSession } from "../../helpers/authSession.js";
+
+// Update last_login and nb_picture_at_last_login in the user table. The
+// session is already open: a failure here must not fail the login.
+const recordLogin = async (userId) => {
+  try {
+    const count = await Picture.count({
+      where: {
+        tags_missing: false,
+      },
+    });
+    await User.update(
+      { last_login: Date.now(), nb_picture_at_last_login: count },
+      { where: { id: userId } },
+    );
+  } catch (err) {
+    console.error("Could not update last_login:", err?.message ?? err);
+  }
+};
 
 export const authService = {
   async login(req, email, username, password, remindMe) {
@@ -30,34 +48,16 @@ export const authService = {
         throw new Error("Email is not verified!");
       }
 
-      // Set token in session cookie
-      const accessToken = jsonwebtoken.sign(
+      // Start each login from a clean session. Tokens and cookie lifetime
+      // depend on "Remember me" (persistent cookie, or browser-session cookie)
+      req.session = {};
+      setAuthSession(
+        req,
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
-        process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" },
+        remindMe === true,
       );
-      req.session.token = accessToken;
 
-      // Set refreshtoken in session cookie
-      if (remindMe) {
-        const refreshToken = jsonwebtoken.sign(
-          { userId: foundUser.id, isAdmin: foundUser.is_admin },
-          process.env.AUTH_SECRET_KEY_REFRESH,
-          { expiresIn: "7d" },
-        );
-        req.session.refreshToken = refreshToken;
-      }
-
-      // Update lastLogin and nb_picture_at_last_login in user table
-      const count = await Picture.count({
-        where: {
-          tags_missing: false,
-        },
-      });
-      await User.update(
-        { last_login: Date.now(), nb_picture_at_last_login: count },
-        { where: { id: foundUser.id } },
-      );
+      await recordLogin(foundUser.id);
 
       // Return some data if success
       return {
@@ -76,7 +76,7 @@ export const authService = {
   },
 
   async resetGuestAccess(req) {
-    if (req.userId === "guest") {
+    if (req.userId === GUEST_USER_ID) {
       // delete all session cookie
       req.session = null;
       // Return true if success
@@ -101,24 +101,15 @@ export const authService = {
     if (!foundUser) {
       throw new Error("Wrong access code!");
     } else {
-      // Set token in session cookie
-      const accessToken = jsonwebtoken.sign(
+      // A fresh browser-session: there is no "Remember me" with an access code
+      req.session = {};
+      setAuthSession(
+        req,
         { userId: foundUser.id, isAdmin: foundUser.is_admin },
-        process.env.AUTH_SECRET_KEY,
-        { expiresIn: "15m" },
+        false,
       );
-      req.session.token = accessToken;
 
-      // Update lastLogin and nb_picture_at_last_login in user table
-      const count = await Picture.count({
-        where: {
-          tags_missing: false,
-        },
-      });
-      await User.update(
-        { last_login: Date.now(), nb_picture_at_last_login: count },
-        { where: { id: foundUser.id } },
-      );
+      await recordLogin(foundUser.id);
 
       // Return true if success
       return {
@@ -130,13 +121,9 @@ export const authService = {
   },
 
   async guest(req) {
-    // Set token in session cookie
-    const accessToken = jsonwebtoken.sign(
-      { userId: "guest", isAdmin: false },
-      process.env.AUTH_SECRET_KEY,
-      { expiresIn: "15m" },
-    );
-    req.session.token = accessToken;
-    return { access: true, id: "guest" };
+    // A fresh browser-session for an anonymous guest
+    req.session = {};
+    setAuthSession(req, { userId: GUEST_USER_ID, isAdmin: false }, false);
+    return { access: true, id: GUEST_USER_ID };
   },
 };
