@@ -1,6 +1,7 @@
 import React from "react";
 import {
   BarChartOutlined,
+  CloseOutlined,
   CloudUploadOutlined,
   CodeOutlined,
   DashboardOutlined,
@@ -51,14 +52,21 @@ interface AdminHeaderProps {
   setDisplay: (display: AdminDisplay) => void;
   /** The tabs to show, in the order of ADMIN_TABS (all by default) */
   tabs?: AdminDisplay[];
+  /** Leaves the admin section (the X on the right, when given) */
+  onClose?: () => void;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
   selected,
   setDisplay,
   tabs,
+  onClose,
 }) => {
   const visible = ADMIN_TABS.filter((tab) => !tabs || tabs.includes(tab.key));
+  // The tabs share the width left of the close button
+  const tabWidth = onClose
+    ? `calc((100% - var(--admin-close-width)) / ${visible.length})`
+    : `${100 / visible.length}%`;
   return (
     <div className="adminHeader__main" role="tablist" aria-label="Admin">
       {visible.map((tab) => (
@@ -73,7 +81,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             }${tab.key === "dev" ? " adminHeader__elementDev" : ""}${
               tab.key === "danger" ? " adminHeader__element--danger" : ""
             }`}
-            style={{ width: `${100 / visible.length}%` }}
+            style={{ width: tabWidth }}
             onClick={() => setDisplay(tab.key)}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
@@ -86,6 +94,20 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </div>
         </Tooltip>
       ))}
+      {onClose && (
+        <Tooltip title="Leave admin" placement="bottomRight">
+          <button
+            type="button"
+            aria-label="Leave admin"
+            className="adminHeader__element adminHeader__close"
+            onClick={onClose}
+          >
+            <div className="adminHeader__elementTitle">
+              <CloseOutlined />
+            </div>
+          </button>
+        </Tooltip>
+      )}
     </div>
   );
 };

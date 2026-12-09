@@ -1,6 +1,6 @@
 import React, { useEffect as mockUseEffect } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -70,4 +70,38 @@ it("asks before leaving the Emails tab with unsaved changes", async () => {
   await waitFor(() =>
     expect(screen.getByText("uploader tab")).toBeInTheDocument(),
   );
+});
+
+it("leaves the admin section with the X, once changes are discarded", async () => {
+  userStore.setIsAdmin(true);
+  render(
+    <MemoryRouter initialEntries={["/admin"]}>
+      <Routes>
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/" element={<div>gallery</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  openTab("Emails");
+  fireEvent.click(screen.getByRole("button", { name: "Leave admin" }));
+  expect(screen.queryByText("gallery")).not.toBeInTheDocument();
+  const discard = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".kgConfirm button"),
+  ).find((b) => b.textContent === "adminEmails.discard")!;
+  fireEvent.click(discard);
+  await waitFor(() => expect(screen.getByText("gallery")).toBeInTheDocument());
+});
+
+it("leaves the admin section with the X", () => {
+  userStore.setIsAdmin(true);
+  render(
+    <MemoryRouter initialEntries={["/admin"]}>
+      <Routes>
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/" element={<div>gallery</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Leave admin" }));
+  expect(screen.getByText("gallery")).toBeInTheDocument();
 });

@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { Modal } from "antd";
 import { useTranslation } from "react-i18next";
 
@@ -61,10 +66,10 @@ export const Admin = observer(() => {
   const setEmailsDirty = useCallback((dirty: boolean) => {
     emailsDirty.current = dirty;
   }, []);
-  const changeDisplay = (next: AdminDisplay) => {
-    if (next === display) return;
+  // Runs leave() at once, or once unsaved emails changes are discarded
+  const confirmLeaveTab = (leave: () => void) => {
     if (display !== "emails" || !emailsDirty.current) {
-      setDisplay(next);
+      leave();
       return;
     }
     confirmDialog(modal.confirm, {
@@ -74,10 +79,17 @@ export const Admin = observer(() => {
       cancelText: t("confirm.cancel"),
       onOk: () => {
         emailsDirty.current = false;
-        setDisplay(next);
+        leave();
       },
     });
   };
+  const changeDisplay = (next: AdminDisplay) => {
+    if (next === display) return;
+    confirmLeaveTab(() => setDisplay(next));
+  };
+  // The X in the header: back to the gallery
+  const navigate = useNavigate();
+  const closeAdmin = () => confirmLeaveTab(() => navigate("/"));
 
   // Loaded once a dashboard tab is opened by an admin, kept between tabs
   const adminStats = useAdminStats(isAdmin && isDashboardView(display));
@@ -85,7 +97,12 @@ export const Admin = observer(() => {
   return isAdmin || devMode ? (
     <div>
       {modalHolder}
-      <AdminHeader selected={display} setDisplay={changeDisplay} tabs={tabs} />
+      <AdminHeader
+        selected={display}
+        setDisplay={changeDisplay}
+        tabs={tabs}
+        onClose={closeAdmin}
+      />
       {display === "dev" && <DevTab />}
       {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
       {display === "upload" && <Uploader />}
