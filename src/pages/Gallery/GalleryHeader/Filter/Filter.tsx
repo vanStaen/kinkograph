@@ -96,7 +96,7 @@ export const Filter = observer(({ tagInUrl }) => {
         </div>
       ) : (
         <div>
-          <div className="filter__filterIconContainer">
+          <div className="filter__filterIconContainer filter__filterIconContainer--sticky">
             <Badge
               count={pictureStore.filter.length}
               offset={[-4, 4]}
