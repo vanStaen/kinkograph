@@ -39,7 +39,7 @@ describe("mailService", () => {
     await expect(mailService.recover("jane@example.com")).resolves.toBe(true);
     const email = sent();
     expect(email.to).toBe("jane@example.com");
-    expect(email.from).toBe("Kinkograph <info@kinkograph.com>");
+    expect(email.from).toBe("Kinkograph <mail@kinkograph.com>");
     expect(email.subject).toBe(
       "Kinkograph.com | Reset your password with this link",
     );

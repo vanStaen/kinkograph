@@ -10,7 +10,7 @@
 
 export const MAIN_DOMAIN = "kinkograph.com";
 
-export const EMAIL_FROM = "Kinkograph <info@kinkograph.com>";
+export const EMAIL_FROM = "Kinkograph <mail@kinkograph.com>";
 
 // Each variable: its name, what it holds and a sample value (for the
 // preview and the test emails). A `trustedHtml` value is HTML written by an
