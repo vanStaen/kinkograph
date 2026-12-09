@@ -200,3 +200,22 @@
     height: 150px;
   }
 }
+
+/* The current page in gold, like the rest of the site */
+.picAdmin__pagination {
+  .ant-pagination-item-active {
+    border-color: var(--kg-gold);
+
+    a {
+      color: var(--kg-gold);
+    }
+
+    &:hover {
+      border-color: var(--kg-gold-bright);
+
+      a {
+        color: var(--kg-gold-bright);
+      }
+    }
+  }
+}
