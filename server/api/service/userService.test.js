@@ -2,7 +2,9 @@
  * @jest-environment node
  */
 jest.mock("../../helpers/loadEnv.js", () => ({}));
-jest.mock("./mailService.js", () => ({ mailService: { mail: jest.fn() } }));
+jest.mock("./mailService.js", () => ({
+  mailService: { mail: jest.fn(), emailVerifiedNotice: jest.fn() },
+}));
 jest.mock("../../models/User.js", () => {
   const User = jest.fn(function (data) {
     this.data = data;

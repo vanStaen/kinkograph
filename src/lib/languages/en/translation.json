@@ -192,5 +192,53 @@
     "tag": "No picture is tagged “{{tag}}”.",
     "collection": "This collection doesn't exist, or it has been deleted.",
     "title": "Page not found"
+  },
+  "adminEmails": {
+    "title": "Emails",
+    "intro": "The emails Kinkograph sends. Edit their subject and body: the header, the signature and the disclaimer are added around the body.",
+    "edited": "Edited",
+    "default": "Default",
+    "unsaved": "Unsaved changes",
+    "subject": "Subject",
+    "body": "Body (HTML)",
+    "variables": "Variables",
+    "variablesHint": "Click a variable to insert it where the cursor is. Their values are escaped in the body.",
+    "layoutHint": "The header, the signature and the disclaimer are added around this body.",
+    "sample": "Sample",
+    "preview": "Preview",
+    "previewEmpty": "The subject and the body can't be empty.",
+    "previewFailed": "The preview could not be rendered.",
+    "sendTest": "Send me a test",
+    "reset": "Reset to default",
+    "save": "Save",
+    "saved": "The email has been saved.",
+    "saveFailed": "The email could not be saved",
+    "resetTitle": "Reset “{{name}}” to its default text?",
+    "resetText": "The edited subject and body are deleted: the default text is sent again. This can't be undone.",
+    "resetDone": "The default text is back.",
+    "resetFailed": "The email could not be reset",
+    "testSent": "A test has been sent to {{email}}.",
+    "testFailed": "The test email could not be sent",
+    "discardTitle": "Discard your changes?",
+    "discardText": "The changes made to this email have not been saved.",
+    "discard": "Discard",
+    "templates": {
+      "passwordRecovery": {
+        "name": "Password recovery",
+        "description": "Sent when someone asks for a new password, with the link to set it (valid 10 minutes)."
+      },
+      "emailVerification": {
+        "name": "Email verification",
+        "description": "Sent after signing up, with the link that verifies the email address (valid 24 hours)."
+      },
+      "emailVerifiedNotice": {
+        "name": "New verified email (to the admin)",
+        "description": "Sent to the admin address when a user has verified their email address."
+      },
+      "adminMessage": {
+        "name": "Message from an admin",
+        "description": "Free-form email sent by an admin: the subject and the message are given with each email."
+      }
+    }
   }
 }

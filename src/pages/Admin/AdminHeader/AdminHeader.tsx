@@ -3,6 +3,7 @@ import {
   BarChartOutlined,
   CloudUploadOutlined,
   DashboardOutlined,
+  MailOutlined,
   PictureOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -12,7 +13,7 @@ import { Tooltip } from "antd";
 import "./AdminHeader.less";
 
 export type AdminDisplay =
-  "overview" | "stats" | "upload" | "pic" | "tag" | "user";
+  "overview" | "stats" | "upload" | "pic" | "tag" | "user" | "emails";
 
 const TABS: { key: AdminDisplay; label: string; icon: React.ReactNode }[] = [
   { key: "overview", label: "Overview", icon: <DashboardOutlined /> },
@@ -21,6 +22,7 @@ const TABS: { key: AdminDisplay; label: string; icon: React.ReactNode }[] = [
   { key: "pic", label: "Pictures", icon: <PictureOutlined /> },
   { key: "tag", label: "Tags", icon: <TagsOutlined /> },
   { key: "user", label: "Users", icon: <TeamOutlined /> },
+  { key: "emails", label: "Emails", icon: <MailOutlined /> },
 ];
 
 interface AdminHeaderProps {

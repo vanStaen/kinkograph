@@ -1,0 +1,111 @@
+/**
+ * @jest-environment node
+ */
+// loadEnv.js uses import.meta (ESM only); the tests set the env themselves.
+jest.mock("../../helpers/loadEnv.js", () => ({}));
+// Never send a real email from the tests
+jest.mock("@sendgrid/mail", () => ({
+  __esModule: true,
+  default: { setApiKey: jest.fn(), send: jest.fn() },
+}));
+jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
+jest.mock("../../models/Emailtemplate.js", () => ({
+  Emailtemplate: { findByPk: jest.fn() },
+}));
+
+const sgMail = require("@sendgrid/mail").default;
+const { User } = require("../../models/User.js");
+const { Emailtemplate } = require("../../models/Emailtemplate.js");
+const { mailService } = require("./mailService.js");
+
+beforeEach(() => {
+  sgMail.send.mockReset().mockResolvedValue([{ statusCode: 202 }]);
+  User.findOne.mockReset().mockResolvedValue({ username: "jane" });
+  Emailtemplate.findByPk.mockReset().mockResolvedValue(null);
+  process.env.AUTH_SECRET_KEY_RECOVERY = "recovery-secret";
+  process.env.AUTH_SECRET_KEY_EMAILVERIFY = "verify-secret";
+  process.env.ADMIN_EMAIL = "admin@example.com";
+  jest.spyOn(console, "log").mockImplementation(() => {});
+  jest.spyOn(console, "warn").mockImplementation(() => {});
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+const sent = () => sgMail.send.mock.calls[0][0];
+
+describe("mailService", () => {
+  it("sends the password recovery email with its link", async () => {
+    await expect(mailService.recover("jane@example.com")).resolves.toBe(true);
+    const email = sent();
+    expect(email.to).toBe("jane@example.com");
+    expect(email.from).toBe("Kinkograph <info@kinkograph.com>");
+    expect(email.subject).toBe(
+      "Kinkograph.com | Reset your password with this link",
+    );
+    expect(email.html).toContain("Hello jane,");
+    expect(email.html).toMatch(
+      /<a href="https:\/\/kinkograph\.com\/recoverpwd\/[\w.-]+">/,
+    );
+  });
+
+  it("sends the edited version of a template", async () => {
+    Emailtemplate.findByPk.mockResolvedValue({
+      subject: "Verify, {{username}}",
+      html: "<p>Click {{link}}</p>",
+    });
+    await mailService.emailVerify("jane@example.com");
+    expect(Emailtemplate.findByPk).toHaveBeenCalledWith("emailVerification");
+    expect(sent().subject).toBe("Verify, jane");
+    expect(sent().html).toMatch(
+      /<p>Click https:\/\/kinkograph\.com\/emailverify\/[\w.-]+<\/p>/,
+    );
+  });
+
+  it("sends the default when the template store is down", async () => {
+    Emailtemplate.findByPk.mockRejectedValue(new Error("down"));
+    User.findOne.mockRejectedValue(new Error("down"));
+    await expect(mailService.emailVerify("jane@example.com")).resolves.toBe(
+      true,
+    );
+    expect(sent().subject).toBe(
+      "Kinkograph.com | Confirm your email address with this link",
+    );
+    expect(sent().html).toContain("Hello there,");
+  });
+
+  it("escapes the username", async () => {
+    User.findOne.mockResolvedValue({ username: "<b>eve</b>" });
+    await mailService.recover("eve@example.com");
+    expect(sent().html).toContain("Hello &lt;b&gt;eve&lt;/b&gt;,");
+  });
+
+  it("tells the admin about a verified email, escaped", async () => {
+    await mailService.emailVerifiedNotice("<x>@example.com");
+    expect(sent().to).toBe("admin@example.com");
+    expect(sent().html).toContain("validated: &lt;x&gt;@example.com");
+  });
+
+  it("sends the free-form email of an admin as written", async () => {
+    await mailService.mail("jane@example.com", "Hello", "<b>News</b>");
+    expect(sent().subject).toBe("Hello");
+    expect(sent().html).toContain("<b>News</b>");
+    expect(sent().html).toContain("GDPR");
+  });
+
+  it("returns false when SendGrid refuses the email", async () => {
+    sgMail.send.mockRejectedValue(new Error("403"));
+    await expect(mailService.recover("jane@example.com")).resolves.toBe(false);
+  });
+
+  it("sends a test with the sample values", async () => {
+    await mailService.sendTest("admin@example.com", "passwordRecovery", {
+      subject: "Hi {{username}}",
+      html: "{{link}}",
+    });
+    expect(sent().to).toBe("admin@example.com");
+    expect(sent().subject).toBe("[Test] Hi jane");
+    expect(sent().html).toContain(
+      "https://kinkograph.com/recoverpwd/sample-token",
+    );
+  });
+});

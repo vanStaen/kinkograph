@@ -1,0 +1,268 @@
+// The Emails tab of the admin page. Black and gold: the selection, the
+// variables and the main action are gold, the rest follows the theme.
+
+.emailsTab {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 48px 48px;
+  color: var(--kg-text);
+  text-align: left;
+  letter-spacing: normal;
+
+  .ant-btn,
+  .ant-input {
+    letter-spacing: normal;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 80px 0;
+  }
+
+  &__header {
+    margin-bottom: 20px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__intro {
+    margin: 4px 0 0;
+    color: var(--kg-text-subtle);
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  // The templates
+  &__list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--kg-border-subtle);
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--kg-border-subtle);
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--kg-text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+
+    &:hover {
+      background: var(--kg-hover-soft);
+      color: var(--kg-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--kg-accent);
+      outline-offset: -2px;
+    }
+
+    &--selected {
+      border-left-color: var(--kg-accent);
+      background: var(--kg-gold-wash);
+      color: var(--kg-text);
+    }
+  }
+
+  &__itemName {
+    font-weight: 500;
+
+    .anticon {
+      margin-right: 4px;
+      color: var(--kg-accent);
+    }
+  }
+
+  &__itemDescription {
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  &__badge {
+    align-self: flex-start;
+    padding: 0 6px;
+    border: 1px solid var(--kg-border);
+    border-radius: 2px;
+    color: var(--kg-text-subtle);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+
+    &--edited {
+      border-color: var(--kg-accent);
+      color: var(--kg-accent);
+    }
+  }
+
+  // The editor and the preview
+  &__editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  &__form,
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__editorHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__editorTitle {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  &__unsaved {
+    color: var(--kg-accent);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__label {
+    margin: 16px 0 6px;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__chip {
+    padding: 2px 8px;
+    border: 1px solid var(--kg-gold-line);
+    border-radius: 2px;
+    background: var(--kg-gold-wash);
+    color: var(--kg-accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--kg-accent);
+      background: var(--kg-gold-ring);
+      outline: none;
+    }
+  }
+
+  &__hint {
+    margin: 6px 0 0;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__code.ant-input,
+  &__code textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  &__save.ant-btn-primary:not(:disabled) {
+    border-color: var(--kg-gold);
+    background: var(--kg-gold);
+    color: var(--kg-brand-black);
+
+    &:hover {
+      border-color: var(--kg-gold-bright);
+      background: var(--kg-gold-bright) !important;
+      color: var(--kg-brand-black) !important;
+    }
+  }
+
+  &__previewSubject {
+    margin-bottom: 8px;
+    color: var(--kg-text);
+    overflow-wrap: anywhere;
+
+    span {
+      color: var(--kg-text-subtle);
+    }
+  }
+
+  &__previewError {
+    margin-bottom: 8px;
+    color: var(--kg-danger-text);
+    font-size: 12px;
+  }
+
+  // An email is read on white, whatever the theme of the app
+  &__frame {
+    width: 100%;
+    height: 640px;
+    border: 1px solid var(--kg-border);
+    border-top: 2px solid var(--kg-gold);
+    background: #fff;
+  }
+}
+
+@media (max-width: 1100px) {
+  .emailsTab__editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .emailsTab {
+    padding: 16px;
+  }
+
+  .emailsTab__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .emailsTab__frame {
+    height: 480px;
+  }
+}

@@ -185,11 +185,7 @@ export const userService = {
         },
       );
       // Send a mail to admin
-      await mailService.mail(
-        process.env.ADMIN_EMAIL,
-        "Kinkograph | New User's email validated!",
-        `The following email has just been validated: ${email}`,
-      );
+      await mailService.emailVerifiedNotice(email);
       return true;
     } catch {
       return false;
