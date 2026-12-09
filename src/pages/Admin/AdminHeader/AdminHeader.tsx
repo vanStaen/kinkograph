@@ -28,24 +28,63 @@ export type AdminDisplay =
 
 export const ADMIN_TABS: {
   key: AdminDisplay;
+  /** The tab's name in the URL: /admin?page=<page> */
+  page: string;
   label: string;
   icon: React.ReactNode;
 }[] = [
   // Development only: always first, and always in green (a dev tool)
-  { key: "dev", label: "Dev: be another user", icon: <CodeOutlined /> },
-  { key: "overview", label: "Overview", icon: <DashboardOutlined /> },
-  { key: "stats", label: "Content statistics", icon: <BarChartOutlined /> },
-  { key: "upload", label: "Upload", icon: <CloudUploadOutlined /> },
-  { key: "pic", label: "Pictures", icon: <PictureOutlined /> },
-  { key: "tag", label: "Tags", icon: <TagsOutlined /> },
-  { key: "user", label: "Users", icon: <TeamOutlined /> },
-  { key: "emails", label: "Emails", icon: <MailOutlined /> },
+  {
+    key: "dev",
+    page: "dev",
+    label: "Dev: be another user",
+    icon: <CodeOutlined />,
+  },
+  {
+    key: "overview",
+    page: "overview",
+    label: "Overview",
+    icon: <DashboardOutlined />,
+  },
+  {
+    key: "stats",
+    page: "stats",
+    label: "Content statistics",
+    icon: <BarChartOutlined />,
+  },
+  {
+    key: "upload",
+    page: "uploads",
+    label: "Upload",
+    icon: <CloudUploadOutlined />,
+  },
+  {
+    key: "pic",
+    page: "pictures",
+    label: "Pictures",
+    icon: <PictureOutlined />,
+  },
+  { key: "tag", page: "tags", label: "Tags", icon: <TagsOutlined /> },
+  { key: "user", page: "users", label: "Users", icon: <TeamOutlined /> },
+  { key: "emails", page: "emails", label: "Emails", icon: <MailOutlined /> },
   // Always last: actions that affect every user, in red
-  { key: "danger", label: "Danger", icon: <WarningOutlined /> },
+  {
+    key: "danger",
+    page: "danger",
+    label: "Danger",
+    icon: <WarningOutlined />,
+  },
 ];
 
-export const isAdminDisplay = (value: unknown): value is AdminDisplay =>
-  ADMIN_TABS.some((tab) => tab.key === value);
+/** The tab a URL value names: its page name, or its key (older links) */
+export const adminDisplayFromPage = (
+  value: string | null,
+): AdminDisplay | undefined =>
+  ADMIN_TABS.find((tab) => tab.page === value || tab.key === value)?.key;
+
+/** The URL value of a tab: /admin?page=<value> */
+export const adminPageOf = (display: AdminDisplay): string =>
+  ADMIN_TABS.find((tab) => tab.key === display)?.page ?? display;
 
 interface AdminHeaderProps {
   selected: AdminDisplay;

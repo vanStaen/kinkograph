@@ -19,7 +19,7 @@ export const MaintenanceBanner: React.FC = observer(() => {
     <div className="maintenanceBanner" role="status">
       <WarningOutlined className="maintenanceBanner__icon" />
       <span>{t("maintenance.adminBanner")}</span>
-      <Link to="/admin?tab=danger" className="maintenanceBanner__link">
+      <Link to="/admin?page=danger" className="maintenanceBanner__link">
         {t("maintenance.adminBannerLink")}
       </Link>
     </div>

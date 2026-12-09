@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -167,8 +167,8 @@ describe("Danger tab", () => {
     expect(tabs[tabs.length - 1]).toHaveClass("adminHeader__element--danger");
   });
 
-  it("opens from a link (/admin?tab=danger)", () => {
-    renderAdmin("/admin?tab=danger");
+  it("opens from a link (/admin?page=danger)", () => {
+    renderAdmin("/admin?page=danger");
     expect(screen.getByText("danger tab")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Danger" })).toHaveAttribute(
       "aria-selected",
@@ -176,6 +176,49 @@ describe("Danger tab", () => {
     );
     // The statistics are not loaded for it
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("Tab in the URL", () => {
+  const LocationProbe = () => {
+    const location = useLocation();
+    return <div data-testid="location">{location.search}</div>;
+  };
+  const renderWithLocation = (url: string) =>
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <Admin />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+
+  it("opens the uploads tab from /admin?page=uploads", () => {
+    renderAdmin("/admin?page=uploads");
+    expect(screen.getByText("uploader tab")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Upload" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("still opens a tab from an older link (/admin?tab=danger)", () => {
+    renderAdmin("/admin?tab=danger");
+    expect(screen.getByText("danger tab")).toBeInTheDocument();
+  });
+
+  it("opens the overview for an unknown page", async () => {
+    renderAdmin("/admin?page=nope");
+    expect(await screen.findByText("Signups per month")).toBeInTheDocument();
+  });
+
+  it("puts the selected tab in the URL", async () => {
+    renderWithLocation("/admin");
+    await screen.findByText("Signups per month");
+    openTab("Upload");
+    expect(screen.getByTestId("location")).toHaveTextContent("?page=uploads");
+    openTab("Pictures");
+    expect(screen.getByTestId("location")).toHaveTextContent("?page=pictures");
+    expect(screen.getByText("pictures tab")).toBeInTheDocument();
   });
 });
 

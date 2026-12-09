@@ -1,11 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef } from "react";
 import { observer } from "mobx-react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Modal } from "antd";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +12,8 @@ import {
   ADMIN_TABS,
   AdminDisplay,
   AdminHeader,
-  isAdminDisplay,
+  adminDisplayFromPage,
+  adminPageOf,
 } from "./AdminHeader/AdminHeader";
 import { DevTab } from "./Dev/DevTab";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
@@ -38,17 +34,15 @@ const isDashboardView = (display: AdminDisplay): display is DashboardView =>
   (DASHBOARD_VIEWS as string[]).includes(display);
 
 export const Admin = observer(() => {
-  // A tab can be opened from a link (/admin?tab=danger), also when the
-  // admin page is already open (each navigation has its own key)
-  const [searchParams] = useSearchParams();
-  const { key: navigationKey } = useLocation();
-  const tabParam = searchParams.get("tab");
-  const [selected, setDisplay] = useState<AdminDisplay>(
-    isAdminDisplay(tabParam) ? tabParam : "overview",
-  );
-  useEffect(() => {
-    if (isAdminDisplay(tabParam)) setDisplay(tabParam);
-  }, [tabParam, navigationKey]);
+  // The open tab is in the URL (/admin?page=uploads), so that it can be
+  // linked to and survives a reload. Older links use ?tab=<key>.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selected: AdminDisplay =
+    adminDisplayFromPage(searchParams.get("page")) ??
+    adminDisplayFromPage(searchParams.get("tab")) ??
+    "overview";
+  const setDisplay = (next: AdminDisplay) =>
+    setSearchParams({ page: adminPageOf(next) }, { replace: true });
   const isAdmin = userStore.isAdmin;
   // In development (see devStore), the page also has a "Dev" tab, to be any
   // user. A user who is not an admin sees this tab only, to switch back.
