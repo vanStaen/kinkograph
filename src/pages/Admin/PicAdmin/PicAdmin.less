@@ -21,9 +21,9 @@
   min-width: 200px;
 }
 
-.picAdmin__search {
-  flex: 0 1 220px;
-  min-width: 160px;
+.picAdmin__idFilter {
+  flex: 0 1 160px;
+  min-width: 130px;
 }
 
 .picAdmin__toolbar {
@@ -217,5 +217,36 @@
         color: var(--kg-gold-bright);
       }
     }
+  }
+}
+
+.picAdmin__clickMode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--kg-text-muted);
+}
+
+/* "Toggle 18+" mode: the 18+ pictures framed in red, the others dimmed */
+.picAdminCard--adultMode .picAdminCard__thumb {
+  cursor: pointer;
+
+  img {
+    opacity: 0.55;
+    transition: opacity 0.15s;
+  }
+
+  &:hover img {
+    opacity: 0.85;
+  }
+}
+
+.picAdminCard--adult {
+  border-color: var(--kg-danger);
+  box-shadow: 0 0 0 2px var(--kg-danger);
+
+  .picAdminCard__thumb img {
+    opacity: 1;
   }
 }

@@ -31,14 +31,9 @@ describe("buildManagedWhere", () => {
     });
   });
 
-  it("filters by tag, with or without it", () => {
+  it("filters by tag", () => {
     expect(buildManagedWhere({ tag: "Rope" })[Op.and][1]).toEqual({
       tags: { [Op.like]: '%"Rope"%' },
-    });
-    expect(
-      buildManagedWhere({ tag: "Rope", withoutTag: true })[Op.and][1],
-    ).toEqual({
-      tags: { [Op.or]: [{ [Op.notLike]: '%"Rope"%' }, { [Op.is]: null }] },
     });
   });
 
@@ -51,13 +46,8 @@ describe("buildManagedWhere", () => {
     });
   });
 
-  it("searches by id or by name", () => {
-    expect(buildManagedWhere({ search: "#42" })[Op.and][1]).toEqual({
-      id: 42,
-    });
-    expect(buildManagedWhere({ search: " beach " })[Op.and][1]).toEqual({
-      original_name: { [Op.iLike]: "%beach%" },
-    });
+  it("finds a single picture by id", () => {
+    expect(buildManagedWhere({ id: 42 })[Op.and][1]).toEqual({ id: 42 });
   });
 });
 

@@ -10,6 +10,7 @@ import {
 
 import { parsePictureTags } from "../../../helpers/upload/saveTags";
 import type { ManagedPicture } from "../../../store/calls/getManagedPictures";
+import type { ClickMode } from "./PicAdmin";
 import { TagInput } from "../Uploader/ModerationQueue/TagInput";
 
 interface PicAdminCardProps {
@@ -17,6 +18,8 @@ interface PicAdminCardProps {
   tagOptions: string[];
   selected: boolean;
   onToggleSelect: (id: number) => void;
+  /** What a click on the picture does */
+  clickMode: ClickMode;
   onOpen: (picture: ManagedPicture) => void;
   onSaveTags: (picture: ManagedPicture, tags: string[]) => Promise<boolean>;
   onAdultChange: (picture: ManagedPicture, isAdult: boolean) => void;
@@ -31,6 +34,7 @@ export const PicAdminCard = ({
   tagOptions,
   selected,
   onToggleSelect,
+  clickMode,
   onOpen,
   onSaveTags,
   onAdultChange,
@@ -60,12 +64,30 @@ export const PicAdminCard = ({
 
   return (
     <div
-      className={`picAdminCard${selected ? " picAdminCard--selected" : ""}`}
+      className={[
+        "picAdminCard",
+        selected && "picAdminCard--selected",
+        clickMode === "adult" && "picAdminCard--adultMode",
+        clickMode === "adult" && picture.adult_content && "picAdminCard--adult",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-testid={`pic-admin-card-${picture.id}`}
     >
       <div
         className="picAdminCard__thumb"
-        onClick={() => onToggleSelect(picture.id)}
+        title={
+          clickMode === "adult"
+            ? picture.adult_content
+              ? "Click: not 18+"
+              : "Click: 18+"
+            : undefined
+        }
+        onClick={() =>
+          clickMode === "adult"
+            ? onAdultChange(picture, !picture.adult_content)
+            : onToggleSelect(picture.id)
+        }
       >
         {imageState !== "loaded" && (
           <div className="picAdminCard__placeholder">
@@ -79,7 +101,7 @@ export const PicAdminCard = ({
         {picture.thumbUrl && imageState !== "error" && (
           <img
             src={picture.thumbUrl}
-            alt={picture.original_name ?? `#${picture.id}`}
+            alt={`#${picture.id}`}
             loading="lazy"
             className={
               imageState === "loaded" ? "" : "picAdminCard__img--loading"
@@ -88,13 +110,15 @@ export const PicAdminCard = ({
             onError={() => setImageState("error")}
           />
         )}
-        <Checkbox
-          className="picAdminCard__select"
-          checked={selected}
-          aria-label={`Select picture #${picture.id}`}
-          onClick={(e) => e.stopPropagation()}
-          onChange={() => onToggleSelect(picture.id)}
-        />
+        {clickMode === "select" && (
+          <Checkbox
+            className="picAdminCard__select"
+            checked={selected}
+            aria-label={`Select picture #${picture.id}`}
+            onClick={(e) => e.stopPropagation()}
+            onChange={() => onToggleSelect(picture.id)}
+          />
+        )}
         <Tooltip title="Full screen">
           <button
             type="button"
@@ -114,13 +138,7 @@ export const PicAdminCard = ({
       </div>
 
       <div className="picAdminCard__body">
-        <div
-          className="picAdminCard__name"
-          title={picture.original_name ?? undefined}
-        >
-          #{picture.id}
-          {picture.original_name ? ` · ${picture.original_name}` : ""}
-        </div>
+        <div className="picAdminCard__name">#{picture.id}</div>
         <TagInput
           value={tags}
           onChange={setTags}

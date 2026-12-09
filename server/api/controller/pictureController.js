@@ -110,7 +110,7 @@ const isTagList = (value) =>
     value.every((tag) => typeof tag === "string" && tag.trim().length > 0));
 
 // GET a page of tagged pictures, for the admin "Pictures" tab. Query:
-// page, pageSize, tag, withoutTag=true, adult=yes|no, search (id or name).
+// page, pageSize, tag, adult=yes|no, id (a single picture).
 // The thumbnails come signed, so the page needs no other request to show.
 router.get("/manage", requireAdmin, async (req, res) => {
   try {
@@ -119,13 +119,13 @@ router.get("/manage", requireAdmin, async (req, res) => {
       MANAGE_MAX_PAGE_SIZE,
       Math.max(1, parseInt(req.query.pageSize, 10) || 48),
     );
-    const { tag, adult, search } = req.query;
+    const { tag, adult } = req.query;
+    const id = parseInt(`${req.query.id ?? ""}`.replace("#", ""), 10);
     const { pictures, total } = await pictureService.getManagedPictures(
       {
         tag: typeof tag === "string" ? tag : undefined,
-        withoutTag: req.query.withoutTag === "true",
         adult,
-        search: typeof search === "string" ? search : undefined,
+        id: Number.isNaN(id) ? undefined : id,
       },
       pageSize,
       pageSize * (page - 1),

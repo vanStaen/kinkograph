@@ -39,6 +39,8 @@ import "./PicAdmin.less";
 export const DEFAULT_PAGE_SIZE = 48;
 const PAGE_SIZES = [24, 48, 96];
 
+export type ClickMode = "select" | "adult";
+
 interface TagOption {
   tag: string;
   occur: number;
@@ -49,10 +51,9 @@ export const PicAdmin = () => {
 
   // Filters
   const [tag, setTag] = useState<string | null>(null);
-  const [withoutTag, setWithoutTag] = useState(false);
   const [adult, setAdult] = useState<AdultFilter>("all");
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  const [idInput, setIdInput] = useState("");
+  const [id, setId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -64,6 +65,9 @@ export const PicAdmin = () => {
   const [usedTags, setUsedTags] = useState<TagOption[]>([]);
   const [tagOptions, setTagOptions] = useState<string[]>([]);
   const knownTagsRef = useRef<Set<string>>(new Set());
+
+  // What a click on a picture does: select it, or switch its 18+ flag
+  const [clickMode, setClickMode] = useState<ClickMode>("select");
 
   // Selection and bulk actions
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -119,9 +123,8 @@ export const PicAdmin = () => {
     try {
       const result = await getManagedPictures(page, pageSize, {
         tag,
-        withoutTag,
         adult,
-        search,
+        id,
       });
       if (request !== requestRef.current) return;
       setPictures(result?.pictures ?? []);
@@ -134,7 +137,7 @@ export const PicAdmin = () => {
     } finally {
       if (request === requestRef.current) setIsLoading(false);
     }
-  }, [page, pageSize, tag, withoutTag, adult, search]);
+  }, [page, pageSize, tag, adult, id]);
 
   useEffect(() => {
     loadPage();
@@ -143,7 +146,7 @@ export const PicAdmin = () => {
   // A new page or new filters: nothing selected any more
   useEffect(() => {
     setSelected(new Set());
-  }, [page, pageSize, tag, withoutTag, adult, search]);
+  }, [page, pageSize, tag, adult, id]);
 
   // Any change of filter starts again from the first page
   const changeFilter = <T,>(setter: (value: T) => void) => {
@@ -294,16 +297,6 @@ export const PicAdmin = () => {
           }))}
         />
         <Segmented
-          aria-label="With or without the tag"
-          disabled={!tag}
-          value={withoutTag ? "without" : "with"}
-          onChange={(value) => changeFilter(setWithoutTag)(value === "without")}
-          options={[
-            { label: "With tag", value: "with" },
-            { label: "Without tag", value: "without" },
-          ]}
-        />
-        <Segmented
           aria-label="Filter by 18+ flag"
           value={adult}
           onChange={(value) => changeFilter(setAdult)(value as AdultFilter)}
@@ -313,20 +306,26 @@ export const PicAdmin = () => {
             { label: "Not 18+", value: "no" },
           ]}
         />
-        <Input.Search
-          className="picAdmin__search"
-          aria-label="Search by id or name"
-          placeholder="Id or name"
+        <Input
+          className="picAdmin__idFilter"
+          aria-label="Picture id"
+          placeholder="Picture id"
+          prefix="#"
+          inputMode="numeric"
           allowClear
-          value={searchInput}
+          value={idInput}
           onChange={(e) => {
-            setSearchInput(e.target.value);
-            // Cleared with the x: back to every picture
-            if (e.target.value === "" && search !== "") {
-              changeFilter(setSearch)("");
+            // Digits only
+            const value = e.target.value.replace(/\D/g, "");
+            setIdInput(value);
+            // Cleared (with the x): back to every picture
+            if (value === "" && id !== null) {
+              changeFilter(setId)(null);
             }
           }}
-          onSearch={(value) => changeFilter(setSearch)(value.trim())}
+          onPressEnter={() =>
+            changeFilter(setId)(idInput ? parseInt(idInput, 10) : null)
+          }
         />
         <Button
           icon={<ReloadOutlined />}
@@ -344,7 +343,7 @@ export const PicAdmin = () => {
             ? "Loading…"
             : `${total} picture${total === 1 ? "" : "s"}`}
         </span>
-        {pictures.length > 0 && (
+        {pictures.length > 0 && clickMode === "select" && (
           <Button
             size="small"
             onClick={() =>
@@ -356,10 +355,26 @@ export const PicAdmin = () => {
             {allSelected ? "Unselect all" : "Select page"}
           </Button>
         )}
+        <span className="picAdmin__clickMode">
+          Click on a picture to
+          <Segmented
+            size="small"
+            aria-label="Click on a picture to"
+            value={clickMode}
+            onChange={(value) => {
+              setClickMode(value as ClickMode);
+              setSelected(new Set());
+            }}
+            options={[
+              { label: "Select", value: "select" },
+              { label: "Toggle 18+", value: "adult" },
+            ]}
+          />
+        </span>
         {pagination}
       </div>
 
-      {selected.size > 0 && (
+      {selected.size > 0 && clickMode === "select" && (
         <div
           className="moderation__bulkBar"
           role="region"
@@ -434,6 +449,7 @@ export const PicAdmin = () => {
                   tagOptions={tagOptions}
                   selected={selected.has(picture.id)}
                   onToggleSelect={toggleSelect}
+                  clickMode={clickMode}
                   onOpen={setOpenedPicture}
                   onSaveTags={handleSaveTags}
                   onAdultChange={handleAdultChange}

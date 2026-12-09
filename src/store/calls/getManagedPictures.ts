@@ -3,18 +3,16 @@ import { apiRequest } from "../../helpers/api";
 export type AdultFilter = "all" | "yes" | "no";
 
 export interface ManagedPicturesFilters {
-  /** Only pictures with this tag (or without it, with `withoutTag`) */
+  /** Only pictures with this tag */
   tag?: string | null;
-  withoutTag?: boolean;
   adult?: AdultFilter;
-  /** A picture id (e.g. 123 or #123) or a part of its original name */
-  search?: string;
+  /** Only the picture with this id */
+  id?: number | null;
 }
 
 export interface ManagedPicture {
   id: number;
   key: string;
-  original_name?: string | null;
   tags?: string | null;
   adult_content?: boolean | null;
   /** Signed URL of the thumbnail, null when it could not be signed */
@@ -30,18 +28,15 @@ export interface ManagedPicturesPage {
 export const getManagedPictures = (
   page: number,
   pageSize: number,
-  { tag, withoutTag, adult, search }: ManagedPicturesFilters = {},
+  { tag, adult, id }: ManagedPicturesFilters = {},
 ) => {
   const params = new URLSearchParams({
     page: `${page}`,
     pageSize: `${pageSize}`,
   });
-  if (tag) {
-    params.set("tag", tag);
-    if (withoutTag) params.set("withoutTag", "true");
-  }
+  if (tag) params.set("tag", tag);
   if (adult && adult !== "all") params.set("adult", adult);
-  if (search?.trim()) params.set("search", search.trim());
+  if (id) params.set("id", `${id}`);
   return apiRequest<ManagedPicturesPage>(`/pictures/manage?${params}`);
 };
 

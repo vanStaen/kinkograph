@@ -24,27 +24,16 @@ const parseTags = (tags) => {
 };
 
 // Light columns sent to the admin "Pictures" tab (no fingerprint, sizes...)
-const MANAGED_ATTRIBUTES = [
-  "id",
-  "key",
-  "original_name",
-  "tags",
-  "adult_content",
-];
+const MANAGED_ATTRIBUTES = ["id", "key", "tags", "adult_content"];
 
 /**
  * Where clause of the admin "Pictures" tab: tagged pictures only, optionally
- * with (or without) a tag, by 18+ flag, and by id or name.
+ * with a tag, by 18+ flag, or a single one by id.
  */
-export const buildManagedWhere = ({ tag, withoutTag, adult, search }) => {
+export const buildManagedWhere = ({ tag, adult, id }) => {
   const conditions = [{ tags_missing: false }];
   if (tag) {
-    const like = `%"${tag}"%`;
-    conditions.push({
-      tags: withoutTag
-        ? { [Op.or]: [{ [Op.notLike]: like }, { [Op.is]: null }] }
-        : { [Op.like]: like },
-    });
+    conditions.push({ tags: { [Op.like]: `%"${tag}"%` } });
   }
   if (adult === "yes") {
     conditions.push({ adult_content: true });
@@ -53,13 +42,8 @@ export const buildManagedWhere = ({ tag, withoutTag, adult, search }) => {
       adult_content: { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] },
     });
   }
-  const text = `${search ?? ""}`.trim();
-  if (text) {
-    conditions.push(
-      /^#?\d+$/.test(text)
-        ? { id: parseInt(text.replace("#", ""), 10) }
-        : { original_name: { [Op.iLike]: `%${text}%` } },
-    );
+  if (Number.isInteger(id)) {
+    conditions.push({ id });
   }
   return { [Op.and]: conditions };
 };

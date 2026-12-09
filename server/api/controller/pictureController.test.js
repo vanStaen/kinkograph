@@ -77,7 +77,7 @@ describe("GET /pictures/manage", () => {
     });
     const res = await call(
       "GET",
-      "/pictures/manage?page=3&pageSize=48&tag=Rope&withoutTag=true&adult=no&search=beach",
+      "/pictures/manage?page=3&pageSize=48&tag=Rope&adult=no&id=%2342",
       ADMIN,
     );
     expect(res.status).toBe(200);
@@ -90,7 +90,7 @@ describe("GET /pictures/manage", () => {
       pageSize: 48,
     });
     expect(pictureService.getManagedPictures).toHaveBeenCalledWith(
-      { tag: "Rope", withoutTag: true, adult: "no", search: "beach" },
+      { tag: "Rope", adult: "no", id: 42 },
       48,
       96,
     );

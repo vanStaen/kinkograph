@@ -52,7 +52,6 @@ const makePictures = (from: number, count: number) =>
   Array.from({ length: count }, (_, i) => ({
     id: from - i,
     key: `key-${from - i}`,
-    original_name: `picture-${from - i}`,
     tags: '["Rope"]',
     adult_content: false,
     thumbUrl: `https://s3/thumb-${from - i}.jpg`,
@@ -86,15 +85,14 @@ describe("PicAdmin", () => {
     expect(getManagedPictures).toHaveBeenCalledTimes(1);
     expect(getManagedPictures).toHaveBeenCalledWith(1, DEFAULT_PAGE_SIZE, {
       tag: null,
-      withoutTag: false,
       adult: "all",
-      search: "",
+      id: null,
     });
     // No request per picture
     expect(getPictureUrl).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("img", { name: "picture-500" }).getAttribute("src"),
-    ).toBe("https://s3/thumb-500.jpg");
+    expect(screen.getByRole("img", { name: "#500" }).getAttribute("src")).toBe(
+      "https://s3/thumb-500.jpg",
+    );
   });
 
   it("loads the next page on demand", async () => {
@@ -118,7 +116,7 @@ describe("PicAdmin", () => {
     );
   });
 
-  it("filters by 18+ flag and by search, from the first page", async () => {
+  it("filters by 18+ flag and by id, from the first page", async () => {
     (getManagedPictures as jest.Mock).mockResolvedValue({
       pictures: makePictures(10, 2),
       total: 2,
@@ -136,14 +134,15 @@ describe("PicAdmin", () => {
       ),
     );
 
-    const search = screen.getByPlaceholderText("Id or name");
-    fireEvent.change(search, { target: { value: "#10" } });
-    fireEvent.keyDown(search, { key: "Enter", code: "Enter", keyCode: 13 });
+    const idInput = screen.getByPlaceholderText("Picture id");
+    fireEvent.change(idInput, { target: { value: "#10" } });
+    expect(idInput).toHaveValue("10");
+    fireEvent.keyDown(idInput, { key: "Enter", code: "Enter", keyCode: 13 });
     await waitFor(() =>
       expect(getManagedPictures).toHaveBeenLastCalledWith(
         1,
         DEFAULT_PAGE_SIZE,
-        expect.objectContaining({ adult: "no", search: "#10" }),
+        expect.objectContaining({ adult: "no", id: 10 }),
       ),
     );
   });
@@ -163,6 +162,43 @@ describe("PicAdmin", () => {
     expect(await screen.findByText("18+", { selector: "span" })).toBeVisible();
   });
 
+  it("switches the 18+ flag with a click on the picture, in the Toggle 18+ mode", async () => {
+    (getManagedPictures as jest.Mock).mockResolvedValue({
+      pictures: makePictures(10, 2),
+      total: 2,
+    });
+
+    render(<PicAdmin />);
+    await screen.findByText("2 pictures");
+    fireEvent.click(screen.getByText("Toggle 18+"));
+
+    // No selection in this mode
+    expect(
+      screen.queryByLabelText("Select picture #10"),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("img", { name: "#10" }));
+    await waitFor(() =>
+      expect(patchPictureAdult).toHaveBeenCalledWith(true, 10),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("pic-admin-card-10")).toHaveClass(
+        "picAdminCard--adult",
+      ),
+    );
+    expect(screen.getByTestId("pic-admin-card-9")).not.toHaveClass(
+      "picAdminCard--adult",
+    );
+    expect(
+      screen.queryByRole("region", { name: "Bulk actions" }),
+    ).not.toBeInTheDocument();
+
+    // A second click switches it back
+    fireEvent.click(screen.getByRole("img", { name: "#10" }));
+    await waitFor(() =>
+      expect(patchPictureAdult).toHaveBeenLastCalledWith(false, 10),
+    );
+  });
+
   it("adds a tag to the selected pictures in one request", async () => {
     (getManagedPictures as jest.Mock).mockResolvedValue({
       pictures: makePictures(10, 3),
@@ -175,7 +211,7 @@ describe("PicAdmin", () => {
 
     render(<PicAdmin />);
     // A click on the picture selects it, like its checkbox
-    fireEvent.click(await screen.findByRole("img", { name: "picture-10" }));
+    fireEvent.click(await screen.findByRole("img", { name: "#10" }));
     fireEvent.click(screen.getByLabelText("Select picture #9"));
 
     const bulkBar = screen.getByRole("region", { name: "Bulk actions" });
