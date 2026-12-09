@@ -6,6 +6,7 @@ import { CameraOutlined } from "@ant-design/icons";
 import { getFilteredTags } from "./calls/getTags";
 import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures";
 import { userStore } from "./userStore";
+import { NOTIFICATION_PLACEMENT } from "../helpers/notifyError";
 
 export class PictureStore {
   PAGE_SIZE = 10;
@@ -91,7 +92,7 @@ export class PictureStore {
           message: `There is ${numberOfNewPictures} new picture${
             numberOfNewPictures > 1 ? "s" : ""
           } since your last visit.`,
-          placement: "bottomLeft",
+          placement: NOTIFICATION_PLACEMENT,
           className: "app__blackNotification",
           duration: 5,
           icon: <CameraOutlined style={{ color: "var(--kg-text-subtle)" }} />,

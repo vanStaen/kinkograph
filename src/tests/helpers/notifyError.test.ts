@@ -33,7 +33,7 @@ describe("notifyError", () => {
     const api = { error: jest.fn() };
     notifyError(new ApiError("server"), undefined, api);
     expect(api.error).toHaveBeenCalledWith(
-      expect.objectContaining({ placement: "bottomLeft" }),
+      expect.objectContaining({ placement: "top" }),
     );
   });
 

@@ -3,8 +3,9 @@ import i18n from "i18next";
 
 import { errorTranslationKeys, toApiError } from "./errors";
 
-/** Where every error notification of the app is shown */
-export const ERROR_PLACEMENT = "bottomLeft" as const;
+/** Where every notification of the app is shown: at the top, like the
+ * message toasts */
+export const NOTIFICATION_PLACEMENT = "top" as const;
 
 type NotificationApi = Pick<typeof notification, "error">;
 
@@ -33,6 +34,6 @@ export const notifyError = (
   api.error({
     title: context ?? title,
     description: context ? `${title}: ${description}` : description,
-    placement: ERROR_PLACEMENT,
+    placement: NOTIFICATION_PLACEMENT,
   });
 };
