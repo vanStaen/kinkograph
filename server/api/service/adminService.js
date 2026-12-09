@@ -28,6 +28,19 @@ const checkUserId = (userId) => {
 
 const isSameUser = (a, b) => String(a) === String(b);
 
+// The ages (in days since archived) the archived accounts can be deleted at
+export const ARCHIVED_AGES = [30, 60, 120, 365];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const checkAge = (days) => {
+  if (!ARCHIVED_AGES.includes(days)) {
+    throw new AdminError(
+      `'days' must be one of ${ARCHIVED_AGES.join(", ")}`,
+      400,
+    );
+  }
+};
+
 // Removes a value from an integer[] column, in every row that holds it
 const arrayRemove = (model, column, value, transaction) =>
   model.update(
@@ -107,7 +120,12 @@ export const adminService = {
     if (archived && user.is_admin) {
       throw new AdminError("An admin account can't be archived", 403);
     }
-    await User.update({ archived }, { where: { id: userId } });
+    // The date is the day it was archived: archiving it again keeps it
+    const changes = { archived };
+    if (archived !== Boolean(user.archived)) {
+      changes.archivedAt = archived ? new Date() : null;
+    }
+    await User.update(changes, { where: { id: userId } });
     return { id: userId, archived };
   },
 
@@ -163,6 +181,68 @@ export const adminService = {
     }
 
     return { id: userId, deleted: true, collections, files };
+  },
+
+  /**
+   * The archived accounts (never an admin's) archived for at least `days`.
+   * The ones without an archive date are never in it.
+   */
+  async findArchivedOlderThan(days, now = Date.now()) {
+    checkAge(days);
+    return User.findAll({
+      where: {
+        archived: true,
+        is_admin: false,
+        archivedAt: { [Op.lte]: new Date(now - days * DAY_MS) },
+      },
+      attributes: ["id", "username", "archivedAt"],
+      order: [["id", "ASC"]],
+      raw: true,
+    });
+  },
+
+  /**
+   * How many archived accounts each age would delete:
+   * { total, counts: { 30: n, 60: n, 120: n, 365: n } }
+   */
+  async countArchived(now = Date.now()) {
+    const users = await User.findAll({
+      where: { archived: true, is_admin: false },
+      attributes: ["id", "archivedAt"],
+      raw: true,
+    });
+    const counts = {};
+    for (const days of ARCHIVED_AGES) {
+      const cutoff = now - days * DAY_MS;
+      counts[days] = users.filter(
+        (u) => u.archivedAt && new Date(u.archivedAt).getTime() <= cutoff,
+      ).length;
+    }
+    return { total: users.length, counts };
+  },
+
+  /**
+   * Deletes for good every account archived for at least `days`, one by one
+   * with deleteUser (each in its own transaction): a failure leaves the
+   * others deleted, and is reported.
+   */
+  async deleteArchivedOlderThan(actorId, days, now = Date.now()) {
+    const users = await adminService.findArchivedOlderThan(days, now);
+    let deleted = 0;
+    const failed = [];
+    for (const user of users) {
+      try {
+        await adminService.deleteUser(actorId, user.id);
+        deleted += 1;
+      } catch (err) {
+        failed.push({
+          id: user.id,
+          username: user.username,
+          error: err?.message ?? String(err),
+        });
+      }
+    }
+    return { days, deleted, failed };
   },
 
   async getStats(now = new Date()) {

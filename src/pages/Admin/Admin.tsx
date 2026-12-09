@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
@@ -10,6 +10,7 @@ import {
   ADMIN_TABS,
   AdminDisplay,
   AdminHeader,
+  isAdminDisplay,
 } from "./AdminHeader/AdminHeader";
 import { DevTab } from "./Dev/DevTab";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
@@ -20,6 +21,7 @@ import {
   DashboardView,
 } from "./Dashboard/Dashboard";
 import { useAdminStats } from "./Dashboard/useAdminStats";
+import { DangerTab } from "./Danger/DangerTab";
 
 import "./Admin.less";
 
@@ -27,7 +29,17 @@ const isDashboardView = (display: AdminDisplay): display is DashboardView =>
   (DASHBOARD_VIEWS as string[]).includes(display);
 
 export const Admin = observer(() => {
-  const [selected, setDisplay] = useState<AdminDisplay>("overview");
+  // A tab can be opened from a link (/admin?tab=danger), also when the
+  // admin page is already open (each navigation has its own key)
+  const [searchParams] = useSearchParams();
+  const { key: navigationKey } = useLocation();
+  const tabParam = searchParams.get("tab");
+  const [selected, setDisplay] = useState<AdminDisplay>(
+    isAdminDisplay(tabParam) ? tabParam : "overview",
+  );
+  useEffect(() => {
+    if (isAdminDisplay(tabParam)) setDisplay(tabParam);
+  }, [tabParam, navigationKey]);
   const isAdmin = userStore.isAdmin;
   // In development (see devStore), the page also has a "Dev" tab, to be any
   // user. A user who is not an admin sees this tab only, to switch back.
@@ -49,6 +61,14 @@ export const Admin = observer(() => {
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
       {display === "pic" && <PicAdmin />}
+      {display === "danger" && (
+        <DangerTab
+          // The users list, when loaded, no longer has the deleted accounts
+          onUsersDeleted={() => {
+            if (adminStats.stats) adminStats.reload();
+          }}
+        />
+      )}
     </div>
   ) : authStore.hasAccess ? (
     <div className="admin__noAccess">

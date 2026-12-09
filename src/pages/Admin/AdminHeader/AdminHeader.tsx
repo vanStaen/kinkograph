@@ -7,13 +7,14 @@ import {
   PictureOutlined,
   TagsOutlined,
   TeamOutlined,
+  WarningOutlined,
 } from "@ant-design/icons";
 import { Tooltip } from "antd";
 
 import "./AdminHeader.less";
 
 export type AdminDisplay =
-  "dev" | "overview" | "stats" | "upload" | "pic" | "tag" | "user";
+  "dev" | "overview" | "stats" | "upload" | "pic" | "tag" | "user" | "danger";
 
 export const ADMIN_TABS: {
   key: AdminDisplay;
@@ -28,7 +29,12 @@ export const ADMIN_TABS: {
   { key: "pic", label: "Pictures", icon: <PictureOutlined /> },
   { key: "tag", label: "Tags", icon: <TagsOutlined /> },
   { key: "user", label: "Users", icon: <TeamOutlined /> },
+  // Always last: actions that affect every user, in red
+  { key: "danger", label: "Danger", icon: <WarningOutlined /> },
 ];
+
+export const isAdminDisplay = (value: unknown): value is AdminDisplay =>
+  ADMIN_TABS.some((tab) => tab.key === value);
 
 interface AdminHeaderProps {
   selected: AdminDisplay;
@@ -54,7 +60,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             aria-label={tab.label}
             className={`adminHeader__element${
               selected === tab.key ? " adminHeader__elementSelected" : ""
-            }${tab.key === "dev" ? " adminHeader__elementDev" : ""}`}
+            }${tab.key === "dev" ? " adminHeader__elementDev" : ""}${
+              tab.key === "danger" ? " adminHeader__element--danger" : ""
+            }`}
             style={{ width: `${100 / visible.length}%` }}
             onClick={() => setDisplay(tab.key)}
             onKeyDown={(event) => {

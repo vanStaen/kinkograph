@@ -16,11 +16,27 @@ jest.mock("../service/adminService.js", () => {
       getStats: jest.fn(),
       setArchived: jest.fn(),
       deleteUser: jest.fn(),
+      countArchived: jest.fn(),
+      deleteArchivedOlderThan: jest.fn(),
     },
   };
 });
 
+jest.mock("../service/maintenanceService.js", () => ({
+  maintenanceService: { set: jest.fn() },
+}));
+jest.mock("../service/backupService.js", () => ({
+  backupService: {
+    list: jest.fn(),
+    create: jest.fn(),
+    restore: jest.fn(),
+    remove: jest.fn(),
+  },
+}));
+
 const { adminService, AdminError } = require("../service/adminService.js");
+const { maintenanceService } = require("../service/maintenanceService.js");
+const { backupService } = require("../service/backupService.js");
 const { router } = require("./adminController.js");
 
 // The request is authenticated as told by the x-test-* headers (in place of
@@ -52,8 +68,12 @@ beforeAll(async () => {
 
 afterAll(() => new Promise((resolve) => server.close(resolve)));
 
+const services = () => [adminService, maintenanceService, backupService];
+
 beforeEach(() => {
-  Object.values(adminService).forEach((f) => f.mockReset());
+  services().forEach((service) =>
+    Object.values(service).forEach((f) => f.mockReset()),
+  );
 });
 
 const LOGGED_OUT = {};
@@ -71,6 +91,13 @@ describe.each([
   ["GET", "/admin/stats", undefined],
   ["POST", "/admin/users/5/archive", { archived: true }],
   ["DELETE", "/admin/users/5", undefined],
+  ["POST", "/admin/maintenance", { enabled: true }],
+  ["GET", "/admin/archived-users", undefined],
+  ["DELETE", "/admin/archived-users?days=30", undefined],
+  ["GET", "/admin/backups", undefined],
+  ["POST", "/admin/backups", undefined],
+  ["POST", "/admin/backups/restore", { key: "kinkograph/a.json" }],
+  ["DELETE", "/admin/backups", { key: "kinkograph/a.json" }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -80,8 +107,8 @@ describe.each([
   it("answers 403 to a user who is not an admin", async () => {
     const res = await call(method, path, USER, body);
     expect(res.status).toBe(403);
-    Object.values(adminService).forEach((f) =>
-      expect(f).not.toHaveBeenCalled(),
+    services().forEach((service) =>
+      Object.values(service).forEach((f) => expect(f).not.toHaveBeenCalled()),
     );
   });
 });
@@ -113,6 +140,110 @@ describe("as an admin", () => {
       error: "An admin account can't be deleted",
     });
     expect(adminService.deleteUser).toHaveBeenCalledWith(1, 2);
+  });
+
+  it("counts the archived accounts", async () => {
+    const counts = { total: 2, counts: { 30: 1, 60: 1, 120: 0, 365: 0 } };
+    adminService.countArchived.mockResolvedValue(counts);
+    const res = await call("GET", "/admin/archived-users", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(counts);
+  });
+
+  it("deletes the old archived accounts, as the admin making the request", async () => {
+    const result = { days: 60, deleted: 1, failed: [] };
+    adminService.deleteArchivedOlderThan.mockResolvedValue(result);
+    const res = await call("DELETE", "/admin/archived-users?days=60", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(result);
+    expect(adminService.deleteArchivedOlderThan).toHaveBeenCalledWith(1, 60);
+  });
+
+  it("answers 400 to an age that is not offered", async () => {
+    adminService.deleteArchivedOlderThan.mockRejectedValue(
+      new AdminError("'days' must be one of 30, 60, 120, 365", 400),
+    );
+    const res = await call("DELETE", "/admin/archived-users?days=7", ADMIN);
+    expect(res.status).toBe(400);
+  });
+
+  it("lists the backups", async () => {
+    backupService.list.mockResolvedValue([{ key: "kinkograph/a.json" }]);
+    const res = await call("GET", "/admin/backups", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({
+      backups: [{ key: "kinkograph/a.json" }],
+    });
+  });
+
+  it("saves a backup", async () => {
+    backupService.create.mockResolvedValue({ key: "kinkograph/b.json" });
+    const res = await call("POST", "/admin/backups", ADMIN);
+    expect(res.status).toBe(201);
+    await expect(res.json()).resolves.toEqual({ key: "kinkograph/b.json" });
+  });
+
+  it("restores and deletes the backup sent", async () => {
+    backupService.restore.mockResolvedValue({ key: "kinkograph/a.json" });
+    backupService.remove.mockResolvedValue({ key: "kinkograph/a.json" });
+    const body = { key: "kinkograph/a.json" };
+    expect(
+      (await call("POST", "/admin/backups/restore", ADMIN, body)).status,
+    ).toBe(200);
+    expect(backupService.restore).toHaveBeenCalledWith("kinkograph/a.json");
+    expect((await call("DELETE", "/admin/backups", ADMIN, body)).status).toBe(
+      200,
+    );
+    expect(backupService.remove).toHaveBeenCalledWith("kinkograph/a.json");
+  });
+
+  it("tells the admin why a backup failed (409 while busy, S3's refusal)", async () => {
+    backupService.create.mockRejectedValue(
+      Object.assign(new Error("A backup or a restore is already running"), {
+        status: 409,
+      }),
+    );
+    expect((await call("POST", "/admin/backups", ADMIN)).status).toBe(409);
+
+    backupService.create.mockRejectedValue(
+      Object.assign(new Error("The backup bucket refused: AccessDenied"), {
+        status: 502,
+        expose: true,
+      }),
+    );
+    const res = await call("POST", "/admin/backups", ADMIN);
+    expect(res.status).toBe(502);
+    await expect(res.json()).resolves.toEqual({
+      error: "The backup bucket refused: AccessDenied",
+    });
+  });
+
+  it("puts the app offline for maintenance", async () => {
+    const state = { enabled: true, message: "Soon", since: "x" };
+    maintenanceService.set.mockResolvedValue(state);
+    const res = await call("POST", "/admin/maintenance", ADMIN, {
+      enabled: true,
+      message: "Soon",
+    });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(state);
+    expect(maintenanceService.set).toHaveBeenCalledWith({
+      enabled: true,
+      message: "Soon",
+    });
+  });
+
+  it("answers 400 to an invalid maintenance change", async () => {
+    maintenanceService.set.mockRejectedValue(
+      Object.assign(new Error("'enabled' must be true or false"), {
+        status: 400,
+      }),
+    );
+    const res = await call("POST", "/admin/maintenance", ADMIN, {});
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({
+      error: "'enabled' must be true or false",
+    });
   });
 
   it("answers 500 without details on an unexpected error", async () => {

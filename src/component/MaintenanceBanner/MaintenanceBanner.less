@@ -1,0 +1,46 @@
+// Fixed at the bottom of the screen, above the pages: it doesn't move their
+// layout. Red in both themes.
+.maintenanceBanner {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1100;
+  max-width: calc(100vw - 32px);
+  padding: 8px 18px;
+  border-radius: 14px;
+  background: #b42318;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: center;
+  transform: translateX(-50%);
+
+  &__icon {
+    margin-right: 6px;
+  }
+
+  // On its own line, white in every state (visited included)
+  &__link {
+    display: block;
+    margin-top: 2px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &,
+    &:link,
+    &:visited,
+    &:hover,
+    &:focus-visible,
+    &:active {
+      color: #fff;
+    }
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px;
+    }
+  }
+}

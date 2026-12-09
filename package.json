@@ -19,11 +19,9 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "deploy": "npm i; heroku git:remote -a kinkograph; git push heroku main; npm run backup; npm run openprodurl;",
+    "deploy": "npm i; heroku git:remote -a kinkograph; git push heroku main; npm run openprodurl;",
     "log": "heroku logs --tail",
     "versions": "heroku --version; git --version",
-    "backup": "cd server/helpers/; node createDatabaseBackUpFile.js; cd ../../; npm run pushbackup;",
-    "pushbackup": "cd ../database-backups; git pull; git add -A; git commit -m 'Kinkograph - database backup files'; git push; cd ../kinkograph.com",
     "openprodurl": "open https://www.kinkograph.com"
   },
   "repository": {

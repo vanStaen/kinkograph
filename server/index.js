@@ -9,7 +9,11 @@ import db from "./models/index.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
+import { updateSchema } from "./lib/schemaUpdates.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
+import maintenanceGuard, {
+  MAINTENANCE_GUARDED_PATHS,
+} from "./middleware/maintenanceGuard.js";
 import { corsOptions } from "./middleware/corsOptions.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
@@ -20,6 +24,7 @@ import { router as PictureRouter } from "./api/controller/pictureController.js";
 import { router as CollectionRouter } from "./api/controller/collectionController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
+import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -43,10 +48,19 @@ app.use(isAuth);
 // Allow cross origin request (from a fixed list of origins)
 app.use(cors(corsOptions()));
 
-// Sync sequelize to create tables
-db.sequelize.sync().catch((err) => {
-  console.warn("Database sync failed:", err.message);
-});
+// Sync sequelize to create tables, then add the columns sync() doesn't
+db.sequelize
+  .sync()
+  .then(() => updateSchema(db.sequelize))
+  .catch((err) => {
+    console.warn("Database sync failed:", err.message);
+  });
+
+// Offline for maintenance: the API of the app answers 503 to everybody but
+// an admin. Logging in (/auth), the admin API, the maintenance status and
+// the healthcheck stay open, so that an admin can always log in and bring
+// the app back online.
+app.use(MAINTENANCE_GUARDED_PATHS, maintenanceGuard);
 
 // Router to API endpoints
 app.use("/user", UserRouter);
@@ -58,6 +72,9 @@ app.use("/collections", CollectionRouter);
 app.use("/admin", AdminRouter);
 // Development only (404 elsewhere): the user the dev login shortcut is
 app.use("/dev", DevRouter);
+app.use("/maintenance", MaintenanceRouter);
+// For uptime checks: the server answers (whatever the maintenance mode)
+app.get("/healthcheck", (req, res) => res.status(200).json({ status: "ok" }));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BUILD_DIR = path.join(__dirname, "..", "build");

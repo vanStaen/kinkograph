@@ -44,6 +44,23 @@ jest.mock("../store/userStore", () => ({
   },
 }));
 
+// Online, already checked: the app is shown (see the maintenance tests)
+jest.mock("../store/maintenanceStore", () => ({
+  MAINTENANCE_CHECK_INTERVAL_IN_MS: 60000,
+  maintenanceStore: {
+    isChecked: true,
+    isOffline: false,
+    enabled: false,
+    canBypass: false,
+    message: "",
+    check: jest.fn(),
+  },
+}));
+
+jest.mock("../pages/Maintenance/Maintenance", () => ({
+  Maintenance: () => <div data-testid="maintenance">Maintenance</div>,
+}));
+
 // Mock child components to simplify testing
 jest.mock("../pages/Gallery/Gallery", () => ({
   Gallery: () => <div data-testid="gallery">Gallery</div>,
@@ -100,6 +117,7 @@ import App from "../App";
 import * as authStore from "../store/authStore";
 import * as userStore from "../store/userStore";
 import { themeStore } from "../store/themeStore";
+import { maintenanceStore } from "../store/maintenanceStore";
 
 describe("App Component", () => {
   beforeEach(() => {
@@ -110,6 +128,36 @@ describe("App Component", () => {
     const { container } = render(<App />);
     // Check that the app div is rendered
     expect(container.querySelector(".App")).toBeInTheDocument();
+  });
+
+  describe("offline for maintenance", () => {
+    const store = maintenanceStore as unknown as Record<string, unknown>;
+
+    afterEach(() => {
+      Object.assign(store, { isChecked: true, isOffline: false });
+    });
+
+    test("asks whether the app is offline on mount", () => {
+      render(<App />);
+      expect(maintenanceStore.check).toHaveBeenCalled();
+    });
+
+    test("shows nothing until the server answered", () => {
+      store.isChecked = false;
+      const { container } = render(<App />);
+      expect(container.querySelector(".App")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("maintenance")).not.toBeInTheDocument();
+    });
+
+    test("shows the maintenance page instead of every page", () => {
+      store.isOffline = true;
+      window.history.pushState({}, "Info", "/info");
+      const { container } = render(<App />);
+      expect(screen.getByTestId("maintenance")).toBeInTheDocument();
+      expect(screen.queryByTestId("info")).not.toBeInTheDocument();
+      expect(container.querySelector(".App")).not.toBeInTheDocument();
+      window.history.pushState({}, "Home", "/");
+    });
   });
 
   test("calls checkAccess and fetchUserData on mount", async () => {
