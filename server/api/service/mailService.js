@@ -38,6 +38,16 @@ export const describeSendError = (err) => {
   }`;
 };
 
+// Logs a SendGrid error with its reasons spelled out (Node prints the
+// nested list of errors as "[Array]")
+const logSendError = (err) => {
+  const errors = err?.response?.body?.errors;
+  console.log(
+    `SendGrid error${err?.code ? ` ${err.code}` : ""}:`,
+    errors ? JSON.stringify(errors, null, 2) : err,
+  );
+};
+
 export class MailError extends Error {
   constructor(message, status = 502) {
     super(message);
@@ -52,7 +62,7 @@ export const mailService = {
       await sgMail.send({ from: EMAIL_FROM, to: sendto, subject, html });
       return true;
     } catch (err) {
-      console.log(err);
+      logSendError(err);
       return false;
     }
   },
@@ -127,7 +137,7 @@ export const mailService = {
       });
       return true;
     } catch (err) {
-      console.log(err?.response?.body ?? err);
+      logSendError(err);
       throw new MailError(describeSendError(err));
     }
   },
