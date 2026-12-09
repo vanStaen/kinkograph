@@ -89,6 +89,33 @@ describe("Profile page", () => {
     expect(screen.queryByText("profile.tabMyPictures")).not.toBeInTheDocument();
   });
 
+  it("shows the pictures the user added to their favorites", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    mocked.getActivity.mockResolvedValueOnce([
+      {
+        type: "favorites",
+        date: "2026-03-05T10:00:00.000Z",
+        pictures: [
+          {
+            id: 7,
+            key: "k7",
+            adult_content: false,
+            createdAt: "2026-01-01T00:00:00.000Z",
+            thumbUrl: "https://s3/k7_t",
+          },
+        ],
+      },
+    ]);
+    renderAt("/profile/jane");
+    expect(
+      await screen.findByText("profile.activityFavorites"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "#7" })).toHaveAttribute(
+      "href",
+      "/k7",
+    );
+  });
+
   it("lets a visitor follow the user and ask to be friends", async () => {
     mocked.getProfile.mockResolvedValue(profile());
     renderAt("/profile/jane");

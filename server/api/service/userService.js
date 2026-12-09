@@ -5,6 +5,7 @@ import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
 import { usernameProblem } from "../../helpers/usernameRules.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
+import { favoriteEventService } from "./favoriteEventService.js";
 
 import {
   ADMIN_USER_FIELDS,
@@ -110,7 +111,16 @@ export const userService = {
     if (data.input.password) {
       updateFields.pwd = await bcrypt.hash(data.input.password, 12);
     }
+    const changesFavorites = "favorites" in updateFields;
     try {
+      // The favorites before the change: to date the ones added (activity
+      // of the profile)
+      const previous = changesFavorites
+        ? await User.findOne({
+            attributes: ["id", "favorites"],
+            where: { id: userId },
+          })
+        : null;
       const updatedUser = await User.update(updateFields, {
         where: {
           id: userId,
@@ -118,6 +128,13 @@ export const userService = {
         returning: true,
         plain: true,
       });
+      if (changesFavorites && previous) {
+        await favoriteEventService.recordChanges(
+          userId,
+          previous.favorites ?? [],
+          updateFields.favorites,
+        );
+      }
       // updatedUser[0]: number or row udpated
       // updatedUser[1]: rows updated
       return updatedUser[1];

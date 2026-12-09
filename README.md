@@ -42,7 +42,7 @@ friends.
   pictures waiting for moderation (they can be withdrawn until reviewed) and
   the ones online. Friend requests are answered in the Friends tab.
 - **On someone else's profile**: their activity (new friendships, pictures
-  put online, grouped by day), who they follow and their friends. A user
+  put online, pictures added to their favorites, grouped by day), who they follow and their friends. A user
   with an account can follow them, and ask to be friends (or accept/decline
   their request). Guests can look at profiles, without the 18+ pictures, and
   can't follow anyone.
@@ -60,7 +60,12 @@ The avatars are in the users bucket, `kinkograph-users-bucket` (or
 `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on that bucket.
 
 The follows and friendships are in the `follows` and `friendships` tables,
-deleted with either account.
+deleted with either account. The favorites stay in `users.favorites`; when
+each picture was added to them is in `favoriteevents` (written when the
+favorites are saved, deleted when a picture leaves them, or with the account
+or the picture). The favorites added before this table existed have no date,
+so they never show in the activity. Only online pictures show, and no 18+
+picture for guests.
 
 ### Help from the internet
 

@@ -35,7 +35,9 @@ export interface ProfilePicture {
 
 export type ActivityItem =
   | { type: "friendship"; date: string; friend: UserSummary }
-  | { type: "pictures"; date: string; pictures: ProfilePicture[] };
+  | { type: "pictures"; date: string; pictures: ProfilePicture[] }
+  // Pictures added to the favorites that day
+  | { type: "favorites"; date: string; pictures: ProfilePicture[] };
 
 export interface OwnPictures {
   pending: ProfilePicture[];

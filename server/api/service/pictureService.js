@@ -367,6 +367,26 @@ export const pictureService = {
     });
   },
 
+  /**
+   * The pictures of these ids that are online (tagged), without the 18+
+   * ones unless `includeAdult`.
+   */
+  async getOnlinePicturesByIds(ids, { includeAdult = true } = {}) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return [];
+    }
+    const where = { id: { [Op.in]: ids }, tags_missing: false };
+    if (!includeAdult) {
+      where.adult_content = {
+        [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }],
+      };
+    }
+    return await Picture.findAll({
+      attributes: ["id", "key", "adult_content", "userId", "createdAt"],
+      where,
+    });
+  },
+
   /** How many pictures a user uploaded (see getPicturesOfUser) */
   async countPicturesOfUser(
     userId,

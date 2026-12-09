@@ -354,6 +354,8 @@
     "activityFriendship": "ist jetzt befreundet mit",
     "activityPictures_one": "hat ein Bild hochgeladen",
     "activityPictures_other": "hat {{count}} Bilder hochgeladen",
+    "activityFavorites_one": "hat ein Bild zu den Favoriten hinzugefügt",
+    "activityFavorites_other": "hat {{count}} Bilder zu den Favoriten hinzugefügt",
     "noActivity": "Noch nichts zu sehen.",
     "noFollowing": "Folgt noch niemandem.",
     "noFriends": "Noch keine Freunde.",

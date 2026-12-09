@@ -9,6 +9,7 @@ import {
   FRIENDSHIP_PENDING,
 } from "../../models/Friendship.js";
 import { pictureService } from "./pictureService.js";
+import { favoriteEventService } from "./favoriteEventService.js";
 import {
   avatarUrlOf,
   createAvatarImage,
@@ -150,37 +151,66 @@ const withThumbnail = async (picture) => ({
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 
 /**
- * The activity of a user, newest first: their new friendships, and the
- * pictures they uploaded that are online, grouped by day.
+ * The pictures of these favorite events that are online (no 18+ for a
+ * guest), dated by when they were favorited, newest first.
  */
-export const buildActivity = (
-  friendships,
-  pictures,
-  length = ACTIVITY_LENGTH,
-) => {
+const favoritedPictures = async (events, viewer) => {
+  const pictures = await pictureService.getOnlinePicturesByIds(
+    events.map((event) => event.pictureId),
+    { includeAdult: viewer.isMember },
+  );
+  const byId = new Map(
+    pictures.map((picture) => [String(picture.id), picture]),
+  );
+  return Promise.all(
+    events
+      .filter((event) => byId.has(String(event.pictureId)))
+      .map(async (event) => ({
+        ...(await withThumbnail(byId.get(String(event.pictureId)))),
+        date: event.createdAt,
+      })),
+  );
+};
+
+// Items of the given type, one per day: { type, date (the latest), pictures }
+const groupByDay = (type, pictures) => {
   const days = new Map();
   pictures.forEach((picture) => {
-    const day = dayOf(picture.createdAt);
+    const day = dayOf(picture.date);
     if (!days.has(day)) {
-      days.set(day, {
-        type: "pictures",
-        date: picture.createdAt,
-        pictures: [],
-      });
+      days.set(day, { type, date: picture.date, pictures: [] });
     }
     const group = days.get(day);
-    group.pictures.push(picture);
-    if (new Date(picture.createdAt) > new Date(group.date)) {
-      group.date = picture.createdAt;
+    const { date, ...rest } = picture;
+    group.pictures.push(rest);
+    if (new Date(date) > new Date(group.date)) {
+      group.date = date;
     }
   });
+  return [...days.values()];
+};
+
+/**
+ * The activity of a user, newest first: their new friendships, the pictures
+ * they uploaded that are online, and the pictures they added to their
+ * favorites (the last two grouped by day). `pictures` are dated by their
+ * upload (`createdAt`), `favorites` by `date`, when they were favorited.
+ */
+export const buildActivity = (
+  { friendships = [], pictures = [], favorites = [] },
+  length = ACTIVITY_LENGTH,
+) => {
   const items = [
     ...friendships.map(({ date, friend }) => ({
       type: "friendship",
       date,
       friend,
     })),
-    ...days.values(),
+    ...groupByDay(
+      "pictures",
+      pictures.map((picture) => ({ ...picture, date: picture.createdAt })),
+    ),
+    ...groupByDay("favorites", favorites),
   ];
   return items
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -231,7 +261,7 @@ export const profileService = {
   /** The activity of a user (see buildActivity). No 18+ picture for guests */
   async getActivity(viewer, username) {
     const user = await findProfileUser(username);
-    const [friendships, pictures] = await Promise.all([
+    const [friendships, pictures, favoriteEvents] = await Promise.all([
       Friendship.findAll({
         where: friendsWhere(user.id),
         order: [["acceptedAt", "DESC"]],
@@ -242,7 +272,9 @@ export const profileService = {
         includeAdult: viewer.isMember,
         limit: ACTIVITY_PICTURES,
       }),
+      favoriteEventService.getLatest(user.id, ACTIVITY_PICTURES),
     ]);
+    const favorites = await favoritedPictures(favoriteEvents, viewer);
     const friends = await summarizeUsers(
       friendships.map((friendship) => otherSide(friendship, user.id)),
     );
@@ -253,10 +285,11 @@ export const profileService = {
         friend: friendById.get(String(otherSide(friendship, user.id))),
       }))
       .filter((item) => item.friend);
-    return buildActivity(
-      friendshipItems,
-      await Promise.all(pictures.map(withThumbnail)),
-    );
+    return buildActivity({
+      friendships: friendshipItems,
+      pictures: await Promise.all(pictures.map(withThumbnail)),
+      favorites,
+    });
   },
 
   /** Who a user follows, the latest first */

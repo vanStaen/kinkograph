@@ -355,6 +355,8 @@
     "activityFriendship": "est devenu ami avec",
     "activityPictures_one": "a publié une photo",
     "activityPictures_other": "a publié {{count}} photos",
+    "activityFavorites_one": "a ajouté une photo à ses favoris",
+    "activityFavorites_other": "a ajouté {{count}} photos à ses favoris",
     "noActivity": "Rien pour l’instant.",
     "noFollowing": "Ne suit personne pour l’instant.",
     "noFriends": "Pas encore d’amis.",

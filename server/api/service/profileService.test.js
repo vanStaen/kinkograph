@@ -24,7 +24,11 @@ jest.mock("./pictureService.js", () => ({
     getPicturesOfUser: jest.fn(),
     countPicturesOfUser: jest.fn(),
     deletePendingPictureOf: jest.fn(),
+    getOnlinePicturesByIds: jest.fn(),
   },
+}));
+jest.mock("./favoriteEventService.js", () => ({
+  favoriteEventService: { getLatest: jest.fn() },
 }));
 jest.mock("../../helpers/avatar.js", () => ({
   avatarUrlOf: jest.fn(async (user) =>
@@ -50,6 +54,7 @@ const { User } = require("../../models/User.js");
 const { Follow } = require("../../models/Follow.js");
 const { Friendship } = require("../../models/Friendship.js");
 const { pictureService } = require("./pictureService.js");
+const { favoriteEventService } = require("./favoriteEventService.js");
 const { createAvatarImage } = require("../../helpers/avatar.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { deleteFileFromS3 } = require("../../helpers/S3/deleteFileFromS3.js");
@@ -78,6 +83,8 @@ beforeEach(() => {
   Follow.count.mockResolvedValue(0);
   Friendship.count.mockResolvedValue(0);
   pictureService.countPicturesOfUser.mockResolvedValue(0);
+  pictureService.getOnlinePicturesByIds.mockResolvedValue([]);
+  favoriteEventService.getLatest.mockResolvedValue([]);
 });
 
 describe("relationOf", () => {
@@ -96,14 +103,14 @@ describe("buildActivity", () => {
 
   it("groups the pictures by day and merges the friendships, newest first", () => {
     const friend = { id: 8, username: "bob" };
-    const activity = buildActivity(
-      [{ date: "2026-03-02T12:00:00.000Z", friend }],
-      [
+    const activity = buildActivity({
+      friendships: [{ date: "2026-03-02T12:00:00.000Z", friend }],
+      pictures: [
         picture(3, "2026-03-03T09:00:00.000Z"),
         picture(2, "2026-03-01T18:00:00.000Z"),
         picture(1, "2026-03-01T08:00:00.000Z"),
       ],
-    );
+    });
     expect(activity).toEqual([
       {
         type: "pictures",
@@ -122,12 +129,37 @@ describe("buildActivity", () => {
     ]);
   });
 
+  it("groups the favorites by the day they were favorited", () => {
+    const activity = buildActivity({
+      pictures: [picture(1, "2026-03-01T08:00:00.000Z")],
+      favorites: [
+        { id: 7, key: "k7", date: "2026-03-05T10:00:00.000Z" },
+        { id: 6, key: "k6", date: "2026-03-05T09:00:00.000Z" },
+      ],
+    });
+    expect(activity).toEqual([
+      {
+        type: "favorites",
+        date: "2026-03-05T10:00:00.000Z",
+        pictures: [
+          { id: 7, key: "k7" },
+          { id: 6, key: "k6" },
+        ],
+      },
+      {
+        type: "pictures",
+        date: "2026-03-01T08:00:00.000Z",
+        pictures: [picture(1, "2026-03-01T08:00:00.000Z")],
+      },
+    ]);
+  });
+
   it("keeps the latest items only", () => {
     const friendships = Array.from({ length: 5 }, (_, i) => ({
       date: `2026-03-0${i + 1}T00:00:00.000Z`,
       friend: { id: i },
     }));
-    expect(buildActivity(friendships, [], 2).map((i) => i.friend.id)).toEqual([
+    expect(buildActivity({ friendships }, 2).map((i) => i.friend.id)).toEqual([
       4, 3,
     ]);
   });
@@ -236,6 +268,44 @@ describe("profileService.getActivity", () => {
             adult_content: null,
             createdAt: "2026-03-01T00:00:00.000Z",
             thumbUrl: "https://s3/3/k1_t",
+          },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("profileService.getActivity (favorites)", () => {
+  it("shows the online pictures favorited, dated when favorited, no 18+ for guests", async () => {
+    Friendship.findAll.mockResolvedValue([]);
+    pictureService.getPicturesOfUser.mockResolvedValue([]);
+    favoriteEventService.getLatest.mockResolvedValue([
+      { pictureId: 4, createdAt: "2026-03-09T10:00:00.000Z" },
+      // Offline, 18+ for a guest, or deleted: not in the answer
+      { pictureId: 5, createdAt: "2026-03-08T10:00:00.000Z" },
+    ]);
+    pictureService.getOnlinePicturesByIds.mockResolvedValue([
+      { id: 4, key: "k4", userId: 1, createdAt: "2025-01-01T00:00:00.000Z" },
+    ]);
+    const activity = await profileService.getActivity(GUEST, "jane");
+    expect(favoriteEventService.getLatest).toHaveBeenCalledWith(
+      3,
+      expect.any(Number),
+    );
+    expect(pictureService.getOnlinePicturesByIds).toHaveBeenCalledWith([4, 5], {
+      includeAdult: false,
+    });
+    expect(activity).toEqual([
+      {
+        type: "favorites",
+        date: "2026-03-09T10:00:00.000Z",
+        pictures: [
+          {
+            id: 4,
+            key: "k4",
+            adult_content: null,
+            createdAt: "2025-01-01T00:00:00.000Z",
+            thumbUrl: "https://s3/1/k4_t",
           },
         ],
       },

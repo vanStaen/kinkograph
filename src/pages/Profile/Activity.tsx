@@ -47,8 +47,8 @@ export const Activity: React.FC<ActivityProps> = ({ user }) => {
         <li
           key={
             item.type === "friendship"
-              ? `f${item.friend.id}`
-              : `p${item.pictures[0]?.id}`
+              ? `friendship-${item.friend.id}`
+              : `${item.type}-${item.date}`
           }
           className="profile__activityItem"
         >
@@ -62,6 +62,8 @@ export const Activity: React.FC<ActivityProps> = ({ user }) => {
                     {displayName(item.friend)}
                   </Link>
                 </>
+              ) : item.type === "favorites" ? (
+                t("profile.activityFavorites", { count: item.pictures.length })
               ) : (
                 t("profile.activityPictures", { count: item.pictures.length })
               )}

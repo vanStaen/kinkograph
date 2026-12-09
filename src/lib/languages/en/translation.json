@@ -355,6 +355,8 @@
     "activityFriendship": "became friends with",
     "activityPictures_one": "uploaded a picture",
     "activityPictures_other": "uploaded {{count}} pictures",
+    "activityFavorites_one": "added a picture to their favorites",
+    "activityFavorites_other": "added {{count}} pictures to their favorites",
     "noActivity": "Nothing here yet.",
     "noFollowing": "Not following anyone yet.",
     "noFriends": "No friends yet.",
