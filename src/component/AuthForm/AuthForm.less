@@ -232,14 +232,23 @@
   .pinInput {
     margin: 4px 0 8px;
 
+    // As wide as the buttons: the six boxes share the whole row. antd wraps
+    // each input in a span, which is the flex item to stretch.
     .ant-otp {
       display: flex;
+      flex-wrap: nowrap;
       gap: 10px;
       width: 100%;
     }
 
+    .ant-otp-input-wrapper {
+      display: block;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
     .ant-otp-input {
-      flex: 1;
+      width: 100%;
       min-width: 0;
       height: 58px;
       padding: 0;
