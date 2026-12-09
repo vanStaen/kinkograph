@@ -2,11 +2,18 @@ import { Router } from "express";
 
 import { requireAdmin } from "../../middleware/guards.js";
 import { adminService, AdminError } from "../service/adminService.js";
+import { maintenanceService } from "../service/maintenanceService.js";
 
 const router = Router();
 
+// The errors of the services that tell the admin what is wrong (400, 403,
+// 404, 409...), with their own status
+const isClientError = (err) =>
+  err instanceof AdminError ||
+  (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500);
+
 const sendError = (res, err) => {
-  if (err instanceof AdminError) {
+  if (isClientError(err)) {
     return res.status(err.status).json({ error: err.message });
   }
   console.error(err);
@@ -48,6 +55,16 @@ router.delete("/users/:id", requireAdmin, async (req, res) => {
     res
       .status(200)
       .json(await adminService.deleteUser(req.userId, Number(req.params.id)));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Danger zone: put the app offline for maintenance, or back online.
+// { enabled: true | false, message?: string }
+router.post("/maintenance", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await maintenanceService.set(req.body));
   } catch (err) {
     sendError(res, err);
   }

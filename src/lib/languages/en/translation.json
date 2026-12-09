@@ -192,5 +192,18 @@
     "tag": "No picture is tagged “{{tag}}”.",
     "collection": "This collection doesn't exist, or it has been deleted.",
     "title": "Page not found"
+  },
+  "maintenance": {
+    "eyebrow": "Offline for maintenance",
+    "title": "The gallery is closed for a moment",
+    "text": "We are working on Kinkograph behind the scenes. The gallery will be back very soon.",
+    "messageFrom": "A word from the team",
+    "thanks": "Thank you for your patience.",
+    "adminLogin": "Admin login",
+    "back": "Back",
+    "logout": "Log out",
+    "notAdmin": "You are logged in, but only an administrator can use the gallery during the maintenance.",
+    "adminBanner": "Kinkograph is offline for maintenance: only admins can use it.",
+    "adminBannerLink": "Bring it back online"
   }
 }

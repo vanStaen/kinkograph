@@ -49,6 +49,8 @@ export interface AuthLayoutProps {
   children: React.ReactNode;
   /** Shown under the card: the switch between login, sign up and code */
   switcher?: React.ReactNode;
+  /** The links to the about, terms and privacy pages (shown by default) */
+  footer?: boolean;
 }
 
 /**
@@ -60,6 +62,7 @@ export interface AuthLayoutProps {
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
   children,
   switcher,
+  footer = true,
 }) => {
   const { t } = useTranslation();
 
@@ -85,11 +88,13 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
               {children}
               {switcher && <div className="authLayout__switch">{switcher}</div>}
             </div>
-            <footer className="authLayout__footer">
-              <Link to="/info">{t("login.about")}</Link>
-              <Link to="/service">{t("login.termsService")}</Link>
-              <Link to="/privacy">{t("login.privacyPolicy")}</Link>
-            </footer>
+            {footer && (
+              <footer className="authLayout__footer">
+                <Link to="/info">{t("login.about")}</Link>
+                <Link to="/service">{t("login.termsService")}</Link>
+                <Link to="/privacy">{t("login.privacyPolicy")}</Link>
+              </footer>
+            )}
           </main>
         </div>
       </ConfigProvider>

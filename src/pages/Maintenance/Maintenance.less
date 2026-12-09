@@ -1,0 +1,169 @@
+// Offline for maintenance, in the card of the welcome page (AuthLayout):
+// black and gold, a picture frame hanging askew while the gallery is
+// rehung, the message of the admin, and a discreet admin login.
+
+.maintenance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  // The login form keeps its own (left) alignment
+  .authForm {
+    width: 100%;
+    text-align: left;
+  }
+
+  &__illustration {
+    width: min(220px, 56vw);
+    height: auto;
+    margin-bottom: 22px;
+    overflow: visible;
+  }
+
+  &__nail {
+    fill: var(--kg-gold);
+  }
+
+  &__swing {
+    // Swings from the nail
+    transform-origin: 100px 10px;
+    animation: maintenance-sway 5s ease-in-out infinite;
+  }
+
+  &__wire,
+  &__string {
+    fill: none;
+    stroke: var(--kg-brand-muted);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  &__frame {
+    fill: var(--kg-brand-surface);
+    stroke: var(--kg-gold);
+    stroke-width: 3;
+  }
+
+  &__mat {
+    fill: var(--kg-gold-wash);
+    stroke: var(--kg-gold-line);
+    stroke-width: 1;
+  }
+
+  &__landscape {
+    fill: none;
+    stroke: var(--kg-gold-line);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  &__sun {
+    fill: none;
+    stroke: var(--kg-gold-line);
+    stroke-width: 1.5;
+  }
+
+  &__label {
+    fill: var(--kg-gold);
+  }
+
+  &__hole {
+    fill: var(--kg-brand-black);
+  }
+
+  &__wrench {
+    fill: var(--kg-on-gold);
+  }
+
+  &__eyebrow {
+    margin-bottom: 10px;
+    color: var(--kg-gold);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0 0 14px;
+    color: var(--kg-brand-text);
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 200;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+  }
+
+  &__text,
+  &__thanks {
+    margin: 0 0 12px;
+    color: var(--kg-brand-muted);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  &__message {
+    width: 100%;
+    margin: 8px 0 20px;
+    padding: 14px 18px;
+    border: 1px solid var(--kg-brand-line);
+    border-left: 2px solid var(--kg-gold);
+    background: var(--kg-gold-wash);
+    text-align: left;
+
+    blockquote {
+      margin: 0;
+      color: var(--kg-brand-text);
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__messageLabel {
+    margin-bottom: 6px;
+    color: var(--kg-gold);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &__link {
+    margin-top: 22px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--kg-brand-faint);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--kg-gold);
+    }
+  }
+}
+
+@keyframes maintenance-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance__swing {
+    animation: none;
+    transform: rotate(-2deg);
+  }
+}

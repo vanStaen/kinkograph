@@ -30,6 +30,9 @@ jest.mock("../../pages/Admin/TagAdmin/TagAdmin", () => ({
 jest.mock("../../pages/Admin/PicAdmin/PicAdmin", () => ({
   PicAdmin: () => <div>pictures tab</div>,
 }));
+jest.mock("../../pages/Admin/Danger/DangerTab", () => ({
+  DangerTab: () => <div>danger tab</div>,
+}));
 
 import { Admin } from "../../pages/Admin/Admin";
 import {
@@ -79,9 +82,9 @@ beforeEach(() => {
   userStore.setIsAdmin(true);
 });
 
-const renderAdmin = () =>
+const renderAdmin = (url = "/admin") =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <Admin />
     </MemoryRouter>,
   );
@@ -138,6 +141,12 @@ describe("Admin dashboard", () => {
     expect(screen.getByText("tags tab")).toBeInTheDocument();
     openTab("Pictures");
     expect(screen.getByText("pictures tab")).toBeInTheDocument();
+    openTab("Danger");
+    expect(screen.getByText("danger tab")).toBeInTheDocument();
+    // No time range on the Danger tab
+    expect(
+      screen.queryByLabelText("Time range of the monthly charts"),
+    ).not.toBeInTheDocument();
   });
 
   it("tells why the statistics could not be loaded", async () => {
@@ -147,6 +156,26 @@ describe("Admin dashboard", () => {
       "data-error-kind",
       "forbidden",
     );
+  });
+});
+
+describe("Danger tab", () => {
+  it("is the last tab, in red", () => {
+    renderAdmin();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs[tabs.length - 1]).toHaveAccessibleName("Danger");
+    expect(tabs[tabs.length - 1]).toHaveClass("adminHeader__element--danger");
+  });
+
+  it("opens from a link (/admin?tab=danger)", () => {
+    renderAdmin("/admin?tab=danger");
+    expect(screen.getByText("danger tab")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Danger" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    // The statistics are not loaded for it
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });
 

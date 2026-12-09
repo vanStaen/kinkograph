@@ -47,3 +47,18 @@
   color: var(--kg-accent);
   height: 100%;
 }
+
+// The Danger tab: its icon always in red, and a red underline while open
+.adminHeader__element--danger {
+  color: var(--kg-danger-text);
+
+  &:hover {
+    background-color: var(--kg-danger);
+    color: #fff;
+  }
+
+  &.adminHeader__elementSelected {
+    box-shadow: inset 0 -2px 0 var(--kg-danger-text);
+    color: var(--kg-danger-text);
+  }
+}

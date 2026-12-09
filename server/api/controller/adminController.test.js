@@ -20,7 +20,12 @@ jest.mock("../service/adminService.js", () => {
   };
 });
 
+jest.mock("../service/maintenanceService.js", () => ({
+  maintenanceService: { set: jest.fn() },
+}));
+
 const { adminService, AdminError } = require("../service/adminService.js");
+const { maintenanceService } = require("../service/maintenanceService.js");
 const { router } = require("./adminController.js");
 
 // The request is authenticated as told by the x-test-* headers (in place of
@@ -52,8 +57,12 @@ beforeAll(async () => {
 
 afterAll(() => new Promise((resolve) => server.close(resolve)));
 
+const services = () => [adminService, maintenanceService];
+
 beforeEach(() => {
-  Object.values(adminService).forEach((f) => f.mockReset());
+  services().forEach((service) =>
+    Object.values(service).forEach((f) => f.mockReset()),
+  );
 });
 
 const LOGGED_OUT = {};
@@ -71,6 +80,7 @@ describe.each([
   ["GET", "/admin/stats", undefined],
   ["POST", "/admin/users/5/archive", { archived: true }],
   ["DELETE", "/admin/users/5", undefined],
+  ["POST", "/admin/maintenance", { enabled: true }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -80,8 +90,8 @@ describe.each([
   it("answers 403 to a user who is not an admin", async () => {
     const res = await call(method, path, USER, body);
     expect(res.status).toBe(403);
-    Object.values(adminService).forEach((f) =>
-      expect(f).not.toHaveBeenCalled(),
+    services().forEach((service) =>
+      Object.values(service).forEach((f) => expect(f).not.toHaveBeenCalled()),
     );
   });
 });
@@ -113,6 +123,34 @@ describe("as an admin", () => {
       error: "An admin account can't be deleted",
     });
     expect(adminService.deleteUser).toHaveBeenCalledWith(1, 2);
+  });
+
+  it("puts the app offline for maintenance", async () => {
+    const state = { enabled: true, message: "Soon", since: "x" };
+    maintenanceService.set.mockResolvedValue(state);
+    const res = await call("POST", "/admin/maintenance", ADMIN, {
+      enabled: true,
+      message: "Soon",
+    });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(state);
+    expect(maintenanceService.set).toHaveBeenCalledWith({
+      enabled: true,
+      message: "Soon",
+    });
+  });
+
+  it("answers 400 to an invalid maintenance change", async () => {
+    maintenanceService.set.mockRejectedValue(
+      Object.assign(new Error("'enabled' must be true or false"), {
+        status: 400,
+      }),
+    );
+    const res = await call("POST", "/admin/maintenance", ADMIN, {});
+    expect(res.status).toBe(400);
+    await expect(res.json()).resolves.toEqual({
+      error: "'enabled' must be true or false",
+    });
   });
 
   it("answers 500 without details on an unexpected error", async () => {

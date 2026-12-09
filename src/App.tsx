@@ -19,6 +19,12 @@ import { Welcome } from "./pages/Welcome/Welcome";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { NotFound } from "./pages/NotFound/NotFound";
+import { Maintenance } from "./pages/Maintenance/Maintenance";
+import { MaintenanceBanner } from "./component/MaintenanceBanner/MaintenanceBanner";
+import {
+  MAINTENANCE_CHECK_INTERVAL_IN_MS,
+  maintenanceStore,
+} from "./store/maintenanceStore";
 
 import "../src/lib/i18n";
 import "./style/theme.less";
@@ -63,6 +69,18 @@ const App = observer(() => {
     userStore.fetchUserData();
   }, [authStore.hasAccess]);
 
+  // Offline for maintenance? Asked again once logged in or out (an admin
+  // can use the app anyway), and every minute
+  const hasAccess = authStore.hasAccess;
+  useEffect(() => {
+    maintenanceStore.check();
+    const interval = setInterval(
+      maintenanceStore.check,
+      MAINTENANCE_CHECK_INTERVAL_IN_MS,
+    );
+    return () => clearInterval(interval);
+  }, [hasAccess]);
+
   // The language saved in the settings of a logged in user. Visitors keep
   // the one of their browser, or the one they picked on the welcome page.
   // Only when the saved language changes: react-i18next hands out a new
@@ -85,42 +103,52 @@ const App = observer(() => {
   return (
     <ConfigProvider theme={isDark ? DARK_ANTD_THEME : undefined}>
       <Router>
-        <div className="App">
-          <div className="App__main">
-            <Routes>
-              <Route path="/recoverpwd/:key" element={<NewPassword />} />
-              <Route
-                path="/emailverify/:verifyCode"
-                element={<EmailVerified />}
-              />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/info" element={<Info />} />
-              <Route path="/service" element={<Service />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/signup" element={<Welcome signup={true} />} />
-              <Route path="/tag/:tagInUrl" element={<Gallery />} />
-              <Route path="/collection/:collectionUuId" element={<Gallery />} />
-              {/* A picture: shows the 404 page when there is none */}
-              <Route path="/:key" element={<GalleryOverlaySimple />} />
-              <Route
-                path="/"
-                element={
-                  <div className="App__flex">
-                    {/* Wait for the access check (and its retries) before
-                      showing the login screen to a logged-in user */}
-                    {authStore.hasAccess ? (
-                      <Home />
-                    ) : authStore.loading ? null : (
-                      <Welcome />
-                    )}
-                  </div>
-                }
-              />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+        {/* Nothing until the server told whether the app is offline, so
+          the app never shows for a moment before the maintenance page */}
+        {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+          <Maintenance />
+        ) : (
+          <div className="App">
+            <MaintenanceBanner />
+            <div className="App__main">
+              <Routes>
+                <Route path="/recoverpwd/:key" element={<NewPassword />} />
+                <Route
+                  path="/emailverify/:verifyCode"
+                  element={<EmailVerified />}
+                />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="/info" element={<Info />} />
+                <Route path="/service" element={<Service />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/signup" element={<Welcome signup={true} />} />
+                <Route path="/tag/:tagInUrl" element={<Gallery />} />
+                <Route
+                  path="/collection/:collectionUuId"
+                  element={<Gallery />}
+                />
+                {/* A picture: shows the 404 page when there is none */}
+                <Route path="/:key" element={<GalleryOverlaySimple />} />
+                <Route
+                  path="/"
+                  element={
+                    <div className="App__flex">
+                      {/* Wait for the access check (and its retries) before
+                        showing the login screen to a logged-in user */}
+                      {authStore.hasAccess ? (
+                        <Home />
+                      ) : authStore.loading ? null : (
+                        <Welcome />
+                      )}
+                    </div>
+                  }
+                />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </div>
           </div>
-        </div>
+        )}
       </Router>
     </ConfigProvider>
   );

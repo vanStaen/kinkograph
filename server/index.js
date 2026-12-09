@@ -10,6 +10,9 @@ import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
+import maintenanceGuard, {
+  MAINTENANCE_GUARDED_PATHS,
+} from "./middleware/maintenanceGuard.js";
 import { corsOptions } from "./middleware/corsOptions.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
@@ -19,6 +22,7 @@ import { router as TagRouter } from "./api/controller/tagController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
 import { router as CollectionRouter } from "./api/controller/collectionController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
+import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -47,6 +51,12 @@ db.sequelize.sync().catch((err) => {
   console.warn("Database sync failed:", err.message);
 });
 
+// Offline for maintenance: the API of the app answers 503 to everybody but
+// an admin. Logging in (/auth), the admin API, the maintenance status and
+// the healthcheck stay open, so that an admin can always log in and bring
+// the app back online.
+app.use(MAINTENANCE_GUARDED_PATHS, maintenanceGuard);
+
 // Router to API endpoints
 app.use("/user", UserRouter);
 app.use("/auth", AuthRouter);
@@ -55,6 +65,9 @@ app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
 app.use("/admin", AdminRouter);
+app.use("/maintenance", MaintenanceRouter);
+// For uptime checks: the server answers (whatever the maintenance mode)
+app.get("/healthcheck", (req, res) => res.status(200).json({ status: "ok" }));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BUILD_DIR = path.join(__dirname, "..", "build");
