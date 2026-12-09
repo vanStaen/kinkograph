@@ -8,18 +8,27 @@ import {
   verifyToken,
 } from "../helpers/authSession.js";
 import { isLoopbackRequest } from "../helpers/isLoopbackRequest.js";
+import { getDevUserId } from "../lib/devUser.js";
 
 // Local development shortcut: requests from this machine are authenticated
-// as an admin user, so that the app can be used without logging in. It must
-// be explicitly enabled (`npm run dev:backend` sets DEV_AUTH_BYPASS=true) and
-// is never available in production.
+// as a user chosen in the "Dev" tab of the admin page (DEV_USER_ID, else the
+// user 1, by default), so that the app can be used without logging in. It
+// must be explicitly enabled (`npm run dev:backend` sets DEV_AUTH_BYPASS=true)
+// and is never available in production.
 export const isDevBypassEnabled = () =>
   process.env.DEV_AUTH_BYPASS === "true" &&
   process.env.NODE_ENV !== "production";
 
+/**
+ * Whether the dev login shortcut applies to this request: enabled, and the
+ * request comes from this machine. The /dev routes only exist then.
+ */
+export const isDevBypassRequest = (req) =>
+  isDevBypassEnabled() && isLoopbackRequest(req);
+
 if (isDevBypassEnabled()) {
   console.warn(
-    ">>>> DEV_AUTH_BYPASS: local requests are authenticated as an admin user <<<<",
+    `>>>> DEV_AUTH_BYPASS: local requests are authenticated as the user ${getDevUserId()} (change it in the Dev tab of the admin page) <<<<`,
   );
 } else if (process.env.NODE_ENV === "development") {
   // e.g. `npm run dev` was started before DEV_AUTH_BYPASS was added to the
@@ -53,14 +62,33 @@ const loadRights = async (userId) => {
   return user ? { userId: user.id, isAdmin: Boolean(user.is_admin) } : null;
 };
 
+/**
+ * The dev login shortcut: the chosen user, with the admin rights the database
+ * gives them, so that the app is seen exactly as this user sees it.
+ */
+const loadDevRights = async () => {
+  const userId = getDevUserId();
+  try {
+    const rights = await loadRights(userId);
+    return { userId, isAdmin: Boolean(rights?.isAdmin) };
+  } catch (err) {
+    console.error(
+      "Could not load the rights of the dev user:",
+      err?.message ?? err,
+    );
+    return { userId, isAdmin: false };
+  }
+};
+
 let reportedRemoteAddress = false;
 
 export default async (req, _, next) => {
   if (isDevBypassEnabled()) {
     if (isLoopbackRequest(req)) {
+      const { userId, isAdmin } = await loadDevRights();
       req.isAuth = true;
-      req.isAdmin = true;
-      req.userId = Number(process.env.DEV_USER_ID) || 1;
+      req.isAdmin = isAdmin;
+      req.userId = userId;
       return next();
     }
     if (!reportedRemoteAddress) {

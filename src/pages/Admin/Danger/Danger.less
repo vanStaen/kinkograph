@@ -1,0 +1,214 @@
+// The Danger tab of the admin page: grey cards that turn red once one is
+// clicked (focused), or while its action is on (the app offline). Side by
+// side on wide screens. The rest of the admin page keeps the black and gold.
+
+.danger {
+  // Red, readable on the theme (light by default, see dark below)
+  --red-strong: #b42318;
+  --red-text: #7a271a;
+  --red-border: #fda29b;
+  --red-surface: #fef3f2;
+  --red-surface-active: #fee4e2;
+  --red-ring: rgba(180, 35, 24, 0.2);
+
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 48px 96px;
+  color: var(--kg-text);
+  // The admin page has a large, spaced text: back to the size of the forms
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5715;
+  text-align: left;
+  letter-spacing: normal;
+
+  .ant-btn,
+  .ant-input,
+  .ant-select,
+  .ant-segmented {
+    letter-spacing: normal;
+  }
+
+  &__intro {
+    margin-bottom: 20px;
+  }
+
+  &__pageTitle {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__tagline {
+    margin: 4px 0 0;
+    color: var(--kg-text-subtle);
+    font-size: 13px;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+
+    @media (width >= 1200px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__card {
+    --danger-strong: var(--kg-text-muted);
+    --danger-text: var(--kg-text-soft);
+    --danger-border: var(--kg-border);
+    --danger-surface: var(--kg-fill);
+
+    padding: 20px;
+    border: 1px solid var(--danger-border);
+    border-left: 4px solid var(--danger-strong);
+    border-radius: 4px;
+    background: var(--danger-surface);
+    outline: none;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+
+    &:focus-within,
+    &--active {
+      --danger-strong: var(--red-strong);
+      --danger-text: var(--red-text);
+      --danger-border: var(--red-border);
+      --danger-surface: var(--red-surface);
+    }
+
+    &--active {
+      --danger-surface: var(--red-surface-active);
+    }
+
+    // The backups: the whole row, for the list of backups
+    &--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  &__icon {
+    margin-top: 4px;
+    color: var(--danger-strong);
+    font-size: 20px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--danger-strong);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__description {
+    margin: 6px 0 16px;
+    color: var(--danger-text);
+    line-height: 1.55;
+  }
+
+  &__status {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 22px;
+    margin-bottom: 16px;
+    color: var(--danger-text);
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3f9a6a;
+
+    &--on {
+      background: var(--danger-strong);
+      box-shadow: 0 0 0 3px var(--red-ring);
+    }
+  }
+
+  &__alert {
+    margin-bottom: 16px;
+  }
+
+  &__field {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--danger-text);
+    font-size: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    &--spaced {
+      margin-bottom: 20px;
+    }
+  }
+
+  // A list that takes all the width, and its buttons on the same row
+  &__restore {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &__select {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+}
+
+// Dark theme (the default of Kinkograph): deep reds on black
+[data-theme="dark"] .danger {
+  --red-strong: #ff6b61;
+  --red-text: #ffccc7;
+  --red-border: rgba(255, 77, 79, 0.45);
+  --red-surface: rgba(182, 0, 0, 0.12);
+  --red-surface-active: rgba(182, 0, 0, 0.2);
+  --red-ring: rgba(255, 77, 79, 0.25);
+}
+
+@media (width <= 700px) {
+  .danger {
+    padding: 16px 16px 96px;
+  }
+}
+
+.danger__failures {
+  margin: 0;
+  padding-left: 18px;
+}
+
+// The actions that are safe (back up, back online): in the gold of the app
+.danger .ant-btn.danger__safe:not(:disabled) {
+  border-color: var(--kg-gold);
+  color: var(--kg-gold);
+
+  &:hover {
+    border-color: var(--kg-gold-bright);
+    background: var(--kg-gold-wash);
+    color: var(--kg-gold-bright);
+  }
+}

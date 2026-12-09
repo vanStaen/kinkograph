@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { userStore } from "../../../../store/userStore";
 import { authStore } from "../../../../store/authStore";
 import { pageStore } from "../../../../store/pageStore";
+import { devStore } from "../../../../store/devStore";
 
 import "./Menu.less";
 
@@ -130,7 +131,8 @@ export const Menu = observer(({ isGuest }) => {
           </>
         )}
 
-        {userStore.isAdmin && (
+        {/* In development, the admin page has the Dev tab for everybody */}
+        {(userStore.isAdmin || devStore.isDevMode) && (
           <>
             <div className="menu__whiteline"></div>
             <div className="link menu__element">

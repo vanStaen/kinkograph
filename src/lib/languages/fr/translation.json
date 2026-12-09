@@ -193,6 +193,19 @@
     "collection": "Cette collection n'existe pas, ou elle a été supprimée.",
     "title": "Page introuvable"
   },
+  "maintenance": {
+    "eyebrow": "Hors ligne pour maintenance",
+    "title": "La galerie est fermée un instant",
+    "text": "Nous travaillons sur Kinkograph en coulisses. La galerie sera de retour très bientôt.",
+    "messageFrom": "Un mot de l’équipe",
+    "thanks": "Merci de votre patience.",
+    "adminLogin": "Connexion admin",
+    "back": "Retour",
+    "logout": "Se déconnecter",
+    "notAdmin": "Vous êtes connecté, mais seul un administrateur peut utiliser la galerie pendant la maintenance.",
+    "adminBanner": "Kinkograph est hors ligne pour maintenance : seuls les admins peuvent l’utiliser.",
+    "adminBannerLink": "Le remettre en ligne"
+  },
   "adminEmails": {
     "title": "E-mails",
     "intro": "Les e-mails envoyés par Kinkograph. Modifiez leur objet et leur contenu : l’en-tête, la signature et l’avertissement sont ajoutés autour du contenu.",

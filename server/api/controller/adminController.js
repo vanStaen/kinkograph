@@ -2,12 +2,22 @@ import { Router } from "express";
 
 import { requireAdmin } from "../../middleware/guards.js";
 import { adminService, AdminError } from "../service/adminService.js";
+import { maintenanceService } from "../service/maintenanceService.js";
+import { backupService } from "../service/backupService.js";
 import { router as emailsRouter } from "./adminEmailsController.js";
 
 const router = Router();
 
+// The errors of the services that tell the admin what is wrong (400, 403,
+// 404, 409, a refusal of S3...), with their own status
+const isClientError = (err) =>
+  err instanceof AdminError ||
+  (Number.isInteger(err?.status) &&
+    err.status >= 400 &&
+    (err.status < 500 || err.expose === true));
+
 const sendError = (res, err) => {
-  if (err instanceof AdminError) {
+  if (isClientError(err)) {
     return res.status(err.status).json({ error: err.message });
   }
   console.error(err);
@@ -49,6 +59,77 @@ router.delete("/users/:id", requireAdmin, async (req, res) => {
     res
       .status(200)
       .json(await adminService.deleteUser(req.userId, Number(req.params.id)));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// How many archived accounts were archived for at least 30/60/120/365 days
+router.get("/archived-users", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await adminService.countArchived());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Danger zone: delete for good the accounts archived for at least ?days=
+router.delete("/archived-users", requireAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await adminService.deleteArchivedOlderThan(
+          req.userId,
+          Number(req.query.days),
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Danger zone: put the app offline for maintenance, or back online.
+// { enabled: true | false, message?: string }
+router.post("/maintenance", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await maintenanceService.set(req.body));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Danger zone: the backups of the database, on S3 (newest first)
+router.get("/backups", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json({ backups: await backupService.list() });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Saves every table of the database in a new backup file
+router.post("/backups", requireAdmin, async (req, res) => {
+  try {
+    res.status(201).json(await backupService.create());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Replaces all the content of the database with a backup: { key }
+router.post("/backups/restore", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await backupService.restore(req.body?.key));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Deletes a backup file, for good: { key }
+router.delete("/backups", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await backupService.remove(req.body?.key));
   } catch (err) {
     sendError(res, err);
   }

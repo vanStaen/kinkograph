@@ -64,16 +64,27 @@ describe("adminService.setArchived", () => {
       archived: true,
     });
     expect(User.update).toHaveBeenCalledWith(
+      { archived: true, archivedAt: expect.any(Date) },
+      { where: { id: 5 } },
+    );
+    const { archivedAt } = User.update.mock.calls[0][0];
+    expect(Date.now() - archivedAt.getTime()).toBeLessThan(5000);
+  });
+
+  it("keeps the archive date when archiving an archived account again", async () => {
+    User.findByPk.mockResolvedValue({ id: 5, is_admin: false, archived: true });
+    await adminService.setArchived(ADMIN_ID, 5, true);
+    expect(User.update).toHaveBeenCalledWith(
       { archived: true },
       { where: { id: 5 } },
     );
   });
 
-  it("restores a user", async () => {
-    User.findByPk.mockResolvedValue({ id: 5, is_admin: false });
+  it("restores a user, and clears the archive date", async () => {
+    User.findByPk.mockResolvedValue({ id: 5, is_admin: false, archived: true });
     await adminService.setArchived(ADMIN_ID, 5, false);
     expect(User.update).toHaveBeenCalledWith(
-      { archived: false },
+      { archived: false, archivedAt: null },
       { where: { id: 5 } },
     );
   });
@@ -237,6 +248,82 @@ describe("adminService.deleteUser", () => {
       status: 400,
     });
     expect(sequelize.sequelize.transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("adminService archived accounts", () => {
+  const NOW = new Date("2026-12-09T12:00:00Z").getTime();
+  const daysAgo = (days) => new Date(NOW - days * 24 * 60 * 60 * 1000);
+
+  it("counts the archived accounts per age, the ones without a date in none", async () => {
+    User.findAll.mockResolvedValue([
+      { id: 2, archivedAt: daysAgo(10) },
+      { id: 3, archivedAt: daysAgo(30) },
+      { id: 4, archivedAt: daysAgo(90) },
+      { id: 5, archivedAt: daysAgo(400) },
+      { id: 6, archivedAt: null },
+    ]);
+    await expect(adminService.countArchived(NOW)).resolves.toEqual({
+      total: 5,
+      counts: { 30: 3, 60: 2, 120: 1, 365: 1 },
+    });
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where).toEqual({ archived: true, is_admin: false });
+  });
+
+  it("only finds the accounts archived before the cutoff, never an admin's", async () => {
+    User.findAll.mockResolvedValue([]);
+    await adminService.findArchivedOlderThan(60, NOW);
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where).toEqual({
+      archived: true,
+      is_admin: false,
+      archivedAt: { [Op.lte]: daysAgo(60) },
+    });
+  });
+
+  it.each([0, 7, NaN, undefined, "30"])("refuses the age %p", async (days) => {
+    await expect(
+      adminService.deleteArchivedOlderThan(ADMIN_ID, days, NOW),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.findAll).not.toHaveBeenCalled();
+  });
+
+  it("deletes each account with deleteUser, and reports the ones that failed", async () => {
+    User.findAll.mockResolvedValue([
+      { id: 4, username: "dora" },
+      { id: 6, username: "eve" },
+      { id: 7, username: "fred" },
+    ]);
+    User.findByPk.mockImplementation((id) =>
+      Promise.resolve(
+        id === 6
+          ? null
+          : {
+              id,
+              username: "x",
+              avatar: null,
+              archived: true,
+              is_admin: false,
+            },
+      ),
+    );
+    Collection.destroy.mockResolvedValue(0);
+    const spy = jest.spyOn(adminService, "deleteUser");
+    await expect(
+      adminService.deleteArchivedOlderThan(ADMIN_ID, 120, NOW),
+    ).resolves.toEqual({
+      days: 120,
+      deleted: 2,
+      failed: [{ id: 6, username: "eve", error: "User not found" }],
+    });
+    expect(spy.mock.calls).toEqual([
+      [ADMIN_ID, 4],
+      [ADMIN_ID, 6],
+      [ADMIN_ID, 7],
+    ]);
+    expect(User.destroy).toHaveBeenCalledTimes(2);
+    spy.mockRestore();
   });
 });
 

@@ -68,6 +68,13 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  // When the account was archived (null while it is not). Set by the admin
+  // page when archiving, cleared when restoring. Accounts archived before
+  // this column existed get their last change (see lib/schemaUpdates.js).
+  archivedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   last_login: {
     type: DataTypes.DATE,
     allowNull: true,

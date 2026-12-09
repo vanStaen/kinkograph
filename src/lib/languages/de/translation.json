@@ -192,6 +192,19 @@
     "collection": "Diese Sammlung existiert nicht oder wurde gelöscht.",
     "title": "Seite nicht gefunden"
   },
+  "maintenance": {
+    "eyebrow": "Offline wegen Wartung",
+    "title": "Die Galerie ist kurz geschlossen",
+    "text": "Wir arbeiten hinter den Kulissen an Kinkograph. Die Galerie ist sehr bald wieder da.",
+    "messageFrom": "Eine Nachricht vom Team",
+    "thanks": "Danke für Ihre Geduld.",
+    "adminLogin": "Admin-Login",
+    "back": "Zurück",
+    "logout": "Abmelden",
+    "notAdmin": "Sie sind angemeldet, aber während der Wartung kann nur ein Administrator die Galerie nutzen.",
+    "adminBanner": "Kinkograph ist offline wegen Wartung: nur Admins können es nutzen.",
+    "adminBannerLink": "Wieder online stellen"
+  },
   "adminEmails": {
     "title": "E-Mails",
     "intro": "Die E-Mails, die Kinkograph versendet. Bearbeite Betreff und Inhalt: Kopfzeile, Signatur und Hinweis werden um den Inhalt ergänzt.",
