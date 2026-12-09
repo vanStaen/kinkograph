@@ -1,0 +1,349 @@
+// The pages of visitors who are not logged in: the photo with the brand on
+// the left, the form on the brand black on the right. Under 800px the photo
+// fills the page and the form floats on it in a frosted card (see below).
+
+.authLayout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--kg-brand-black);
+  color: var(--kg-brand-text);
+  text-align: left;
+
+  &__brand {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(32px, 4vw, 56px);
+    overflow: hidden;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 5, 0.35) 0%,
+        rgba(5, 5, 5, 0.1) 35%,
+        rgba(5, 5, 5, 0.85) 100%
+      ),
+      var(--auth-image);
+    background-position: center;
+    background-size: cover;
+
+    // A hairline between the photo and the form
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--kg-gold-line);
+      opacity: 0.5;
+    }
+  }
+
+  &__brandContent {
+    position: relative;
+    max-width: 440px;
+  }
+
+  &__logo {
+    padding-left: 0.02em;
+    color: var(--kg-brand-text);
+    // Fits the photo panel down to 800px wide
+    font-size: clamp(26px, 3.4vw, 44px);
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: 0.32em;
+  }
+
+  &__rule {
+    display: block;
+    width: 48px;
+    height: 1px;
+    margin: 24px 0 18px;
+    background: var(--kg-gold);
+  }
+
+  &__tagline {
+    margin: 0;
+    color: var(--kg-brand-text);
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    opacity: 0.82;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 32px 24px 20px;
+  }
+
+  &__card {
+    width: 100%;
+    max-width: 400px;
+    margin-top: auto;
+    animation: authLayout-fade-in 0.45s ease-out;
+  }
+
+  // Login / sign up / access code switch, under the form
+  &__switch {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--kg-brand-line);
+    color: var(--kg-brand-muted);
+    font-size: 14px;
+    text-align: center;
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 10px;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    margin-top: auto;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+
+    a {
+      color: var(--kg-brand-faint);
+      text-decoration: none;
+      transition: color 0.2s;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--kg-gold);
+      }
+    }
+  }
+
+  // The language switch, top left of the photo
+  .languageDropdown {
+    z-index: 2;
+  }
+}
+
+@keyframes authLayout-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Short windows on desktop (a laptop with the browser bars): a tighter
+// rhythm, so that the longest form (sign up) fits without scrolling
+@media (width > 800px) and (height <= 900px) {
+  .authLayout {
+    &__main {
+      gap: 20px;
+      padding-top: 24px;
+      padding-bottom: 14px;
+    }
+
+    &__switch {
+      margin-top: 18px;
+      padding-top: 14px;
+
+      p + p {
+        margin-top: 6px;
+      }
+    }
+  }
+
+  .authForm {
+    &__header {
+      margin-bottom: 18px;
+    }
+
+    &__title {
+      font-size: 26px;
+    }
+
+    &__subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .ant-form-item {
+      margin-bottom: 12px;
+    }
+
+    .ant-input-affix-wrapper {
+      padding-block: 7px;
+    }
+
+    &__checks {
+      margin: 0 0 6px;
+
+      .ant-form-item {
+        margin-bottom: 8px;
+      }
+    }
+
+    &__check {
+      line-height: 1.45;
+    }
+
+    &__submit {
+      height: 44px;
+    }
+
+    &__or {
+      margin: 18px 0 14px;
+    }
+
+    &__secondary {
+      height: 42px;
+    }
+
+    &__options {
+      margin-bottom: 18px;
+    }
+  }
+}
+
+// Under 800px: the photo fills the page behind everything (a fixed layer,
+// not background-attachment: fixed, which iOS ignores), the brand sits on
+// top, and the form floats in a frosted dark card. The photo is a dark,
+// blurred mosaic: it carries the mood of the gallery and keeps the form
+// readable, so it stays visible instead of becoming a cropped header.
+@media (width <= 800px) {
+  .authLayout {
+    display: flex;
+    flex-direction: column;
+    background: none;
+
+    &::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(5, 5, 5, 0.25) 0%,
+          rgba(5, 5, 5, 0.55) 60%,
+          rgba(5, 5, 5, 0.8) 100%
+        ),
+        var(--auth-image);
+      background-position: center;
+      background-size: cover;
+    }
+
+    &__brand {
+      z-index: 1;
+      justify-content: center;
+      padding: 72px 24px 8px;
+      overflow: visible;
+      background: none;
+      text-align: center;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    &__logo {
+      padding-left: 0.32em; // balances the spacing after the last letter
+      font-size: 30px;
+    }
+
+    &__rule {
+      margin: 16px auto 12px;
+    }
+
+    &__tagline {
+      font-size: 14px;
+    }
+
+    &__main {
+      z-index: 1;
+      flex: 1;
+      justify-content: flex-start;
+      gap: 24px;
+      padding: 24px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+
+    &__card {
+      max-width: 440px;
+      margin-top: 0;
+      padding: 28px 22px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      background: rgba(8, 8, 8, 0.66);
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(18px) saturate(120%);
+      animation-name: authLayout-slide-up;
+    }
+
+    &__switch {
+      margin-top: 24px;
+      padding-top: 18px;
+    }
+
+    &__footer a {
+      color: var(--kg-brand-muted);
+    }
+  }
+}
+
+// Without backdrop-filter the card needs a darker background
+@supports not (backdrop-filter: blur(1px)) {
+  @media (width <= 800px) {
+    .authLayout .authLayout__card {
+      background: rgba(8, 8, 8, 0.9);
+    }
+  }
+}
+
+// Phones in landscape: little height, keep the brand short
+@media (width <= 800px) and (height <= 500px) {
+  .authLayout {
+    &__brand {
+      padding-top: 56px;
+    }
+
+    &__rule,
+    &__tagline {
+      display: none;
+    }
+  }
+}
+
+@keyframes authLayout-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Last, so it wins over the animations set above
+@media (prefers-reduced-motion: reduce) {
+  .authLayout .authLayout__card {
+    animation: none;
+  }
+}

@@ -31,6 +31,13 @@ const defineVariableHeight = () => {
 
 window.addEventListener("resize", defineVariableHeight);
 
+// The languages a user can save in the settings, and their locale
+const SAVED_LANGUAGE_LOCALES: Record<string, string> = {
+  en: "en-US",
+  de: "de-DE",
+  fr: "fr-FR",
+};
+
 // antd follows the theme: its dark algorithm on the black of the app
 const DARK_ANTD_THEME = {
   algorithm: theme.darkAlgorithm,
@@ -56,15 +63,19 @@ const App = observer(() => {
     userStore.fetchUserData();
   }, [authStore.hasAccess]);
 
+  // The language saved in the settings of a logged in user. Visitors keep
+  // the one of their browser, or the one they picked on the welcome page.
+  // Only when the saved language changes: react-i18next hands out a new
+  // `i18n` each time the language changes, so depending on it would undo
+  // every pick of the language dropdown.
+  const savedLanguage = userStore.language;
   useEffect(() => {
-    if (userStore.language === "fr") {
-      i18n.changeLanguage("fr-FR");
-    } else if (userStore.language === "de") {
-      i18n.changeLanguage("de-DE");
-    } else {
-      i18n.changeLanguage("en-US");
+    const locale = SAVED_LANGUAGE_LOCALES[savedLanguage];
+    if (locale) {
+      i18n.changeLanguage(locale);
     }
-  }, [userStore.language, i18n]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedLanguage]);
 
   useLayoutEffect(() => {
     // Define variable height

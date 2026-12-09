@@ -1,0 +1,365 @@
+// Shared look of the authentication forms: login, sign up, access code,
+// password recovery, new password and the email verification page. Each
+// form is wrapped in an element with the `authForm` class, rendered in the
+// card of AuthLayout. Black and gold, like the rest of the brand (see the
+// brand tokens in style/theme.less): the colours of antd itself (gold
+// primary, dark algorithm) come from AuthLayout's ConfigProvider.
+
+.authForm {
+  width: 100%;
+  text-align: left;
+  letter-spacing: normal;
+
+  &__header {
+    margin-bottom: 28px;
+  }
+
+  // Small gold caps above the title (e.g. "Access code")
+  &__eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--kg-gold);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-brand-text);
+    font-size: 30px;
+    font-weight: 200;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+
+  &__subtitle {
+    margin: 10px 0 0;
+    color: var(--kg-brand-muted);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.55;
+  }
+
+  .ant-form-item {
+    margin-bottom: 18px;
+  }
+
+  // Inputs: roomier, the icon turns gold with the focus
+  .ant-input-affix-wrapper {
+    padding-block: 10px;
+
+    .ant-input-prefix {
+      margin-inline-end: 10px;
+      color: var(--kg-brand-faint);
+      transition: color 0.2s;
+    }
+
+    &:focus-within .ant-input-prefix {
+      color: var(--kg-gold);
+    }
+  }
+
+  // App.less gives every .ant-input a fill and a border (!important): inside
+  // a field with an icon the wrapper already draws them
+  .ant-input-affix-wrapper .ant-input {
+    border: none !important;
+    background-color: transparent !important;
+  }
+
+  .ant-input::placeholder {
+    color: var(--kg-brand-faint);
+  }
+
+  // Two fields side by side (first and last name)
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  // Remember me / forgot password line
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: -2px 0 24px;
+
+    .ant-form-item {
+      margin-bottom: 0;
+    }
+  }
+
+  .ant-checkbox-wrapper {
+    color: var(--kg-brand-muted);
+    font-size: 14px;
+  }
+
+  // Adult and terms checkboxes of the sign up form
+  &__check {
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.55;
+
+    .ant-checkbox {
+      margin-top: 2px;
+      align-self: flex-start;
+    }
+
+    a {
+      color: var(--kg-gold);
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--kg-gold-bright);
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__checks {
+    margin: 4px 0 8px;
+
+    .ant-form-item {
+      margin-bottom: 12px;
+    }
+  }
+
+  // The main button: gold, black text
+  &__submit {
+    width: 100%;
+    height: 48px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    box-shadow: 0 10px 24px -14px var(--kg-gold);
+    transition:
+      background-color 0.2s,
+      box-shadow 0.2s,
+      transform 0.1s;
+
+    &:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--kg-gold-bright);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      box-shadow: none;
+    }
+  }
+
+  // Guest access: a quiet outlined button
+  &__secondary {
+    width: 100%;
+    height: 46px;
+    border-color: var(--kg-gold-line);
+    background: transparent;
+    color: var(--kg-brand-text);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+
+    &:focus-visible {
+      outline: 2px solid var(--kg-gold);
+      outline-offset: 2px;
+    }
+  }
+
+  // "or" between the form and the guest access
+  &__or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0 20px;
+    color: var(--kg-brand-faint);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--kg-brand-line);
+    }
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  // A message shown in place of the form (link not valid, email verified)
+  &__status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    border: 1px solid var(--kg-gold-line);
+    border-radius: 50%;
+    background: var(--kg-gold-wash);
+    color: var(--kg-gold);
+    font-size: 24px;
+
+    &--error {
+      border-color: rgba(255, 107, 94, 0.4);
+      background: rgba(255, 107, 94, 0.08);
+      color: #ff6b5e;
+    }
+  }
+
+  &__note {
+    margin: 16px 0 0;
+    color: var(--kg-brand-faint);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  // Access code: six boxes
+  .pinInput {
+    margin: 4px 0 8px;
+
+    // As wide as the buttons: the six boxes share the whole row. antd wraps
+    // each input in a span, which is the flex item to stretch.
+    .ant-otp {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .ant-otp-input-wrapper {
+      display: block;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .ant-otp-input {
+      width: 100%;
+      min-width: 0;
+      height: 58px;
+      padding: 0;
+      font-size: 26px;
+      font-weight: 300;
+      text-align: center;
+      // Over the fill and border App.less gives every .ant-input
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      background-color: rgba(255, 255, 255, 0.04) !important;
+
+      &:focus {
+        border-color: var(--kg-gold) !important;
+      }
+    }
+
+    .ant-otp-input.ant-input-status-error {
+      border-color: #ff6b5e !important;
+    }
+  }
+}
+
+// Text button that looks like a link. Also used in notifications and in the
+// switch between the forms, outside of `.authForm`.
+.authForm__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--kg-gold);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--kg-gold-bright);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--kg-gold);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--kg-brand-faint);
+    cursor: default;
+    text-decoration: none;
+  }
+}
+
+.authForm__notificationAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+@media (width <= 800px) {
+  .authForm {
+    &__header {
+      margin-bottom: 22px;
+    }
+
+    &__title {
+      font-size: 26px;
+    }
+
+    &__subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .ant-form-item {
+      margin-bottom: 14px;
+    }
+
+    // Taller fields and button: easier to hit with a thumb
+    .ant-input-affix-wrapper {
+      padding-block: 12px;
+    }
+
+    &__check {
+      font-size: 12.5px;
+    }
+
+    &__submit {
+      height: 52px;
+    }
+
+    .pinInput .ant-otp {
+      gap: 8px;
+    }
+
+    .pinInput .ant-otp-input {
+      height: 54px;
+    }
+  }
+
+  // Bigger tap area for the text buttons, without moving the text
+  .authForm__link {
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+}
+
+@media (width <= 400px) {
+  .authForm__row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

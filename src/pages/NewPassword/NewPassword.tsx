@@ -1,139 +1,183 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { Form, Input, Button, notification } from "antd";
-import { useParams } from "react-router-dom";
-import { LockOutlined, SyncOutlined } from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeftOutlined,
+  DisconnectOutlined,
+  LockOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { AuthLayout } from "../../component/AuthForm/AuthLayout";
+import { notifyError } from "../../helpers/notifyError";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
-import "./NewPassword.less";
+interface NewPasswordValues {
+  password: string;
+  confirm: string;
+}
 
-export const NewPassword = () => {
+// Time to read the confirmation before going back to the login page
+export const REDIRECT_DELAY_MS = 3000;
+
+/** The page of the link sent to recover a password: choose a new one */
+export const NewPassword: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [isValid, setIsValid] = useState(true);
+  // null while the link is checked
+  const [isValid, setIsValid] = useState<boolean | null>(null);
   const { t } = useTranslation();
-  const params = useParams();
+  const navigate = useNavigate();
+  const { key: token } = useParams();
 
-  const token = params.key;
+  useEffect(() => {
+    let cancelled = false;
+    postTokenVerify(token)
+      .then((valid) => !cancelled && setIsValid(valid === true))
+      .catch((error) => {
+        if (cancelled) return;
+        // The server could not answer: let the user try, the change of
+        // password checks the link again
+        setIsValid(true);
+        notifyError(error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
-  const submitHandler = async (value) => {
+  const submitHandler = async ({ password }: NewPasswordValues) => {
     setIsLoading(true);
-    const password = value.password;
     try {
-      const success = await postChangePassword(token, password);
-      if (success === true) {
+      const changed = await postChangePassword(token, password);
+      if (changed === true) {
         notification.success({
           title: t("login.passwordReseted"),
           placement: "topLeft",
+          className: "app__blackNotification",
         });
-        setTimeout(() => {
-          document.location.href = "/";
-        }, 3000);
+        setTimeout(() => navigate("/"), REDIRECT_DELAY_MS);
       } else {
         notification.warning({
           title: t("login.passwordNotChanged"),
           placement: "topLeft",
+          className: "app__blackNotification",
         });
+        setIsLoading(false);
       }
     } catch (error) {
-      notification.warning({
-        title: error.message,
-        placement: "topLeft",
-      });
-      console.log(error);
+      notifyError(error, t("login.passwordNotChanged"));
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
-  const verifyToken = useCallback(async () => {
-    console.log("token", token);
-    const tokenValid = await postTokenVerify(token);
-    if (!tokenValid) {
-      setIsValid(false);
-      notification.error({
-        title: t("login.linkNotValid"),
-        placement: "topLeft",
-        duration: 0,
-      });
-    }
-  }, [token]);
-
-  useEffect(() => {
-    verifyToken();
-  }, [verifyToken]);
+  const backToLogin = (
+    <button
+      type="button"
+      className="authForm__link authForm__back"
+      onClick={() => navigate("/")}
+    >
+      <ArrowLeftOutlined /> {t("login.backToLogin")}
+    </button>
+  );
 
   return (
-    <div className="App__flex">
-      <div className="App__title newPassword__title">
-        {t("login.setNewPassword")}
-      </div>
+    <AuthLayout>
+      {isValid === false ? (
+        <div className="authForm">
+          <div className="authForm__status authForm__status--error">
+            <DisconnectOutlined />
+          </div>
+          <header className="authForm__header">
+            <h1 className="authForm__title">
+              {t("login.linkNotValidAnymore")}
+            </h1>
+            <p className="authForm__subtitle">{t("login.linkNotValid")}</p>
+          </header>
+          {backToLogin}
+        </div>
+      ) : (
+        <div className="authForm">
+          <header className="authForm__header">
+            <h1 className="authForm__title">{t("login.setNewPassword")}</h1>
+            <p className="authForm__subtitle">
+              {t("login.newPasswordSubtitle")}
+            </p>
+          </header>
 
-      <Form
-        name="form_signup"
-        className="newPassword__form"
-        initialValues={{
-          remember: true,
-        }}
-        onFinish={submitHandler}
-      >
-        <Form.Item
-          name="password"
-          rules={[
-            {
-              required: true,
-              message: t("login.pleaseInputNewPassword"),
-            },
-          ]}
-        >
-          <Input.Password
-            prefix={<LockOutlined className="site-form-item-icon" />}
-            placeholder={t("login.chooseNewPassword")}
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="confirm"
-          dependencies={["password"]}
-          hasFeedback
-          rules={[
-            {
-              required: true,
-              message: t("login.pleaseInputNewPassword"),
-            },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue("password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error(t("login.passwordDoNotMatch")));
-              },
-            }),
-          ]}
-        >
-          <Input.Password
-            prefix={<LockOutlined className="site-form-item-icon" />}
-            placeholder={t("login.pleaseConfirmNewPassword")}
-          />
-        </Form.Item>
-
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            className="newPassword__formbutton"
-            disabled={!isValid}
+          <Form<NewPasswordValues>
+            name="form_new_password"
+            size="large"
+            onFinish={submitHandler}
+            requiredMark={false}
           >
-            {isLoading ? (
-              <SyncOutlined spin />
-            ) : isValid ? (
-              t("login.updatePassword")
-            ) : (
-              t("login.linkNotValidAnymore")
-            )}
-          </Button>
-        </Form.Item>
-      </Form>
-    </div>
+            {/* For the password managers: the account the password is for */}
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              hidden
+              readOnly
+            />
+            <Form.Item
+              name="password"
+              rules={[
+                { required: true, message: t("login.pleaseInputNewPassword") },
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder={t("login.chooseNewPassword")}
+                aria-label={t("login.chooseNewPassword")}
+                autoComplete="new-password"
+                autoFocus
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="confirm"
+              dependencies={["password"]}
+              hasFeedback
+              rules={[
+                {
+                  required: true,
+                  message: t("login.pleaseConfirmNewPassword"),
+                },
+                ({ getFieldValue }) => ({
+                  validator(_, value?: string) {
+                    if (!value || getFieldValue("password") === value) {
+                      return Promise.resolve();
+                    }
+                    return Promise.reject(
+                      new Error(t("login.passwordDoNotMatch")),
+                    );
+                  },
+                }),
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder={t("login.confirmYourPassword")}
+                aria-label={t("login.confirmYourPassword")}
+                autoComplete="new-password"
+              />
+            </Form.Item>
+
+            <Form.Item>
+              <Button
+                type="primary"
+                htmlType="submit"
+                className="authForm__submit"
+                loading={isLoading}
+                disabled={isValid === null}
+              >
+                {t("login.updatePassword")}
+              </Button>
+            </Form.Item>
+          </Form>
+          {backToLogin}
+        </div>
+      )}
+    </AuthLayout>
   );
 };

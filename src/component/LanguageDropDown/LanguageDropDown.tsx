@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Dropdown } from "antd";
 import type { MenuProps } from "antd";
 import { DownOutlined } from "@ant-design/icons";
@@ -14,10 +14,11 @@ const LANGUAGES = [
 
 export const LanguageDropDown = () => {
   const { i18n } = useTranslation();
-  const initLanguage = i18n.language.slice(-2);
-  const [language, setLanguage] = useState(
-    initLanguage === "US" ? "EN" : initLanguage,
-  );
+  // Follows i18n (re-rendered by useTranslation when the language changes),
+  // whatever set it: this dropdown, the settings, or the browser
+  const code = (i18n.resolvedLanguage || i18n.language || "en").slice(0, 2);
+  const language =
+    LANGUAGES.find((entry) => entry.code === code)?.label ?? "EN";
 
   const items: MenuProps["items"] = LANGUAGES.map(
     ({ code, locale, label }) => ({
@@ -25,7 +26,6 @@ export const LanguageDropDown = () => {
       label: <div className="languageDropdown__item">{label}</div>,
       onClick: () => {
         i18n.changeLanguage(locale);
-        setLanguage(label);
       },
     }),
   );

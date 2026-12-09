@@ -1,8 +1,4 @@
-import { forbiddenUsername } from "./data/forbiddenUsername.js";
+import { isUsernameForbidden } from "./usernameRules.js";
 
-export const checkUsernameforbidden = (username) => {
-  if (Object.hasOwn(forbiddenUsername, username)) {
-    return true;
-  }
-  return false;
-};
+export const checkUsernameforbidden = (username) =>
+  isUsernameForbidden(username);

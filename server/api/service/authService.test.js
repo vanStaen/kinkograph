@@ -136,6 +136,49 @@ describe("authService.code", () => {
       "Wrong access code!",
     );
   });
+
+  describe("with the guest code of ACCESS_CODE_GUEST", () => {
+    afterEach(() => delete process.env.ACCESS_CODE_GUEST);
+
+    it("opens a guest browser-session", async () => {
+      process.env.ACCESS_CODE_GUEST = "Kg42xZ";
+      const req = request();
+      expect(await authService.code(req, "Kg42xZ")).toEqual({
+        access: true,
+        id: "guest",
+      });
+      expect(
+        decode(req.session.token, process.env.AUTH_SECRET_KEY),
+      ).toMatchObject({ userId: "guest", isAdmin: false });
+      expect(req.session.remember).toBe(false);
+      expect(User.findOne).not.toHaveBeenCalled();
+    });
+
+    it("is matched exactly", async () => {
+      process.env.ACCESS_CODE_GUEST = "Kg42xZ";
+      User.findOne.mockResolvedValue(null);
+      await expect(authService.code(request(), "kg42xz")).rejects.toThrow(
+        "Wrong access code!",
+      );
+    });
+
+    it("still lets users log in with their own code", async () => {
+      process.env.ACCESS_CODE_GUEST = "Kg42xZ";
+      User.findOne.mockResolvedValue(user({ id: 4 }));
+      expect(await authService.code(request(), "1234")).toMatchObject({
+        access: true,
+        id: 4,
+      });
+    });
+
+    it("is ignored when it is not set", async () => {
+      process.env.ACCESS_CODE_GUEST = "";
+      User.findOne.mockResolvedValue(null);
+      await expect(authService.code(request(), "")).rejects.toThrow(
+        "Wrong access code!",
+      );
+    });
+  });
 });
 
 describe("authService.guest", () => {

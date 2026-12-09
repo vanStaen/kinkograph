@@ -3,6 +3,7 @@ import jsonwebtoken from "jsonwebtoken";
 import { User } from "../../models/User.js";
 import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
+import { usernameProblem } from "../../helpers/usernameRules.js";
 
 import {
   ADMIN_USER_FIELDS,
@@ -38,6 +39,10 @@ export const userService = {
   // Only admins may create users that log in with an access code: the code
   // login skips the email verification.
   async addUser(input, { isAdmin = false } = {}) {
+    // The same rules as the sign-up form (see helpers/usernameRules.js)
+    if (usernameProblem(input.username)) {
+      throw new Error("This username can't be used.");
+    }
     const foundUserEmail = await User.findOne({
       where: {
         email: input.email,
