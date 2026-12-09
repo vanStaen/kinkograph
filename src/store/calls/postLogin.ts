@@ -14,14 +14,20 @@ export interface LoginResult {
  * with `{ result: { access: false, error } }`, which is returned as is.
  */
 export const postLogin = async (
-  email: string,
-  username: string,
+  email: string | null,
+  username: string | null,
   password: string,
   remind: boolean,
 ): Promise<LoginResult> => {
   const response = await apiFetch("/auth/login/", {
     method: "POST",
-    body: { email, username, pwd: password, remind },
+    // Only send the identifier used: email or username
+    body: {
+      ...(email ? { email } : {}),
+      ...(username ? { username } : {}),
+      pwd: password,
+      remind,
+    },
   });
   if (response.status === 401 || response.status >= 500) {
     throw await apiErrorFromResponse(response);
