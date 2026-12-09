@@ -45,7 +45,6 @@ export interface QueuePicture {
   original_name?: string;
   tags?: string | null;
   adult_content?: boolean;
-  tags_missing?: boolean;
   fingerprint?: string | null;
 }
 

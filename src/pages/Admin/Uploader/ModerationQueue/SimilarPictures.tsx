@@ -4,62 +4,64 @@ import { CloseOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
+import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import type { QueuePicture } from "./ModerationQueue";
 
-/**
- * Pictures are listed from this similarity (in % of identical fingerprint
- * bits) up. A re-encoded or resized copy stays at 98-100 %, but a slight
- * crop (a screenshot) drops it to 84-90 %; unrelated pictures stay under it.
- */
-export const SIMILARITY_THRESHOLD = 83;
-/** From this similarity, the pictures are shown as identical */
-export const IDENTICAL_FROM = 97;
+/** Same threshold as the edit page */
+export const SIMILARITY_THRESHOLD = 95;
 const MAX_SHOWN = 4;
 
-export interface SimilarPicture extends QueuePicture {
-  /** 0-100, sent by the server */
-  similarity?: number;
+export interface SimilarState {
+  loaded: boolean;
+  /** Same fingerprint */
+  duplicates: QueuePicture[];
+  /** Similar fingerprint, the duplicates excepted */
+  similar: QueuePicture[];
 }
 
-export type SimilarState =
-  | { status: "pending" }
-  | { status: "noFingerprint" }
-  | { status: "done"; pictures: SimilarPicture[] };
+const EMPTY: SimilarState = { loaded: false, duplicates: [], similar: [] };
 
-export const isIdentical = (picture: SimilarPicture) =>
-  (picture.similarity ?? 0) >= IDENTICAL_FROM;
-
-/** Looks for the pictures similar to `picture`, once `enabled` */
+/**
+ * Looks for the duplicates and the similar pictures of `picture`, once
+ * `enabled`, the same way as the edit page.
+ */
 export const useSimilarPictures = (
   picture: QueuePicture,
   enabled: boolean,
 ): SimilarState => {
-  const [state, setState] = useState<SimilarState>(
-    picture.fingerprint ? { status: "pending" } : { status: "noFingerprint" },
-  );
+  const [state, setState] = useState<SimilarState>(EMPTY);
 
   useEffect(() => {
-    if (!enabled || !picture.fingerprint) {
+    if (!enabled) {
       return undefined;
     }
     let cancelled = false;
-    postSimilarFingerprint(
-      picture.id,
-      SIMILARITY_THRESHOLD,
-      picture.fingerprint,
-    )
-      .then((pictures: SimilarPicture[] | null) => {
-        if (!cancelled) {
-          const list = Array.isArray(pictures) ? [...pictures] : [];
-          list.sort((a, b) => (b.similarity ?? 0) - (a.similarity ?? 0));
-          setState({ status: "done", pictures: list });
+    Promise.all([
+      postSimilarFingerprint(
+        picture.id,
+        SIMILARITY_THRESHOLD,
+        picture.fingerprint,
+      ),
+      postDuplicateFingerprint(picture.id, picture.fingerprint),
+    ])
+      .then(([similar, duplicates]) => {
+        if (cancelled) {
+          return;
         }
+        const duplicateList: QueuePicture[] = Array.isArray(duplicates)
+          ? duplicates
+          : [];
+        const duplicateIds = new Set(duplicateList.map((p) => p.id));
+        setState({
+          loaded: true,
+          duplicates: duplicateList,
+          similar: (Array.isArray(similar) ? similar : []).filter(
+            (p: QueuePicture) => !duplicateIds.has(p.id),
+          ),
+        });
       })
       .catch((err) => {
         console.error("Failed to load similar pictures:", err);
-        if (!cancelled) {
-          setState({ status: "done", pictures: [] });
-        }
       });
     return () => {
       cancelled = true;
@@ -71,21 +73,18 @@ export const useSimilarPictures = (
 
 /** On the thumbnail: tells at a glance that the picture exists already */
 export const SimilarBadge = ({ state }: { state: SimilarState }) => {
-  if (state.status !== "done" || state.pictures.length === 0) {
-    return null;
+  const { duplicates, similar } = state;
+  if (duplicates.length > 0) {
+    return (
+      <span className="similarBadge similarBadge--duplicate">
+        Duplicate{duplicates.length > 1 ? ` ×${duplicates.length}` : ""}
+      </span>
+    );
   }
-  const identical = state.pictures.filter(isIdentical).length;
-  const label =
-    identical > 0
-      ? `Identical${identical > 1 ? ` ×${identical}` : ""}`
-      : `Similar ×${state.pictures.length}`;
-  return (
-    <span
-      className={`similarBadge${identical > 0 ? " similarBadge--identical" : ""}`}
-    >
-      {label}
-    </span>
-  );
+  if (similar.length > 0) {
+    return <span className="similarBadge">Similar ×{similar.length}</span>;
+  }
+  return null;
 };
 
 interface SimilarPicturesProps {
@@ -94,43 +93,65 @@ interface SimilarPicturesProps {
   onOpen: (picture: QueuePicture) => void;
 }
 
-/** The similar pictures, in the card. Shows nothing when there is none */
+/** The duplicate and similar pictures, in the card. Nothing when none */
 export const SimilarPictures = ({
   pictureId,
   state,
   onOpen,
 }: SimilarPicturesProps) => {
-  if (state.status === "noFingerprint") {
-    return (
-      <div className="similarPictures__title">
-        No fingerprint: cannot look for similar pictures
-      </div>
-    );
-  }
-  if (state.status !== "done" || state.pictures.length === 0) {
+  const { duplicates, similar } = state;
+  if (duplicates.length === 0 && similar.length === 0) {
     return null;
   }
-  const { pictures } = state;
-  const hasIdentical = isIdentical(pictures[0]);
-  const hidden = pictures.length - MAX_SHOWN;
-
   return (
     <div className="similarPictures" data-testid={`similar-${pictureId}`}>
+      <SimilarGroup
+        title="Duplicate picture"
+        pictures={duplicates}
+        isDuplicate
+        onOpen={onOpen}
+      />
+      <SimilarGroup
+        title="Similar picture"
+        pictures={similar}
+        isDuplicate={false}
+        onOpen={onOpen}
+      />
+    </div>
+  );
+};
+
+const SimilarGroup = ({
+  title,
+  pictures,
+  isDuplicate,
+  onOpen,
+}: {
+  title: string;
+  pictures: QueuePicture[];
+  isDuplicate: boolean;
+  onOpen: (picture: QueuePicture) => void;
+}) => {
+  if (pictures.length === 0) {
+    return null;
+  }
+  const hidden = pictures.length - MAX_SHOWN;
+  return (
+    <div className="similarPictures__group">
       <div
         className={`similarPictures__title${
-          hasIdentical ? " similarPictures__title--identical" : ""
+          isDuplicate ? " similarPictures__title--duplicate" : ""
         }`}
       >
-        {hasIdentical
-          ? "Identical picture already uploaded"
-          : "Similar pictures"}{" "}
-        ({pictures.length})
+        {title}
+        {pictures.length > 1 && "s"} ({pictures.length})
       </div>
       <div className="similarPictures__list">
-        {pictures.slice(0, MAX_SHOWN).map((similarPicture) => (
+        {pictures.slice(0, MAX_SHOWN).map((picture) => (
           <SimilarThumb
-            key={similarPicture.id}
-            picture={similarPicture}
+            key={picture.id}
+            picture={picture}
+            isDuplicate={isDuplicate}
             onOpen={onOpen}
           />
         ))}
@@ -142,14 +163,15 @@ export const SimilarPictures = ({
 
 const SimilarThumb = ({
   picture,
+  isDuplicate,
   onOpen,
 }: {
-  picture: SimilarPicture;
+  picture: QueuePicture;
+  isDuplicate: boolean;
   onOpen: (picture: QueuePicture) => void;
 }) => {
   const [url, setUrl] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
-  const identical = isIdentical(picture);
 
   useEffect(() => {
     let cancelled = false;
@@ -169,16 +191,12 @@ const SimilarThumb = ({
     };
   }, [picture.key]);
 
-  const status = picture.tags_missing ? "waiting for moderation" : "in gallery";
-
   return (
-    <Tooltip
-      title={`#${picture.id} · ${picture.similarity ?? "?"}% similar · ${status}`}
-    >
+    <Tooltip title={`#${picture.id}`}>
       <button
         type="button"
         className={`similarPictures__thumb${
-          identical ? " similarPictures__thumb--identical" : ""
+          isDuplicate ? " similarPictures__thumb--duplicate" : ""
         }`}
         aria-label={`Show similar picture #${picture.id}`}
         onClick={() => onOpen(picture)}
@@ -193,11 +211,6 @@ const SimilarThumb = ({
               onError={() => setIsError(true)}
             />
           )
-        )}
-        {picture.similarity !== undefined && (
-          <span className="similarPictures__percent">
-            {picture.similarity}%
-          </span>
         )}
       </button>
     </Tooltip>
