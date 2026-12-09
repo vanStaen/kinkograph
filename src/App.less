@@ -129,6 +129,30 @@
   border: 1px solid var(--kg-fill) !important;
 }
 
+/* Toast messages (antd message) open at the bottom of the page. antd 6
+   always places them at the top (no placement option), so the rules of its
+   "bottom" placement are copied onto the "top" one. `body` makes them win
+   over antd's own rules, injected after this file. */
+body .ant-message.ant-message-top {
+  top: auto;
+  bottom: 0;
+  flex-direction: column-reverse;
+
+  .ant-message-notice {
+    top: auto;
+    bottom: var(--notification-y, 0);
+    transform-origin: center top;
+  }
+
+  .ant-message-notice.ant-message-fade-appear-prepare,
+  .ant-message-notice.ant-message-fade-enter-prepare,
+  .ant-message-notice.ant-message-fade-appear-start,
+  .ant-message-notice.ant-message-fade-enter-start,
+  .ant-message-notice.ant-message-fade-leave-active {
+    transform: translate3d(-50%, 64px, 0) scale(var(--notification-scale, 1));
+  }
+}
+
 /* Tooltip custom */
 .ant-tooltip {
   color: var(--kg-text-muted) !important;
