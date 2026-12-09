@@ -124,7 +124,12 @@ export const pictureService = {
     });
   },
 
+  // Pictures whose fingerprint matches more than `threshold` % of this one,
+  // the most similar first, each with its `similarity` (0-100).
   async getSimilarPicturesByFingerPrint(id, fingerprint, threshold) {
+    if (!fingerprint) {
+      return [];
+    }
     const allPictures = await Picture.findAll({
       where: {
         id: {
@@ -132,20 +137,14 @@ export const pictureService = {
         },
       },
     });
-    const similarPictures = allPictures.filter((picture) => {
-      if (!picture.fingerprint) {
-        return false;
-      }
-      const similarity = fingerprintSimilarity(
-        picture.fingerprint,
-        fingerprint,
-      );
-      if (similarity <= threshold) {
-        return false;
-      }
-      return true;
-    });
-    return similarPictures;
+    return allPictures
+      .filter((picture) => picture.fingerprint)
+      .map((picture) => ({
+        ...picture.get({ plain: true }),
+        similarity: fingerprintSimilarity(picture.fingerprint, fingerprint),
+      }))
+      .filter((picture) => picture.similarity > threshold)
+      .sort((a, b) => b.similarity - a.similarity);
   },
 
   async getFavoritePictureById(ids) {

@@ -233,7 +233,7 @@
   margin-bottom: 4px;
 }
 
-.similarPictures__title--duplicate {
+.similarPictures__title--identical {
   color: var(--kg-danger-text);
   font-weight: 600;
 }
@@ -245,6 +245,7 @@
 }
 
 .similarPictures__thumb {
+  position: relative;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -265,11 +266,42 @@
   }
 }
 
-.similarPictures__thumb--duplicate {
+.similarPictures__thumb--identical {
   border: 2px solid var(--kg-danger);
 }
 
 .similarPictures__more {
   font-size: 12px;
   color: var(--kg-text-muted);
+}
+
+.similarPictures__percent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  line-height: 13px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: center;
+}
+
+/* On the thumbnail of the card */
+.similarBadge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--kg-gold);
+  color: var(--kg-on-gold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.similarBadge--identical {
+  background: var(--kg-danger);
+  color: #fff;
 }

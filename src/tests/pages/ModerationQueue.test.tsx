@@ -212,8 +212,8 @@ describe("ModerationQueue", () => {
       Promise.resolve(
         id === 10
           ? [
-              { id: 3, key: "key-3", fingerprint: "other" },
-              { id: 4, key: "key-4", fingerprint: "fp-10" },
+              { id: 3, key: "key-3", similarity: 88 },
+              { id: 4, key: "key-4", similarity: 100 },
             ]
           : [],
       ),
@@ -222,8 +222,20 @@ describe("ModerationQueue", () => {
     render(<ModerationQueue refreshKey={0} />);
 
     const similar = await screen.findByTestId("similar-10");
-    expect(within(similar).getByText("Possible duplicate (2)")).toBeTruthy();
-    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 95, "fp-10");
+    expect(
+      within(similar).getByText("Identical picture already uploaded (2)"),
+    ).toBeTruthy();
+    // Most similar first, with the similarity
+    expect(
+      within(similar)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["100%", "88%"]);
+    // And a badge on the thumbnail
+    const card = screen.getByTestId("moderation-card-10");
+    expect(within(card).getByText("Identical")).toBeTruthy();
+
+    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 83, "fp-10");
     await waitFor(() =>
       expect(postSimilarFingerprint).toHaveBeenCalledTimes(2),
     );
@@ -235,5 +247,42 @@ describe("ModerationQueue", () => {
     expect(
       await screen.findByRole("dialog", { name: "Picture #4" }),
     ).toBeInTheDocument();
+  });
+
+  it("says when similar pictures cannot be looked for", async () => {
+    (getTagsMissingCountAll as jest.Mock).mockResolvedValue(1);
+    (getTagsMissing as jest.Mock).mockResolvedValue([
+      { id: 10, key: "key-10", fingerprint: null, tags: null },
+    ]);
+
+    render(<ModerationQueue refreshKey={0} />);
+
+    expect(
+      await screen.findByText(
+        "No fingerprint: cannot look for similar pictures",
+      ),
+    ).toBeInTheDocument();
+    expect(postSimilarFingerprint).not.toHaveBeenCalled();
+  });
+
+  it("shows every tag of a picture, without collapsing them", async () => {
+    (getTagsMissingCountAll as jest.Mock).mockResolvedValue(1);
+    (getTagsMissing as jest.Mock).mockResolvedValue([
+      {
+        id: 10,
+        key: "key-10",
+        fingerprint: "fp",
+        tags: '["M","Naked","Rope","Latex"]',
+      },
+    ]);
+
+    render(<ModerationQueue refreshKey={0} />);
+
+    const card = await screen.findByTestId("moderation-card-10");
+    const selector = card.querySelector(".moderation__tagInput")!;
+    for (const tag of ["M", "Naked", "Rope", "Latex"]) {
+      expect(within(selector as HTMLElement).getByText(tag)).toBeTruthy();
+    }
+    expect(within(selector as HTMLElement).queryByText(/\+ \d/)).toBeNull();
   });
 });

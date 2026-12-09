@@ -43,7 +43,6 @@ export const TagInput = ({
       tokenSeparators={[","]}
       placeholder={placeholder}
       disabled={disabled}
-      maxTagCount="responsive"
       allowClear
       onChange={(tags: string[]) => onChange(normalizeTags(tags))}
       onKeyDown={(e) => {

@@ -12,7 +12,11 @@ import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { useInView } from "../../../../helpers/useInView";
 import { parsePictureTags } from "../../../../helpers/upload/saveTags";
 import { TagInput, QuickTags } from "./TagInput";
-import { SimilarPictures } from "./SimilarPictures";
+import {
+  SimilarBadge,
+  SimilarPictures,
+  useSimilarPictures,
+} from "./SimilarPictures";
 import type { QueuePicture } from "./ModerationQueue";
 
 interface ModerationCardProps {
@@ -50,6 +54,7 @@ export const ModerationCard = ({
     parsePictureTags(picture.tags),
   );
   const [isSaving, setIsSaving] = useState(false);
+  const similar = useSimilarPictures(picture, isVisible);
 
   useEffect(() => {
     if (!isVisible) {
@@ -133,6 +138,7 @@ export const ModerationCard = ({
             <ExpandOutlined />
           </button>
         </Tooltip>
+        <SimilarBadge state={similar} />
         {picture.adult_content && (
           <span className="moderationCard__adultBadge">18+</span>
         )}
@@ -143,8 +149,8 @@ export const ModerationCard = ({
           #{picture.id} · {picture.original_name}
         </div>
         <SimilarPictures
-          picture={picture}
-          enabled={isVisible}
+          pictureId={picture.id}
+          state={similar}
           onOpen={onOpen}
         />
         <TagInput

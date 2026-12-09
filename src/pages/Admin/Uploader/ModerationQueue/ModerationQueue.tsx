@@ -45,7 +45,8 @@ export interface QueuePicture {
   original_name?: string;
   tags?: string | null;
   adult_content?: boolean;
-  fingerprint?: string;
+  tags_missing?: boolean;
+  fingerprint?: string | null;
 }
 
 /** Pictures fetched at once, the next ones when scrolling down */
