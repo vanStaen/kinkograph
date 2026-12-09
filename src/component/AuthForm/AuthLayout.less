@@ -356,7 +356,9 @@
 
 // Notifications at the top left of the pages of visitors (teasers, login
 // messages) start under the language switch instead of hiding it. The
-// containers are rendered in <body>, outside of the layout.
+// containers are rendered in <body>, outside of the layout. The switch is
+// 20px from the top and 22px high: the first card is 20px under it, as far
+// as the switch is from the top (antd puts the card 24px into its container).
 body:has(.authLayout) .ant-notification-topLeft {
-  top: 52px !important;
+  top: calc(20px + 22px + 20px - 24px) !important;
 }
