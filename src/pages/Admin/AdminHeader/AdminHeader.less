@@ -47,3 +47,19 @@
   color: var(--kg-accent);
   height: 100%;
 }
+
+// The Dev tab (development only): always in green, selected or hovered too
+.adminHeader__elementDev,
+.adminHeader__elementDev:hover,
+.adminHeader__elementDev.adminHeader__elementSelected {
+  color: var(--kg-dev);
+}
+
+.adminHeader__elementDev.adminHeader__elementSelected {
+  box-shadow: inset 0 -2px 0 var(--kg-dev);
+}
+
+// The inverted hover block would not keep the green readable
+.adminHeader__elementDev:hover {
+  background-color: var(--kg-hover);
+}

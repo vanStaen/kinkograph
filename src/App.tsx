@@ -15,6 +15,7 @@ import { Admin } from "./pages/Admin/Admin";
 import { authStore } from "./store/authStore";
 import { userStore } from "./store/userStore";
 import { themeStore } from "./store/themeStore";
+import { devStore } from "./store/devStore";
 import { Welcome } from "./pages/Welcome/Welcome";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
@@ -57,6 +58,8 @@ const App = observer(() => {
     authStore.resetIsGuest();
     authStore.checkAccess();
     userStore.fetchUserData();
+    // Development only: whether the backend runs the dev login shortcut
+    devStore.checkDevMode();
   }, []);
 
   useEffect(() => {
