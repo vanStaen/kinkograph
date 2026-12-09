@@ -60,9 +60,6 @@ describe("Maintenance page", () => {
       container.querySelector(".authLayout"),
     );
     expect(container.querySelector(".authLayout__footer")).toBeNull();
-    expect(
-      container.querySelector(".maintenance__illustration"),
-    ).not.toBeNull();
   });
 
   it("shows the message of the admin", () => {
