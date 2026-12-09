@@ -202,13 +202,15 @@ router.post("/similar/fingerprint/", requireAuth, async (req, res) => {
   }
 });
 
-// GET all pictures with missing tag
+// GET pictures with missing tag (the moderation queue), newest first.
+// `?offset=` skips the first pictures, to load the queue page by page.
 router.get("/tagsmissing/:limit", requireAdmin, async (req, res) => {
   try {
+    const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
     const pictures = await pictureService.getPictures(
       true,
       req.params.limit,
-      null,
+      offset,
       null,
       "DESC",
     );

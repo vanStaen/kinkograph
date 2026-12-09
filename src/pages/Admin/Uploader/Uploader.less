@@ -1,90 +1,14 @@
-.inputfile {
-  width: 0.1px;
-  height: 0.1px;
-  opacity: 0;
-  overflow: hidden;
-  position: absolute;
-  z-index: -1;
+/* Full height below the admin menu, so the loader can be centered */
+.Uploader__container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 80px);
+  max-width: 1400px;
+  margin: 20px auto 0;
+  padding: 0 16px 24px;
 }
 
-.inputfile + label {
-  color: var(--kg-text);
-  background: var(--kg-surface-overlay);
-  border: 1px dashed var(--kg-border-strong);
-  border-radius: 2px;
-  cursor: pointer;
-  transition:
-    border-color 0.3s,
-    background 0.3s,
-    color 0.3s;
-  font-size: 10px;
-  font-variant: tabular-nums;
-  line-height: 1.5715;
-  list-style: none;
-  cursor: pointer;
-  font-feature-settings: "tnum", "tnum";
-  display: table-cell;
-  vertical-align: middle;
-  text-align: center;
-}
-
-.fullScreen {
-  height: 90vh !important;
-  width: 90vw !important;
-}
-.small {
-  height: 150px;
-  width: 150px;
-}
-
-.inputfile:focus + label,
-.inputfile + label:hover {
-  border: 1px dashed var(--kg-text);
-  background: var(--kg-hover);
-  color: var(--kg-text-subtle);
-}
-
-.form-upload-drag-icon {
-  color: var(--kg-text);
-  font-size: 36px;
-  margin-bottom: 0 !important;
-}
-
-.form-upload-hint {
-  font-size: 12px;
-}
-
-.form-upload-text {
-  margin: 1.6em;
-  font-size: 1.2em;
-  color: var(--kg-text);
-  font-weight: 200;
-  letter-spacing: 2px;
-}
-
-.Uploader__formContainer {
-  border: 1px solid transparent;
-}
-
-.Uploader__formContent {
-  display: inline-block;
-  position: relative;
-  margin: 15px;
-  vertical-align: top;
-}
-
-.Uploader__missingContent {
-  display: inline-block;
-  text-align: center;
-  margin-top: 20px;
-  width: 100%;
-}
-
-.Uploader__spinner {
-  font-size: 30px;
-  margin-top: 1em;
-}
-
+/* Also used by GalleryOverlaySimple */
 .Uploader__noAccess {
   text-align: center;
   display: flex;
@@ -95,21 +19,4 @@
   letter-spacing: 2px;
   font-weight: 200;
   font-size: 1em;
-}
-
-@media only screen and (max-width: 400px) {
-  .small {
-    height: 100px;
-    width: 100px;
-  }
-  .form-upload-drag-icon {
-    font-size: 22px;
-  }
-  .form-upload-hint {
-    font-size: 8px;
-  }
-  .form-upload-text {
-    margin: 1.2em;
-    font-size: 0.8em;
-  }
 }
