@@ -51,7 +51,7 @@ export const Filter = observer(({ tagInUrl }) => {
     const elementFilter = document.getElementById("filter__opacity");
     if (elementHeader && elementFilter) {
       if (showTransition) {
-        elementHeader.style.height = "122px";
+        elementHeader.style.height = "128px";
         setTimeout(() => {
           setShowFilter(showTransition);
           elementFilter.style.opacity = "1";
@@ -60,7 +60,7 @@ export const Filter = observer(({ tagInUrl }) => {
         elementFilter.style.opacity = "0";
         setTimeout(() => {
           setShowFilter(showTransition);
-          elementHeader.style.height = "70px";
+          elementHeader.style.height = "72px";
         }, 300);
       }
     }
@@ -84,10 +84,14 @@ export const Filter = observer(({ tagInUrl }) => {
       {tagInUrl ? (
         <div className="filter__filterIconContainer">
           <Tooltip title={"Back to main page"} placement="right" open={true}>
-            <RollbackOutlined
-              className="link filter__fitlerIcon"
+            <button
+              type="button"
+              aria-label="Back to main page"
+              className="galleryHeader__iconButton"
               onClick={backToHomePageHandler}
-            />
+            >
+              <RollbackOutlined />
+            </button>
           </Tooltip>
         </div>
       ) : (
@@ -95,14 +99,23 @@ export const Filter = observer(({ tagInUrl }) => {
           <div className="filter__filterIconContainer">
             <Badge
               count={pictureStore.filter.length}
-              offset={[5, 10]}
+              offset={[-4, 4]}
               size="small"
               style={{ backgroundColor: "var(--kg-accent)" }}
             >
-              <SearchOutlined
+              <button
+                type="button"
+                aria-label="Filter by tag"
+                aria-expanded={showTransition}
                 onClick={handleShowFilter}
-                className="link filter__fitlerIcon"
-              />
+                className={`galleryHeader__iconButton${
+                  showTransition || pictureStore.filter.length > 0
+                    ? " galleryHeader__iconButton--active"
+                    : ""
+                }`}
+              >
+                <SearchOutlined />
+              </button>
             </Badge>
           </div>
           <div

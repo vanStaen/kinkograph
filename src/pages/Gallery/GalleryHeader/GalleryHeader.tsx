@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { observer } from "mobx-react";
-import { Avatar, Badge, Spin } from "antd";
+import { Avatar, Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import { userStore } from "../../../store/userStore";
@@ -15,7 +15,7 @@ import "./GalleryHeader.less";
 
 export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
   const spinIcon = (
-    <LoadingOutlined style={{ fontSize: 24, color: "var(--kg-accent)" }} spin />
+    <LoadingOutlined style={{ fontSize: 20, color: "var(--kg-accent)" }} spin />
   );
 
   useEffect(() => {
@@ -27,53 +27,47 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
     }
   }, [subTitle]);
 
+  const isLoadingUser = !authStore.isGuest && userStore.isLoading;
+  const avatarSrc = authStore.isGuest
+    ? diaboliAvatar
+    : isLoadingUser
+      ? null
+      : userStore.avatar || diaboliAvatar;
+
   return (
-    <div className="galleryHeader__main" id="galleryHeader__main">
+    <header className="galleryHeader__main" id="galleryHeader__main">
       {hideFilter ? (
         <div className="filter__container"></div>
       ) : (
         <Filter tagInUrl={tagInUrl} hideFilter={hideFilter} />
       )}
       <div className="galleryHeader__title">
-        kinkograph
+        <div className="galleryHeader__wordmark">kinkograph</div>
         {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
       </div>
 
       <div className="galleryHeader__profile">
-        {authStore.isGuest ? (
-          <span
-            onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
-            className="link"
-          >
-            <Avatar
-              src={diaboliAvatar}
-              className="galleryHeader__avatar"
-              size={50}
-            />
-          </span>
-        ) : (
-          <span
-            onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
-            className="link"
-          >
-            <Badge count={userStore.isLoading ? 0 : 0} offset={[0, 5]}>
-              <Avatar
-                src={
-                  userStore.isLoading
-                    ? null
-                    : userStore.avatar
-                      ? userStore.avatar
-                      : diaboliAvatar
-                }
-                icon={userStore.isLoading && <Spin indicator={spinIcon} />}
-                className="galleryHeader__avatar"
-                size={50}
-              />
-            </Badge>
-          </span>
+        <button
+          type="button"
+          aria-label="Menu"
+          aria-haspopup="menu"
+          aria-expanded={pageStore.showMenu}
+          onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
+          className={`galleryHeader__avatarButton${
+            pageStore.showMenu ? " galleryHeader__avatarButton--open" : ""
+          }`}
+        >
+          <Avatar
+            src={avatarSrc}
+            icon={isLoadingUser && <Spin indicator={spinIcon} />}
+            className="galleryHeader__avatar"
+            size={44}
+          />
+        </button>
+        {pageStore.showMenu && (
+          <Menu isGuest={authStore.isGuest} avatar={avatarSrc} />
         )}
-        {pageStore.showMenu && <Menu isGuest={authStore.isGuest} />}
       </div>
-    </div>
+    </header>
   );
 });
