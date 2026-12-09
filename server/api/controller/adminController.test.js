@@ -16,6 +16,8 @@ jest.mock("../service/adminService.js", () => {
       getStats: jest.fn(),
       setArchived: jest.fn(),
       deleteUser: jest.fn(),
+      countArchived: jest.fn(),
+      deleteArchivedOlderThan: jest.fn(),
     },
   };
 });
@@ -81,6 +83,8 @@ describe.each([
   ["POST", "/admin/users/5/archive", { archived: true }],
   ["DELETE", "/admin/users/5", undefined],
   ["POST", "/admin/maintenance", { enabled: true }],
+  ["GET", "/admin/archived-users", undefined],
+  ["DELETE", "/admin/archived-users?days=30", undefined],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -123,6 +127,31 @@ describe("as an admin", () => {
       error: "An admin account can't be deleted",
     });
     expect(adminService.deleteUser).toHaveBeenCalledWith(1, 2);
+  });
+
+  it("counts the archived accounts", async () => {
+    const counts = { total: 2, counts: { 30: 1, 60: 1, 120: 0, 365: 0 } };
+    adminService.countArchived.mockResolvedValue(counts);
+    const res = await call("GET", "/admin/archived-users", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(counts);
+  });
+
+  it("deletes the old archived accounts, as the admin making the request", async () => {
+    const result = { days: 60, deleted: 1, failed: [] };
+    adminService.deleteArchivedOlderThan.mockResolvedValue(result);
+    const res = await call("DELETE", "/admin/archived-users?days=60", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual(result);
+    expect(adminService.deleteArchivedOlderThan).toHaveBeenCalledWith(1, 60);
+  });
+
+  it("answers 400 to an age that is not offered", async () => {
+    adminService.deleteArchivedOlderThan.mockRejectedValue(
+      new AdminError("'days' must be one of 30, 60, 120, 365", 400),
+    );
+    const res = await call("DELETE", "/admin/archived-users?days=7", ADMIN);
+    expect(res.status).toBe(400);
   });
 
   it("puts the app offline for maintenance", async () => {

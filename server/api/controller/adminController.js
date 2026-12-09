@@ -60,6 +60,31 @@ router.delete("/users/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// How many archived accounts were archived for at least 30/60/120/365 days
+router.get("/archived-users", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await adminService.countArchived());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Danger zone: delete for good the accounts archived for at least ?days=
+router.delete("/archived-users", requireAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await adminService.deleteArchivedOlderThan(
+          req.userId,
+          Number(req.query.days),
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Danger zone: put the app offline for maintenance, or back online.
 // { enabled: true | false, message?: string }
 router.post("/maintenance", requireAdmin, async (req, res) => {

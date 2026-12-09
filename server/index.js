@@ -9,6 +9,7 @@ import db from "./models/index.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
 import { getSpaStatus } from "./lib/spaStatus.js";
+import { updateSchema } from "./lib/schemaUpdates.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
 import maintenanceGuard, {
   MAINTENANCE_GUARDED_PATHS,
@@ -46,10 +47,13 @@ app.use(isAuth);
 // Allow cross origin request (from a fixed list of origins)
 app.use(cors(corsOptions()));
 
-// Sync sequelize to create tables
-db.sequelize.sync().catch((err) => {
-  console.warn("Database sync failed:", err.message);
-});
+// Sync sequelize to create tables, then add the columns sync() doesn't
+db.sequelize
+  .sync()
+  .then(() => updateSchema(db.sequelize))
+  .catch((err) => {
+    console.warn("Database sync failed:", err.message);
+  });
 
 // Offline for maintenance: the API of the app answers 503 to everybody but
 // an admin. Logging in (/auth), the admin API, the maintenance status and

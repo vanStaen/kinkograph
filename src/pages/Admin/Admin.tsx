@@ -49,7 +49,14 @@ export const Admin = observer(() => {
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
       {display === "pic" && <PicAdmin />}
-      {display === "danger" && <DangerTab />}
+      {display === "danger" && (
+        <DangerTab
+          // The users list, when loaded, no longer has the deleted accounts
+          onUsersDeleted={() => {
+            if (adminStats.stats) adminStats.reload();
+          }}
+        />
+      )}
     </div>
   ) : authStore.hasAccess ? (
     <div className="admin__noAccess">

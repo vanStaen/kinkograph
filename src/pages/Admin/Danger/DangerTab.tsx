@@ -1,15 +1,21 @@
 import React from "react";
 
 import { MaintenanceCard } from "./MaintenanceCard";
+import { DeleteArchivedCard } from "./DeleteArchivedCard";
 
 import "./Danger.less";
+
+interface DangerTabProps {
+  /** Called once accounts were deleted (the users list is then stale) */
+  onUsersDeleted?: () => void;
+}
 
 /**
  * The actions that affect every user of the app, in cards that turn red
  * once one is clicked (or while its action is on): put the app offline for
- * maintenance.
+ * maintenance; delete the accounts archived for a long time.
  */
-export const DangerTab: React.FC = () => (
+export const DangerTab: React.FC<DangerTabProps> = ({ onUsersDeleted }) => (
   <div className="danger">
     <header className="danger__intro">
       <h1 className="danger__pageTitle">Danger zone</h1>
@@ -20,6 +26,7 @@ export const DangerTab: React.FC = () => (
     </header>
     <div className="danger__cards">
       <MaintenanceCard />
+      <DeleteArchivedCard onDeleted={onUsersDeleted} />
     </div>
   </div>
 );
