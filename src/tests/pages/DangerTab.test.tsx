@@ -202,7 +202,7 @@ describe("Maintenance banner", () => {
     expect(screen.getByText("maintenance.adminBanner")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "maintenance.adminBannerLink" }),
-    ).toHaveAttribute("href", "/admin?tab=danger");
+    ).toHaveAttribute("href", "/admin?page=danger");
   });
 
   it("is hidden while the app is online", () => {
