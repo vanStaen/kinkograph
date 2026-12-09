@@ -62,7 +62,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ signup = false }) => {
           notification.open({
             key: TEASER_NEW_PICTURES,
             title: `${numbNewPicSince30Days} ${t("welcome.newPicturesAdded")} ${COUNT_PICTURE_SINCE_DAYS} ${t("welcome.days")}`,
-            placement: "bottomLeft",
+            placement: "topLeft",
             className: "app__blackNotification",
             duration: 0,
             icon: <CameraOutlined style={{ color: "var(--kg-text-subtle)" }} />,
@@ -74,7 +74,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ signup = false }) => {
         notification.open({
           key: TEASER_TOTAL,
           title: `${t("welcome.aTotalOf")} ${totalPictures} ${t("welcome.picOrganisedWith")} ${totalTags} ${t("welcome.tagsKeywords")}`,
-          placement: "bottomLeft",
+          placement: "topLeft",
           className: "app__blackNotification",
           duration: 0,
           icon: (
