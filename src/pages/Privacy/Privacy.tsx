@@ -20,13 +20,11 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           The controller responsible for the processing of personal data on
-          kinkograph.com, within the meaning of the EU General Data Protection
-          Regulation (GDPR), is:
+          kinkograph.com, a private and non-commercial project, within the
+          meaning of the EU General Data Protection Regulation (GDPR), is:
         </p>
         <address>
           {OPERATOR.name}
-          <br />
-          {OPERATOR.street}
           <br />
           {OPERATOR.city}
           <br />
@@ -57,7 +55,7 @@ const SECTIONS: LegalSection[] = [
             That is why there is no cookie banner.
           </li>
           <li>
-            Your pictures, favourites and collections are stored in the European
+            Pictures, favourites and collections are stored in the European
             Union; some service providers we rely on are based in the United
             States (see section 7).
           </li>
@@ -95,6 +93,11 @@ const SECTIONS: LegalSection[] = [
                 <td>Favourites, collections</td>
                 <td>Features you choose to use</td>
                 <td>Art. 6(1)(b), Art. 9(2)(a) GDPR</td>
+              </tr>
+              <tr>
+                <td>Uploads</td>
+                <td>Publishing your content, handling complaints</td>
+                <td>Art. 6(1)(b), (c) and (f) GDPR</td>
               </tr>
               <tr>
                 <td>Emails</td>
@@ -193,6 +196,23 @@ const SECTIONS: LegalSection[] = [
             anyone.
           </p>
         </LegalNotice>
+        <h3>Content you upload</h3>
+        <p>
+          When you upload content, we store the files, the information you add
+          to them (such as tags and descriptions), your account as their
+          uploader and the time of upload. Image files can contain metadata
+          (EXIF), such as the camera, the date or the location where a picture
+          was taken: remove what you do not want to share before you upload. The
+          legal basis is the performance of our agreement with you (Art. 6(1)(b)
+          GDPR).
+        </p>
+        <p>
+          If your content shows other people, you are responsible, as the person
+          who decided to publish it, for having a legal basis for doing so, in
+          particular their consent. We keep the link between content and its
+          uploader to be able to handle complaints and to answer requests from
+          authorities and right holders (Art. 6(1)(c) and (f) GDPR).
+        </p>
         <h3>Administration</h3>
         <p>
           The administrators of kinkograph can see the accounts (username, email
@@ -292,9 +312,11 @@ const SECTIONS: LegalSection[] = [
           Commission (Art. 46(2)(c) GDPR).
         </p>
         <p>
-          We do not sell your data, and do not share it with anyone else, unless
-          we are legally obliged to (for example, to a court or to the
-          authorities).
+          We do not sell your data, and do not share it with anyone else, except
+          where the law requires or allows it: in particular, we disclose the
+          data of the uploader of illegal content to law enforcement authorities
+          and courts, and to persons whose rights the content infringes so that
+          they can pursue their claims (§ 21 TDDDG, Art. 6(1)(c) and (f) GDPR).
         </p>
       </>
     ),
@@ -307,9 +329,11 @@ const SECTIONS: LegalSection[] = [
         <p>
           We keep your account data for as long as your account exists. When you
           ask us to delete your account, we delete it, with your favourites and
-          collections, without undue delay. Accounts that we archive (for
-          example, after a breach of our Terms) are deleted after a period of at
-          most one year.
+          collections, without undue delay. Content you uploaded may be kept,
+          without your account, where this is needed to handle a complaint or a
+          request from the authorities that concerns it. Accounts that we
+          archive (for example, after a breach of our Terms) are deleted after a
+          period of at most one year.
         </p>
         <p>
           For disaster recovery, we keep backup copies of our database, stored

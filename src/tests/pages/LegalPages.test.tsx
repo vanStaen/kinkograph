@@ -5,7 +5,6 @@ import { MemoryRouter } from "react-router-dom";
 import { Info } from "../../pages/Info/Info";
 import { Service } from "../../pages/Service/Service";
 import { Privacy } from "../../pages/Privacy/Privacy";
-import { Impressum } from "../../pages/Impressum/Impressum";
 
 const renderAt = (path: string, page: React.ReactElement) =>
   render(<MemoryRouter initialEntries={[path]}>{page}</MemoryRouter>);
@@ -14,7 +13,6 @@ describe.each([
   ["/info", <Info key="info" />, /visual reference/],
   ["/service", <Service key="service" />, /Terms of Service/],
   ["/privacy", <Privacy key="privacy" />, /Privacy Policy/],
-  ["/impressum", <Impressum key="impressum" />, /Impressum/],
 ])("Legal page %s", (path, page, title) => {
   it("has a title, a contact, the other legal pages and a way back", () => {
     renderAt(path, page);
@@ -25,7 +23,7 @@ describe.each([
       screen.getAllByRole("link", { name: "info@kinkograph.com" })[0],
     ).toHaveAttribute("href", "mailto:info@kinkograph.com");
     const legalNav = screen.getByRole("navigation", { name: "Legal" });
-    expect(within(legalNav).getAllByRole("link")).toHaveLength(4);
+    expect(within(legalNav).getAllByRole("link")).toHaveLength(3);
     expect(
       screen.getByRole("link", { name: /Back to kinkograph/ }),
     ).toHaveAttribute("href", "/");
@@ -43,10 +41,30 @@ describe("Terms of Service", () => {
     expect(document.getElementById("takedown")).not.toBeNull();
   });
 
-  it("is linked to from the About page by the takedown section number", () => {
+  it("puts the responsibility for uploads on the uploader", () => {
+    renderAt("/service", <Service />);
+    for (const heading of [
+      /Your content: your responsibility/,
+      /What you guarantee when you upload/,
+      /Prohibited content/,
+      /Our role: hosting only/,
+      /Indemnification/,
+    ]) {
+      expect(
+        screen.getByRole("heading", { level: 2, name: heading }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("is linked to from the About page", () => {
     renderAt("/info", <Info />);
-    // The About page names the section: keep the number in step
-    expect(screen.getByText(/section 8 of/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Notices of illegal content and takedown",
+      }),
+    ).toHaveAttribute("href", "/service#takedown");
+    const terms = screen.getAllByRole("link", { name: "Terms of Service" });
+    expect(terms[0]).toHaveAttribute("href", "/service#user-content");
   });
 });
 
@@ -59,16 +77,6 @@ describe("Privacy Policy", () => {
     expect(screen.getByText(/Right to object/)).toBeInTheDocument();
     expect(
       screen.getByText(/Berliner Beauftragte für Datenschutz/),
-    ).toBeInTheDocument();
-  });
-});
-
-describe("Impressum", () => {
-  it("is in German, with the § 5 DDG details", () => {
-    const { container } = renderAt("/impressum", <Impressum />);
-    expect(container.querySelector(".legal")).toHaveAttribute("lang", "de");
-    expect(
-      screen.getByRole("heading", { name: "Angaben gemäß § 5 DDG" }),
     ).toBeInTheDocument();
   });
 });

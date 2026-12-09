@@ -19,7 +19,6 @@ describe("Footer", () => {
       "footer.about": "/info",
       "footer.terms": "/service",
       "footer.privacy": "/privacy",
-      "footer.impressum": "/impressum",
     };
     for (const [name, href] of Object.entries(links)) {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);

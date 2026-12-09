@@ -9,7 +9,6 @@ const FOOTER_LINKS = [
   { to: "/info", label: "footer.about" },
   { to: "/service", label: "footer.terms" },
   { to: "/privacy", label: "footer.privacy" },
-  { to: "/impressum", label: "footer.impressum" },
 ];
 
 export const Footer = () => {

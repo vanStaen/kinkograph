@@ -22,9 +22,15 @@ const SECTIONS: LegalSection[] = [
           gather them before a shoot.
         </p>
         <p>
-          Every picture is selected and tagged by hand, so the collection can be
-          searched by theme, by look or by technique, and so that similar
-          pictures can be found from one another.
+          kinkograph is a private, non-commercial project. The pictures are
+          contributed by its users and tagged, so the collection can be searched
+          by theme, by look or by technique, and so that similar pictures can be
+          found from one another. Whoever uploads a picture is responsible for
+          it: see our{" "}
+          <Link className="legal__link" to="/service#user-content">
+            Terms of Service
+          </Link>
+          .
         </p>
       </>
     ),
@@ -99,12 +105,11 @@ const SECTIONS: LegalSection[] = [
         If you hold the rights to a picture shown on kinkograph, or appear in
         one, and do not want it to be here, write to{" "}
         <MailLink email={OPERATOR.email} /> with a link to the picture. We
-        remove it promptly, no questions asked. The details are in section 8 of
-        our{" "}
+        remove it promptly, no questions asked. See{" "}
         <Link className="legal__link" to="/service#takedown">
-          Terms of Service
-        </Link>
-        .
+          Notices of illegal content and takedown
+        </Link>{" "}
+        in our Terms of Service.
       </p>
     ),
   },
@@ -113,12 +118,7 @@ const SECTIONS: LegalSection[] = [
     title: "Contact",
     content: (
       <p>
-        Questions, ideas or feedback: <MailLink email={OPERATOR.email} />. The
-        legal details of the operator are in the{" "}
-        <Link className="legal__link" to="/impressum">
-          Impressum
-        </Link>
-        .
+        Questions, ideas or feedback: <MailLink email={OPERATOR.email} />.
       </p>
     ),
   },

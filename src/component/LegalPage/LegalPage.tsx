@@ -32,7 +32,6 @@ const LEGAL_LINKS = [
   { to: "/info", label: "About" },
   { to: "/service", label: "Terms of Service" },
   { to: "/privacy", label: "Privacy Policy" },
-  { to: "/impressum", label: "Impressum" },
 ];
 
 /**
