@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../../helpers/confirmAction";
-import { notifyError } from "../../../helpers/notifyError";
+import { ERROR_PLACEMENT, notifyError } from "../../../helpers/notifyError";
 import { ApiError } from "../../../helpers/errors";
 import {
   EmailDraft,
@@ -244,7 +244,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
         notification.error({
           title: t("adminEmails.testFailed"),
           description: error.message,
-          placement: "bottomRight",
+          placement: ERROR_PLACEMENT,
           duration: 0,
         });
       } else {
