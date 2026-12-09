@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
+import { Avatar } from "antd";
 import {
   LockOutlined,
   UnlockOutlined,
@@ -20,9 +21,40 @@ import { devStore } from "../../../../store/devStore";
 
 import "./Menu.less";
 
-export const Menu = observer(({ isGuest }) => {
+// Length of the fade in/out, keep in step with Menu.less
+const TRANSITION_MS = 250;
+
+export const Menu = observer(({ isGuest, avatar = null }) => {
   const [showOpenLock, setShowOpenLock] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const isClosing = useRef(false);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    // Mount hidden, then show on the next frame so the transition runs
+    const frame = requestAnimationFrame(() => setIsVisible(true));
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        handleHideMenu();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const handleHideMenu = () => {
+    if (isClosing.current) {
+      return;
+    }
+    isClosing.current = true;
+    setIsVisible(false);
+    setTimeout(() => {
+      pageStore.setShowMenu(false);
+    }, TRANSITION_MS);
+  };
 
   const handleClickLogOut = () => {
     authStore.logout();
@@ -31,41 +63,47 @@ export const Menu = observer(({ isGuest }) => {
     }, 500);
   };
 
-  useEffect(() => {
-    if (pageStore.showMenu) {
-      const elementBackground = document.getElementById("silentBackground");
-      const elementContainer = document.getElementById("menuContainer");
-      elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
-      elementContainer.style.opacity = "1";
-    }
-  });
-
-  const handleHideMenu = () => {
-    const elementBackground = document.getElementById("silentBackground");
-    const elementContainer = document.getElementById("menuContainer");
-    elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
-    elementContainer.style.opacity = "0";
-    setTimeout(function () {
-      pageStore.setShowMenu(false);
-    }, 300);
+  const openDrawer = (open: () => void) => {
+    handleHideMenu();
+    open();
   };
+
+  const visibleClass = isVisible ? " menu--visible" : "";
 
   return (
     <>
       <div
-        className="menu__silentBackground"
-        id="silentBackground"
+        className={`menu__silentBackground${visibleClass}`}
         onClick={handleHideMenu}
       ></div>
       <div
         onMouseLeave={handleHideMenu}
-        className="menu__Container"
-        id="menuContainer"
+        className={`menu__Container${visibleClass}`}
+        role="menu"
       >
+        <div className="menu__identity">
+          <Avatar
+            src={avatar}
+            size={36}
+            className="menu__identityAvatar"
+            icon={!avatar && <UserOutlined />}
+          />
+          <div className="menu__identityText">
+            <div className="menu__identityName">
+              {isGuest ? "Guest" : userStore.username || "…"}
+            </div>
+            <div className="menu__identityCaption">
+              {isGuest ? "Browsing as guest" : "Signed in"}
+            </div>
+          </div>
+        </div>
+        <div className="menu__divider"></div>
+
         {isGuest ? (
           <>
             <div
-              className="link menu__element"
+              role="menuitem"
+              className="link menu__element menu__element--highlight"
               onClick={() =>
                 (window.location.href = window.location.origin + "/signup")
               }
@@ -73,50 +111,79 @@ export const Menu = observer(({ isGuest }) => {
               <SignatureOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">{t("login.signUp")}</span>
             </div>
-            <div className="link menu__element">
-              <Link
-                className="link menu__link"
-                to="/settings"
-                onClick={handleHideMenu}
-              >
-                <SettingOutlined className="menu__elementIcon" />
-                <span className="menu__elementTitle">Settings</span>
-              </Link>
-            </div>
+            <Link
+              role="menuitem"
+              className="link menu__element"
+              to="/settings"
+              onClick={handleHideMenu}
+            >
+              <SettingOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Settings</span>
+            </Link>
           </>
         ) : (
           <>
             <div
+              role="menuitem"
               className="link menu__element"
-              onClick={() => pageStore.setShowFavorite(true)}
+              onClick={() => openDrawer(() => pageStore.setShowFavorite(true))}
             >
               <HeartOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Favorites</span>
             </div>
             <div
-              className=" link menu__element"
-              onClick={() => pageStore.setShowCollections(true)}
+              role="menuitem"
+              className="link menu__element"
+              onClick={() =>
+                openDrawer(() => pageStore.setShowCollections(true))
+              }
             >
               <AppstoreOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Collections</span>
             </div>
-            <div className="menu__elementDisabled">
+            <div
+              role="menuitem"
+              aria-disabled="true"
+              className="menu__element menu__element--disabled"
+            >
               <UserOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Profile</span>
+              <span className="menu__elementTag">soon</span>
             </div>
-            <div className="link menu__element">
-              <Link
-                className="link menu__link"
-                to="/settings"
-                onClick={handleHideMenu}
-              >
-                <SettingOutlined className="menu__elementIcon" />
-                <span className="menu__elementTitle">Settings</span>
-              </Link>
-            </div>
-            <div className="menu__whiteline"></div>
-            <div
+            <Link
+              role="menuitem"
               className="link menu__element"
+              to="/settings"
+              onClick={handleHideMenu}
+            >
+              <SettingOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Settings</span>
+            </Link>
+          </>
+        )}
+
+        {/* In development, the admin page has the Dev tab for everybody */}
+        {(userStore.isAdmin || devStore.isDevMode) && (
+          <>
+            <div className="menu__divider"></div>
+            <Link
+              role="menuitem"
+              className="link menu__element"
+              to="/admin/"
+              onClick={handleHideMenu}
+            >
+              <ReconciliationOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Admin</span>
+            </Link>
+          </>
+        )}
+
+        {!isGuest && (
+          <>
+            <div className="menu__divider"></div>
+            <div
+              role="menuitem"
+              className="link menu__element menu__element--danger"
               onMouseEnter={() => setShowOpenLock(true)}
               onMouseLeave={() => setShowOpenLock(false)}
               onClick={handleClickLogOut}
@@ -127,24 +194,6 @@ export const Menu = observer(({ isGuest }) => {
                 <LockOutlined className="menu__elementIcon" />
               )}
               <span className="menu__elementTitle">Logout</span>
-            </div>
-          </>
-        )}
-
-        {/* In development, the admin page has the Dev tab for everybody */}
-        {(userStore.isAdmin || devStore.isDevMode) && (
-          <>
-            <div className="menu__whiteline"></div>
-            <div className="link menu__element">
-              <Link
-                className="link menu__link"
-                to="/admin/"
-                onClick={handleHideMenu}
-              >
-                <ReconciliationOutlined className="menu__elementIcon" />
-                <span className="menu__elementTitle">Admin</span>
-                &nbsp;
-              </Link>
             </div>
           </>
         )}

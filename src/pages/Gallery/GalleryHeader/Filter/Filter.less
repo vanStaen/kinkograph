@@ -5,21 +5,21 @@
 
 .filter__filterIconContainer {
   position: relative;
-  top: 10px;
-  left: 10px;
-}
-
-.filter__fitlerIcon {
-  font-size: 27px;
-  position: relative;
-  top: 5px;
+  z-index: 3;
+  display: inline-block;
 }
 
 .filter__container .filter__selectFilter {
-  margin-top: 30px;
-  font-size: 17px;
-  width: calc(100vw - 30px);
-  max-width: calc(1600px - 30px);
+  margin-top: 14px;
+  font-size: 16px;
+  width: calc(100vw - 40px);
+  max-width: calc(1600px - 40px);
+}
+
+@media (max-width: 600px) {
+  .filter__container .filter__selectFilter {
+    width: calc(100vw - 24px);
+  }
 }
 
 .filter__container .ant-select {
