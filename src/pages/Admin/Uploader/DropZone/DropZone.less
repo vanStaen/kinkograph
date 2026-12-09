@@ -1,0 +1,72 @@
+.dropZone__form {
+  margin: 0;
+}
+
+.dropZone__input {
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: -1;
+}
+
+.dropZone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--kg-text);
+  background: var(--kg-surface-overlay);
+  border: 1px dashed var(--kg-border-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.3s,
+    background 0.3s,
+    color 0.3s;
+}
+
+.dropZone--compact {
+  min-height: 72px;
+  padding: 12px 16px;
+}
+
+.dropZone--large {
+  flex-direction: column;
+  min-height: 60vh;
+  padding: 24px;
+}
+
+.dropZone:hover,
+.dropZone__input:focus-visible + .dropZone,
+.dropZone--dragging {
+  border-color: var(--kg-text);
+  background: var(--kg-hover);
+}
+
+.dropZone--uploading {
+  cursor: progress;
+}
+
+.dropZone__icon {
+  font-size: 28px;
+}
+
+.dropZone--large .dropZone__icon {
+  font-size: 48px;
+}
+
+.dropZone__text {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+.dropZone__hint {
+  font-size: 11px;
+  color: var(--kg-text-muted);
+}

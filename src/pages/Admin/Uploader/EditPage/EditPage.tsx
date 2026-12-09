@@ -10,8 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import { capitalizeFirstLetter } from "../../../../helpers/capitalizeFirstLetter";
 import { getTags } from "../../../../store/calls/getTags";
-import { postTag } from "../../../../store/calls/postTag";
-import { patchPicture } from "../../../../store/calls/patchPicture";
+import { savePictureTags } from "../../../../helpers/upload/saveTags";
 import { deletePicture } from "../../../../store/calls/deletePicture";
 import { patchPictureAdult } from "../../../../store/calls/patchPictureAdult";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
@@ -63,9 +62,9 @@ export const EditPage = (props) => {
 
   const closePage = useCallback(
     (needReload) => {
-      props.setShowEditPage(false);
+      props.setShowEditPage?.(false);
       if (needReload) {
-        props.reload && props.reload();
+        props.reload?.();
       }
     },
     [props],
@@ -99,6 +98,7 @@ export const EditPage = (props) => {
   const handleSwitchIsAdult = async () => {
     try {
       await patchPictureAdult(!isAdult, props.picture.id);
+      props.onAdultChange?.(!isAdult);
       setIsAdult(!isAdult);
     } catch (err) {
       notifyError(err, t("errors.actions.adultFlag"));
@@ -107,23 +107,12 @@ export const EditPage = (props) => {
 
   const submitHandler = useCallback(async () => {
     if (tags.length > 0) {
-      // Add new Tags to db
-      await tags.map(async (newTag) => {
-        const index = allTags.findIndex(
-          (tag) => tag === capitalizeFirstLetter(newTag),
-        );
-        if (index < 0) {
-          // New Tag not found in db
-          const result = await postTag(newTag);
-          if (result.value === "success") {
-            console.log(`${newTag} was added to the lists of tags.`);
-          }
-        }
-        return undefined;
-      });
-      // Path picture
+      // Creates the new tags in the db, then saves the tags of the picture
+      const knownTags = new Set<string>(
+        allTags.map((tag) => `${tag.tag}`.toLowerCase()),
+      );
       try {
-        await patchPicture(tags, props.picture.id);
+        await savePictureTags(props.picture.id, tags, knownTags);
       } catch (err) {
         notifyError(err, t("errors.actions.saveTags"));
         return;

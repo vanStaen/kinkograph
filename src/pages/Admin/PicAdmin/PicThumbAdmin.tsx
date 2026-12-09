@@ -83,7 +83,7 @@ export const PicThumbAdmin = (props) => {
   return (
     <>
       {isLoading ? (
-        <div className="EditPictures__loader">
+        <div className="picAdmin__loader">
           <LoadingOutlined style={{ fontSize: 24 }} spin />
         </div>
       ) : (
