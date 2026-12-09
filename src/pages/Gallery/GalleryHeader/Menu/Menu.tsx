@@ -141,15 +141,15 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               <AppstoreOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Collections</span>
             </div>
-            <div
+            <Link
               role="menuitem"
-              aria-disabled="true"
-              className="menu__element menu__element--disabled"
+              className="link menu__element"
+              to="/profile"
+              onClick={handleHideMenu}
             >
               <UserOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Profile</span>
-              <span className="menu__elementTag">soon</span>
-            </div>
+            </Link>
             <Link
               role="menuitem"
               className="link menu__element"

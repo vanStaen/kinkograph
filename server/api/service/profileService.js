@@ -1,0 +1,423 @@
+import { Op } from "sequelize";
+import { v4 as uuid } from "uuid";
+
+import { User } from "../../models/User.js";
+import { Follow } from "../../models/Follow.js";
+import {
+  Friendship,
+  FRIENDSHIP_ACCEPTED,
+  FRIENDSHIP_PENDING,
+} from "../../models/Friendship.js";
+import { pictureService } from "./pictureService.js";
+import {
+  avatarUrlOf,
+  createAvatarImage,
+  ownAvatarKey,
+} from "../../helpers/avatar.js";
+import { picturePath } from "../../helpers/picturePath.js";
+import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
+import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
+import { getUrlFromS3 } from "../../helpers/S3/getUrlFromS3.js";
+
+export class ProfileError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.name = "ProfileError";
+    this.status = status;
+  }
+}
+
+// What anyone may see of a user: never the email, the settings...
+const SUMMARY_ATTRIBUTES = [
+  "id",
+  "username",
+  "firstname",
+  "lastname",
+  "avatar",
+];
+
+// How much the profile pages show
+export const ACTIVITY_LENGTH = 30;
+const ACTIVITY_PICTURES = 90;
+export const OWN_ONLINE_PICTURES = 120;
+
+// The relation of the viewer to the user of the profile
+export const RELATION = {
+  NONE: "none",
+  FRIENDS: "friends",
+  // The viewer asked, the user of the profile has not answered yet
+  REQUESTED: "requested",
+  // The user of the profile asked the viewer
+  INCOMING: "incoming",
+};
+
+const sameId = (a, b) => String(a) === String(b);
+
+/** A user as shown on a profile, in a list or in an activity */
+export const summarizeUser = async (user) => ({
+  id: user.id,
+  username: user.username,
+  firstname: user.firstname ?? null,
+  lastname: user.lastname ?? null,
+  avatarUrl: await avatarUrlOf(user),
+});
+
+/** The users of these ids (but the archived ones), in the order of the ids */
+const summarizeUsers = async (ids) => {
+  if (ids.length === 0) return [];
+  const users = await User.findAll({
+    attributes: SUMMARY_ATTRIBUTES,
+    where: { id: { [Op.in]: ids }, archived: { [Op.not]: true } },
+  });
+  const byId = new Map(users.map((user) => [String(user.id), user]));
+  return Promise.all(
+    ids
+      .map((id) => byId.get(String(id)))
+      .filter(Boolean)
+      .map(summarizeUser),
+  );
+};
+
+/** The user of a profile: 404 when there is none, or it is archived */
+const findProfileUser = async (username) => {
+  if (typeof username !== "string" || username.length === 0) {
+    throw new ProfileError("User not found", 404);
+  }
+  const user = await User.findOne({
+    attributes: [...SUMMARY_ATTRIBUTES, "archived", "createdAt"],
+    where: { username },
+  });
+  if (!user || user.archived) {
+    throw new ProfileError("User not found", 404);
+  }
+  return user;
+};
+
+/** The user one acts on (follow, friendship): never oneself */
+const findOtherUser = async (viewerId, username) => {
+  const user = await findProfileUser(username);
+  if (sameId(user.id, viewerId)) {
+    throw new ProfileError("You can't do this with your own profile", 400);
+  }
+  return user;
+};
+
+// The friendship of two users, whoever asked
+const pairWhere = (a, b) => ({
+  [Op.or]: [
+    { requesterId: a, addresseeId: b },
+    { requesterId: b, addresseeId: a },
+  ],
+});
+
+const findFriendship = (a, b) => Friendship.findOne({ where: pairWhere(a, b) });
+
+export const relationOf = (friendship, viewerId) => {
+  if (!friendship) return RELATION.NONE;
+  if (friendship.status === FRIENDSHIP_ACCEPTED) return RELATION.FRIENDS;
+  return sameId(friendship.requesterId, viewerId)
+    ? RELATION.REQUESTED
+    : RELATION.INCOMING;
+};
+
+const friendsWhere = (userId) => ({
+  status: FRIENDSHIP_ACCEPTED,
+  [Op.or]: [{ requesterId: userId }, { addresseeId: userId }],
+});
+
+const otherSide = (friendship, userId) =>
+  sameId(friendship.requesterId, userId)
+    ? friendship.addresseeId
+    : friendship.requesterId;
+
+const signThumbnail = async (picture) => {
+  try {
+    return await getUrlFromS3(picturePath(picture, "_t"), "photos");
+  } catch (err) {
+    console.error(err?.message ?? err);
+    return null;
+  }
+};
+
+const withThumbnail = async (picture) => ({
+  id: picture.id,
+  key: picture.key,
+  adult_content: picture.adult_content ?? null,
+  createdAt: picture.createdAt,
+  thumbUrl: await signThumbnail(picture),
+});
+
+const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
+
+/**
+ * The activity of a user, newest first: their new friendships, and the
+ * pictures they uploaded that are online, grouped by day.
+ */
+export const buildActivity = (
+  friendships,
+  pictures,
+  length = ACTIVITY_LENGTH,
+) => {
+  const days = new Map();
+  pictures.forEach((picture) => {
+    const day = dayOf(picture.createdAt);
+    if (!days.has(day)) {
+      days.set(day, {
+        type: "pictures",
+        date: picture.createdAt,
+        pictures: [],
+      });
+    }
+    const group = days.get(day);
+    group.pictures.push(picture);
+    if (new Date(picture.createdAt) > new Date(group.date)) {
+      group.date = picture.createdAt;
+    }
+  });
+  const items = [
+    ...friendships.map(({ date, friend }) => ({
+      type: "friendship",
+      date,
+      friend,
+    })),
+    ...days.values(),
+  ];
+  return items
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, length);
+};
+
+export const profileService = {
+  /**
+   * A profile as the viewer sees it: the user (names, avatar), counts, and
+   * the relation of the viewer to them. `viewer`: { userId, isMember }.
+   * Collections are private: never on a profile.
+   */
+  async getProfile(viewer, username) {
+    const user = await findProfileUser(username);
+    const isOwn = viewer.isMember && sameId(user.id, viewer.userId);
+    const [following, followers, friends, pictures] = await Promise.all([
+      Follow.count({ where: { followerId: user.id } }),
+      Follow.count({ where: { followingId: user.id } }),
+      Friendship.count({ where: friendsWhere(user.id) }),
+      pictureService.countPicturesOfUser(user.id, {
+        online: true,
+        includeAdult: viewer.isMember,
+      }),
+    ]);
+
+    let relation = null;
+    if (viewer.isMember && !isOwn) {
+      const [follow, friendship] = await Promise.all([
+        Follow.findOne({
+          where: { followerId: viewer.userId, followingId: user.id },
+        }),
+        findFriendship(viewer.userId, user.id),
+      ]);
+      relation = {
+        isFollowing: Boolean(follow),
+        friendship: relationOf(friendship, viewer.userId),
+      };
+    }
+
+    return {
+      user: { ...(await summarizeUser(user)), createdAt: user.createdAt },
+      isOwn,
+      counts: { following, followers, friends, pictures },
+      relation,
+    };
+  },
+
+  /** The activity of a user (see buildActivity). No 18+ picture for guests */
+  async getActivity(viewer, username) {
+    const user = await findProfileUser(username);
+    const [friendships, pictures] = await Promise.all([
+      Friendship.findAll({
+        where: friendsWhere(user.id),
+        order: [["acceptedAt", "DESC"]],
+        limit: ACTIVITY_LENGTH,
+      }),
+      pictureService.getPicturesOfUser(user.id, {
+        online: true,
+        includeAdult: viewer.isMember,
+        limit: ACTIVITY_PICTURES,
+      }),
+    ]);
+    const friends = await summarizeUsers(
+      friendships.map((friendship) => otherSide(friendship, user.id)),
+    );
+    const friendById = new Map(friends.map((f) => [String(f.id), f]));
+    const friendshipItems = friendships
+      .map((friendship) => ({
+        date: friendship.acceptedAt ?? friendship.updatedAt,
+        friend: friendById.get(String(otherSide(friendship, user.id))),
+      }))
+      .filter((item) => item.friend);
+    return buildActivity(
+      friendshipItems,
+      await Promise.all(pictures.map(withThumbnail)),
+    );
+  },
+
+  /** Who a user follows, the latest first */
+  async getFollowing(username) {
+    const user = await findProfileUser(username);
+    const follows = await Follow.findAll({
+      where: { followerId: user.id },
+      order: [["createdAt", "DESC"]],
+    });
+    return summarizeUsers(follows.map((follow) => follow.followingId));
+  },
+
+  /** The friends of a user, the latest first */
+  async getFriends(username) {
+    const user = await findProfileUser(username);
+    const friendships = await Friendship.findAll({
+      where: friendsWhere(user.id),
+      order: [["acceptedAt", "DESC"]],
+    });
+    return summarizeUsers(
+      friendships.map((friendship) => otherSide(friendship, user.id)),
+    );
+  },
+
+  /** The friendship requests a user has not answered yet, the latest first */
+  async getFriendRequests(userId) {
+    const requests = await Friendship.findAll({
+      where: { addresseeId: userId, status: FRIENDSHIP_PENDING },
+      order: [["createdAt", "DESC"]],
+    });
+    return summarizeUsers(requests.map((request) => request.requesterId));
+  },
+
+  /**
+   * The pictures a user uploaded: the ones waiting for moderation, and the
+   * latest ones online (with the total of them).
+   */
+  async getOwnPictures(userId) {
+    const [pending, online, onlineTotal] = await Promise.all([
+      pictureService.getPicturesOfUser(userId, { online: false }),
+      pictureService.getPicturesOfUser(userId, {
+        online: true,
+        limit: OWN_ONLINE_PICTURES,
+      }),
+      pictureService.countPicturesOfUser(userId, { online: true }),
+    ]);
+    return {
+      pending: await Promise.all(pending.map(withThumbnail)),
+      online: await Promise.all(online.map(withThumbnail)),
+      onlineTotal,
+    };
+  },
+
+  async deleteOwnPendingPicture(userId, pictureId) {
+    if (!Number.isInteger(pictureId) || pictureId <= 0) {
+      throw new ProfileError("Invalid picture id", 400);
+    }
+    const deleted = await pictureService.deletePendingPictureOf(
+      userId,
+      pictureId,
+    );
+    if (!deleted) {
+      throw new ProfileError("No such picture waiting for moderation", 404);
+    }
+    return { id: pictureId, deleted: true };
+  },
+
+  async follow(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    await Follow.findOrCreate({
+      where: { followerId: viewerId, followingId: user.id },
+    });
+    return { isFollowing: true };
+  },
+
+  async unfollow(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    await Follow.destroy({
+      where: { followerId: viewerId, followingId: user.id },
+    });
+    return { isFollowing: false };
+  },
+
+  /**
+   * Asks the user to be friends, or accepts when they asked first. Asking
+   * again changes nothing. Returns the relation afterwards.
+   */
+  async requestFriendship(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    const friendship = await findFriendship(viewerId, user.id);
+    if (!friendship) {
+      const created = await Friendship.create({
+        requesterId: viewerId,
+        addresseeId: user.id,
+        status: FRIENDSHIP_PENDING,
+      });
+      return { friendship: relationOf(created, viewerId) };
+    }
+    if (
+      friendship.status === FRIENDSHIP_PENDING &&
+      sameId(friendship.addresseeId, viewerId)
+    ) {
+      friendship.status = FRIENDSHIP_ACCEPTED;
+      friendship.acceptedAt = new Date();
+      await friendship.save();
+    }
+    return { friendship: relationOf(friendship, viewerId) };
+  },
+
+  /** Cancels a request, declines one, or ends a friendship */
+  async removeFriendship(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    await Friendship.destroy({ where: pairWhere(viewerId, user.id) });
+    return { friendship: RELATION.NONE };
+  },
+
+  /**
+   * Sets the avatar of a user: the image, cropped to a square, in their
+   * folder of the users bucket. The previous avatar file is deleted.
+   */
+  async setAvatar(userId, file) {
+    let image;
+    try {
+      image = await createAvatarImage(file.buffer);
+    } catch {
+      throw new ProfileError("This file can't be read as a picture", 400);
+    }
+    const user = await User.findByPk(userId, { attributes: ["id", "avatar"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    const name = `avatar_${uuid()}.jpg`;
+    await uploadFileToS3(name, image, "users", userId);
+    const avatar = `${userId}/${name}`;
+    await User.update({ avatar }, { where: { id: userId } });
+    await deleteOldAvatar(user);
+    return { avatarUrl: await avatarUrlOf({ id: userId, avatar }) };
+  },
+
+  async removeAvatar(userId) {
+    const user = await User.findByPk(userId, { attributes: ["id", "avatar"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    await User.update({ avatar: null }, { where: { id: userId } });
+    await deleteOldAvatar(user);
+    return { avatarUrl: null };
+  },
+};
+
+// The file goes once the account points to the new one: a failure leaves an
+// orphan file behind, never a broken avatar.
+const deleteOldAvatar = async (user) => {
+  const key = ownAvatarKey(user);
+  if (!key) return;
+  try {
+    await deleteFileFromS3(key, "users");
+  } catch (err) {
+    console.error(
+      `Could not delete the old avatar of the user #${user.id}:`,
+      err?.message ?? err,
+    );
+  }
+};

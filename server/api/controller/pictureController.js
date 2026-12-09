@@ -7,7 +7,12 @@ import { pictureService } from "../service/pictureService.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
 import { getUrlFromS3 } from "../../helpers/S3/getUrlFromS3.js";
 import { createThumbnail } from "../../helpers/createThumbnail.js";
-import { requireAdmin, requireAuth } from "../../middleware/guards.js";
+import {
+  requireAdmin,
+  requireAuth,
+  requireMember,
+} from "../../middleware/guards.js";
+import { picturePath } from "../../helpers/picturePath.js";
 
 const router = Router();
 
@@ -48,11 +53,26 @@ router.post("/url/", async (req, res) => {
   }
 });
 
-// POST single picture: stored on s3 (original + thumbnail) and in the db
-router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
+// The pictures a user (not an admin) can have waiting for moderation
+export const MAX_PENDING_PICTURES_PER_USER = 30;
+
+// POST single picture: stored on s3 (original + thumbnail) and in the db,
+// in the folder of the uploader. Any user with an account can upload: the
+// picture waits in the moderation queue (no tags) until an admin tags it.
+router.post("/", requireMember, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) {
       return sendError(res, "No file, or file type not allowed (jpg/png/webp)");
+    }
+    if (!req.isAdmin) {
+      const pending = await pictureService.countPendingPicturesOf(req.userId);
+      if (pending >= MAX_PENDING_PICTURES_PER_USER) {
+        return sendError(
+          res,
+          `You already have ${pending} pictures waiting for moderation: please wait until they are reviewed.`,
+          429,
+        );
+      }
     }
     const key = uuid();
     const thumbnail = await createThumbnail(req.file.buffer);
@@ -76,6 +96,7 @@ router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
       dimensions.width,
       dimensions.height,
       req.file.buffer,
+      req.userId,
     );
 
     return res.status(200).json({
@@ -92,7 +113,7 @@ router.post("/", requireAdmin, upload.single("file"), async (req, res) => {
 // DELETE single picture (based on key), from s3 and from the db
 router.delete("/:key", requireAdmin, async (req, res) => {
   try {
-    await pictureService.deletePicture(req.params.key, req.userId);
+    await pictureService.deletePicture(req.params.key);
     res
       .status(200)
       .json({ success: `Picture with key #${req.params.key} was deleted.` });
@@ -135,8 +156,7 @@ router.get("/manage", requireAdmin, async (req, res) => {
         const data = picture.toJSON ? picture.toJSON() : picture;
         let thumbUrl = null;
         try {
-          // TODO: use createdBy as folder
-          thumbUrl = await getUrlFromS3(`1/${data.key}_t`, "photos");
+          thumbUrl = await getUrlFromS3(picturePath(data, "_t"), "photos");
         } catch (err) {
           console.error(err);
         }

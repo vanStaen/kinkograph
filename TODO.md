@@ -7,8 +7,6 @@
   - [ ] Terms of Services
   - [ ] Notification Settings
   - [ ] Info/Disclaimer
-- [ ] Let people upload pictures
-- [ ] Create profile page (based on rewaer profile page)
 - [ ] Create Account journey
 - [ ] Notification num of new pic since last visit
   - [x] Store information in User Db
@@ -27,6 +25,8 @@
 
 ## Completed ✓
 
+- [x] Let people upload pictures (from their profile, moderated)
+- [x] Profile page (avatar, activity, follow, friendships)
 - [x] Create App (BE and FE)
 - [x] CSS grid-based Gallery
 - [x] Create Upload endpoint (to AWS S3)

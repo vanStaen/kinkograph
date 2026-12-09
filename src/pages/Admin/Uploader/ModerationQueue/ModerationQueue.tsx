@@ -41,6 +41,8 @@ import { TagInput, QuickTags } from "./TagInput";
 import "./ModerationQueue.less";
 
 export interface QueuePicture {
+  /** Who uploaded it (null: before it was recorded) */
+  userId?: number | null;
   id: number;
   key: string;
   original_name?: string;

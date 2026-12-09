@@ -11,6 +11,7 @@ import {
   serializeUserForAdmin,
 } from "../../helpers/serializers.js";
 import { computeAdminStats } from "../../lib/adminStats.js";
+import { ownAvatarKey } from "../../helpers/avatarKey.js";
 
 export class AdminError extends Error {
   constructor(message, status) {
@@ -54,26 +55,8 @@ const arrayRemove = (model, column, value, transaction) =>
     { where: { [column]: { [Op.contains]: [value] } }, transaction },
   );
 
-/**
- * The S3 key of an avatar that belongs to this user only: a key of the users
- * bucket under the user's own folder (`<userId>/...`, as uploadFileToS3
- * writes them). Links (http, data:) and any other key are left alone: the
- * avatar is a free text the user sets, it must never point the deletion at
- * someone else's file.
- */
-export const ownAvatarKey = (user) => {
-  const avatar = typeof user?.avatar === "string" ? user.avatar.trim() : "";
-  if (!avatar || /^[a-z][a-z0-9+.-]*:/i.test(avatar)) return null;
-  const parts = avatar.split("/");
-  if (
-    parts.length < 2 ||
-    parts[0] !== String(user.id) ||
-    parts.some((part) => part === "" || part === "." || part === "..")
-  ) {
-    return null;
-  }
-  return avatar;
-};
+// Also used by the profiles: kept here for the existing imports
+export { ownAvatarKey };
 
 // Never a password, nor an access code: only whether there is one
 const USER_ATTRIBUTES = [...ADMIN_USER_FIELDS, "access_code"];
@@ -133,8 +116,9 @@ export const adminService = {
    * Deletes an archived account for good, never an admin's: the user and
    * their collections, and their id from the collections shared with them,
    * in one transaction. Their favorites are stored on their own row. Then
-   * the avatar file that belonged to them only, if any (pictures are
-   * uploaded by admins, whose accounts can't be deleted).
+   * the avatar file that belonged to them only, if any. Who they follow and
+   * their friendships go with the account (ON DELETE CASCADE); the pictures
+   * they uploaded stay in the gallery, and in their folder on S3.
    */
   async deleteUser(actorId, userId) {
     checkUserId(userId);

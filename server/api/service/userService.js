@@ -4,6 +4,7 @@ import { User } from "../../models/User.js";
 import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
 import { usernameProblem } from "../../helpers/usernameRules.js";
+import { avatarUrlOf } from "../../helpers/avatar.js";
 
 import {
   ADMIN_USER_FIELDS,
@@ -33,7 +34,13 @@ export const userService = {
         id: userId,
       },
     });
-    return users.map(serializeOwnUser);
+    // The avatar as a URL to show (a signed one for an uploaded avatar)
+    return Promise.all(
+      users.map(async (row) => {
+        const user = serializeOwnUser(row);
+        return { ...user, avatarUrl: await avatarUrlOf(user) };
+      }),
+    );
   },
 
   // Only admins may create users that log in with an access code: the code
@@ -82,8 +89,9 @@ export const userService = {
 
   async updateUser(userId, data) {
     const updateFields = {};
+    // Not the avatar: it is uploaded from the profile page (POST
+    // /profile/me/avatar), never set to free text
     const updatableFields = [
-      "avatar",
       "firstname",
       "lastname",
       "username",

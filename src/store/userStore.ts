@@ -138,7 +138,8 @@ export class UserStore {
       userStore.setLastname(userData.lastname);
       userStore.setUsername(userData.username);
       userStore.setLastLogin(userData.last_login);
-      userStore.setAvatar(userData.avatar);
+      // A URL to show (signed by the server for an uploaded avatar)
+      userStore.setAvatar(userData.avatarUrl ?? null);
       const profilSettings = parseProfilSettings(userData.profilSettings);
       userStore.setProfilSettings(profilSettings);
       // The theme follows the user from one device to the other

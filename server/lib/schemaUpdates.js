@@ -15,8 +15,21 @@ export const ARCHIVED_AT_STATEMENTS = [
   'UPDATE "users" SET "archivedAt" = "updatedAt" WHERE "archived" = true AND "archivedAt" IS NULL',
 ];
 
+/**
+ * The pictures."userId" column: who uploaded the picture. Left empty for
+ * the pictures uploaded before it existed (all in the S3 folder of the
+ * user 1).
+ */
+export const PICTURE_USER_STATEMENTS = [
+  'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "userId" INTEGER',
+  'CREATE INDEX IF NOT EXISTS "pictures_user_id" ON "pictures" ("userId")',
+];
+
 export const updateSchema = async (sequelize) => {
-  for (const statement of ARCHIVED_AT_STATEMENTS) {
+  for (const statement of [
+    ...ARCHIVED_AT_STATEMENTS,
+    ...PICTURE_USER_STATEMENTS,
+  ]) {
     await sequelize.query(statement);
   }
 };

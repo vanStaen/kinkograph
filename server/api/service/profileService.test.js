@@ -1,0 +1,383 @@
+/**
+ * @jest-environment node
+ */
+jest.mock("uuid", () => ({ v4: () => "uuid" }));
+const model = () => ({
+  findOne: jest.fn(),
+  findAll: jest.fn(),
+  findByPk: jest.fn(),
+  findOrCreate: jest.fn(),
+  count: jest.fn(),
+  create: jest.fn(),
+  update: jest.fn(),
+  destroy: jest.fn(),
+});
+jest.mock("../../models/User.js", () => ({ User: model() }));
+jest.mock("../../models/Follow.js", () => ({ Follow: model() }));
+jest.mock("../../models/Friendship.js", () => ({
+  Friendship: model(),
+  FRIENDSHIP_PENDING: "pending",
+  FRIENDSHIP_ACCEPTED: "accepted",
+}));
+jest.mock("./pictureService.js", () => ({
+  pictureService: {
+    getPicturesOfUser: jest.fn(),
+    countPicturesOfUser: jest.fn(),
+    deletePendingPictureOf: jest.fn(),
+  },
+}));
+jest.mock("../../helpers/avatar.js", () => ({
+  avatarUrlOf: jest.fn(async (user) =>
+    user.avatar ? `https://signed/${user.avatar}` : null,
+  ),
+  createAvatarImage: jest.fn(async () => ({
+    buffer: Buffer.from("jpg"),
+    mimetype: "image/jpeg",
+  })),
+  ownAvatarKey: jest.requireActual("../../helpers/avatarKey.js").ownAvatarKey,
+}));
+jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
+  uploadFileToS3: jest.fn(),
+}));
+jest.mock("../../helpers/S3/deleteFileFromS3.js", () => ({
+  deleteFileFromS3: jest.fn(),
+}));
+jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
+  getUrlFromS3: jest.fn(async (path) => `https://s3/${path}`),
+}));
+
+const { User } = require("../../models/User.js");
+const { Follow } = require("../../models/Follow.js");
+const { Friendship } = require("../../models/Friendship.js");
+const { pictureService } = require("./pictureService.js");
+const { createAvatarImage } = require("../../helpers/avatar.js");
+const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
+const { deleteFileFromS3 } = require("../../helpers/S3/deleteFileFromS3.js");
+const {
+  profileService,
+  buildActivity,
+  relationOf,
+  ProfileError,
+} = require("./profileService.js");
+
+const JANE = {
+  id: 3,
+  username: "jane",
+  firstname: "Jane",
+  lastname: "Doe",
+  avatar: "3/avatar_a.jpg",
+  archived: false,
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+const MEMBER = { userId: 5, isMember: true };
+const GUEST = { userId: "guest", isMember: false };
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  User.findOne.mockResolvedValue(JANE);
+  Follow.count.mockResolvedValue(0);
+  Friendship.count.mockResolvedValue(0);
+  pictureService.countPicturesOfUser.mockResolvedValue(0);
+});
+
+describe("relationOf", () => {
+  it.each([
+    [null, "none"],
+    [{ status: "accepted", requesterId: 5, addresseeId: 3 }, "friends"],
+    [{ status: "pending", requesterId: 5, addresseeId: 3 }, "requested"],
+    [{ status: "pending", requesterId: 3, addresseeId: 5 }, "incoming"],
+  ])("%p -> %s for the user 5", (friendship, expected) => {
+    expect(relationOf(friendship, 5)).toBe(expected);
+  });
+});
+
+describe("buildActivity", () => {
+  const picture = (id, createdAt) => ({ id, key: `k${id}`, createdAt });
+
+  it("groups the pictures by day and merges the friendships, newest first", () => {
+    const friend = { id: 8, username: "bob" };
+    const activity = buildActivity(
+      [{ date: "2026-03-02T12:00:00.000Z", friend }],
+      [
+        picture(3, "2026-03-03T09:00:00.000Z"),
+        picture(2, "2026-03-01T18:00:00.000Z"),
+        picture(1, "2026-03-01T08:00:00.000Z"),
+      ],
+    );
+    expect(activity).toEqual([
+      {
+        type: "pictures",
+        date: "2026-03-03T09:00:00.000Z",
+        pictures: [picture(3, "2026-03-03T09:00:00.000Z")],
+      },
+      { type: "friendship", date: "2026-03-02T12:00:00.000Z", friend },
+      {
+        type: "pictures",
+        date: "2026-03-01T18:00:00.000Z",
+        pictures: [
+          picture(2, "2026-03-01T18:00:00.000Z"),
+          picture(1, "2026-03-01T08:00:00.000Z"),
+        ],
+      },
+    ]);
+  });
+
+  it("keeps the latest items only", () => {
+    const friendships = Array.from({ length: 5 }, (_, i) => ({
+      date: `2026-03-0${i + 1}T00:00:00.000Z`,
+      friend: { id: i },
+    }));
+    expect(buildActivity(friendships, [], 2).map((i) => i.friend.id)).toEqual([
+      4, 3,
+    ]);
+  });
+});
+
+describe("profileService.getProfile", () => {
+  it("shows the names and avatar, never the email nor the collections", async () => {
+    const profile = await profileService.getProfile(MEMBER, "jane");
+    expect(User.findOne.mock.calls[0][0].attributes).not.toContain("email");
+    expect(profile.user).toEqual({
+      id: 3,
+      username: "jane",
+      firstname: "Jane",
+      lastname: "Doe",
+      avatarUrl: "https://signed/3/avatar_a.jpg",
+      createdAt: JANE.createdAt,
+    });
+    expect(profile).not.toHaveProperty("collections");
+    expect(profile.isOwn).toBe(false);
+  });
+
+  it("tells a member whether they follow the user and are friends", async () => {
+    Follow.findOne.mockResolvedValue({ id: 1 });
+    Friendship.findOne.mockResolvedValue({
+      status: "pending",
+      requesterId: 3,
+      addresseeId: 5,
+    });
+    const profile = await profileService.getProfile(MEMBER, "jane");
+    expect(profile.relation).toEqual({
+      isFollowing: true,
+      friendship: "incoming",
+    });
+  });
+
+  it("has no relation on one's own profile", async () => {
+    const profile = await profileService.getProfile(
+      { userId: 3, isMember: true },
+      "jane",
+    );
+    expect(profile.isOwn).toBe(true);
+    expect(profile.relation).toBeNull();
+  });
+
+  it("counts no 18+ picture for a guest, and has no relation", async () => {
+    const profile = await profileService.getProfile(GUEST, "jane");
+    expect(pictureService.countPicturesOfUser).toHaveBeenCalledWith(3, {
+      online: true,
+      includeAdult: false,
+    });
+    expect(profile.relation).toBeNull();
+    expect(profile.isOwn).toBe(false);
+  });
+
+  it.each([[null], [{ ...JANE, archived: true }]])(
+    "answers 404 for a missing or archived user",
+    async (user) => {
+      User.findOne.mockResolvedValue(user);
+      await expect(
+        profileService.getProfile(MEMBER, "jane"),
+      ).rejects.toMatchObject({ status: 404 });
+    },
+  );
+});
+
+describe("profileService.getActivity", () => {
+  it("shows the new friends and the pictures online, without 18+ for guests", async () => {
+    Friendship.findAll.mockResolvedValue([
+      {
+        requesterId: 3,
+        addresseeId: 8,
+        acceptedAt: "2026-03-02T00:00:00.000Z",
+      },
+    ]);
+    User.findAll.mockResolvedValue([
+      { id: 8, username: "bob", firstname: null, lastname: null },
+    ]);
+    pictureService.getPicturesOfUser.mockResolvedValue([
+      { id: 1, key: "k1", userId: 3, createdAt: "2026-03-01T00:00:00.000Z" },
+    ]);
+    const activity = await profileService.getActivity(GUEST, "jane");
+    expect(pictureService.getPicturesOfUser).toHaveBeenCalledWith(3, {
+      online: true,
+      includeAdult: false,
+      limit: expect.any(Number),
+    });
+    expect(activity).toEqual([
+      {
+        type: "friendship",
+        date: "2026-03-02T00:00:00.000Z",
+        friend: {
+          id: 8,
+          username: "bob",
+          firstname: null,
+          lastname: null,
+          avatarUrl: null,
+        },
+      },
+      {
+        type: "pictures",
+        date: "2026-03-01T00:00:00.000Z",
+        pictures: [
+          {
+            id: 1,
+            key: "k1",
+            adult_content: null,
+            createdAt: "2026-03-01T00:00:00.000Z",
+            thumbUrl: "https://s3/3/k1_t",
+          },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("profileService.getFollowing", () => {
+  it("lists who the user follows, in order, without archived accounts", async () => {
+    Follow.findAll.mockResolvedValue([{ followingId: 9 }, { followingId: 8 }]);
+    User.findAll.mockResolvedValue([
+      { id: 8, username: "bob" },
+      { id: 9, username: "eve" },
+    ]);
+    const users = await profileService.getFollowing("jane");
+    expect(users.map((user) => user.username)).toEqual(["eve", "bob"]);
+    expect(User.findAll.mock.calls[0][0].where.archived).toBeDefined();
+  });
+});
+
+describe("follow", () => {
+  it("follows another user once", async () => {
+    await expect(profileService.follow(5, "jane")).resolves.toEqual({
+      isFollowing: true,
+    });
+    expect(Follow.findOrCreate).toHaveBeenCalledWith({
+      where: { followerId: 5, followingId: 3 },
+    });
+  });
+
+  it("can't follow oneself", async () => {
+    await expect(profileService.follow(3, "jane")).rejects.toBeInstanceOf(
+      ProfileError,
+    );
+    expect(Follow.findOrCreate).not.toHaveBeenCalled();
+  });
+
+  it("unfollows", async () => {
+    await profileService.unfollow(5, "jane");
+    expect(Follow.destroy).toHaveBeenCalledWith({
+      where: { followerId: 5, followingId: 3 },
+    });
+  });
+});
+
+describe("friendships", () => {
+  it("asks to be friends", async () => {
+    Friendship.findOne.mockResolvedValue(null);
+    Friendship.create.mockImplementation(async (data) => data);
+    await expect(profileService.requestFriendship(5, "jane")).resolves.toEqual({
+      friendship: "requested",
+    });
+    expect(Friendship.create).toHaveBeenCalledWith({
+      requesterId: 5,
+      addresseeId: 3,
+      status: "pending",
+    });
+  });
+
+  it("accepts when the other user asked first", async () => {
+    const friendship = {
+      status: "pending",
+      requesterId: 3,
+      addresseeId: 5,
+      save: jest.fn(),
+    };
+    Friendship.findOne.mockResolvedValue(friendship);
+    await expect(profileService.requestFriendship(5, "jane")).resolves.toEqual({
+      friendship: "friends",
+    });
+    expect(friendship.status).toBe("accepted");
+    expect(friendship.acceptedAt).toBeInstanceOf(Date);
+    expect(friendship.save).toHaveBeenCalled();
+    expect(Friendship.create).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing when asking again", async () => {
+    const friendship = {
+      status: "pending",
+      requesterId: 5,
+      addresseeId: 3,
+      save: jest.fn(),
+    };
+    Friendship.findOne.mockResolvedValue(friendship);
+    await expect(profileService.requestFriendship(5, "jane")).resolves.toEqual({
+      friendship: "requested",
+    });
+    expect(friendship.save).not.toHaveBeenCalled();
+  });
+
+  it("removes the friendship whoever asked", async () => {
+    await profileService.removeFriendship(5, "jane");
+    const { where } = Friendship.destroy.mock.calls[0][0];
+    expect(Object.getOwnPropertySymbols(where)).toHaveLength(1);
+  });
+});
+
+describe("avatar", () => {
+  it("uploads the avatar in the user's folder, then deletes the old one", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, avatar: "3/avatar_old.jpg" });
+    const result = await profileService.setAvatar(3, {
+      buffer: Buffer.from("x"),
+    });
+    expect(uploadFileToS3).toHaveBeenCalledWith(
+      "avatar_uuid.jpg",
+      expect.objectContaining({ mimetype: "image/jpeg" }),
+      "users",
+      3,
+    );
+    expect(User.update).toHaveBeenCalledWith(
+      { avatar: "3/avatar_uuid.jpg" },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/avatar_old.jpg", "users");
+    expect(result).toEqual({ avatarUrl: "https://signed/3/avatar_uuid.jpg" });
+  });
+
+  it("never deletes a file of another folder", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, avatar: "4/avatar.jpg" });
+    await profileService.removeAvatar(3);
+    expect(User.update).toHaveBeenCalledWith(
+      { avatar: null },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("refuses a file that is not a picture", async () => {
+    createAvatarImage.mockRejectedValueOnce(new Error("bad"));
+    await expect(
+      profileService.setAvatar(3, { buffer: Buffer.from("x") }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+});
+
+describe("own pictures", () => {
+  it("withdraws a pending picture of the user only", async () => {
+    pictureService.deletePendingPictureOf.mockResolvedValue(false);
+    await expect(
+      profileService.deleteOwnPendingPicture(5, 12),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(pictureService.deletePendingPictureOf).toHaveBeenCalledWith(5, 12);
+  });
+});

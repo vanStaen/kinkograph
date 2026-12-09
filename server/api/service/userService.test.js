@@ -5,6 +5,11 @@ jest.mock("../../helpers/loadEnv.js", () => ({}));
 jest.mock("./mailService.js", () => ({
   mailService: { mail: jest.fn(), emailVerifiedNotice: jest.fn() },
 }));
+jest.mock("../../helpers/avatar.js", () => ({
+  avatarUrlOf: jest.fn(async (user) =>
+    user.avatar ? `https://signed/${user.avatar}` : null,
+  ),
+}));
 jest.mock("../../models/User.js", () => {
   const User = jest.fn(function (data) {
     this.data = data;
@@ -44,6 +49,14 @@ describe("userService.getUser", () => {
     expect(user).not.toHaveProperty("pwd");
     expect(user).not.toHaveProperty("access_code");
     expect(user.email).toBe("jane@example.com");
+  });
+
+  it("sends the avatar as a URL to show", async () => {
+    User.findAll.mockResolvedValue([
+      { get: () => ({ ...row, avatar: "3/avatar_x.jpg" }) },
+    ]);
+    const [user] = await userService.getUser(3);
+    expect(user.avatarUrl).toBe("https://signed/3/avatar_x.jpg");
   });
 });
 

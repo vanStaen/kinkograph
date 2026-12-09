@@ -5,6 +5,7 @@ const PAGES_WITH_A_PARAMETER = [
   "emailverify",
   "tag",
   "collection",
+  "profile",
 ];
 
 /**

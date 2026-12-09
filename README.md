@@ -31,6 +31,37 @@ The backups use the AWS key of the photos (`AWS_ACCESS_KEY`,
 `s3:DeleteObject` on `kinkograph/*`. Optional: `S3_BUCKET_BACKUPS` (another
 bucket), `S3_BACKUP_REGION` (when the bucket is not in `eu-central-1`).
 
+### Profiles
+
+Every user has a profile page at `/profile/<username>` (`/profile` opens
+one's own; the menu links to it). It shows the user's names and avatar, how
+many pictures they have online, their followers, who they follow and their
+friends.
+
+- **On one's own profile**: upload an avatar, upload pictures, and see the
+  pictures waiting for moderation (they can be withdrawn until reviewed) and
+  the ones online. Friend requests are answered in the Friends tab.
+- **On someone else's profile**: their activity (new friendships, pictures
+  put online, grouped by day), who they follow and their friends. A user
+  with an account can follow them, and ask to be friends (or accept/decline
+  their request). Guests can look at profiles, without the 18+ pictures, and
+  can't follow anyone.
+- **Collections are private**: they never show on a profile.
+
+Uploaded pictures wait in the moderation queue of the admin page (no tags)
+until an admin tags them; a user (not an admin) can have at most 30 pictures
+waiting. Each picture is stored in the folder of its uploader in the photos
+bucket (`<userId>/<key>`, `pictures."userId"`); the pictures uploaded before
+the uploader was recorded stay in the folder `1/`.
+
+The avatars are in the users bucket, `kinkograph-users-bucket` (or
+`S3_BUCKET_USERS`), under `<userId>/avatar_<uuid>.jpg`: cropped to a square,
+320×320 JPEG. The previous one is deleted on change. The AWS key needs
+`s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on that bucket.
+
+The follows and friendships are in the `follows` and `friendships` tables,
+deleted with either account.
+
 ### Help from the internet
 
 # Gallery
