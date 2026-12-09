@@ -1,24 +1,33 @@
+// Always visible: fixed at the bottom of the screen. Above the pages (whose
+// z-index goes up to 3), under the picture overlay (5), the drawers and the
+// maintenance banner. The pages keep room for it with --kg-footer-height
+// (see App.less).
 .footer {
-  position: relative;
-  z-index: 2;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 24px 16px 28px;
+  justify-content: center;
+  gap: 28px;
+  height: var(--kg-footer-height);
+  padding: 0 16px;
   border-top: 1px solid var(--kg-border-subtle);
-  background-color: var(--kg-bg);
+  background-color: var(--kg-surface-overlay);
+  backdrop-filter: blur(6px);
   font-size: 11px;
   font-weight: 300;
   letter-spacing: 2px;
-  text-align: center;
+  white-space: nowrap;
 }
 
 .footer__links {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 28px;
+  gap: 28px;
 }
 
 .footer__link {
@@ -36,4 +45,21 @@
 .footer__copyright {
   color: var(--kg-text-faint);
   font-size: 10px;
+}
+
+// One line on a phone too: tighter, and without the copyright
+@media (max-width: 700px) {
+  .footer,
+  .footer__links {
+    gap: 14px;
+  }
+
+  .footer {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .footer__copyright {
+    display: none;
+  }
 }

@@ -7,8 +7,8 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - var(--kg-footer-height));
+  min-height: calc(100dvh - var(--kg-footer-height));
   background-color: var(--kg-brand-black);
   color: var(--kg-brand-text);
   text-align: left;
