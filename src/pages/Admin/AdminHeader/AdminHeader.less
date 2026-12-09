@@ -1,95 +1,233 @@
+// The admin header, in the style of the gallery header: the wordmark, a
+// quiet row of tabs (icon and small capitals) and a fading hairline.
+
 .adminHeader__main {
-  --admin-close-width: 60px;
-  border-bottom: 1px solid var(--kg-border);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto 12px;
+  padding: 14px 20px 0;
   color: var(--kg-text-muted);
-  width: 100vw;
-  height: 60px;
-  text-align: center;
-  vertical-align: middle;
-  letter-spacing: 2px;
-  font-weight: 200;
-  font-size: 18px;
-  cursor: pointer;
 }
 
-.adminHeader__element {
-  display: inline-block;
-  vertical-align: top;
-  transition:
-    background-color 0.3s,
-    font-weight 0.3s,
-    color 0.3s;
-  height: 100%;
+// Hairline under the header, fading out at both ends
+.adminHeader__main::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--kg-border) 20%,
+    var(--kg-border) 80%,
+    transparent
+  );
+  pointer-events: none;
 }
 
-.adminHeader__elementTitle {
-  text-align: center;
+.adminHeader__top {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.adminHeader__title {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  font-size: 28px;
+  text-align: center;
+  user-select: none;
 }
 
-.adminHeader__element:hover {
-  background-color: var(--kg-invert-bg-strong);
-  color: var(--kg-invert-text);
+.adminHeader__wordmark {
+  font-size: 17px;
+  font-weight: 300;
+  letter-spacing: 0.6em;
+  // Trailing letter-spacing pushes the word off-centre: compensate for it
+  padding-left: 0.6em;
+  color: var(--kg-text-muted);
+  white-space: nowrap;
+}
+
+.adminHeader__subtitle {
+  margin-top: 8px;
+  font-size: 10px;
   font-weight: 400;
+  letter-spacing: 0.5em;
+  padding-left: 0.5em;
+  text-transform: uppercase;
+  color: var(--kg-accent);
 }
 
+// Round, quiet button, like the gallery header's icons
 .adminHeader__close {
-  box-sizing: border-box;
-  width: var(--admin-close-width);
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 50%;
+  background-color: var(--kg-fill);
+  color: var(--kg-text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--kg-text);
+    border-color: var(--kg-border-strong);
+    background-color: var(--kg-hover-soft);
+    outline: none;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.adminHeader__nav {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.adminHeader__element {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 14px;
   border: none;
-  border-left: 1px solid var(--kg-border);
   background: none;
-  color: inherit;
+  color: var(--kg-text-subtle);
   font: inherit;
   cursor: pointer;
+  transition: color 0.25s;
+
+  // The underline of the open tab, drawn from the centre
+  &::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--kg-text);
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    transform: scaleX(0.4);
+  }
 }
 
-// After .adminHeader__element:hover, to win over its inverted block
-.adminHeader__close:hover {
-  background-color: var(--kg-danger);
-  color: #fff;
+.adminHeader__icon {
+  display: inline-flex;
+  font-size: 15px;
+}
+
+.adminHeader__label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .adminHeader__elementSelected {
-  background-color: var(--kg-hover-soft);
-  box-shadow: inset 0 -2px 0 var(--kg-accent);
   color: var(--kg-accent);
-  height: 100%;
+
+  &::after {
+    transform: scaleX(1);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--kg-accent);
+  }
 }
 
-// The Dev tab (development only): always in green, selected or hovered too
+// The Dev tab (development only): in green, a dev tool
 .adminHeader__elementDev,
 .adminHeader__elementDev:hover,
 .adminHeader__elementDev.adminHeader__elementSelected {
   color: var(--kg-dev);
 }
 
-.adminHeader__elementDev.adminHeader__elementSelected {
-  box-shadow: inset 0 -2px 0 var(--kg-dev);
-}
-
-// The inverted hover block would not keep the green readable
-.adminHeader__elementDev:hover {
-  background-color: var(--kg-hover);
-}
-
-// The Danger tab: its icon always in red, and a red underline while open
+// The Danger tab: set apart by a short rule, in a muted red
 .adminHeader__element--danger {
+  margin-left: 12px;
   color: var(--kg-danger-text);
+  opacity: 0.7;
+  transition:
+    color 0.25s,
+    opacity 0.25s;
 
-  &:hover {
-    background-color: var(--kg-danger);
-    color: #fff;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    height: 14px;
+    margin-top: -9px;
+    border-left: 1px solid var(--kg-border);
   }
 
+  &:hover,
+  &:focus-visible,
   &.adminHeader__elementSelected {
-    box-shadow: inset 0 -2px 0 var(--kg-danger-text);
     color: var(--kg-danger-text);
+    opacity: 1;
+  }
+}
+
+// Narrow screens: icons only (each tab keeps its name for screen readers)
+@media (max-width: 900px) {
+  .adminHeader__label {
+    display: none;
+  }
+
+  .adminHeader__element {
+    padding: 10px 12px 14px;
+
+    &::after {
+      left: 8px;
+      right: 8px;
+    }
+  }
+
+  .adminHeader__icon {
+    font-size: 17px;
   }
 }

@@ -30,7 +30,10 @@ export const ADMIN_TABS: {
   key: AdminDisplay;
   /** The tab's name in the URL: /admin?page=<page> */
   page: string;
+  /** The tab's accessible name, also its tooltip */
   label: string;
+  /** The short name shown in the header, next to the icon */
+  short: string;
   icon: React.ReactNode;
 }[] = [
   // Development only: always first, and always in green (a dev tool)
@@ -38,40 +41,64 @@ export const ADMIN_TABS: {
     key: "dev",
     page: "dev",
     label: "Dev: be another user",
+    short: "Dev",
     icon: <CodeOutlined />,
   },
   {
     key: "overview",
     page: "overview",
     label: "Overview",
+    short: "Overview",
     icon: <DashboardOutlined />,
   },
   {
     key: "stats",
     page: "stats",
     label: "Content statistics",
+    short: "Content",
     icon: <BarChartOutlined />,
   },
   {
     key: "upload",
     page: "uploads",
     label: "Upload",
+    short: "Upload",
     icon: <CloudUploadOutlined />,
   },
   {
     key: "pic",
     page: "pictures",
     label: "Pictures",
+    short: "Pictures",
     icon: <PictureOutlined />,
   },
-  { key: "tag", page: "tags", label: "Tags", icon: <TagsOutlined /> },
-  { key: "user", page: "users", label: "Users", icon: <TeamOutlined /> },
-  { key: "emails", page: "emails", label: "Emails", icon: <MailOutlined /> },
+  {
+    key: "tag",
+    page: "tags",
+    label: "Tags",
+    short: "Tags",
+    icon: <TagsOutlined />,
+  },
+  {
+    key: "user",
+    page: "users",
+    label: "Users",
+    short: "Users",
+    icon: <TeamOutlined />,
+  },
+  {
+    key: "emails",
+    page: "emails",
+    label: "Emails",
+    short: "Emails",
+    icon: <MailOutlined />,
+  },
   // Always last: actions that affect every user, in red
   {
     key: "danger",
     page: "danger",
     label: "Danger",
+    short: "Danger",
     icon: <WarningOutlined />,
   },
 ];
@@ -102,51 +129,53 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onClose,
 }) => {
   const visible = ADMIN_TABS.filter((tab) => !tabs || tabs.includes(tab.key));
-  // The tabs share the width left of the close button
-  const tabWidth = onClose
-    ? `calc((100% - var(--admin-close-width)) / ${visible.length})`
-    : `${100 / visible.length}%`;
   return (
-    <div className="adminHeader__main" role="tablist" aria-label="Admin">
-      {visible.map((tab) => (
-        <Tooltip key={tab.key} title={tab.label} placement="bottom">
-          <div
-            role="tab"
-            tabIndex={0}
-            aria-selected={selected === tab.key}
-            aria-label={tab.label}
-            className={`adminHeader__element${
-              selected === tab.key ? " adminHeader__elementSelected" : ""
-            }${tab.key === "dev" ? " adminHeader__elementDev" : ""}${
-              tab.key === "danger" ? " adminHeader__element--danger" : ""
-            }`}
-            style={{ width: tabWidth }}
-            onClick={() => setDisplay(tab.key)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setDisplay(tab.key);
-              }
-            }}
-          >
-            <div className="adminHeader__elementTitle">{tab.icon}</div>
-          </div>
-        </Tooltip>
-      ))}
-      {onClose && (
-        <Tooltip title="Leave admin" placement="bottomRight">
-          <button
-            type="button"
-            aria-label="Leave admin"
-            className="adminHeader__element adminHeader__close"
-            onClick={onClose}
-          >
-            <div className="adminHeader__elementTitle">
+    <header className="adminHeader__main">
+      <div className="adminHeader__top">
+        <div className="adminHeader__title">
+          <div className="adminHeader__wordmark">kinkograph</div>
+          <div className="adminHeader__subtitle">Administration</div>
+        </div>
+        {onClose && (
+          <Tooltip title="Leave admin" placement="bottomRight">
+            <button
+              type="button"
+              aria-label="Leave admin"
+              className="adminHeader__close"
+              onClick={onClose}
+            >
               <CloseOutlined />
-            </div>
-          </button>
-        </Tooltip>
-      )}
-    </div>
+            </button>
+          </Tooltip>
+        )}
+      </div>
+      <nav className="adminHeader__nav" role="tablist" aria-label="Admin">
+        {visible.map((tab) => (
+          <Tooltip
+            key={tab.key}
+            title={tab.label !== tab.short ? tab.label : undefined}
+            placement="bottom"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected === tab.key}
+              aria-label={tab.label}
+              className={`adminHeader__element${
+                selected === tab.key ? " adminHeader__elementSelected" : ""
+              }${tab.key === "dev" ? " adminHeader__elementDev" : ""}${
+                tab.key === "danger" ? " adminHeader__element--danger" : ""
+              }`}
+              onClick={() => setDisplay(tab.key)}
+            >
+              <span className="adminHeader__icon" aria-hidden>
+                {tab.icon}
+              </span>
+              <span className="adminHeader__label">{tab.short}</span>
+            </button>
+          </Tooltip>
+        ))}
+      </nav>
+    </header>
   );
 };
