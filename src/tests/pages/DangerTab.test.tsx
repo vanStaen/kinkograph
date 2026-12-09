@@ -17,8 +17,20 @@ jest.mock("../../store/calls/maintenance", () => ({
   getMaintenance: jest.fn(),
   postMaintenance: jest.fn(),
 }));
+jest.mock("../../pages/Admin/Danger/archivedUsers", () => ({
+  ARCHIVED_AGES: [30, 60, 120, 365],
+  fetchArchivedCounts: jest
+    .fn()
+    .mockResolvedValue({ total: 0, counts: { 30: 0, 60: 0, 120: 0, 365: 0 } }),
+  deleteArchivedUsers: jest.fn(),
+}));
+jest.mock("../../pages/Admin/Danger/backups", () => ({
+  isBeforeRestore: () => false,
+  fetchBackups: jest.fn().mockResolvedValue([]),
+}));
 
 import { MaintenanceCard } from "../../pages/Admin/Danger/MaintenanceCard";
+import { DangerTab } from "../../pages/Admin/Danger/DangerTab";
 import { MaintenanceBanner } from "../../component/MaintenanceBanner/MaintenanceBanner";
 import { maintenanceStore } from "../../store/maintenanceStore";
 import { getMaintenance, postMaintenance } from "../../store/calls/maintenance";
@@ -46,6 +58,29 @@ const renderCard = async (status = ONLINE) => {
   await screen.findByRole("status");
   return view;
 };
+
+describe("Danger tab", () => {
+  it("has the maintenance, archived accounts and backups cards, grey at first", async () => {
+    mockGet.mockResolvedValue(ONLINE);
+    const { container } = render(<DangerTab />);
+    expect(
+      screen.getByRole("heading", { name: "Danger zone" }),
+    ).toBeInTheDocument();
+    for (const title of [
+      "Offline for maintenance",
+      "Delete archived accounts",
+      "Database backups",
+    ]) {
+      expect(screen.getByRole("region", { name: title })).toBeInTheDocument();
+    }
+    await screen.findByText("Backup to restore or delete (0 saved)");
+    await screen.findByText("The app is online");
+    expect(container.querySelectorAll(".danger__card")).toHaveLength(3);
+    expect(container.querySelector(".danger__card--active")).toBeNull();
+    // No time range on this tab
+    expect(screen.queryByText("12 months")).toBeNull();
+  });
+});
 
 describe("Danger tab: offline for maintenance", () => {
   beforeEach(() => {

@@ -25,9 +25,18 @@ jest.mock("../service/adminService.js", () => {
 jest.mock("../service/maintenanceService.js", () => ({
   maintenanceService: { set: jest.fn() },
 }));
+jest.mock("../service/backupService.js", () => ({
+  backupService: {
+    list: jest.fn(),
+    create: jest.fn(),
+    restore: jest.fn(),
+    remove: jest.fn(),
+  },
+}));
 
 const { adminService, AdminError } = require("../service/adminService.js");
 const { maintenanceService } = require("../service/maintenanceService.js");
+const { backupService } = require("../service/backupService.js");
 const { router } = require("./adminController.js");
 
 // The request is authenticated as told by the x-test-* headers (in place of
@@ -59,7 +68,7 @@ beforeAll(async () => {
 
 afterAll(() => new Promise((resolve) => server.close(resolve)));
 
-const services = () => [adminService, maintenanceService];
+const services = () => [adminService, maintenanceService, backupService];
 
 beforeEach(() => {
   services().forEach((service) =>
@@ -85,6 +94,10 @@ describe.each([
   ["POST", "/admin/maintenance", { enabled: true }],
   ["GET", "/admin/archived-users", undefined],
   ["DELETE", "/admin/archived-users?days=30", undefined],
+  ["GET", "/admin/backups", undefined],
+  ["POST", "/admin/backups", undefined],
+  ["POST", "/admin/backups/restore", { key: "kinkograph/a.json" }],
+  ["DELETE", "/admin/backups", { key: "kinkograph/a.json" }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -152,6 +165,57 @@ describe("as an admin", () => {
     );
     const res = await call("DELETE", "/admin/archived-users?days=7", ADMIN);
     expect(res.status).toBe(400);
+  });
+
+  it("lists the backups", async () => {
+    backupService.list.mockResolvedValue([{ key: "kinkograph/a.json" }]);
+    const res = await call("GET", "/admin/backups", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({
+      backups: [{ key: "kinkograph/a.json" }],
+    });
+  });
+
+  it("saves a backup", async () => {
+    backupService.create.mockResolvedValue({ key: "kinkograph/b.json" });
+    const res = await call("POST", "/admin/backups", ADMIN);
+    expect(res.status).toBe(201);
+    await expect(res.json()).resolves.toEqual({ key: "kinkograph/b.json" });
+  });
+
+  it("restores and deletes the backup sent", async () => {
+    backupService.restore.mockResolvedValue({ key: "kinkograph/a.json" });
+    backupService.remove.mockResolvedValue({ key: "kinkograph/a.json" });
+    const body = { key: "kinkograph/a.json" };
+    expect(
+      (await call("POST", "/admin/backups/restore", ADMIN, body)).status,
+    ).toBe(200);
+    expect(backupService.restore).toHaveBeenCalledWith("kinkograph/a.json");
+    expect((await call("DELETE", "/admin/backups", ADMIN, body)).status).toBe(
+      200,
+    );
+    expect(backupService.remove).toHaveBeenCalledWith("kinkograph/a.json");
+  });
+
+  it("tells the admin why a backup failed (409 while busy, S3's refusal)", async () => {
+    backupService.create.mockRejectedValue(
+      Object.assign(new Error("A backup or a restore is already running"), {
+        status: 409,
+      }),
+    );
+    expect((await call("POST", "/admin/backups", ADMIN)).status).toBe(409);
+
+    backupService.create.mockRejectedValue(
+      Object.assign(new Error("The backup bucket refused: AccessDenied"), {
+        status: 502,
+        expose: true,
+      }),
+    );
+    const res = await call("POST", "/admin/backups", ADMIN);
+    expect(res.status).toBe(502);
+    await expect(res.json()).resolves.toEqual({
+      error: "The backup bucket refused: AccessDenied",
+    });
   });
 
   it("puts the app offline for maintenance", async () => {

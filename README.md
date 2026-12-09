@@ -6,6 +6,31 @@ Photo gallery
 
 Node.js 22 or newer (see `.nvmrc`; with nvm: `nvm install && nvm use`). On an older version the server stops at startup with a clear message, and `npm install` warns (`EBADENGINE`).
 
+### Admin: Danger tab
+
+The last tab of the admin page (`/admin?tab=danger`) holds the actions that
+affect every user:
+
+- **Offline for maintenance**: every visitor and user but the admins sees the
+  maintenance page, and the API (`/user`, `/mail`, `/tags`, `/pictures`,
+  `/collections`) answers `503`. `/auth` stays open so that an admin can log
+  in, as do `/admin`, `GET /maintenance` and `/healthcheck`. The state is in
+  the `appsettings` table (key `maintenance`); to turn it off by hand:
+  `DELETE FROM appsettings WHERE key = 'maintenance';`.
+- **Delete archived accounts** archived for more than 30, 60, 120 or 365 days
+  (`users."archivedAt"`).
+- **Database backups**: every table in one JSON file, in the bucket
+  `cvs-database-backups` (or `S3_BUCKET_BACKUPS`) under `kinkograph/`. Every
+  backup is kept. A restore replaces all the content of the database in one
+  transaction, after saving the current content in a `_before-restore`
+  backup, and refuses a backup without an admin user.
+
+The backups use the AWS key of the photos (`AWS_ACCESS_KEY`,
+`AWS_ACCESS_SECRET_KEY`), which needs on `cvs-database-backups`:
+`s3:ListBucket` (prefix `kinkograph/`), and `s3:PutObject`, `s3:GetObject`,
+`s3:DeleteObject` on `kinkograph/*`. Optional: `S3_BUCKET_BACKUPS` (another
+bucket), `S3_BACKUP_REGION` (when the bucket is not in `eu-central-1`).
+
 ### Help from the internet
 
 # Gallery

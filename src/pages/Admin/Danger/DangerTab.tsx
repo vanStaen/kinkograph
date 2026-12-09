@@ -2,6 +2,7 @@ import React from "react";
 
 import { MaintenanceCard } from "./MaintenanceCard";
 import { DeleteArchivedCard } from "./DeleteArchivedCard";
+import { DatabaseBackupCard } from "./DatabaseBackupCard";
 
 import "./Danger.less";
 
@@ -13,7 +14,8 @@ interface DangerTabProps {
 /**
  * The actions that affect every user of the app, in cards that turn red
  * once one is clicked (or while its action is on): put the app offline for
- * maintenance; delete the accounts archived for a long time.
+ * maintenance; delete the accounts archived for a long time; back up,
+ * restore and delete backups of the database.
  */
 export const DangerTab: React.FC<DangerTabProps> = ({ onUsersDeleted }) => (
   <div className="danger">
@@ -27,6 +29,7 @@ export const DangerTab: React.FC<DangerTabProps> = ({ onUsersDeleted }) => (
     <div className="danger__cards">
       <MaintenanceCard />
       <DeleteArchivedCard onDeleted={onUsersDeleted} />
+      <DatabaseBackupCard />
     </div>
   </div>
 );
