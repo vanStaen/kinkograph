@@ -4,8 +4,14 @@ import { Link } from "react-router-dom";
 
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
+import { devStore } from "../../store/devStore";
 import { Uploader } from "./Uploader/Uploader";
-import { AdminDisplay, AdminHeader } from "./AdminHeader/AdminHeader";
+import {
+  ADMIN_TABS,
+  AdminDisplay,
+  AdminHeader,
+} from "./AdminHeader/AdminHeader";
+import { DevTab } from "./Dev/DevTab";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
 import {
@@ -21,15 +27,24 @@ const isDashboardView = (display: AdminDisplay): display is DashboardView =>
   (DASHBOARD_VIEWS as string[]).includes(display);
 
 export const Admin = observer(() => {
-  const [display, setDisplay] = useState<AdminDisplay>("overview");
-  // Loaded once a dashboard tab is opened by an admin, kept between tabs
-  const adminStats = useAdminStats(
-    userStore.isAdmin && isDashboardView(display),
+  const [selected, setDisplay] = useState<AdminDisplay>("overview");
+  const isAdmin = userStore.isAdmin;
+  // In development (see devStore), the page also has a "Dev" tab, to be any
+  // user. A user who is not an admin sees this tab only, to switch back.
+  const devMode = devStore.isDevMode;
+  const tabs = ADMIN_TABS.map((tab) => tab.key).filter((key) =>
+    key === "dev" ? devMode : isAdmin,
   );
+  // The selected tab, or the first one when it is not shown (any more)
+  const display = tabs.includes(selected) ? selected : tabs[0];
 
-  return userStore.isAdmin ? (
+  // Loaded once a dashboard tab is opened by an admin, kept between tabs
+  const adminStats = useAdminStats(isAdmin && isDashboardView(display));
+
+  return isAdmin || devMode ? (
     <div>
-      <AdminHeader selected={display} setDisplay={setDisplay} />
+      <AdminHeader selected={display} setDisplay={setDisplay} tabs={tabs} />
+      {display === "dev" && <DevTab />}
       {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}

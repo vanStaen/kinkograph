@@ -14,6 +14,14 @@ process.env.COOKIE_KEY_1 = "test-cookie-key";
 process.env.AUTH_SECRET_KEY = "test-access-secret";
 process.env.AUTH_SECRET_KEY_REFRESH = "test-refresh-secret";
 
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+
+// The dev user chosen in the Dev tab: a file of this test only
+const devDir = fs.mkdtempSync(path.join(os.tmpdir(), "kg-isauth-"));
+process.env.DEV_USER_FILE = path.join(devDir, "dev-user.json");
+
 const { User } = require("../models/User.js");
 const cookieSession = require("./cookieSession.js").default;
 const isAuthModule = require("./isAuth.js");
@@ -67,7 +75,11 @@ beforeAll(async () => {
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 });
 
-afterAll(() => new Promise((resolve) => server.close(resolve)));
+afterAll(() => {
+  fs.rmSync(devDir, { recursive: true, force: true });
+  delete process.env.DEV_USER_FILE;
+  return new Promise((resolve) => server.close(resolve));
+});
 
 beforeEach(() => {
   delete process.env.DEV_AUTH_BYPASS;
@@ -382,12 +394,54 @@ describe("dev auth bypass", () => {
     expect(body).toEqual(NOT_LOGGED_IN);
   });
 
-  it("authenticates local requests as the dev admin when enabled", async () => {
-    process.env.DEV_AUTH_BYPASS = "true";
-    process.env.NODE_ENV = "development";
-    // The test server only listens on 127.0.0.1: the peer is loopback.
-    const { body } = await access("");
-    expect(body).toEqual({ access: true, userId: 1, isAdmin: true });
+  describe("when enabled", () => {
+    beforeEach(() => {
+      process.env.DEV_AUTH_BYPASS = "true";
+      process.env.NODE_ENV = "development";
+      fs.rmSync(process.env.DEV_USER_FILE, { force: true });
+    });
+
+    afterEach(() => {
+      delete process.env.DEV_USER_ID;
+    });
+
+    it("authenticates local requests as the user 1 by default", async () => {
+      User.findByPk.mockResolvedValue({ id: 1, is_admin: true });
+      // The test server only listens on 127.0.0.1: the peer is loopback.
+      const { body } = await access("");
+      expect(body).toEqual({ access: true, userId: 1, isAdmin: true });
+      expect(User.findByPk).toHaveBeenCalledWith(1, expect.anything());
+    });
+
+    it("falls back to DEV_USER_ID", async () => {
+      process.env.DEV_USER_ID = "4";
+      User.findByPk.mockResolvedValue({ id: 4, is_admin: true });
+      const { body } = await access("");
+      expect(body).toEqual({ access: true, userId: 4, isAdmin: true });
+    });
+
+    it("authenticates as the user chosen in the Dev tab", async () => {
+      fs.writeFileSync(process.env.DEV_USER_FILE, '{"userId":7}');
+      const { body } = await access("");
+      expect(body).toEqual({ access: true, userId: 7, isAdmin: false });
+      expect(User.findByPk).toHaveBeenCalledWith(7, expect.anything());
+    });
+
+    it("takes the admin rights of the user from the database", async () => {
+      fs.writeFileSync(process.env.DEV_USER_FILE, '{"userId":7}');
+      User.findByPk.mockResolvedValue({ id: 7, is_admin: true });
+      expect((await access("")).body.isAdmin).toBe(true);
+      User.findByPk.mockResolvedValue({ id: 7, is_admin: false });
+      expect((await access("")).body.isAdmin).toBe(false);
+    });
+
+    it("gives no admin rights when the database cannot answer", async () => {
+      jest.spyOn(console, "error").mockImplementation(() => {});
+      User.findByPk.mockRejectedValue(new Error("db down"));
+      const { body } = await access("");
+      expect(body).toEqual({ access: true, userId: 1, isAdmin: false });
+      console.error.mockRestore();
+    });
   });
 
   const runIsAuth = (req) =>
