@@ -1,5 +1,5 @@
 import React from "react";
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { notification } from "antd";
 import { CameraOutlined } from "@ant-design/icons";
 
@@ -104,20 +104,32 @@ export class PictureStore {
     pictureStore.setIsGalleryLoading(false);
   };
 
+  /**
+   * Fetches the given page and appends it to the gallery. The page number is
+   * advanced in the same step, so that a loader triggered by the re-render
+   * (scroll or resize handler) asks for the page after it, not this one again.
+   */
   fetchNewAndAddPictures = async (nextPage) => {
+    const filter = this.filter;
     try {
       const nextPictures = await getPicturesPerPage(
         nextPage,
         this.PAGE_SIZE,
         this.filter,
       );
-      if (nextPictures.length < this.PAGE_SIZE) {
-        pictureStore.setLastPageReached(true);
-      } else {
-        pictureStore.setLastPageReached(false);
+      // The gallery was reloaded meanwhile (other filter or page): drop it
+      if (this.filter !== filter || this.pageNumber !== nextPage - 1) {
+        return false;
       }
-      const concatArrayPictures = this.allPictures.concat(nextPictures);
-      this.setAllPictures(concatArrayPictures);
+      runInAction(() => {
+        const shownIds = new Set(this.allPictures.map((p) => p.id));
+        const newPictures = nextPictures.filter((p) => !shownIds.has(p.id));
+        this.setLastPageReached(nextPictures.length < this.PAGE_SIZE);
+        this.setPageNumber(nextPage);
+        this.setAllPictures(this.allPictures.concat(newPictures));
+        // Released with the rest: the re-render may load the page after this
+        this.isGalleryLazyLoading = false;
+      });
       return true;
     } catch (err) {
       // The page is tried again on the next scroll
@@ -148,9 +160,7 @@ export class PictureStore {
     if (!this.isGalleryLazyLoading && !this.lastPageReached) {
       const nextPage = this.pageNumber + 1;
       this.isGalleryLazyLoading = true;
-      if (await this.fetchNewAndAddPictures(nextPage)) {
-        this.setPageNumber(nextPage);
-      }
+      await this.fetchNewAndAddPictures(nextPage);
     }
   };
 
