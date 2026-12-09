@@ -30,8 +30,16 @@ export const PinInput: React.FC<PinInputProps> = ({
   const [attempt, setAttempt] = useState(0);
   const [hasError, setHasError] = useState(false);
   const otpRef = useRef<OTPRef>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // The code is sent as typed (codes are case sensitive): keep the mobile
+    // keyboards from capitalising each box, which they see as a new field
+    groupRef.current?.querySelectorAll("input").forEach((input) => {
+      input.setAttribute("autocapitalize", "none");
+      input.setAttribute("autocorrect", "off");
+      input.spellcheck = false;
+    });
     otpRef.current?.focus();
   }, [attempt]);
 
@@ -47,7 +55,7 @@ export const PinInput: React.FC<PinInputProps> = ({
   };
 
   return (
-    <div className="pinInput" role="group" aria-label={label}>
+    <div ref={groupRef} className="pinInput" role="group" aria-label={label}>
       <Input.OTP
         key={attempt}
         ref={otpRef}
@@ -56,9 +64,6 @@ export const PinInput: React.FC<PinInputProps> = ({
         disabled={disabled}
         status={hasError ? "error" : undefined}
         autoComplete="off"
-        // Sent in lower case, as the code login always did (and the
-        // capital letter mobile keyboards start with does not count)
-        formatter={(value) => value.toLowerCase()}
         onInput={() => setHasError(false)}
         onChange={handleChange}
       />

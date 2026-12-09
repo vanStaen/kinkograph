@@ -1,8 +1,23 @@
 import { User } from "../../models/User.js";
 import { Picture } from "../../models/Picture.js";
 import bcrypt from "bcryptjs";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { fn, where, col } from "sequelize";
 import { GUEST_USER_ID, setAuthSession } from "../../helpers/authSession.js";
+
+// Constant-time comparison of two strings (hashed first, so the lengths
+// match and the length of the secret does not leak either)
+const sameSecret = (a, b) =>
+  timingSafeEqual(
+    createHash("sha256").update(String(a)).digest(),
+    createHash("sha256").update(String(b)).digest(),
+  );
+
+/** The access code of guests (env ACCESS_CODE_GUEST), when one is set */
+const isGuestAccessCode = (code) => {
+  const guestCode = process.env.ACCESS_CODE_GUEST;
+  return Boolean(guestCode) && sameSecret(code, guestCode);
+};
 
 // Update last_login and nb_picture_at_last_login in the user table. The
 // session is already open: a failure here must not fail the login.
@@ -94,6 +109,11 @@ export const authService = {
   },
 
   async code(req, code) {
+    // The code shared with guests: a guest session, as the guest access
+    if (isGuestAccessCode(code)) {
+      return authService.guest(req);
+    }
+
     const foundUser = await User.findOne({
       where: { access_code: code },
     });

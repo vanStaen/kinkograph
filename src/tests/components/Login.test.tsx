@@ -257,6 +257,27 @@ describe("Login", () => {
     expect(userStore.fetchUserData).toHaveBeenCalled();
   });
 
+  it("opens a guest session with the guest code", async () => {
+    (postLoginCode as jest.Mock).mockResolvedValue({
+      access: true,
+      id: "guest",
+    });
+    renderInRouter(<Login mode="code" setMode={jest.fn()} />);
+    const boxes = screen.getAllByRole("textbox");
+    expect(boxes[0]).toHaveAttribute("autocapitalize", "none");
+    "Kg42xZ"
+      .split("")
+      .forEach((char, index) =>
+        fireEvent.input(boxes[index], { target: { value: char } }),
+      );
+    await waitFor(() => expect(postLoginCode).toHaveBeenCalledWith("Kg42xZ"));
+    await waitFor(() =>
+      expect(authStore.setHasAccess).toHaveBeenCalledWith(true),
+    );
+    expect(authStore.setIsGuest).toHaveBeenCalledWith(true);
+    expect(userStore.fetchUserData).not.toHaveBeenCalled();
+  });
+
   it("says when the access code is wrong, and empties the boxes", async () => {
     const errorSpy = jest
       .spyOn(notification, "error")
@@ -271,8 +292,8 @@ describe("Login", () => {
       .forEach((char, index) =>
         fireEvent.input(boxes[index], { target: { value: char } }),
       );
-    // Sent in lower case, as the code login always did
-    await waitFor(() => expect(postLoginCode).toHaveBeenCalledWith("abc123"));
+    // Sent as typed: codes are case sensitive
+    await waitFor(() => expect(postLoginCode).toHaveBeenCalledWith("ABC123"));
     await waitFor(() => expect(errorSpy).toHaveBeenCalled());
     expect(lastNotification(errorSpy).title).toBe("login.wrongCode");
     await waitFor(() =>
