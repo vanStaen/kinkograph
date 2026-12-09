@@ -210,49 +210,83 @@ describe("ModerationQueue", () => {
   });
 
   it("shows the duplicate and similar pictures in the card, only when there are some", async () => {
+    const fp = "0".repeat(64);
+    // 62/64 identical bits: a slightly cropped copy (a screenshot)
+    const nearlySame = "11" + "0".repeat(62);
+    // 54/64 identical bits
+    const similarFp = "1".repeat(10) + "0".repeat(54);
     (getTagsMissingCountAll as jest.Mock).mockResolvedValue(2);
-    (getTagsMissing as jest.Mock).mockResolvedValue(makePictures(10, 2));
-    // The similar pictures include the duplicates (same fingerprint)
+    (getTagsMissing as jest.Mock).mockResolvedValue([
+      { id: 10, key: "key-10", fingerprint: fp, tags: null },
+      { id: 9, key: "key-9", fingerprint: "1".repeat(64), tags: null },
+    ]);
+    // The similar pictures include the exact duplicates
     (postSimilarFingerprint as jest.Mock).mockImplementation((id) =>
       Promise.resolve(
         id === 10
           ? [
-              { id: 3, key: "key-3" },
-              { id: 4, key: "key-4" },
+              { id: 3, key: "key-3", fingerprint: similarFp },
+              { id: 4, key: "key-4", fingerprint: fp },
+              { id: 5, key: "key-5", fingerprint: nearlySame },
             ]
           : [],
       ),
     );
     (postDuplicateFingerprint as jest.Mock).mockImplementation((id) =>
-      Promise.resolve(id === 10 ? [{ id: 4, key: "key-4" }] : []),
+      Promise.resolve(
+        id === 10 ? [{ id: 4, key: "key-4", fingerprint: fp }] : [],
+      ),
     );
 
     render(<ModerationQueue refreshKey={0} />);
 
     const similar = await screen.findByTestId("similar-10");
-    expect(within(similar).getByText("Duplicate picture (1)")).toBeTruthy();
+    expect(within(similar).getByText("Duplicate pictures (2)")).toBeTruthy();
     expect(within(similar).getByText("Similar picture (1)")).toBeTruthy();
     expect(
       within(similar).getAllByRole("button", { name: /Show similar picture/ }),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     // And a badge on the thumbnail
     const card = screen.getByTestId("moderation-card-10");
-    expect(within(card).getByText("Duplicate")).toBeTruthy();
+    expect(within(card).getByText("Duplicate ×2")).toBeTruthy();
 
-    // Same calls as the edit page
-    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 95, "fp-10");
-    expect(postDuplicateFingerprint).toHaveBeenCalledWith(10, "fp-10");
+    // The original calls
+    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 83, fp);
+    expect(postDuplicateFingerprint).toHaveBeenCalledWith(10, fp);
     await waitFor(() =>
       expect(postSimilarFingerprint).toHaveBeenCalledTimes(2),
     );
     expect(screen.queryByTestId("similar-9")).not.toBeInTheDocument();
 
     fireEvent.click(
-      within(similar).getByRole("button", { name: "Show similar picture #4" }),
+      within(similar).getByRole("button", { name: "Show similar picture #5" }),
     );
     expect(
-      await screen.findByRole("dialog", { name: "Picture #4" }),
+      await screen.findByRole("dialog", { name: "Picture #5" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows a loader while the first pictures are loading", async () => {
+    (getTagsMissingCountAll as jest.Mock).mockResolvedValue(1);
+    let resolvePage: (pictures: unknown[]) => void = () => {};
+    (getTagsMissing as jest.Mock).mockReturnValue(
+      new Promise((resolve) => {
+        resolvePage = resolve;
+      }),
+    );
+
+    render(<ModerationQueue refreshKey={0} />);
+
+    expect(
+      await screen.findByText("loading pictures for moderation"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/waiting for moderation/)).toBeNull();
+
+    resolvePage(makePictures(10, 1));
+    expect(
+      await screen.findByText("1 picture waiting for moderation"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("loading pictures for moderation")).toBeNull();
   });
 
   it("shows every tag of a picture, without collapsing them", async () => {

@@ -34,6 +34,7 @@ import {
   savePictureTags,
 } from "../../../../helpers/upload/saveTags";
 import { FullscreenPicture } from "./FullscreenPicture";
+import { ModerationLoader } from "./ModerationLoader";
 import { ModerationCard } from "./ModerationCard";
 import { TagInput, QuickTags } from "./TagInput";
 
@@ -370,6 +371,8 @@ export const ModerationQueue = ({
     });
   };
 
+  const isFirstLoad = isLoading && pictures.length === 0;
+
   return (
     <section className="moderation" aria-label="Moderation queue">
       {contextHolder}
@@ -377,28 +380,30 @@ export const ModerationQueue = ({
         <FullscreenPicture picture={openedPicture} onClose={closeFullscreen} />
       )}
 
-      <div className="moderation__toolbar">
-        <div className="moderation__title">
-          <WarningOutlined />
-          {total === null
-            ? "Loading the moderation queue…"
-            : `${total} picture${total === 1 ? "" : "s"} waiting for moderation`}
+      {isFirstLoad && <ModerationLoader />}
+
+      {total !== null && !isFirstLoad && (
+        <div className="moderation__toolbar">
+          <div className="moderation__title">
+            <WarningOutlined />
+            {`${total} picture${total === 1 ? "" : "s"} waiting for moderation`}
+          </div>
+          {pictures.length > 0 && (
+            <Button
+              size="small"
+              onClick={() =>
+                setSelected(
+                  allLoadedSelected
+                    ? new Set()
+                    : new Set(pictures.map((p) => p.id)),
+                )
+              }
+            >
+              {allLoadedSelected ? "Unselect all" : "Select all loaded"}
+            </Button>
+          )}
         </div>
-        {pictures.length > 0 && (
-          <Button
-            size="small"
-            onClick={() =>
-              setSelected(
-                allLoadedSelected
-                  ? new Set()
-                  : new Set(pictures.map((p) => p.id)),
-              )
-            }
-          >
-            {allLoadedSelected ? "Unselect all" : "Select all loaded"}
-          </Button>
-        )}
-      </div>
+      )}
 
       {selected.size > 0 && (
         <div
@@ -498,7 +503,7 @@ export const ModerationQueue = ({
         )}
 
       <div ref={sentinelRef} className="moderation__sentinel">
-        {isLoading && (
+        {isLoading && !isFirstLoad && (
           <span className="moderation__loadingMore">
             <LoadingOutlined spin /> Loading pictures…
           </span>

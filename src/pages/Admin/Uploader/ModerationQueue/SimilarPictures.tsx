@@ -7,13 +7,36 @@ import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFinge
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import type { QueuePicture } from "./ModerationQueue";
 
-/** Same threshold as the edit page */
-export const SIMILARITY_THRESHOLD = 95;
+/**
+ * Pictures are asked to the server from this similarity (in % of identical
+ * fingerprint bits). A re-encoded or resized copy stays at 98-100 %, but a
+ * slightly cropped one (a screenshot) drops to 84-90 %.
+ */
+export const SIMILARITY_THRESHOLD = 83;
+/** From this similarity, a picture counts as a duplicate */
+export const DUPLICATE_FROM = 88;
+
+/** % of identical bits of two fingerprints (as computed by the server) */
+export const fingerprintSimilarity = (
+  hash1?: string | null,
+  hash2?: string | null,
+): number => {
+  if (!hash1 || !hash2) {
+    return 0;
+  }
+  let same = 0;
+  for (let index = 0; index < hash1.length; index++) {
+    if (hash1[index] === hash2[index]) {
+      same++;
+    }
+  }
+  return Math.floor((same / hash1.length) * 100);
+};
 const MAX_SHOWN = 4;
 
 export interface SimilarState {
   loaded: boolean;
-  /** Same fingerprint */
+  /** Same or nearly the same fingerprint */
   duplicates: QueuePicture[];
   /** Similar fingerprint, the duplicates excepted */
   similar: QueuePicture[];
@@ -23,7 +46,7 @@ const EMPTY: SimilarState = { loaded: false, duplicates: [], similar: [] };
 
 /**
  * Looks for the duplicates and the similar pictures of `picture`, once
- * `enabled`, the same way as the edit page.
+ * `enabled`, with the same calls as the edit page.
  */
 export const useSimilarPictures = (
   picture: QueuePicture,
@@ -49,15 +72,29 @@ export const useSimilarPictures = (
           return;
         }
         const duplicateList: QueuePicture[] = Array.isArray(duplicates)
-          ? duplicates
+          ? [...duplicates]
           : [];
         const duplicateIds = new Set(duplicateList.map((p) => p.id));
+        const similarList: QueuePicture[] = [];
+        (Array.isArray(similar) ? similar : []).forEach((p: QueuePicture) => {
+          if (duplicateIds.has(p.id)) {
+            return;
+          }
+          // Nearly the same fingerprint: the same picture, re-encoded or
+          // slightly cropped
+          if (
+            fingerprintSimilarity(p.fingerprint, picture.fingerprint) >=
+            DUPLICATE_FROM
+          ) {
+            duplicateList.push(p);
+          } else {
+            similarList.push(p);
+          }
+        });
         setState({
           loaded: true,
           duplicates: duplicateList,
-          similar: (Array.isArray(similar) ? similar : []).filter(
-            (p: QueuePicture) => !duplicateIds.has(p.id),
-          ),
+          similar: similarList,
         });
       })
       .catch((err) => {

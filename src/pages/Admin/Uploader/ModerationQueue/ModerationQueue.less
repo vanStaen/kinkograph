@@ -1,5 +1,8 @@
 .moderation {
   text-align: left;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .moderation__toolbar {
@@ -117,9 +120,12 @@
 .moderationCard__thumb {
   position: relative;
   aspect-ratio: 1 / 1;
+  overflow: hidden;
   background: var(--kg-picture-backdrop);
 
   img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -298,4 +304,86 @@
 .similarBadge--duplicate {
   background: var(--kg-danger);
   color: #fff;
+}
+
+/* First load: fills the space under the drop zone, centered */
+.moderationLoader {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 320px;
+}
+
+.moderationLoader__frames {
+  position: relative;
+  width: 96px;
+  height: 96px;
+}
+
+.moderationLoader__frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--kg-border-strong);
+  border-radius: 6px;
+  background: var(--kg-surface-raised);
+  color: var(--kg-gold);
+  font-size: 34px;
+  box-shadow: 0 6px 18px var(--kg-shadow);
+  animation: moderationLoader__shuffle 2.4s ease-in-out infinite;
+
+  &:nth-child(1) {
+    animation-delay: -1.6s;
+  }
+
+  &:nth-child(2) {
+    animation-delay: -0.8s;
+  }
+}
+
+/* Three frames fanning out and back, like pictures being sorted */
+@keyframes moderationLoader__shuffle {
+  0%,
+  100% {
+    transform: rotate(-12deg) translateX(-14px);
+    opacity: 0.45;
+  }
+  33% {
+    transform: rotate(0deg) translateX(0);
+    opacity: 1;
+  }
+  66% {
+    transform: rotate(12deg) translateX(14px);
+    opacity: 0.45;
+  }
+}
+
+.moderationLoader__text {
+  font-size: 13px;
+  font-weight: 200;
+  letter-spacing: 3px;
+  color: var(--kg-text-muted);
+  animation: moderationLoader__pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes moderationLoader__pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moderationLoader__frame,
+  .moderationLoader__text {
+    animation: none;
+  }
 }
