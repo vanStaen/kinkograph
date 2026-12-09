@@ -14,3 +14,12 @@ if (typeof window.matchMedia !== "function") {
 }
 
 export {};
+
+// Nor ResizeObserver, which antd's dropdowns and popups use
+if (typeof window.ResizeObserver !== "function") {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof window.ResizeObserver;
+}
