@@ -1,152 +1,252 @@
-.picAdmin__main {
+.picAdmin {
+  text-align: left;
   background-color: var(--kg-surface);
-  padding: 0.8em 1em 2em 1em;
+  padding: 16px 20px 32px;
   min-height: calc(100vh - 110px);
-  /* Prevent vertical gaps */
-  line-height: 0;
-  -webkit-column-count: 7;
-  -webkit-column-gap: 0px;
-  -moz-column-count: 7;
-  -moz-column-gap: 0px;
-  column-count: 7;
-  column-gap: 0px;
-}
 
-.picAdmin__main img {
-  /* Just in case there are inline attributes */
-  width: 100% !important;
-  height: auto !important;
-  cursor: pointer;
-}
-
-.picAdmin__picture {
-  padding: 10px;
-}
-
-.picAdmin__headerBackground {
-  background-color: var(--kg-surface);
-}
-
-.picAdmin__tagSelector {
-  padding: 1em 1.2em 0em 1.5em;
-  width: calc(100% - 280px);
-  display: inline-block;
-  vertical-align: bottom;
-}
-
-.picAdmin__tagSelectorDeactivated {
-  opacity: 0.2;
-}
-
-.picAdmin__adultContentFlag {
-  background-color: var(--kg-surface);
-  font-size: 14px;
-  width: 280px;
-  height: 32px;
-  padding-top: 5px;
-  display: inline-block;
-  vertical-align: bottom;
-}
-
-.picAdmin__headerBackground .picAdmin__adultContentFlag .ant-switch-checked {
-  background-color: var(--kg-danger);
-}
-
-.picAdmin__tagSelector .ant-select-clear {
-  font-size: 22px;
-  margin-top: -12px;
-  width: 22px;
-  height: 22px;
-  margin-right: -6px;
-}
-
-.picAdmin__tagSelector .ant-select-selection-item {
-  background-color: transparent !important;
-  color: var(--kg-text) !important;
-}
-
-.picAdmin__tagHalo {
-  box-shadow: 0px 0px 7px 7px pink;
-}
-
-.picAdmin__tagBlur {
-  filter: blur(0px) brightness(100%);
-}
-
-.picAdmin__tagBlur:hover {
-  filter: blur(0px) brightness(120%);
-  box-shadow: 0px 0px 7px 7px var(--kg-halo);
-}
-
-.picAdmin__noFilter:hover {
-  filter: brightness(50%) grayscale(1);
-}
-
-.picAdmin__id {
-  font-weight: 200;
-  opacity: 0.25;
-  letter-spacing: 2px;
-  font-size: 0.35em;
-}
-
-.picAdmin__tagAdult {
-  box-shadow: 0px 0px 7px 7px var(--kg-danger);
-}
-
-.picAdmin__isAdult {
-  font-weight: 200;
-  font-size: 0.35em;
-  color: var(--kg-danger);
-}
-
-@media (max-width: 1200px) {
-  .picAdmin__main {
-    -moz-column-count: 5;
-    -webkit-column-count: 5;
-    column-count: 5;
+  .ant-spin-nested-loading {
+    min-height: 200px;
   }
 }
 
-@media (max-width: 1000px) {
-  .picAdmin__main {
-    -moz-column-count: 4;
-    -webkit-column-count: 4;
-    column-count: 4;
-  }
+.picAdmin__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-@media (max-width: 800px) {
-  .picAdmin__main {
-    -moz-column-count: 3;
-    -webkit-column-count: 3;
-    column-count: 3;
-  }
-
-  .picAdmin__tagSelector {
-    width: 100%;
-  }
-
-  .picAdmin__adultContentFlag {
-    padding-left: 1.5em;
-    padding-top: 15px;
-  }
+.picAdmin__tagFilter {
+  flex: 1 1 240px;
+  min-width: 200px;
 }
 
-@media (max-width: 600px) {
-  .gallery__main {
-    -moz-column-count: 2;
-    -webkit-column-count: 2;
-    column-count: 2;
-  }
+.picAdmin__idFilter {
+  flex: 0 1 160px;
+  min-width: 130px;
 }
 
-.picAdmin__loader {
-  border: 1px solid var(--kg-border-strong);
-  width: 150px;
-  height: 150px;
+.picAdmin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+
+.picAdmin__total {
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  color: var(--kg-text);
+}
+
+.picAdmin__toolbar .picAdmin__pagination {
+  margin-left: auto;
+}
+
+.picAdmin__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.picAdmin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.picAdmin__empty {
+  padding: 48px 0;
+}
+
+.picAdminCard {
   display: flex;
   flex-direction: column;
+  background: var(--kg-surface-raised);
+  border: 1px solid var(--kg-border);
+  border-radius: 4px;
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.picAdminCard--selected {
+  border-color: var(--kg-gold);
+  box-shadow: 0 0 0 2px var(--kg-gold-ring);
+}
+
+/* Same height for every thumbnail, so that the grid stays aligned */
+.picAdminCard__thumb {
+  position: relative;
+  height: 200px;
+  background: var(--kg-picture-backdrop);
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .picAdminCard__img--loading {
+    visibility: hidden;
+  }
+}
+
+.picAdminCard__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
+  font-size: 24px;
+  color: var(--kg-text-muted);
+}
+
+.picAdminCard__select {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--kg-veil);
+}
+
+.picAdminCard__open {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: var(--kg-veil);
+  color: var(--kg-text);
+  cursor: zoom-in;
+  opacity: 0.8;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.picAdminCard__adultBadge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--kg-danger);
+  color: #fff;
+}
+
+.picAdminCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  flex: 1;
+}
+
+.picAdminCard__name {
+  font-size: 11px;
+  color: var(--kg-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picAdminCard__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  min-height: 24px;
+}
+
+.picAdminCard__adult {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  font-size: 12px;
+  cursor: pointer;
+
+  .ant-switch-checked {
+    background-color: var(--kg-danger) !important;
+  }
+}
+
+@media only screen and (max-width: 500px) {
+  .picAdmin {
+    padding: 12px 10px 24px;
+  }
+
+  .picAdmin__grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .picAdminCard__thumb {
+    height: 150px;
+  }
+}
+
+/* The current page in gold, like the rest of the site */
+.picAdmin__pagination {
+  .ant-pagination-item-active {
+    border-color: var(--kg-gold);
+
+    a {
+      color: var(--kg-gold);
+    }
+
+    &:hover {
+      border-color: var(--kg-gold-bright);
+
+      a {
+        color: var(--kg-gold-bright);
+      }
+    }
+  }
+}
+
+.picAdmin__clickMode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--kg-text-muted);
+}
+
+/* "Toggle 18+" mode: the 18+ pictures framed in red, the others dimmed */
+.picAdminCard--adultMode .picAdminCard__thumb {
+  cursor: pointer;
+
+  img {
+    opacity: 0.55;
+    transition: opacity 0.15s;
+  }
+
+  &:hover img {
+    opacity: 0.85;
+  }
+}
+
+.picAdminCard--adult {
+  border-color: var(--kg-danger);
+  box-shadow: 0 0 0 2px var(--kg-danger);
+
+  .picAdminCard__thumb img {
+    opacity: 1;
+  }
 }

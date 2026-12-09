@@ -11,6 +11,58 @@ const tagFilter = (tags) => ({
   [Op.and]: tags.map((tag) => ({ [Op.like]: `%"${tag}"%` })),
 });
 
+// Tags as a list (the column holds a JSON array), [] when unreadable
+const parseTags = (tags) => {
+  try {
+    const parsed = JSON.parse(tags);
+    return Array.isArray(parsed)
+      ? parsed.filter((tag) => typeof tag === "string")
+      : [];
+  } catch {
+    return [];
+  }
+};
+
+// Light columns sent to the admin "Pictures" tab (no fingerprint, sizes...)
+const MANAGED_ATTRIBUTES = ["id", "key", "tags", "adult_content"];
+
+/**
+ * Where clause of the admin "Pictures" tab: tagged pictures only, optionally
+ * with a tag, by 18+ flag, or a single one by id.
+ */
+export const buildManagedWhere = ({ tag, adult, id }) => {
+  const conditions = [{ tags_missing: false }];
+  if (tag) {
+    conditions.push({ tags: { [Op.like]: `%"${tag}"%` } });
+  }
+  if (adult === "yes") {
+    conditions.push({ adult_content: true });
+  } else if (adult === "no") {
+    conditions.push({
+      adult_content: { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] },
+    });
+  }
+  if (Number.isInteger(id)) {
+    conditions.push({ id });
+  }
+  return { [Op.and]: conditions };
+};
+
+/** Tags after adding `addTags` and removing `removeTags` (case ignored). */
+export const applyTagChanges = (tags, addTags = [], removeTags = []) => {
+  const removed = new Set(removeTags.map((tag) => tag.toLowerCase()));
+  const result = [];
+  const seen = new Set();
+  [...tags, ...addTags].forEach((tag) => {
+    const lower = tag.toLowerCase();
+    if (!removed.has(lower) && !seen.has(lower)) {
+      seen.add(lower);
+      result.push(tag);
+    }
+  });
+  return result;
+};
+
 const buildWhere = (showMissing, filter) => {
   const where = { tags_missing: showMissing };
   if (Array.isArray(filter) && filter.length > 0) {
@@ -67,6 +119,55 @@ export const pictureService = {
       offset,
       order: [["id", order]],
     });
+  },
+
+  /** A page of the admin "Pictures" tab, with the total of matches. */
+  async getManagedPictures(filters, limit, offset) {
+    const { rows, count } = await Picture.findAndCountAll({
+      attributes: MANAGED_ATTRIBUTES,
+      where: buildManagedWhere(filters),
+      limit,
+      offset,
+      order: [["id", "DESC"]],
+    });
+    return { pictures: rows, total: count };
+  },
+
+  /**
+   * Adds/removes tags and/or sets the 18+ flag of several pictures at once.
+   * A picture left without any tag goes back to the moderation queue.
+   * Returns the updated pictures (id, tags, adult_content, tags_missing).
+   */
+  async bulkUpdatePictures(ids, { addTags = [], removeTags = [], isAdult }) {
+    const pictures = await Picture.findAll({
+      attributes: ["id", "tags", "adult_content"],
+      where: { id: { [Op.in]: ids } },
+    });
+    const changeTags = addTags.length > 0 || removeTags.length > 0;
+    return await Promise.all(
+      pictures.map(async (picture) => {
+        const changes = {};
+        if (changeTags) {
+          const tags = applyTagChanges(
+            parseTags(picture.tags),
+            addTags,
+            removeTags,
+          );
+          changes.tags = JSON.stringify(tags);
+          changes.tags_missing = tags.length === 0;
+        }
+        if (typeof isAdult === "boolean") {
+          changes.adult_content = isAdult;
+        }
+        await Picture.update(changes, { where: { id: picture.id } });
+        return {
+          id: picture.id,
+          tags: changes.tags ?? picture.tags,
+          adult_content: changes.adult_content ?? picture.adult_content,
+          tags_missing: changes.tags_missing ?? false,
+        };
+      }),
+    );
   },
 
   async countPictures(showMissing, filter) {
