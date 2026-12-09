@@ -134,14 +134,9 @@
   color: var(--kg-text-muted) !important;
 }
 
-.ant-tooltip-inner {
-  color: var(--kg-tooltip-text) !important;
-  background-color: var(--kg-tooltip-bg) !important;
-}
-
-.ant-tooltip-arrow:before {
-  background-color: var(--kg-tooltip-bg) !important;
-}
+/* No colour of our own for the bubble or its arrow: antd 6 paints both
+   (.ant-tooltip-container and .ant-tooltip-arrow) with the same token, so
+   the arrow always matches the bubble. */
 
 /* Notifications follow the theme (they are rendered outside of the app).
    The card is .ant-notification-notice (which also gets the className of
