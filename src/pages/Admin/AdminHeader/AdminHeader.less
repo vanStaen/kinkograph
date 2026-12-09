@@ -1,4 +1,5 @@
 .adminHeader__main {
+  --admin-close-width: 60px;
   border-bottom: 1px solid var(--kg-border);
   color: var(--kg-text-muted);
   width: 100vw;
@@ -21,10 +22,6 @@
   height: 100%;
 }
 
-.adminHeader__close:hover {
-  background-color: var(--kg-danger);
-}
-
 .adminHeader__elementTitle {
   text-align: center;
   display: flex;
@@ -39,6 +36,24 @@
   background-color: var(--kg-invert-bg-strong);
   color: var(--kg-invert-text);
   font-weight: 400;
+}
+
+.adminHeader__close {
+  box-sizing: border-box;
+  width: var(--admin-close-width);
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--kg-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+// After .adminHeader__element:hover, to win over its inverted block
+.adminHeader__close:hover {
+  background-color: var(--kg-danger);
+  color: #fff;
 }
 
 .adminHeader__elementSelected {
