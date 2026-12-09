@@ -61,6 +61,13 @@
     }
   }
 
+  // App.less gives every .ant-input a fill and a border (!important): inside
+  // a field with an icon the wrapper already draws them
+  .ant-input-affix-wrapper .ant-input {
+    border: none !important;
+    background-color: transparent !important;
+  }
+
   .ant-input::placeholder {
     color: var(--kg-brand-faint);
   }
@@ -239,6 +246,17 @@
       font-size: 26px;
       font-weight: 300;
       text-align: center;
+      // Over the fill and border App.less gives every .ant-input
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      background-color: rgba(255, 255, 255, 0.04) !important;
+
+      &:focus {
+        border-color: var(--kg-gold) !important;
+      }
+    }
+
+    .ant-otp-input.ant-input-status-error {
+      border-color: #ff6b5e !important;
     }
   }
 }

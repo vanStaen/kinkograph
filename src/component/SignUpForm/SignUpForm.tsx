@@ -214,6 +214,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({ onSignedUp }) => {
             ]}
           >
             <Input
+              prefix={<IdcardOutlined />}
               placeholder={t("login.lastName")}
               aria-label={t("login.lastName")}
               autoComplete="family-name"
