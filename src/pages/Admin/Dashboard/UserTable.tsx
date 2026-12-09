@@ -163,7 +163,13 @@ export const UserTable: React.FC<UserTableProps> = ({
       width: 170,
       ellipsis: true,
       render: (email: string | null) =>
-        email ? <a href={`mailto:${email}`}>{email}</a> : "—",
+        email ? (
+          <a className="userTable__email" href={`mailto:${email}`}>
+            {email}
+          </a>
+        ) : (
+          "—"
+        ),
     },
     {
       title: "Verified",

@@ -686,6 +686,18 @@
     font-size: 12px;
   }
 
+  // The emails in the gold of the app (darker gold on the light theme)
+  &__email,
+  &__email:visited {
+    color: var(--kg-accent);
+  }
+
+  &__email:hover,
+  &__email:focus-visible {
+    color: var(--kg-accent);
+    text-decoration: underline;
+  }
+
   &__tags {
     display: flex;
     flex-wrap: wrap;
