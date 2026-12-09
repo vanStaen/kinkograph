@@ -276,6 +276,8 @@ describe("Login", () => {
     );
     expect(authStore.setIsGuest).toHaveBeenCalledWith(true);
     expect(userStore.fetchUserData).not.toHaveBeenCalled();
+    // To the gallery, also when the welcome page is shown on /signup
+    expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
   it("says when the access code is wrong, and empties the boxes", async () => {
@@ -315,6 +317,7 @@ describe("Login", () => {
       expect(authStore.setHasAccess).toHaveBeenCalledWith(true),
     );
     expect(authStore.setIsGuest).toHaveBeenCalledWith(true);
+    expect(mockNavigate).toHaveBeenCalledWith("/");
   });
 
   it("says why the guest access failed", async () => {

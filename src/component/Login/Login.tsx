@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button, notification } from "antd";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { postLoginCode } from "../../store/calls/postLoginCode";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
@@ -29,6 +30,7 @@ export const Login: React.FC<LoginProps> = ({ mode, setMode }) => {
   const [isCheckingCode, setIsCheckingCode] = useState(false);
   const [isEnteringAsGuest, setIsEnteringAsGuest] = useState(false);
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const checkCode = async (code: string): Promise<boolean> => {
     setIsCheckingCode(true);
@@ -44,6 +46,8 @@ export const Login: React.FC<LoginProps> = ({ mode, setMode }) => {
         userStore.fetchUserData();
       }
       authStore.setHasAccess(true);
+      // The gallery is on "/": the welcome page may be shown on /signup
+      navigate("/");
       return true;
     } catch (error) {
       if (error instanceof ApiError && error.status === 400) {
@@ -69,6 +73,7 @@ export const Login: React.FC<LoginProps> = ({ mode, setMode }) => {
       await getGiveGuestAccess();
       authStore.setIsGuest(true);
       authStore.setHasAccess(true);
+      navigate("/");
     } catch (error) {
       notifyError(error, t("login.guestAccessFailed"));
       setIsEnteringAsGuest(false);
