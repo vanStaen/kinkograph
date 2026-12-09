@@ -10,6 +10,7 @@ import { Home } from "./pages/Home/Home";
 import { Info } from "./pages/Info/Info";
 import { Service } from "./pages/Service/Service";
 import { Privacy } from "./pages/Privacy/Privacy";
+import { Impressum } from "./pages/Impressum/Impressum";
 import { Settings } from "./pages/Settings/Settings";
 import { Admin } from "./pages/Admin/Admin";
 import { authStore } from "./store/authStore";
@@ -22,6 +23,7 @@ import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { MaintenanceBanner } from "./component/MaintenanceBanner/MaintenanceBanner";
+import { Footer } from "./component/Footer/Footer";
 import {
   MAINTENANCE_CHECK_INTERVAL_IN_MS,
   maintenanceStore,
@@ -124,6 +126,7 @@ const App = observer(() => {
                 <Route path="/info" element={<Info />} />
                 <Route path="/service" element={<Service />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/impressum" element={<Impressum />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/signup" element={<Welcome signup={true} />} />
                 <Route path="/tag/:tagInUrl" element={<Gallery />} />
@@ -150,6 +153,7 @@ const App = observer(() => {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </div>
+            <Footer />
           </div>
         )}
       </Router>

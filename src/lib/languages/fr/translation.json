@@ -253,5 +253,12 @@
         "description": "E-mail libre envoyé par un admin : l’objet et le message sont donnés avec chaque e-mail."
       }
     }
+  },
+  "footer": {
+    "legal": "Mentions légales",
+    "about": "À propos",
+    "terms": "Conditions d’utilisation",
+    "privacy": "Confidentialité",
+    "impressum": "Impressum"
   }
 }

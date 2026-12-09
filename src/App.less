@@ -1,5 +1,10 @@
 @import "~antd/dist/reset.css";
 
+// The footer is fixed at the bottom of every page (see Footer.less)
+:root {
+  --kg-footer-height: 36px;
+}
+
 .App {
   font-size: min(calc(7px + 2vmin), 25px);
   background-color: var(--kg-bg);
@@ -7,13 +12,15 @@
 }
 
 .App__main {
-  min-height: 100vh;
+  // Room for the fixed footer, so it never hides the end of a page
+  padding-bottom: var(--kg-footer-height);
+  min-height: calc(100vh - var(--kg-footer-height));
   /* Fallback for browsers that do not support Custom Properties */
-  min-height: calc(var(--vh, 1vh) * 100);
+  min-height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height));
 }
 
 .App__flex {
-  min-height: calc(var(--vh, 1vh) * 100);
+  min-height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height));
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -199,7 +206,7 @@ body .ant-message.ant-message-top {
 
 /* float button custom */
 .ant-float-btn-default {
-  bottom: 25px;
+  bottom: calc(25px + var(--kg-footer-height));
   right: 35px;
 }
 
