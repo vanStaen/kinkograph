@@ -104,8 +104,10 @@ export const Gallery = observer(() => {
         keyPressed === "arrowdown" ||
         keyPressed === "arrowup"
       ) {
+        // The search field uses the arrows itself (caret, suggestions)
+        if (pictureStore.isTagInputActive) return;
         event.preventDefault();
-        if (!pictureStore.showOverlay && !pictureStore.isTagInputActive) {
+        if (!pictureStore.showOverlay) {
           if (throttling.current === false) {
             throttling.current = true;
             if (keyPressed === "arrowdown") {

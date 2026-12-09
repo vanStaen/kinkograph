@@ -39,7 +39,7 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
       {hideFilter ? (
         <div className="filter__container"></div>
       ) : (
-        <Filter tagInUrl={tagInUrl} hideFilter={hideFilter} />
+        <Filter tagInUrl={tagInUrl} />
       )}
       <div className="galleryHeader__title">
         <div className="galleryHeader__wordmark">kinkograph</div>

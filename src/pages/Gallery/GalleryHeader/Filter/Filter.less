@@ -1,62 +1,395 @@
+// Placeholder in the header's first column: the bar itself is pinned to the
+// viewport, so it is out of the flow
 .filter__container {
   text-align: left;
   width: 50px;
 }
 
-.filter__filterIconContainer {
-  position: relative;
-  z-index: 3;
-  display: inline-block;
-}
+// The search bar is pinned to the viewport so it stays reachable while
+// scrolling. Closed, it is the round search button; open, it stretches into a
+// field up to the menu button on the right. It lines up with the header's
+// edges: the header is centred and at most 1600px wide, with 20px of padding.
+.search__bar {
+  --search-inset: max(20px, calc((100vw - 1600px) / 2 + 20px));
+  --search-button: 44px;
 
-// The search button is pinned to the viewport so it stays reachable while
-// scrolling. It lines up with the header's left edge: the header is centred
-// and at most 1600px wide, with 20px of padding.
-.filter__filterIconContainer--sticky {
   position: fixed;
   top: 14px;
-  left: max(20px, calc((100vw - 1600px) / 2 + 20px));
+  left: var(--search-inset);
+  // Closed: as wide as the button. Animating `right` (not the width) lets the
+  // open bar end exactly before the menu button, scrollbar or not.
+  right: calc(100% - var(--search-inset) - var(--search-button));
   // Above the gallery and the header, below the picture overlay (z-index 5)
   z-index: 4;
-  // Opaque backing and soft shadow, so the button stays readable over
-  // pictures; the button's own hover tint still shows on top of it
-  line-height: 0;
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--search-button);
+  border-radius: calc(var(--search-button) / 2);
+  // Opaque backing and soft shadow, so the bar stays readable over pictures
   background-color: var(--kg-bg);
   box-shadow: 0 2px 10px var(--kg-shadow);
+  text-align: left;
+  transition:
+    right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 
-.filter__container .filter__selectFilter {
-  // Leaves room for the pinned search button, which is out of the flow
-  margin-top: 58px;
+.search__bar .ant-badge {
+  flex: none;
+  line-height: 0;
+}
+
+.search__bar--open {
+  // Up to the menu button, with a gap
+  right: calc(var(--search-inset) + var(--search-button) + 10px);
+  background-color: var(--kg-surface-solid);
+  box-shadow:
+    0 0 0 1px var(--kg-border-subtle),
+    0 2px 10px var(--kg-shadow);
+}
+
+.search__bar--open.search__bar--scrolled,
+.search__bar--suggesting {
+  box-shadow:
+    0 0 0 1px var(--kg-border),
+    0 8px 28px var(--kg-shadow);
+}
+
+// The header paints its close icons in the inverted colour, invisible on the
+// bar: the bar's icons take the colour of their button
+.galleryHeader__main .search__bar .anticon-close {
+  color: inherit !important;
+}
+
+// Inside the open bar the button is part of the field: no ring of its own
+.search__bar--open .search__toggle {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.search__bar--open .search__toggle:hover,
+.search__bar--open .search__toggle:focus-visible {
+  background-color: var(--kg-hover-soft);
+}
+
+.search__field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: text;
+  animation: search-fade-in 0.25s ease-out;
+}
+
+.search__field::-webkit-scrollbar {
+  display: none;
+}
+
+.search__chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 3px 0 12px;
+  border-radius: 14px;
+  background-color: var(--kg-hover-soft);
+  color: var(--kg-text);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: default;
+  animation: search-chip-in 0.2s ease-out;
+}
+
+.search__chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--kg-text-subtle);
+  font-size: 10px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.search__chipRemove:hover,
+.search__chipRemove:focus-visible {
+  color: var(--kg-text);
+  background-color: var(--kg-hover);
+  outline: none;
+}
+
+.search__input {
+  flex: 1 0 140px;
+  min-width: 140px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--kg-text);
+  // 16px at least, or iOS zooms in on focus
   font-size: 16px;
-  width: calc(100vw - 40px);
-  max-width: calc(1600px - 40px);
+  font-family: inherit;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+.search__input::placeholder {
+  color: var(--kg-text-subtle);
+  opacity: 1;
+}
+
+.search__aside {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 4px;
+}
+
+.search__count {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--kg-text-subtle);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.search__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--kg-text-subtle);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.search__clear:hover,
+.search__clear:focus-visible {
+  color: var(--kg-text);
+  background-color: var(--kg-hover-soft);
+  outline: none;
+}
+
+// Behind the pinned bar once scrolled: the pictures fade out under it
+.search__scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  // Like the bar and the menu button, which come after it: under them,
+  // over the header and the gallery
+  z-index: 4;
+  height: 84px;
+  background: linear-gradient(var(--kg-bg) 55%, transparent);
+  pointer-events: none;
+  animation: search-fade-in 0.2s ease-out;
+}
+
+// Suggestions, under the bar
+.search__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(100%, 520px);
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 16px;
+  background-color: var(--kg-surface-solid);
+  box-shadow:
+    0 0 0 1px var(--kg-border-subtle),
+    0 14px 36px var(--kg-shadow);
+  animation: search-panel-in 0.16s ease-out;
+}
+
+.search__panelTitle {
+  padding: 8px 12px 6px;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle);
+}
+
+.search__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(55vh, 420px);
+  overflow-y: auto;
+}
+
+.search__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--kg-text-muted);
+  font-size: 15px;
+  font-weight: 300;
+  cursor: pointer;
+}
+
+.search__option--active {
+  background-color: var(--kg-hover-soft);
+  color: var(--kg-text);
+}
+
+.search__optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search__match {
+  padding: 0;
+  background: none;
+  color: var(--kg-text);
+  font-weight: 600;
+}
+
+.search__optionCount {
+  flex: none;
+  min-width: 28px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background-color: var(--kg-fill);
+  color: var(--kg-text-subtle);
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.search__option--active .search__optionCount {
+  color: var(--kg-accent);
+}
+
+.search__empty {
+  padding: 12px 12px 14px;
+  color: var(--kg-text-subtle);
+  font-size: 14px;
+  font-weight: 300;
+}
+
+.search__hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 6px;
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--kg-border-subtle);
+  color: var(--kg-text-subtle);
+  font-size: 11px;
+}
+
+.search__hint kbd {
+  display: inline-block;
+  min-width: 10px;
+  margin-right: 3px;
+  padding: 0 5px;
+  border: 1px solid var(--kg-border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+
+// Touch screens have no keys to hint at
+@media (hover: none) {
+  .search__hint {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
-  .filter__filterIconContainer--sticky {
+  .search__bar {
+    --search-inset: 12px;
     top: 12px;
-    left: 12px;
   }
 
-  .filter__container .filter__selectFilter {
-    width: calc(100vw - 24px);
+  .search__bar--open {
+    right: calc(var(--search-inset) + var(--search-button) + 8px);
+  }
+
+  .search__input {
+    flex-basis: 110px;
+    min-width: 110px;
+  }
+
+  .search__count {
+    display: none;
+  }
+
+  .search__panel {
+    width: 100%;
   }
 }
 
-.filter__container .ant-select {
-  line-height: 2;
+@keyframes search-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.ant-select-item-option-state {
-  color: var(--kg-accent) !important;
+@keyframes search-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.filter__container .ant-select-clear {
-  font-size: 22px;
-  margin-top: -12px;
-  width: 22px;
-  height: 22px;
-  margin-right: -4px;
+@keyframes search-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search__bar,
+  .search__scrim,
+  .search__field,
+  .search__chip,
+  .search__panel {
+    transition: none;
+    animation: none;
+  }
 }
