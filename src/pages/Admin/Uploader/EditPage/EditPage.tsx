@@ -98,7 +98,6 @@ export const EditPage = (props) => {
   const handleSwitchIsAdult = async () => {
     try {
       await patchPictureAdult(!isAdult, props.picture.id);
-      props.onAdultChange?.(!isAdult);
       setIsAdult(!isAdult);
     } catch (err) {
       notifyError(err, t("errors.actions.adultFlag"));

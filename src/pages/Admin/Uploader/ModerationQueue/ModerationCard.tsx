@@ -12,6 +12,7 @@ import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { useInView } from "../../../../helpers/useInView";
 import { parsePictureTags } from "../../../../helpers/upload/saveTags";
 import { TagInput, QuickTags } from "./TagInput";
+import { SimilarPictures } from "./SimilarPictures";
 import type { QueuePicture } from "./ModerationQueue";
 
 interface ModerationCardProps {
@@ -122,7 +123,7 @@ export const ModerationCard = ({
           aria-label={`Select picture #${picture.id}`}
           onChange={() => onToggleSelect(picture.id)}
         />
-        <Tooltip title="Full size, similar pictures">
+        <Tooltip title="Full screen">
           <button
             type="button"
             className="moderationCard__open"
@@ -141,6 +142,11 @@ export const ModerationCard = ({
         <div className="moderationCard__name" title={picture.original_name}>
           #{picture.id} · {picture.original_name}
         </div>
+        <SimilarPictures
+          picture={picture}
+          enabled={isVisible}
+          onOpen={onOpen}
+        />
         <TagInput
           value={tags}
           onChange={setTags}

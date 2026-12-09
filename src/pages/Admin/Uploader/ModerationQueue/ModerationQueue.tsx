@@ -33,7 +33,7 @@ import {
   parsePictureTags,
   savePictureTags,
 } from "../../../../helpers/upload/saveTags";
-import { EditPage } from "../EditPage/EditPage";
+import { FullscreenPicture } from "./FullscreenPicture";
 import { ModerationCard } from "./ModerationCard";
 import { TagInput, QuickTags } from "./TagInput";
 
@@ -275,6 +275,8 @@ export const ModerationQueue = ({
     [modal, t, removePictures],
   );
 
+  const closeFullscreen = useCallback(() => setOpenedPicture(null), []);
+
   const toggleSelect = useCallback((id: number) => {
     setSelected((current) => {
       const next = new Set(current);
@@ -372,20 +374,7 @@ export const ModerationQueue = ({
     <section className="moderation" aria-label="Moderation queue">
       {contextHolder}
       {openedPicture && (
-        <EditPage
-          picture={openedPicture}
-          setShowEditPage={() => setOpenedPicture(null)}
-          reload={() => removePictures([openedPicture.id])}
-          onAdultChange={(isAdult: boolean) =>
-            setPictures((current) =>
-              current.map((p) =>
-                p.id === openedPicture.id
-                  ? { ...p, adult_content: isAdult }
-                  : p,
-              ),
-            )
-          }
-        />
+        <FullscreenPicture picture={openedPicture} onClose={closeFullscreen} />
       )}
 
       <div className="moderation__toolbar">

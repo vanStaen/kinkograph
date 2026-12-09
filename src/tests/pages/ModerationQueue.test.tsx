@@ -33,6 +33,9 @@ jest.mock("../../store/calls/patchPictureAdult", () => ({
 jest.mock("../../store/calls/deletePicture", () => ({
   deletePicture: jest.fn().mockResolvedValue(null),
 }));
+jest.mock("../../store/calls/postSimilarFingerprint", () => ({
+  postSimilarFingerprint: jest.fn().mockResolvedValue([]),
+}));
 jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn().mockResolvedValue("https://s3/thumb.jpg"),
 }));
@@ -47,12 +50,14 @@ import {
 } from "../../store/calls/getTagsMissing";
 import { patchPicture } from "../../store/calls/patchPicture";
 import { patchPictureAdult } from "../../store/calls/patchPictureAdult";
+import { postSimilarFingerprint } from "../../store/calls/postSimilarFingerprint";
 
 const makePictures = (from: number, count: number) =>
   Array.from({ length: count }, (_, i) => ({
     id: from - i,
     key: `key-${from - i}`,
     original_name: `picture-${from - i}`,
+    fingerprint: `fp-${from - i}`,
     tags: null,
     adult_content: false,
   }));
@@ -169,5 +174,66 @@ describe("ModerationQueue", () => {
       await screen.findByText("Nothing to moderate: every picture is tagged."),
     ).toBeInTheDocument();
     expect(onTotalChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it("shows the picture alone in full screen, and leaves it with Escape", async () => {
+    (getTagsMissingCountAll as jest.Mock).mockResolvedValue(1);
+    (getTagsMissing as jest.Mock).mockResolvedValue(makePictures(10, 1));
+
+    render(<ModerationQueue refreshKey={0} />);
+
+    fireEvent.click(await screen.findByLabelText("Open picture #10"));
+    const dialog = await screen.findByRole("dialog", { name: "Picture #10" });
+    // Nothing but the picture and the close button
+    expect(
+      within(dialog).getByRole("img", { name: "picture-10" }),
+    ).toBeTruthy();
+    expect(within(dialog).getAllByRole("button")).toHaveLength(1);
+    expect(within(dialog).queryByText(/similar/i)).not.toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(screen.getByLabelText("Open picture #10"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Close the full screen" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("shows the similar pictures in the card, only when there are some", async () => {
+    (getTagsMissingCountAll as jest.Mock).mockResolvedValue(2);
+    (getTagsMissing as jest.Mock).mockResolvedValue(makePictures(10, 2));
+    (postSimilarFingerprint as jest.Mock).mockImplementation((id) =>
+      Promise.resolve(
+        id === 10
+          ? [
+              { id: 3, key: "key-3", fingerprint: "other" },
+              { id: 4, key: "key-4", fingerprint: "fp-10" },
+            ]
+          : [],
+      ),
+    );
+
+    render(<ModerationQueue refreshKey={0} />);
+
+    const similar = await screen.findByTestId("similar-10");
+    expect(within(similar).getByText("Possible duplicate (2)")).toBeTruthy();
+    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 95, "fp-10");
+    await waitFor(() =>
+      expect(postSimilarFingerprint).toHaveBeenCalledTimes(2),
+    );
+    expect(screen.queryByTestId("similar-9")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      within(similar).getByRole("button", { name: "Show similar picture #4" }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Picture #4" }),
+    ).toBeInTheDocument();
   });
 });
