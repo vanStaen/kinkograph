@@ -8,11 +8,10 @@ router.post("/login", async (req, res) => {
     if (!req.body.email && !req.body.username) {
       throw new Error("Please provide at least an 'Email' or a 'Username'");
     }
+    // email and username are both optional (one of them is enough): the
+    // one not used may be missing or null
     for (const field of ["email", "username", "pwd"]) {
-      if (
-        req.body[field] !== undefined &&
-        typeof req.body[field] !== "string"
-      ) {
+      if (req.body[field] != null && typeof req.body[field] !== "string") {
         throw new Error(`'${field}' must be a string`);
       }
     }
