@@ -4,8 +4,9 @@ import { CameraOutlined, FileImageOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { Login } from "../../component/Login/Login";
-import { FooterStartPage } from "../../component/FooterStartPage/FooterStartPage";
-import { LanguageDropDown } from "../../component/LanguageDropDown/LanguageDropDown";
+import { LOGIN_NOTIFICATION_KEY } from "../../component/Login/LoginForm";
+import { AuthSwitch, type AuthMode } from "../../component/Login/AuthSwitch";
+import { AuthLayout } from "../../component/AuthForm/AuthLayout";
 import {
   getNewPicSinceDays,
   getTotalPictures,
@@ -14,17 +15,18 @@ import { getTagsCount } from "../../store/calls/getTags";
 import { authStore } from "../../store/authStore";
 import { isMobileCheck } from "../../helpers/checkMobileTablet";
 
-import { DarkScope } from "../../component/DarkScope/DarkScope";
-
-import "./Welcome.less";
-
 const COUNT_PICTURE_SINCE_DAYS = 30;
 const TEASER_NEW_PICTURES = "welcome-teaser-new-pictures";
 const TEASER_TOTAL = "welcome-teaser-total";
 
-export const Welcome = ({ signup = false }) => {
+export interface WelcomeProps {
+  /** Opens on the sign up form (the /signup page) */
+  signup?: boolean;
+}
+
+export const Welcome: React.FC<WelcomeProps> = ({ signup = false }) => {
   const { t } = useTranslation();
-  const [loginWithCode, setLoginWithCode] = useState(false);
+  const [mode, setMode] = useState<AuthMode>(signup ? "signup" : "login");
 
   useEffect(() => {
     if (isMobileCheck()) {
@@ -92,20 +94,13 @@ export const Welcome = ({ signup = false }) => {
     };
   }, [t]);
 
-  // The welcome page is laid over a photo: it keeps its look in both themes
+  // A login message (wrong code, ...) does not outlive the page
+  useEffect(() => () => notification.destroy(LOGIN_NOTIFICATION_KEY), []);
+
+  // Dark in both themes (AuthLayout): the page is laid over a photo
   return (
-    <DarkScope antd="default">
-      <div className="welcome__main">
-        <LanguageDropDown />
-        <div className="welcome__container">
-          <div className="App__title">&nbsp;kinkograph</div>
-          <Login loginWithCode={loginWithCode} signup={signup} />
-        </div>
-        <FooterStartPage
-          loginWithCode={loginWithCode}
-          setLoginWithCode={setLoginWithCode}
-        />
-      </div>
-    </DarkScope>
+    <AuthLayout switcher={<AuthSwitch mode={mode} setMode={setMode} />}>
+      <Login mode={mode} setMode={setMode} />
+    </AuthLayout>
   );
 };

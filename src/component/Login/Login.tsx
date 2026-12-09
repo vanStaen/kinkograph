@@ -1,87 +1,114 @@
 import React, { useState } from "react";
-import { notification, Button } from "antd";
+import { Button, notification } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { postLoginCode } from "../../store/calls/postLoginCode";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
+import { ApiError } from "../../helpers/errors";
+import { notifyError } from "../../helpers/notifyError";
 import { PinInput } from "../PinInput/PinInput";
-import { LoginForm } from "./LoginForm";
+import { LoginForm, LOGIN_NOTIFICATION_KEY } from "./LoginForm";
 import { SignUpForm } from "../SignUpForm/SignUpForm";
-import { AlreadyMember } from "./AlreadyMember";
+import type { AuthMode } from "./AuthSwitch";
 
-import "./Login.less";
+import "../AuthForm/AuthForm.less";
 
-export const Login = ({ signup, loginWithCode }) => {
-  const [showSignUp, setShowSignUp] = useState(signup);
+export interface LoginProps {
+  mode: AuthMode;
+  setMode: (mode: AuthMode) => void;
+}
+
+/**
+ * The form of the welcome page matching the mode (log in with an account,
+ * with an access code, or sign up), and the guest access under the login
+ * forms.
+ */
+export const Login: React.FC<LoginProps> = ({ mode, setMode }) => {
+  const [isCheckingCode, setIsCheckingCode] = useState(false);
+  const [isEnteringAsGuest, setIsEnteringAsGuest] = useState(false);
   const { t } = useTranslation();
 
-  const checkPin = async (code) => {
+  const checkCode = async (code: string): Promise<boolean> => {
+    setIsCheckingCode(true);
     try {
       const result = await postLoginCode(code);
-      if (result.access) {
-        if (result.id === "guest") {
-          authStore.setIsGuest(true);
-        } else {
-          authStore.setIsGuest(false);
-          userStore.fetchUserData();
-        }
-        authStore.setHasAccess(true);
+      if (!result?.access) {
+        throw new ApiError("unknown", "Wrong access code!", 400);
       }
-    } catch (err) {
-      console.log(err);
-      notification.error({
-        title: err.message,
-        placement: "topLeft",
-        className: "app__blackNotification",
-      });
+      if (result.id === "guest") {
+        authStore.setIsGuest(true);
+      } else {
+        authStore.setIsGuest(false);
+        userStore.fetchUserData();
+      }
+      authStore.setHasAccess(true);
+      return true;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 400) {
+        notification.error({
+          title: t("login.wrongCode"),
+          description: t("login.wrongCodeHint"),
+          key: LOGIN_NOTIFICATION_KEY,
+          placement: "topLeft",
+          className: "app__blackNotification",
+        });
+      } else {
+        notifyError(error, t("errors.actions.login"));
+      }
+      return false;
+    } finally {
+      setIsCheckingCode(false);
     }
   };
 
-  const giveGuestAccess = async () => {
+  const enterAsGuest = async () => {
+    setIsEnteringAsGuest(true);
     try {
       await getGiveGuestAccess();
       authStore.setIsGuest(true);
       authStore.setHasAccess(true);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      notifyError(error, t("login.guestAccessFailed"));
+      setIsEnteringAsGuest(false);
     }
   };
 
+  if (mode === "signup") {
+    return <SignUpForm onSignedUp={() => setMode("login")} />;
+  }
+
   return (
-    <div>
-      <div className="login__container">
-        {
-          <div>
-            {showSignUp ? (
-              <SignUpForm setShowSignUp={setShowSignUp} />
-            ) : (
-              <>
-                {loginWithCode ? <PinInput login={checkPin} /> : <LoginForm />}
-                <div className="login__orContainer">
-                  <div className="login__orLine"></div>
-                  <div className="login__or">or</div>
-                  <div className="login__orLine"></div>
-                </div>
-                <Button
-                  type="primary"
-                  className="login__guestAccessButton"
-                  onClick={giveGuestAccess}
-                >
-                  {t("login.accessAsGuest")}
-                </Button>
-              </>
-            )}
-            <div className="login__alreadyMember">
-              <AlreadyMember
-                setShowSignUp={setShowSignUp}
-                showSignUp={showSignUp}
-              />
-            </div>
-          </div>
-        }
+    <>
+      {mode === "code" ? (
+        <div className="authForm">
+          <header className="authForm__header">
+            <span className="authForm__eyebrow">{t("login.codeEyebrow")}</span>
+            <h1 className="authForm__title">{t("login.codeTitle")}</h1>
+            <p className="authForm__subtitle">{t("login.codeSubtitle")}</p>
+          </header>
+          <PinInput
+            onComplete={checkCode}
+            disabled={isCheckingCode}
+            label={t("login.codeTitle")}
+          />
+        </div>
+      ) : (
+        <LoginForm />
+      )}
+
+      <div className="authForm">
+        <div className="authForm__or">{t("login.or")}</div>
+        <Button
+          className="authForm__secondary"
+          size="large"
+          onClick={enterAsGuest}
+          loading={isEnteringAsGuest}
+        >
+          {t("login.accessAsGuest")}
+        </Button>
       </div>
-    </div>
+    </>
   );
 };

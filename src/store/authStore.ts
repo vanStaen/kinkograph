@@ -24,16 +24,22 @@ export class AuthStore {
     });
   }
 
-  login = async (email, username, password, remind) => {
+  /**
+   * Logs in with an email or a username. Resolves with nothing when it
+   * worked, or with the error of the server when the login was refused
+   * ("Error: Password is incorrect!", ...). Throws an ApiError when the
+   * server could not answer (offline, server error), so the form can say why.
+   * `remind` is the "Remember me" checkbox: a 30-day session when true, a
+   * browser session otherwise.
+   */
+  login = async (
+    email: string | null,
+    username: string | null,
+    password: string,
+    remind: boolean,
+  ): Promise<string | undefined> => {
     remind = remind === true;
-    // Call login endpoint
-    let resultLogIn;
-    try {
-      resultLogIn = await postLogin(email, username, password, remind);
-    } catch (err) {
-      console.error(err);
-      return "Error: Login failed, please try again.";
-    }
+    const resultLogIn = await postLogin(email, username, password, remind);
     if (resultLogIn?.result?.access) {
       this.setHasAccess(true);
       this.setIsGuest(false);

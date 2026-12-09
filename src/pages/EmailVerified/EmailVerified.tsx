@@ -1,93 +1,104 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { LoadingOutlined } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
+import { Button } from "antd";
+import {
+  CheckOutlined,
+  CloseOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
+import { AuthLayout } from "../../component/AuthForm/AuthLayout";
 import { postEmailVerified } from "./postEmailVerified";
-import { LanguageDropDown } from "../../component/LanguageDropDown/LanguageDropDown";
 
-import "./EmailVerified.less";
+// Time to read the message before going to the login page
+export const REDIRECT_DELAY_MS = 10000;
 
-export const EmailVerified = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isVerified, setIsVerified] = useState(false);
+type Status = "verifying" | "verified" | "failed";
+
+/** The page of the link sent to verify the email of a new account */
+export const EmailVerified: React.FC = () => {
+  const [status, setStatus] = useState<Status>("verifying");
   const { t } = useTranslation();
-  const params = useParams();
-
-  const emailIsVerified = useCallback(async () => {
-    const success = await postEmailVerified(params.verifyCode);
-    if (success) {
-      setIsVerified(true);
-      setTimeout(() => {
-        document.location.href = "/";
-      }, 10000);
-    }
-    setIsLoading(false);
-  }, [params.verifyCode]);
+  const navigate = useNavigate();
+  const { verifyCode } = useParams();
 
   useEffect(() => {
-    emailIsVerified();
-  }, [emailIsVerified]);
+    let cancelled = false;
+    postEmailVerified(verifyCode)
+      .then(
+        (verified) => !cancelled && setStatus(verified ? "verified" : "failed"),
+      )
+      .catch(() => !cancelled && setStatus("failed"));
+    return () => {
+      cancelled = true;
+    };
+  }, [verifyCode]);
+
+  useEffect(() => {
+    if (status !== "verified") return;
+    const timer = setTimeout(() => navigate("/"), REDIRECT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [status, navigate]);
+
+  const goToLogin = (
+    <Button
+      type="primary"
+      size="large"
+      className="authForm__submit"
+      onClick={() => navigate("/")}
+    >
+      {t("login.goToLogin")}
+    </Button>
+  );
 
   return (
-    <div>
-      <div className="emailVerified__container">
-        <LanguageDropDown />
-        {isLoading ? (
-          <LoadingOutlined className="emailVerified__loader" />
-        ) : isVerified ? (
-          <div className="emailVerified__paragraph">
-            <span>
-              <strong>{t("login.emailVerified")}</strong> <br />
-              {t("login.welcomeInOurCommunity")}!<br />
-              {t("login.goAheadAndLogin")}.
-            </span>
-            <br />
-            <br />
-            <div className="emailVerified__link">
-              <span>{t("login.redirectedToThe")} </span>
-              <strong>
-                <span
-                  className="link"
-                  onClick={() => {
-                    document.location.href = "/";
-                  }}
-                >
-                  {" "}
-                  {t("login.loginPage")}.
-                </span>
-              </strong>
-              .
+    <AuthLayout>
+      <div className="authForm" aria-live="polite">
+        {status === "verifying" && (
+          <>
+            <div className="authForm__status">
+              <LoadingOutlined />
             </div>
-          </div>
-        ) : (
-          <div className="emailVerified__paragraph">
-            <span>
-              <strong>{t("login.emailNotVerified")}!</strong>
-            </span>
-            <br />
-            <span>{t("login.somethingWrongEmail")}!</span>
-            <br />
-            <div className="emailVerified__link">
-              <span>{t("login.whatCanYouDo")} </span>
-              <strong>
-                <span
-                  className="link"
-                  onClick={() => {
-                    document.location.href = "/";
-                  }}
-                >
-                  {t("login.loginPage")}
-                </span>
-              </strong>
-              <span>
-                {", "}
-                {t("login.requestNewLink")}.
-              </span>
+            <header className="authForm__header">
+              <h1 className="authForm__title">{t("login.verifyingEmail")}</h1>
+            </header>
+          </>
+        )}
+
+        {status === "verified" && (
+          <>
+            <div className="authForm__status">
+              <CheckOutlined />
             </div>
-          </div>
+            <header className="authForm__header">
+              <h1 className="authForm__title">{t("login.emailVerified")}</h1>
+              <p className="authForm__subtitle">
+                {t("login.welcomeInOurCommunity")}! {t("login.goAheadAndLogin")}
+                .
+              </p>
+            </header>
+            {goToLogin}
+            <p className="authForm__note">{t("login.redirectedSoon")}</p>
+          </>
+        )}
+
+        {status === "failed" && (
+          <>
+            <div className="authForm__status authForm__status--error">
+              <CloseOutlined />
+            </div>
+            <header className="authForm__header">
+              <h1 className="authForm__title">{t("login.emailNotVerified")}</h1>
+              <p className="authForm__subtitle">
+                {t("login.somethingWrongEmail")}.
+              </p>
+            </header>
+            {goToLogin}
+            <p className="authForm__note">{t("login.requestNewLinkHint")}</p>
+          </>
         )}
       </div>
-    </div>
+    </AuthLayout>
   );
 };
