@@ -15,6 +15,10 @@
   margin: 0 auto;
   padding: 24px 48px 96px;
   color: var(--kg-text);
+  // The admin page has a large, spaced text: back to the size of the forms
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5715;
   text-align: left;
   letter-spacing: normal;
 
@@ -195,4 +199,16 @@
 .danger__failures {
   margin: 0;
   padding-left: 18px;
+}
+
+// The actions that are safe (back up, back online): in the gold of the app
+.danger .ant-btn.danger__safe:not(:disabled) {
+  border-color: var(--kg-gold);
+  color: var(--kg-gold);
+
+  &:hover {
+    border-color: var(--kg-gold-bright);
+    background: var(--kg-gold-wash);
+    color: var(--kg-gold-bright);
+  }
 }

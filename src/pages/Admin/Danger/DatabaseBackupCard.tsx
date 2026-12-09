@@ -180,7 +180,7 @@ export const DatabaseBackupCard: React.FC = () => {
 
       <div className="danger__actions danger__actions--spaced">
         <Button
-          type="primary"
+          className="danger__safe"
           icon={<CloudUploadOutlined />}
           onClick={backup}
           loading={running === "backup"}

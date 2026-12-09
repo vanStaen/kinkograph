@@ -120,7 +120,7 @@ export const MaintenanceCard: React.FC = observer(() => {
                   Update the message
                 </Button>
                 <Button
-                  type="primary"
+                  className="danger__safe"
                   icon={<PoweroffOutlined />}
                   onClick={() => save(false)}
                   loading={saving}
