@@ -110,9 +110,14 @@
 }
 
 .galleryHeader__profile {
-  position: relative;
-  grid-column: 3;
-  justify-self: end;
+  // Pinned to the viewport so the menu button stays reachable while
+  // scrolling. It lines up with the header's right edge: the header is
+  // centred and at most 1600px wide, with 20px of padding.
+  position: fixed;
+  top: 14px;
+  right: max(20px, calc((100vw - 1600px) / 2 + 20px));
+  // Above the gallery and the header, below the picture overlay (z-index 5)
+  z-index: 4;
   width: 44px;
   height: 44px;
 }
@@ -131,7 +136,10 @@
 .galleryHeader__avatar {
   position: relative;
   background-color: var(--kg-bg);
-  box-shadow: 0 0 0 1px var(--kg-border);
+  // The soft shadow keeps the avatar readable over pictures when scrolled
+  box-shadow:
+    0 0 0 1px var(--kg-border),
+    0 2px 10px var(--kg-shadow);
   transition:
     box-shadow 0.25s,
     transform 0.25s;
@@ -182,6 +190,11 @@
 
   .galleryHeader__main::after {
     left: 12px;
+    right: 12px;
+  }
+
+  .galleryHeader__profile {
+    top: 12px;
     right: 12px;
   }
 
