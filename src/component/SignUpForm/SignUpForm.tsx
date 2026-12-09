@@ -14,7 +14,7 @@ import { postEmailExist } from "../../store/calls/postEmailExist";
 import { postVerifyEmailLink } from "../Login/postVerifyEmailLink";
 import { postAddUser } from "./postAddUser";
 import { validateEmail } from "../../helpers/validateEmail";
-import { NOTIFICATION_PLACEMENT, notifyError } from "../../helpers/notifyError";
+import { ERROR_PLACEMENT, notifyError } from "../../helpers/notifyError";
 import { ApiError } from "../../helpers/errors";
 import {
   USERNAME_MAX_LENGTH,
@@ -44,7 +44,7 @@ interface SignUpFormValues {
 export const VALIDATE_DEBOUNCE_MS = 400;
 
 const NOTIFICATION = {
-  placement: NOTIFICATION_PLACEMENT,
+  placement: "topLeft",
   className: "app__blackNotification",
 } as const;
 
@@ -137,7 +137,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({ onSignedUp }) => {
         // Refused by the server (username or email taken, ...)
         notification.error({
           ...NOTIFICATION,
-          placement: NOTIFICATION_PLACEMENT,
+          placement: ERROR_PLACEMENT,
           title: t("errors.actions.signup"),
           description: error.message.replace(/^Error:\s*/, ""),
         });

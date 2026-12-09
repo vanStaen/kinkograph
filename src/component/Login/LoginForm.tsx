@@ -8,7 +8,7 @@ import { PasswordRecover } from "../PasswordRecover/PasswordRecover";
 import { authStore } from "../../store/authStore";
 import { postVerifyEmailLink } from "./postVerifyEmailLink";
 import { validateEmail } from "../../helpers/validateEmail";
-import { NOTIFICATION_PLACEMENT, notifyError } from "../../helpers/notifyError";
+import { ERROR_PLACEMENT, notifyError } from "../../helpers/notifyError";
 
 import "../AuthForm/AuthForm.less";
 
@@ -28,7 +28,7 @@ export const LOGIN_NOTIFICATION_KEY = "login-message";
 
 const NOTIFICATION = {
   key: LOGIN_NOTIFICATION_KEY,
-  placement: NOTIFICATION_PLACEMENT,
+  placement: "topLeft",
   className: "app__blackNotification",
 } as const;
 
@@ -64,7 +64,7 @@ export const LoginForm: React.FC = () => {
   const showEmailNotVerified = (email: string | undefined) => {
     notification.error({
       ...NOTIFICATION,
-      placement: NOTIFICATION_PLACEMENT,
+      placement: ERROR_PLACEMENT,
       duration: 0,
       title: t("login.emailNotVerifyYet"),
       description: (
@@ -100,7 +100,7 @@ export const LoginForm: React.FC = () => {
   const showPasswordIncorrect = () => {
     notification.error({
       ...NOTIFICATION,
-      placement: NOTIFICATION_PLACEMENT,
+      placement: ERROR_PLACEMENT,
       title: t("login.passwordIsIncorrect"),
       description: (
         <>
@@ -121,7 +121,7 @@ export const LoginForm: React.FC = () => {
   const showUserNotFound = () => {
     notification.error({
       ...NOTIFICATION,
-      placement: NOTIFICATION_PLACEMENT,
+      placement: ERROR_PLACEMENT,
       title: t("login.userDoesNotExist"),
       description: t("login.checkSpellingOrSignUp"),
     });
@@ -130,7 +130,7 @@ export const LoginForm: React.FC = () => {
   const showRefused = (error: string) => {
     notification.error({
       ...NOTIFICATION,
-      placement: NOTIFICATION_PLACEMENT,
+      placement: ERROR_PLACEMENT,
       title: t("errors.actions.login"),
       description: error.replace(/^Error:\s*/, ""),
     });
