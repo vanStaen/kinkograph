@@ -13,8 +13,7 @@
 
 .adminHeader__element {
   display: inline-block;
-  width: 25%;
-  height: 5vh;
+  vertical-align: top;
   transition:
     background-color 0.3s,
     font-weight 0.3s,
@@ -44,5 +43,7 @@
 
 .adminHeader__elementSelected {
   background-color: var(--kg-hover-soft);
+  box-shadow: inset 0 -2px 0 var(--kg-accent);
+  color: var(--kg-accent);
   height: 100%;
 }
