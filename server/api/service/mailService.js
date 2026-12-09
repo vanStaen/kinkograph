@@ -21,6 +21,30 @@ const usernameOf = async (email) => {
   }
 };
 
+// Why SendGrid did not send an email, in words an admin can act on
+export const describeSendError = (err) => {
+  const status = err?.code ?? err?.response?.statusCode;
+  const detail = err?.response?.body?.errors?.[0]?.message ?? err?.message;
+  if (status === 401) {
+    return "SendGrid refused the API key (401): check KINKOGRAPH_SENDGRID_API_KEY.";
+  }
+  if (status === 403) {
+    return `SendGrid refused to send (403): ${
+      detail ?? "the API key may lack the Mail Send permission"
+    }. The sender (${EMAIL_FROM}) must be a verified sender identity.`;
+  }
+  return `SendGrid could not send the email${status ? ` (${status})` : ""}${
+    detail ? `: ${detail}` : "."
+  }`;
+};
+
+export class MailError extends Error {
+  constructor(message, status = 502) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export const mailService = {
   // Sends a rendered email. Returns true when SendGrid accepted it.
   async deliver(sendto, { subject, html }) {
@@ -85,8 +109,26 @@ export const mailService = {
   },
 
   // A draft of the template `key` with its sample values, to the admin
+  // Throws a MailError saying why when the email is not sent
   async sendTest(sendto, key, draft) {
     const { subject, html } = emailTemplateService.renderSample(key, draft);
-    return this.deliver(sendto, { subject: `[Test] ${subject}`, html });
+    if (!process.env.KINKOGRAPH_SENDGRID_API_KEY) {
+      throw new MailError(
+        "Emails can't be sent: KINKOGRAPH_SENDGRID_API_KEY is not set on the server.",
+        503,
+      );
+    }
+    try {
+      await sgMail.send({
+        from: EMAIL_FROM,
+        to: sendto,
+        subject: `[Test] ${subject}`,
+        html,
+      });
+      return true;
+    } catch (err) {
+      console.log(err?.response?.body ?? err);
+      throw new MailError(describeSendError(err));
+    }
   },
 };

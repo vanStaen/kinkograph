@@ -21,16 +21,22 @@ jest.mock("../service/emailTemplateService.js", () => {
     },
   };
 });
-jest.mock("../service/mailService.js", () => ({
-  mailService: { sendTest: jest.fn() },
-}));
+jest.mock("../service/mailService.js", () => {
+  class MailError extends Error {
+    constructor(message, status = 502) {
+      super(message);
+      this.status = status;
+    }
+  }
+  return { MailError, mailService: { sendTest: jest.fn() } };
+});
 jest.mock("../../models/User.js", () => ({ User: { findByPk: jest.fn() } }));
 
 const {
   emailTemplateService,
   EmailTemplateError,
 } = require("../service/emailTemplateService.js");
-const { mailService } = require("../service/mailService.js");
+const { mailService, MailError } = require("../service/mailService.js");
 const { User } = require("../../models/User.js");
 const { router } = require("./adminEmailsController.js");
 
@@ -184,9 +190,11 @@ describe("as an admin", () => {
     );
   });
 
-  it("answers 502 when the test could not be sent", async () => {
+  it("answers 502 with the reason when the test could not be sent", async () => {
     User.findByPk.mockResolvedValue({ email: "admin@example.com" });
-    mailService.sendTest.mockResolvedValue(false);
+    mailService.sendTest.mockRejectedValue(
+      new MailError("SendGrid refused the API key (401)"),
+    );
     const res = await call(
       "POST",
       "/admin/emails/passwordRecovery/test",
@@ -194,6 +202,9 @@ describe("as an admin", () => {
       DRAFT,
     );
     expect(res.status).toBe(502);
+    await expect(res.json()).resolves.toEqual({
+      error: "SendGrid refused the API key (401)",
+    });
   });
 
   it("sends no test for an invalid draft", async () => {

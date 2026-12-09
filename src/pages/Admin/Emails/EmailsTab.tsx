@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Input, Modal, Spin, Tooltip, message } from "antd";
+import {
+  Button,
+  Input,
+  Modal,
+  Spin,
+  Tooltip,
+  message,
+  notification,
+} from "antd";
 import type { InputRef } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
@@ -13,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../../helpers/confirmAction";
 import { notifyError } from "../../../helpers/notifyError";
+import { ApiError } from "../../../helpers/errors";
 import {
   EmailDraft,
   EmailTemplate,
@@ -226,7 +235,21 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
       const { to } = await sendTestEmail(selected.key, draft);
       messageApi.success(t("adminEmails.testSent", { email: to }));
     } catch (error) {
-      notifyError(error, t("adminEmails.testFailed"));
+      // 502 / 503: the server says why the mail service refused the email
+      if (
+        error instanceof ApiError &&
+        (error.status === 502 || error.status === 503)
+      ) {
+        console.error(error);
+        notification.error({
+          title: t("adminEmails.testFailed"),
+          description: error.message,
+          placement: "bottomRight",
+          duration: 0,
+        });
+      } else {
+        notifyError(error, t("adminEmails.testFailed"));
+      }
     } finally {
       setBusy(null);
     }

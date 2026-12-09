@@ -16,7 +16,7 @@ jest.mock("../../models/Emailtemplate.js", () => ({
 const sgMail = require("@sendgrid/mail").default;
 const { User } = require("../../models/User.js");
 const { Emailtemplate } = require("../../models/Emailtemplate.js");
-const { mailService } = require("./mailService.js");
+const { mailService, MailError } = require("./mailService.js");
 
 beforeEach(() => {
   sgMail.send.mockReset().mockResolvedValue([{ statusCode: 202 }]);
@@ -25,6 +25,7 @@ beforeEach(() => {
   process.env.AUTH_SECRET_KEY_RECOVERY = "recovery-secret";
   process.env.AUTH_SECRET_KEY_EMAILVERIFY = "verify-secret";
   process.env.ADMIN_EMAIL = "admin@example.com";
+  process.env.KINKOGRAPH_SENDGRID_API_KEY = "SG.test";
   jest.spyOn(console, "log").mockImplementation(() => {});
   jest.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -107,5 +108,54 @@ describe("mailService", () => {
     expect(sent().html).toContain(
       "https://kinkograph.com/recoverpwd/sample-token",
     );
+  });
+
+  it("tells why a test was refused by SendGrid", async () => {
+    sgMail.send.mockRejectedValue(
+      Object.assign(new Error("Forbidden"), {
+        code: 403,
+        response: {
+          body: {
+            errors: [
+              {
+                message:
+                  "The from address does not match a verified Sender Identity.",
+              },
+            ],
+          },
+        },
+      }),
+    );
+    const sending = mailService.sendTest("a@b.c", "passwordRecovery", {
+      subject: "s",
+      html: "h",
+    });
+    await expect(sending).rejects.toBeInstanceOf(MailError);
+    await expect(sending).rejects.toThrow(
+      "does not match a verified Sender Identity",
+    );
+  });
+
+  it("tells about a wrong API key", async () => {
+    sgMail.send.mockRejectedValue(
+      Object.assign(new Error("Unauthorized"), { code: 401 }),
+    );
+    await expect(
+      mailService.sendTest("a@b.c", "passwordRecovery", {
+        subject: "s",
+        html: "h",
+      }),
+    ).rejects.toThrow("KINKOGRAPH_SENDGRID_API_KEY");
+  });
+
+  it("sends no test without an API key", async () => {
+    delete process.env.KINKOGRAPH_SENDGRID_API_KEY;
+    await expect(
+      mailService.sendTest("a@b.c", "passwordRecovery", {
+        subject: "s",
+        html: "h",
+      }),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(sgMail.send).not.toHaveBeenCalled();
   });
 });

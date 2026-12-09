@@ -247,6 +247,20 @@ describe("EmailsTab", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows why the test email was refused", async () => {
+    mockTest.mockRejectedValue(
+      new ApiError("server", "SendGrid refused the API key (401)", 502),
+    );
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    await renderTab();
+    fireEvent.click(button("adminEmails.sendTest"));
+    expect(
+      await screen.findByText("SendGrid refused the API key (401)"),
+    ).toBeInTheDocument();
+    expect(notifyError).not.toHaveBeenCalled();
+    (console.error as jest.Mock).mockRestore();
+  });
+
   it("warns before leaving a template with unsaved changes", async () => {
     await renderTab();
     fireEvent.change(subjectInput(), { target: { value: "Changed" } });

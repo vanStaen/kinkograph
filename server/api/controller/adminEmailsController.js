@@ -5,7 +5,7 @@ import {
   emailTemplateService,
   EmailTemplateError,
 } from "../service/emailTemplateService.js";
-import { mailService } from "../service/mailService.js";
+import { mailService, MailError } from "../service/mailService.js";
 import { User } from "../../models/User.js";
 
 // The Emails tab of the admin page: edit the emails Kinkograph sends.
@@ -13,7 +13,7 @@ import { User } from "../../models/User.js";
 const router = Router();
 
 const sendError = (res, err) => {
-  if (err instanceof EmailTemplateError) {
+  if (err instanceof EmailTemplateError || err instanceof MailError) {
     return res.status(err.status).json({ error: err.message });
   }
   console.error(err);
@@ -82,14 +82,8 @@ router.post("/:key/test", requireAdmin, async (req, res) => {
     if (!admin?.email) {
       throw new EmailTemplateError("Your account has no email address.");
     }
-    const sent = await mailService.sendTest(
-      admin.email,
-      req.params.key,
-      req.body,
-    );
-    if (!sent) {
-      throw new EmailTemplateError("The test email could not be sent.", 502);
-    }
+    // Throws a MailError with the reason when SendGrid refuses it
+    await mailService.sendTest(admin.email, req.params.key, req.body);
     res.status(200).json({ sent: true, to: admin.email });
   } catch (err) {
     sendError(res, err);
