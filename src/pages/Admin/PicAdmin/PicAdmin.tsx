@@ -1,168 +1,459 @@
-import React, { useState, useEffect, useCallback, Fragment } from "react";
-import { LoadingOutlined } from "@ant-design/icons";
-import { Select, Switch } from "antd";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Empty,
+  Input,
+  Pagination,
+  Segmented,
+  Select,
+  Spin,
+} from "antd";
+import { MinusOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 
-import { getFilteredTags } from "../../../store/calls/getTags";
-import { getPictures } from "../../../store/calls/getPictures";
-import { EditPage } from "../Uploader/EditPage/EditPage";
+import { getFilteredTags, getTags } from "../../../store/calls/getTags";
+import {
+  AdultFilter,
+  BulkPictureChanges,
+  ManagedPicture,
+  getManagedPictures,
+  patchPicturesBulk,
+} from "../../../store/calls/getManagedPictures";
+import { patchPictureAdult } from "../../../store/calls/patchPictureAdult";
 import { capitalizeFirstLetter } from "../../../helpers/capitalizeFirstLetter";
-import { PicThumbAdmin } from "./PicThumbAdmin";
+import { notifyError } from "../../../helpers/notifyError";
+import {
+  createMissingTags,
+  normalizeTags,
+  savePictureTags,
+} from "../../../helpers/upload/saveTags";
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
+import { FullscreenPicture } from "../Uploader/ModerationQueue/FullscreenPicture";
+import { TagInput } from "../Uploader/ModerationQueue/TagInput";
+import { PicAdminCard } from "./PicAdminCard";
 
+import "../Uploader/ModerationQueue/ModerationQueue.less";
 import "./PicAdmin.less";
 
-const LIMIT_PICTURE_TO_FETCH = 500;
-const { Option } = Select;
+/** Pictures shown (and fetched) per page */
+export const DEFAULT_PAGE_SIZE = 48;
+const PAGE_SIZES = [24, 48, 96];
+
+interface TagOption {
+  tag: string;
+  occur: number;
+}
 
 export const PicAdmin = () => {
-  const [isLoading, setIsloading] = useState(true);
-  const [loadError, setLoadError] = useState<unknown>(null);
-  const [allPictures, setAllPictures] = useState([]);
-  const [pictureSelected, setPictureSelected] = useState(null);
-  const [allTags, setAllTags] = useState([]);
-  const [tagSelected, setTagSelected] = useState(null);
-  const [adultContentSelected, setAdultContentSelected] = useState(false);
-  const [showOnlyMatchingPictures, setShowOnlyMatchingPictures] =
-    useState(false);
+  const { t } = useTranslation();
 
-  const fetchAllPictures = useCallback(async () => {
+  // Filters
+  const [tag, setTag] = useState<string | null>(null);
+  const [withoutTag, setWithoutTag] = useState(false);
+  const [adult, setAdult] = useState<AdultFilter>("all");
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+
+  // Data
+  const [pictures, setPictures] = useState<ManagedPicture[]>([]);
+  const [total, setTotal] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [usedTags, setUsedTags] = useState<TagOption[]>([]);
+  const [tagOptions, setTagOptions] = useState<string[]>([]);
+  const knownTagsRef = useRef<Set<string>>(new Set());
+
+  // Selection and bulk actions
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [bulkTags, setBulkTags] = useState<string[]>([]);
+  const [isBulkRunning, setIsBulkRunning] = useState(false);
+  const [openedPicture, setOpenedPicture] = useState<ManagedPicture | null>(
+    null,
+  );
+
+  // Ignores the answer of a request when a newer one was started
+  const requestRef = useRef(0);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Known tags (with their use), for the filter and the tag pickers
+  const loadTags = useCallback(async () => {
     try {
-      const fetchedPics = await getPictures(LIMIT_PICTURE_TO_FETCH, false);
-      const fetchedTags = await getFilteredTags([]);
-      setAllPictures(fetchedPics);
-      setAllTags(fetchedTags);
+      const [allTags, used] = await Promise.all([
+        getTags(),
+        getFilteredTags([]),
+      ]);
+      const occurrences: TagOption[] = (used ?? []).map(
+        ({ tag: name, occur }) => ({ tag: capitalizeFirstLetter(name), occur }),
+      );
+      const names = normalizeTags([
+        ...(allTags ?? []).map(({ tag: name }) => name),
+        ...occurrences.map(({ tag: name }) => name),
+      ]);
+      knownTagsRef.current = new Set(names.map((name) => name.toLowerCase()));
+      const occurOf = new Map(occurrences.map((o) => [o.tag, o.occur]));
+      setUsedTags(
+        [...occurrences].sort(
+          (a, b) => b.occur - a.occur || a.tag.localeCompare(b.tag),
+        ),
+      );
+      setTagOptions(
+        [...names].sort(
+          (a, b) =>
+            (occurOf.get(b) ?? 0) - (occurOf.get(a) ?? 0) || a.localeCompare(b),
+        ),
+      );
+    } catch (err) {
+      console.error("Failed to load the tags:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTags();
+  }, [loadTags]);
+
+  const loadPage = useCallback(async () => {
+    const request = ++requestRef.current;
+    setIsLoading(true);
+    try {
+      const result = await getManagedPictures(page, pageSize, {
+        tag,
+        withoutTag,
+        adult,
+        search,
+      });
+      if (request !== requestRef.current) return;
+      setPictures(result?.pictures ?? []);
+      setTotal(result?.total ?? 0);
       setLoadError(null);
     } catch (err) {
-      console.error(err);
+      if (request !== requestRef.current) return;
+      console.error("Failed to load the pictures:", err);
       setLoadError(err);
+    } finally {
+      if (request === requestRef.current) setIsLoading(false);
     }
-    setIsloading(false);
-  }, []);
+  }, [page, pageSize, tag, withoutTag, adult, search]);
 
   useEffect(() => {
-    fetchAllPictures();
-  }, [fetchAllPictures]);
+    loadPage();
+  }, [loadPage]);
 
-  const keyDownHandler = useCallback((event) => {
-    const keyPressed = event.key.toLowerCase();
-    if (keyPressed === "enter") {
-      event.preventDefault();
-      window.scroll({
-        top: 0,
-        left: 0,
-        behavior: "smooth",
-      });
-    }
-  }, []);
-
+  // A new page or new filters: nothing selected any more
   useEffect(() => {
-    document.addEventListener("keydown", keyDownHandler);
-    return () => {
-      document.removeEventListener("keydown", keyDownHandler);
+    setSelected(new Set());
+  }, [page, pageSize, tag, withoutTag, adult, search]);
+
+  // Any change of filter starts again from the first page
+  const changeFilter = <T,>(setter: (value: T) => void) => {
+    return (value: T) => {
+      setter(value);
+      setPage(1);
     };
-  }, [keyDownHandler]);
+  };
+
+  const changePage = (nextPage: number, nextPageSize: number) => {
+    if (nextPageSize !== pageSize) {
+      setPageSize(nextPageSize);
+      setPage(1);
+    } else {
+      setPage(nextPage);
+    }
+    topRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  };
+
+  const updatePictures = (
+    updates: Map<number, Partial<ManagedPicture>>,
+  ): void => {
+    setPictures((current) =>
+      current.map((p) =>
+        updates.has(p.id) ? { ...p, ...updates.get(p.id) } : p,
+      ),
+    );
+  };
+
+  const handleSaveTags = useCallback(
+    async (picture: ManagedPicture, tags: string[]) => {
+      try {
+        const saved = await savePictureTags(
+          picture.id,
+          tags,
+          knownTagsRef.current,
+        );
+        updatePictures(
+          new Map([[picture.id, { tags: JSON.stringify(saved) }]]),
+        );
+        setTagOptions((current) => normalizeTags([...current, ...saved]));
+        return true;
+      } catch (err) {
+        notifyError(err, t("errors.actions.saveTags"));
+        return false;
+      }
+    },
+    [t],
+  );
+
+  const handleAdultChange = useCallback(
+    async (picture: ManagedPicture, isAdult: boolean) => {
+      try {
+        await patchPictureAdult(isAdult, picture.id);
+        updatePictures(new Map([[picture.id, { adult_content: isAdult }]]));
+      } catch (err) {
+        notifyError(err, t("errors.actions.adultFlag"));
+      }
+    },
+    [t],
+  );
+
+  const toggleSelect = useCallback((id: number) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }, []);
+
+  const runBulk = async (changes: BulkPictureChanges, errorKey: string) => {
+    const ids = pictures.filter((p) => selected.has(p.id)).map((p) => p.id);
+    if (ids.length === 0) return;
+    setIsBulkRunning(true);
+    try {
+      if (changes.addTags?.length) {
+        await createMissingTags(changes.addTags, knownTagsRef.current);
+      }
+      const updated = await patchPicturesBulk(ids, changes);
+      updatePictures(
+        new Map(
+          (updated ?? []).map(({ id, tags, adult_content }) => [
+            id,
+            { tags, adult_content },
+          ]),
+        ),
+      );
+      const untagged = (updated ?? []).filter((p) => p.tags_missing);
+      if (untagged.length > 0) {
+        // Back to the moderation queue: no longer in this list
+        const ids = new Set(untagged.map((p) => p.id));
+        setPictures((current) => current.filter((p) => !ids.has(p.id)));
+        setTotal((current) => Math.max(0, current - ids.size));
+      }
+      if (changes.addTags?.length || changes.removeTags?.length) {
+        setBulkTags([]);
+        loadTags();
+      }
+    } catch (err) {
+      notifyError(err, t(errorKey));
+    } finally {
+      setIsBulkRunning(false);
+    }
+  };
+
+  const allSelected =
+    pictures.length > 0 && pictures.every((p) => selected.has(p.id));
+
+  const pagination = total > pageSize && (
+    <Pagination
+      className="picAdmin__pagination"
+      current={page}
+      pageSize={pageSize}
+      total={total}
+      pageSizeOptions={PAGE_SIZES}
+      showSizeChanger
+      onChange={changePage}
+      size="small"
+    />
+  );
 
   return (
-    <Fragment>
-      {isLoading ? (
-        <div className="App__flex">
-          <LoadingOutlined className="Gallery__spinner" />
-          <div className="gallery__spinnerText">loading</div>
-        </div>
-      ) : loadError !== null ? (
-        <ErrorState
-          error={loadError}
-          onRetry={() => {
-            setIsloading(true);
-            fetchAllPictures();
+    <section className="picAdmin" aria-label="Manage pictures">
+      <div ref={topRef} />
+      {openedPicture && (
+        <FullscreenPicture
+          picture={openedPicture}
+          onClose={() => setOpenedPicture(null)}
+        />
+      )}
+
+      <div className="picAdmin__filters" role="search">
+        <Select
+          className="picAdmin__tagFilter"
+          aria-label="Filter by tag"
+          showSearch
+          allowClear
+          placeholder="Filter by tag"
+          value={tag ?? undefined}
+          onChange={(value?: string) => changeFilter(setTag)(value ?? null)}
+          options={usedTags.map(({ tag: name, occur }) => ({
+            value: name,
+            label: `${name} (${occur})`,
+          }))}
+        />
+        <Segmented
+          aria-label="With or without the tag"
+          disabled={!tag}
+          value={withoutTag ? "without" : "with"}
+          onChange={(value) => changeFilter(setWithoutTag)(value === "without")}
+          options={[
+            { label: "With tag", value: "with" },
+            { label: "Without tag", value: "without" },
+          ]}
+        />
+        <Segmented
+          aria-label="Filter by 18+ flag"
+          value={adult}
+          onChange={(value) => changeFilter(setAdult)(value as AdultFilter)}
+          options={[
+            { label: "All", value: "all" },
+            { label: "18+", value: "yes" },
+            { label: "Not 18+", value: "no" },
+          ]}
+        />
+        <Input.Search
+          className="picAdmin__search"
+          aria-label="Search by id or name"
+          placeholder="Id or name"
+          allowClear
+          value={searchInput}
+          onChange={(e) => {
+            setSearchInput(e.target.value);
+            // Cleared with the x: back to every picture
+            if (e.target.value === "" && search !== "") {
+              changeFilter(setSearch)("");
+            }
+          }}
+          onSearch={(value) => changeFilter(setSearch)(value.trim())}
+        />
+        <Button
+          icon={<ReloadOutlined />}
+          aria-label="Reload"
+          onClick={() => {
+            loadPage();
+            loadTags();
           }}
         />
-      ) : (
-        <Fragment>
-          {pictureSelected && <EditPage picture={pictureSelected} />}
-          <div className="picAdmin__headerBackground">
-            <div className="picAdmin__tagSelector">
-              <Select
-                className={
-                  adultContentSelected && "picAdmin__tagSelectorDeactivated"
-                }
-                showSearch={true}
-                allowClear={true}
-                style={{ width: "100%" }}
-                placeholder="Select a tag to manage"
-                disabled={adultContentSelected}
-                onChange={(value) => {
-                  setTagSelected(value);
-                }}
-              >
-                {allTags.map((tag) => {
-                  return (
-                    <Option key={capitalizeFirstLetter(tag.tag)}>
-                      {capitalizeFirstLetter(tag.tag)} ({tag.occur})
-                    </Option>
-                  );
-                })}
-              </Select>
-            </div>
-            {tagSelected ? (
-              <div className="picAdmin__adultContentFlag">
-                Only matching pictures&nbsp;&nbsp;&nbsp;
-                <Switch
-                  size="small"
-                  defaultChecked={showOnlyMatchingPictures}
-                  onChange={() =>
-                    setShowOnlyMatchingPictures(!showOnlyMatchingPictures)
-                  }
-                />
-              </div>
-            ) : (
-              <div className="picAdmin__adultContentFlag">
-                &nbsp;
-                <span
-                  style={
-                    adultContentSelected ? { opacity: ".1" } : { opacity: ".3" }
-                  }
-                >
-                  or edit the{" "}
-                </span>
-                &nbsp;
-                <i>Adult-content</i> flag &nbsp;
-                <Switch
-                  size="small"
-                  defaultChecked={adultContentSelected}
-                  onChange={() =>
-                    setAdultContentSelected(!adultContentSelected)
-                  }
-                />
-              </div>
-            )}
+      </div>
+
+      <div className="picAdmin__toolbar">
+        <span className="picAdmin__total">
+          {isLoading && pictures.length === 0
+            ? "Loading…"
+            : `${total} picture${total === 1 ? "" : "s"}`}
+        </span>
+        {pictures.length > 0 && (
+          <Button
+            size="small"
+            onClick={() =>
+              setSelected(
+                allSelected ? new Set() : new Set(pictures.map((p) => p.id)),
+              )
+            }
+          >
+            {allSelected ? "Unselect all" : "Select page"}
+          </Button>
+        )}
+        {pagination}
+      </div>
+
+      {selected.size > 0 && (
+        <div
+          className="moderation__bulkBar"
+          role="region"
+          aria-label="Bulk actions"
+        >
+          <span className="moderation__bulkCount">
+            {selected.size} selected
+          </span>
+          <div className="moderation__bulkTags">
+            <TagInput
+              value={bulkTags}
+              onChange={setBulkTags}
+              tagOptions={tagOptions}
+              disabled={isBulkRunning}
+              placeholder="Tags to add or remove"
+              ariaLabel="Tags for the selected pictures"
+            />
           </div>
-          <div className="picAdmin__main">
-            {allPictures.map((picture, index) => {
-              if (
-                showOnlyMatchingPictures &&
-                !JSON.parse(picture.tags).includes(tagSelected)
-              ) {
-                return null;
+          <div className="moderation__bulkActions">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={bulkTags.length === 0 || isBulkRunning}
+              onClick={() =>
+                runBulk({ addTags: bulkTags }, "errors.actions.saveTags")
               }
-              return (
-                <div
-                  className="picAdmin__picture"
-                  key={`picThumbAdmin${index}`}
-                >
-                  <PicThumbAdmin
-                    picture={picture}
-                    tagSelected={tagSelected}
-                    adultContentSelected={adultContentSelected}
-                    setPictureSelected={setPictureSelected}
-                    fetchAllPictures={fetchAllPictures}
-                  />
-                </div>
-              );
-            })}
+            >
+              Add tags
+            </Button>
+            <Button
+              icon={<MinusOutlined />}
+              disabled={bulkTags.length === 0 || isBulkRunning}
+              onClick={() =>
+                runBulk({ removeTags: bulkTags }, "errors.actions.saveTags")
+              }
+            >
+              Remove tags
+            </Button>
+            <Button
+              disabled={isBulkRunning}
+              onClick={() =>
+                runBulk({ isAdult: true }, "errors.actions.adultFlag")
+              }
+            >
+              Mark 18+
+            </Button>
+            <Button
+              disabled={isBulkRunning}
+              onClick={() =>
+                runBulk({ isAdult: false }, "errors.actions.adultFlag")
+              }
+            >
+              Unmark 18+
+            </Button>
+            <Button type="text" onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
           </div>
-        </Fragment>
+        </div>
       )}
-    </Fragment>
+
+      {loadError !== null ? (
+        <ErrorState error={loadError} onRetry={loadPage} fullPage={false} />
+      ) : (
+        <Spin spinning={isLoading}>
+          {pictures.length > 0 ? (
+            <div className="picAdmin__grid">
+              {pictures.map((picture) => (
+                <PicAdminCard
+                  key={picture.id}
+                  picture={picture}
+                  tagOptions={tagOptions}
+                  selected={selected.has(picture.id)}
+                  onToggleSelect={toggleSelect}
+                  onOpen={setOpenedPicture}
+                  onSaveTags={handleSaveTags}
+                  onAdultChange={handleAdultChange}
+                />
+              ))}
+            </div>
+          ) : (
+            !isLoading && (
+              <Empty
+                className="picAdmin__empty"
+                description="No picture matches these filters."
+              />
+            )
+          )}
+        </Spin>
+      )}
+
+      {pictures.length > 0 && (
+        <div className="picAdmin__footer">{pagination}</div>
+      )}
+    </section>
   );
 };

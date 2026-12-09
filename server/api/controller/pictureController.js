@@ -101,17 +101,78 @@ router.delete("/:key", requireAdmin, async (req, res) => {
   }
 });
 
-// GET all pictures
-router.get("/all/:limit/:showMissing", requireAuth, async (req, res) => {
+const MANAGE_MAX_PAGE_SIZE = 100;
+const BULK_MAX_PICTURES = 200;
+
+const isTagList = (value) =>
+  value === undefined ||
+  (Array.isArray(value) &&
+    value.every((tag) => typeof tag === "string" && tag.trim().length > 0));
+
+// GET a page of tagged pictures, for the admin "Pictures" tab. Query:
+// page, pageSize, tag, withoutTag=true, adult=yes|no, search (id or name).
+// The thumbnails come signed, so the page needs no other request to show.
+router.get("/manage", requireAdmin, async (req, res) => {
   try {
-    const pictures = await pictureService.getPictures(
-      req.params.showMissing === "true",
-      req.params.limit,
-      0,
-      null,
-      "DESC",
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(
+      MANAGE_MAX_PAGE_SIZE,
+      Math.max(1, parseInt(req.query.pageSize, 10) || 48),
     );
-    res.status(201).json(pictures);
+    const { tag, adult, search } = req.query;
+    const { pictures, total } = await pictureService.getManagedPictures(
+      {
+        tag: typeof tag === "string" ? tag : undefined,
+        withoutTag: req.query.withoutTag === "true",
+        adult,
+        search: typeof search === "string" ? search : undefined,
+      },
+      pageSize,
+      pageSize * (page - 1),
+    );
+    const withUrls = await Promise.all(
+      pictures.map(async (picture) => {
+        const data = picture.toJSON ? picture.toJSON() : picture;
+        let thumbUrl = null;
+        try {
+          // TODO: use createdBy as folder
+          thumbUrl = await getUrlFromS3(`1/${data.key}_t`, "photos");
+        } catch (err) {
+          console.error(err);
+        }
+        return { ...data, thumbUrl };
+      }),
+    );
+    res.status(200).json({ pictures: withUrls, total, page, pageSize });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// PATCH several pictures at once: { ids, addTags, removeTags, isAdult }
+router.patch("/bulk", requireAdmin, async (req, res) => {
+  try {
+    const { ids, addTags, removeTags, isAdult } = req.body ?? {};
+    if (
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      ids.length > BULK_MAX_PICTURES ||
+      !ids.every((id) => Number.isInteger(id))
+    ) {
+      return sendError(res, "Invalid list of pictures");
+    }
+    if (!isTagList(addTags) || !isTagList(removeTags)) {
+      return sendError(res, "Invalid list of tags");
+    }
+    if (isAdult !== undefined && typeof isAdult !== "boolean") {
+      return sendError(res, "Invalid adult flag");
+    }
+    const pictures = await pictureService.bulkUpdatePictures(ids, {
+      addTags: (addTags ?? []).map((tag) => tag.trim()),
+      removeTags: (removeTags ?? []).map((tag) => tag.trim()),
+      isAdult,
+    });
+    res.status(200).json(pictures);
   } catch (err) {
     sendError(res, err);
   }
