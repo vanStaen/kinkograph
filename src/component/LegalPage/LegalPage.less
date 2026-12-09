@@ -1,0 +1,388 @@
+// The About and legal pages: a document to read, in the colours of the theme,
+// with the gold of the brand for the accents. Hairlines, wide letter spacing
+// for the small caps, a column of about 70 characters for the text.
+.legal {
+  --legal-gold: var(--kg-accent);
+
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--kg-footer-height));
+  min-height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height));
+  box-sizing: border-box;
+  padding: 72px 24px 64px;
+  background-color: var(--kg-bg);
+  color: var(--kg-text-soft);
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
+
+  // The diaboli of the other text pages, faint, behind the document
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: calc(var(--kg-pattern-opacity) * 0.35);
+    background-image: url("../../img/diaboli.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  // ---- Header ----------------------------------------------------------
+
+  &__header {
+    text-align: center;
+  }
+
+  &__brand {
+    display: inline-block;
+    margin-bottom: 56px;
+    padding-left: 0.6em; // balances the spacing after the last letter
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.6em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--legal-gold);
+    }
+  }
+
+  &__eyebrow {
+    margin: 0 0 14px;
+    padding-left: 0.4em;
+    color: var(--legal-gold);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: clamp(30px, 6vw, 44px);
+    font-weight: 200;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+
+  &__meta {
+    margin: 16px 0 0;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__rule {
+    width: 48px;
+    height: 1px;
+    margin: 32px auto;
+    background: var(--legal-gold);
+  }
+
+  &__lead {
+    max-width: 640px;
+    margin: 0 auto;
+    color: var(--kg-text-muted);
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.75;
+
+    p {
+      margin: 0 0 1em;
+    }
+  }
+
+  // ---- Table of contents -----------------------------------------------
+
+  &__toc {
+    margin: 48px 0 8px;
+    padding: 24px 28px;
+    border: 1px solid var(--kg-border-subtle);
+    border-top: 2px solid var(--legal-gold);
+    background: var(--kg-surface);
+  }
+
+  &__tocTitle {
+    margin: 0 0 12px;
+    color: var(--kg-text-subtle);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  &__tocList {
+    margin: 0;
+    padding: 0;
+    columns: 2 260px;
+    column-gap: 32px;
+    list-style: none;
+
+    li {
+      break-inside: avoid;
+    }
+
+    a {
+      display: flex;
+      gap: 10px;
+      padding: 3px 0;
+      color: var(--kg-text-muted);
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--kg-text);
+      }
+    }
+  }
+
+  &__tocNumber {
+    min-width: 1.6em;
+    color: var(--legal-gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ---- Sections --------------------------------------------------------
+
+  &__section {
+    padding: 40px 0 8px;
+    border-bottom: 1px solid var(--kg-border-subtle);
+    // Clear the top of the window when reached from the contents
+    scroll-margin-top: 24px;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__sectionTitle {
+    display: flex;
+    gap: 12px;
+    margin: 0 0 16px;
+    color: var(--kg-text);
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  &__sectionNumber {
+    min-width: 1.6em;
+    color: var(--legal-gold);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__body {
+    p {
+      margin: 0 0 1em;
+    }
+
+    h3 {
+      margin: 1.6em 0 0.5em;
+      color: var(--kg-text);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 1em;
+      padding-left: 1.4em;
+    }
+
+    li {
+      margin-bottom: 0.4em;
+    }
+
+    li::marker {
+      color: var(--legal-gold);
+    }
+
+    strong {
+      color: var(--kg-text);
+      font-weight: 500;
+    }
+
+    address {
+      margin: 0 0 1em;
+      font-style: normal;
+    }
+  }
+
+  // Facts side by side: what / why / how long
+  &__table {
+    width: 100%;
+    margin: 0 0 1.2em;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th,
+    td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--kg-border-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--kg-text-subtle);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__tableWrap {
+    overflow-x: auto;
+  }
+
+  &__link {
+    color: var(--kg-text);
+    text-decoration: underline;
+    text-decoration-color: var(--legal-gold);
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--legal-gold);
+    }
+  }
+
+  &__notice {
+    margin: 0 0 1.2em;
+    padding: 16px 20px;
+    border-left: 2px solid var(--legal-gold);
+    background: var(--kg-fill);
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__noticeTitle {
+    margin: 0 0 6px !important;
+    color: var(--kg-text);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  // ---- Footer ----------------------------------------------------------
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--kg-border);
+  }
+
+  &__related {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 28px;
+  }
+
+  &__relatedLink {
+    color: var(--kg-text-subtle);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+
+    &:hover,
+    &:focus-visible,
+    &--active {
+      color: var(--kg-text);
+    }
+
+    &--active {
+      text-decoration: underline;
+      text-decoration-color: var(--legal-gold);
+      text-underline-offset: 6px;
+    }
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border: 1px solid var(--kg-border);
+    border-radius: 999px;
+    color: var(--kg-text-muted);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--legal-gold);
+      color: var(--kg-text);
+    }
+  }
+
+  @media (max-width: 600px) {
+    padding: 48px 18px 48px;
+    font-size: 14px;
+
+    &__brand {
+      margin-bottom: 40px;
+    }
+
+    &__lead {
+      font-size: 15px;
+    }
+
+    &__toc {
+      padding: 20px;
+    }
+
+    &__section {
+      padding-top: 32px;
+    }
+
+    &__sectionTitle {
+      font-size: 17px;
+    }
+  }
+
+  @media print {
+    padding: 0;
+
+    &::before,
+    &__footer {
+      display: none;
+    }
+  }
+}

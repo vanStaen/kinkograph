@@ -10,7 +10,6 @@ import { Home } from "./pages/Home/Home";
 import { Info } from "./pages/Info/Info";
 import { Service } from "./pages/Service/Service";
 import { Privacy } from "./pages/Privacy/Privacy";
-import { Impressum } from "./pages/Impressum/Impressum";
 import { Settings } from "./pages/Settings/Settings";
 import { Admin } from "./pages/Admin/Admin";
 import { authStore } from "./store/authStore";
@@ -126,7 +125,6 @@ const App = observer(() => {
                 <Route path="/info" element={<Info />} />
                 <Route path="/service" element={<Service />} />
                 <Route path="/privacy" element={<Privacy />} />
-                <Route path="/impressum" element={<Impressum />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/signup" element={<Welcome signup={true} />} />
                 <Route path="/tag/:tagInUrl" element={<Gallery />} />
