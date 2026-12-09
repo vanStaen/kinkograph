@@ -56,6 +56,8 @@ Some detail about the pricing and availibility of Sendgrid: https://elements.her
 
 Track email sent: https://app.sendgrid.com/email_activity
 
+The texts of the emails (password recovery, email verification, the notice to the admin, the free-form admin message) can be edited by an admin in the **Emails** tab of the admin page. The defaults and the shared layout are in `server/lib/emailTemplates.js`; the edited versions are stored in the `emailtemplates` table. The defaults are sent whenever a template was never edited or the table can't be read.
+
 ### Marketing (kindof)
 
 Good description and explaination about what is Erotic photography:

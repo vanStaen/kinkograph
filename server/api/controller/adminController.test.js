@@ -22,6 +22,10 @@ jest.mock("../service/adminService.js", () => {
   };
 });
 
+// Tested in adminEmailsController.test.js
+jest.mock("./adminEmailsController.js", () => ({
+  router: require("express").Router(),
+}));
 jest.mock("../service/maintenanceService.js", () => ({
   maintenanceService: { set: jest.fn() },
 }));

@@ -4,6 +4,7 @@ import { requireAdmin } from "../../middleware/guards.js";
 import { adminService, AdminError } from "../service/adminService.js";
 import { maintenanceService } from "../service/maintenanceService.js";
 import { backupService } from "../service/backupService.js";
+import { router as emailsRouter } from "./adminEmailsController.js";
 
 const router = Router();
 
@@ -133,5 +134,8 @@ router.delete("/backups", requireAdmin, async (req, res) => {
     sendError(res, err);
   }
 });
+
+// The emails Kinkograph sends (Emails tab), see adminEmailsController.js
+router.use("/emails", emailsRouter);
 
 export { router };

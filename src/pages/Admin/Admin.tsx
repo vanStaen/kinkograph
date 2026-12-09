@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Modal } from "antd";
+import { useTranslation } from "react-i18next";
 
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
@@ -22,6 +24,8 @@ import {
 } from "./Dashboard/Dashboard";
 import { useAdminStats } from "./Dashboard/useAdminStats";
 import { DangerTab } from "./Danger/DangerTab";
+import { EmailsTab } from "./Emails/EmailsTab";
+import { confirmDialog } from "../../helpers/confirmAction";
 
 import "./Admin.less";
 
@@ -50,17 +54,44 @@ export const Admin = observer(() => {
   // The selected tab, or the first one when it is not shown (any more)
   const display = tabs.includes(selected) ? selected : tabs[0];
 
+  const { t } = useTranslation();
+  const [modal, modalHolder] = Modal.useModal();
+  // Unsaved changes in the Emails tab: confirmed before leaving it
+  const emailsDirty = useRef(false);
+  const setEmailsDirty = useCallback((dirty: boolean) => {
+    emailsDirty.current = dirty;
+  }, []);
+  const changeDisplay = (next: AdminDisplay) => {
+    if (next === display) return;
+    if (display !== "emails" || !emailsDirty.current) {
+      setDisplay(next);
+      return;
+    }
+    confirmDialog(modal.confirm, {
+      title: t("adminEmails.discardTitle"),
+      content: t("adminEmails.discardText"),
+      okText: t("adminEmails.discard"),
+      cancelText: t("confirm.cancel"),
+      onOk: () => {
+        emailsDirty.current = false;
+        setDisplay(next);
+      },
+    });
+  };
+
   // Loaded once a dashboard tab is opened by an admin, kept between tabs
   const adminStats = useAdminStats(isAdmin && isDashboardView(display));
 
   return isAdmin || devMode ? (
     <div>
-      <AdminHeader selected={display} setDisplay={setDisplay} tabs={tabs} />
+      {modalHolder}
+      <AdminHeader selected={display} setDisplay={changeDisplay} tabs={tabs} />
       {display === "dev" && <DevTab />}
       {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
       {display === "pic" && <PicAdmin />}
+      {display === "emails" && <EmailsTab onDirtyChange={setEmailsDirty} />}
       {display === "danger" && (
         <DangerTab
           // The users list, when loaded, no longer has the deleted accounts

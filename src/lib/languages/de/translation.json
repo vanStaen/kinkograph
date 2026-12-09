@@ -204,5 +204,53 @@
     "notAdmin": "Sie sind angemeldet, aber während der Wartung kann nur ein Administrator die Galerie nutzen.",
     "adminBanner": "Kinkograph ist offline wegen Wartung: nur Admins können es nutzen.",
     "adminBannerLink": "Wieder online stellen"
+  },
+  "adminEmails": {
+    "title": "E-Mails",
+    "intro": "Die E-Mails, die Kinkograph versendet. Bearbeite Betreff und Inhalt: Kopfzeile, Signatur und Hinweis werden um den Inhalt ergänzt.",
+    "edited": "Bearbeitet",
+    "default": "Standard",
+    "unsaved": "Ungespeicherte Änderungen",
+    "subject": "Betreff",
+    "body": "Inhalt (HTML)",
+    "variables": "Variablen",
+    "variablesHint": "Klicke auf eine Variable, um sie an der Cursorposition einzufügen. Ihre Werte werden im Inhalt maskiert.",
+    "layoutHint": "Kopfzeile, Signatur und Hinweis werden um diesen Inhalt ergänzt.",
+    "sample": "Beispiel",
+    "preview": "Vorschau",
+    "previewEmpty": "Betreff und Inhalt dürfen nicht leer sein.",
+    "previewFailed": "Die Vorschau konnte nicht erstellt werden.",
+    "sendTest": "Test an mich senden",
+    "reset": "Auf Standard zurücksetzen",
+    "save": "Speichern",
+    "saved": "Die E-Mail wurde gespeichert.",
+    "saveFailed": "Die E-Mail konnte nicht gespeichert werden",
+    "resetTitle": "„{{name}}“ auf den Standardtext zurücksetzen?",
+    "resetText": "Der bearbeitete Betreff und Inhalt werden gelöscht: Es wird wieder der Standardtext versendet. Das kann nicht rückgängig gemacht werden.",
+    "resetDone": "Der Standardtext ist wiederhergestellt.",
+    "resetFailed": "Die E-Mail konnte nicht zurückgesetzt werden",
+    "testSent": "Ein Test wurde an {{email}} gesendet.",
+    "testFailed": "Die Test-E-Mail konnte nicht gesendet werden",
+    "discardTitle": "Änderungen verwerfen?",
+    "discardText": "Die Änderungen an dieser E-Mail wurden nicht gespeichert.",
+    "discard": "Verwerfen",
+    "templates": {
+      "passwordRecovery": {
+        "name": "Passwort-Wiederherstellung",
+        "description": "Wird gesendet, wenn jemand ein neues Passwort anfordert, mit dem Link dazu (10 Minuten gültig)."
+      },
+      "emailVerification": {
+        "name": "E-Mail-Bestätigung",
+        "description": "Wird nach der Registrierung gesendet, mit dem Link zur Bestätigung der E-Mail-Adresse (24 Stunden gültig)."
+      },
+      "emailVerifiedNotice": {
+        "name": "Neue bestätigte E-Mail (an den Admin)",
+        "description": "Wird an die Admin-Adresse gesendet, wenn eine Person ihre E-Mail-Adresse bestätigt hat."
+      },
+      "adminMessage": {
+        "name": "Nachricht eines Admins",
+        "description": "Freie E-Mail eines Admins: Betreff und Nachricht werden mit jeder E-Mail angegeben."
+      }
+    }
   }
 }

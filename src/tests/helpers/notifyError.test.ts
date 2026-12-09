@@ -29,6 +29,14 @@ describe("notifyError", () => {
     );
   });
 
+  it("shows the notification at the bottom left", () => {
+    const api = { error: jest.fn() };
+    notifyError(new ApiError("server"), undefined, api);
+    expect(api.error).toHaveBeenCalledWith(
+      expect.objectContaining({ placement: "bottomLeft" }),
+    );
+  });
+
   it("finds the texts of any error", () => {
     expect(getErrorMessages(new Error("Unauthorized"))).toEqual({
       title: "errors.unauthorized.title",

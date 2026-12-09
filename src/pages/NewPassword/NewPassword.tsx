@@ -9,7 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { AuthLayout } from "../../component/AuthForm/AuthLayout";
-import { notifyError } from "../../helpers/notifyError";
+import { ERROR_PLACEMENT, notifyError } from "../../helpers/notifyError";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
 
@@ -60,7 +60,7 @@ export const NewPassword: React.FC = () => {
       } else {
         notification.warning({
           title: t("login.passwordNotChanged"),
-          placement: "topLeft",
+          placement: ERROR_PLACEMENT,
           className: "app__blackNotification",
         });
         setIsLoading(false);

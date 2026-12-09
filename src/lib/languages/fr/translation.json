@@ -205,5 +205,53 @@
     "notAdmin": "Vous êtes connecté, mais seul un administrateur peut utiliser la galerie pendant la maintenance.",
     "adminBanner": "Kinkograph est hors ligne pour maintenance : seuls les admins peuvent l’utiliser.",
     "adminBannerLink": "Le remettre en ligne"
+  },
+  "adminEmails": {
+    "title": "E-mails",
+    "intro": "Les e-mails envoyés par Kinkograph. Modifiez leur objet et leur contenu : l’en-tête, la signature et l’avertissement sont ajoutés autour du contenu.",
+    "edited": "Modifié",
+    "default": "Par défaut",
+    "unsaved": "Modifications non enregistrées",
+    "subject": "Objet",
+    "body": "Contenu (HTML)",
+    "variables": "Variables",
+    "variablesHint": "Cliquez sur une variable pour l’insérer à la position du curseur. Leurs valeurs sont échappées dans le contenu.",
+    "layoutHint": "L’en-tête, la signature et l’avertissement sont ajoutés autour de ce contenu.",
+    "sample": "Exemple",
+    "preview": "Aperçu",
+    "previewEmpty": "L’objet et le contenu ne peuvent pas être vides.",
+    "previewFailed": "L’aperçu n’a pas pu être affiché.",
+    "sendTest": "M’envoyer un test",
+    "reset": "Rétablir par défaut",
+    "save": "Enregistrer",
+    "saved": "L’e-mail a été enregistré.",
+    "saveFailed": "L’e-mail n’a pas pu être enregistré",
+    "resetTitle": "Rétablir le texte par défaut de « {{name}} » ?",
+    "resetText": "L’objet et le contenu modifiés sont supprimés : le texte par défaut est de nouveau envoyé. Cette action est irréversible.",
+    "resetDone": "Le texte par défaut est rétabli.",
+    "resetFailed": "L’e-mail n’a pas pu être rétabli",
+    "testSent": "Un test a été envoyé à {{email}}.",
+    "testFailed": "L’e-mail de test n’a pas pu être envoyé",
+    "discardTitle": "Abandonner vos modifications ?",
+    "discardText": "Les modifications de cet e-mail n’ont pas été enregistrées.",
+    "discard": "Abandonner",
+    "templates": {
+      "passwordRecovery": {
+        "name": "Récupération du mot de passe",
+        "description": "Envoyé quand quelqu’un demande un nouveau mot de passe, avec le lien pour le choisir (valable 10 minutes)."
+      },
+      "emailVerification": {
+        "name": "Vérification de l’e-mail",
+        "description": "Envoyé après l’inscription, avec le lien qui vérifie l’adresse e-mail (valable 24 heures)."
+      },
+      "emailVerifiedNotice": {
+        "name": "Nouvel e-mail vérifié (à l’admin)",
+        "description": "Envoyé à l’adresse de l’admin quand une personne a vérifié son adresse e-mail."
+      },
+      "adminMessage": {
+        "name": "Message d’un admin",
+        "description": "E-mail libre envoyé par un admin : l’objet et le message sont donnés avec chaque e-mail."
+      }
+    }
   }
 }

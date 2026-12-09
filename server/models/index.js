@@ -6,6 +6,7 @@ import { Tag } from "./Tag.js";
 // Collection also declares the User <-> Collection association.
 import { Collection } from "./Collection.js";
 import { Appsetting } from "./Appsetting.js";
+import { Emailtemplate } from "./Emailtemplate.js";
 
 const db = {
   User,
@@ -13,6 +14,7 @@ const db = {
   Tag,
   Collection,
   Appsetting,
+  Emailtemplate,
   sequelize: sequelize.sequelize,
   Sequelize,
 };

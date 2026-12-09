@@ -4,6 +4,7 @@ import {
   CloudUploadOutlined,
   CodeOutlined,
   DashboardOutlined,
+  MailOutlined,
   PictureOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -14,7 +15,15 @@ import { Tooltip } from "antd";
 import "./AdminHeader.less";
 
 export type AdminDisplay =
-  "dev" | "overview" | "stats" | "upload" | "pic" | "tag" | "user" | "danger";
+  | "dev"
+  | "overview"
+  | "stats"
+  | "upload"
+  | "pic"
+  | "tag"
+  | "user"
+  | "emails"
+  | "danger";
 
 export const ADMIN_TABS: {
   key: AdminDisplay;
@@ -29,6 +38,7 @@ export const ADMIN_TABS: {
   { key: "pic", label: "Pictures", icon: <PictureOutlined /> },
   { key: "tag", label: "Tags", icon: <TagsOutlined /> },
   { key: "user", label: "Users", icon: <TeamOutlined /> },
+  { key: "emails", label: "Emails", icon: <MailOutlined /> },
   // Always last: actions that affect every user, in red
   { key: "danger", label: "Danger", icon: <WarningOutlined /> },
 ];
