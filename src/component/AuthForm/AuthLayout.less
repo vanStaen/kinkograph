@@ -90,6 +90,12 @@
     max-width: 400px;
     margin-top: auto;
     animation: authLayout-fade-in 0.45s ease-out;
+
+    // Without the footer (maintenance page) nothing balances the auto top
+    // margin: center the card vertically
+    &:last-child {
+      margin-bottom: auto;
+    }
   }
 
   // Login / sign up / access code switch, under the form
