@@ -210,15 +210,15 @@ describe("ModerationQueue", () => {
   });
 
   it("shows the duplicate and similar pictures in the card, only when there are some", async () => {
-    const fp = "0".repeat(64);
-    // 62/64 identical bits: a slightly cropped copy (a screenshot)
-    const nearlySame = "11" + "0".repeat(62);
-    // 54/64 identical bits
-    const similarFp = "1".repeat(10) + "0".repeat(54);
+    // 199/200 identical bits: 99 %
+    const fp = "0".repeat(200);
+    const nearlySame = "1" + "0".repeat(199);
+    // 196/200 identical bits: 98 %
+    const similarFp = "1111" + "0".repeat(196);
     (getTagsMissingCountAll as jest.Mock).mockResolvedValue(2);
     (getTagsMissing as jest.Mock).mockResolvedValue([
       { id: 10, key: "key-10", fingerprint: fp, tags: null },
-      { id: 9, key: "key-9", fingerprint: "1".repeat(64), tags: null },
+      { id: 9, key: "key-9", fingerprint: "1".repeat(200), tags: null },
     ]);
     // The similar pictures include the exact duplicates
     (postSimilarFingerprint as jest.Mock).mockImplementation((id) =>
@@ -251,7 +251,7 @@ describe("ModerationQueue", () => {
     expect(within(card).getByText("Duplicate ×2")).toBeTruthy();
 
     // The original calls
-    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 83, fp);
+    expect(postSimilarFingerprint).toHaveBeenCalledWith(10, 97, fp);
     expect(postDuplicateFingerprint).toHaveBeenCalledWith(10, fp);
     await waitFor(() =>
       expect(postSimilarFingerprint).toHaveBeenCalledTimes(2),

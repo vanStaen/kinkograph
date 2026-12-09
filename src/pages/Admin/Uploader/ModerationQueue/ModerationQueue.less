@@ -117,20 +117,19 @@
   box-shadow: 0 0 0 2px var(--kg-gold-ring);
 }
 
+/* The whole picture, with its own proportions (no cropping) */
 .moderationCard__thumb {
   position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
   background: var(--kg-picture-backdrop);
 
   img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    cursor: zoom-in;
     display: block;
+    width: 100%;
+    height: auto;
+    cursor: zoom-in;
   }
 
   .moderationCard__img--loading {

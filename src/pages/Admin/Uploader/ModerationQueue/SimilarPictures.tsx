@@ -8,13 +8,13 @@ import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateF
 import type { QueuePicture } from "./ModerationQueue";
 
 /**
- * Pictures are asked to the server from this similarity (in % of identical
- * fingerprint bits). A re-encoded or resized copy stays at 98-100 %, but a
- * slightly cropped one (a screenshot) drops to 84-90 %.
+ * Similarity (in % of identical fingerprint bits) from which a picture is
+ * shown as similar: the server sends the pictures above this threshold.
  */
-export const SIMILARITY_THRESHOLD = 83;
-/** From this similarity, a picture counts as a duplicate */
-export const DUPLICATE_FROM = 88;
+export const SIMILAR_FROM = 98;
+export const SIMILARITY_THRESHOLD = SIMILAR_FROM - 1;
+/** From this similarity, a picture is shown as a duplicate */
+export const DUPLICATE_FROM = 99;
 
 /** % of identical bits of two fingerprints (as computed by the server) */
 export const fingerprintSimilarity = (
@@ -80,8 +80,6 @@ export const useSimilarPictures = (
           if (duplicateIds.has(p.id)) {
             return;
           }
-          // Nearly the same fingerprint: the same picture, re-encoded or
-          // slightly cropped
           if (
             fingerprintSimilarity(p.fingerprint, picture.fingerprint) >=
             DUPLICATE_FROM
