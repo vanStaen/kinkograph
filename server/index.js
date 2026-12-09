@@ -25,6 +25,7 @@ import { router as CollectionRouter } from "./api/controller/collectionControlle
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
 import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
+import { router as ProfileRouter } from "./api/controller/profileController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -69,6 +70,7 @@ app.use("/mail", MailRouter);
 app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
+app.use("/profile", ProfileRouter);
 app.use("/admin", AdminRouter);
 // Development only (404 elsewhere): the user the dev login shortcut is
 app.use("/dev", DevRouter);

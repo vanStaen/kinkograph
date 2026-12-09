@@ -3,6 +3,7 @@ import { Tooltip } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { picturePath } from "../../../../helpers/picture/picturePath";
 import { postSimilarFingerprint } from "../../../../store/calls/postSimilarFingerprint";
 import { postDuplicateFingerprint } from "../../../../store/calls/postDuplicateFingerprint";
 import type { QueuePicture } from "./ModerationQueue";
@@ -208,10 +209,10 @@ const SimilarThumb = ({
   const [url, setUrl] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
 
+  const path = picturePath(picture, "_t");
   useEffect(() => {
     let cancelled = false;
-    // TODO: use createdBy as folder
-    getPictureUrl(`1/${picture.key}_t`, "photos").then((signedUrl) => {
+    getPictureUrl(path, "photos").then((signedUrl) => {
       if (cancelled) {
         return;
       }
@@ -224,7 +225,7 @@ const SimilarThumb = ({
     return () => {
       cancelled = true;
     };
-  }, [picture.key]);
+  }, [path]);
 
   return (
     <Tooltip title={`#${picture.id}`}>

@@ -48,4 +48,12 @@ export const Picture = sequelize.sequelize.define("picture", {
     type: DataTypes.ARRAY(DataTypes.INTEGER),
     defaultValue: [],
   },
+  // Who uploaded it: its files are in the folder of this user on S3
+  // (`<userId>/<key>`). Null for the pictures uploaded before it was
+  // recorded, all in the folder of the user 1. Not a foreign key: the
+  // pictures stay in the gallery when the account is deleted.
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
 });

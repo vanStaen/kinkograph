@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import { DateTime } from "luxon";
 
 import { Picture } from "../../models/Picture.js";
+import { picturePath } from "../../helpers/picturePath.js";
 import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
@@ -24,7 +25,7 @@ const parseTags = (tags) => {
 };
 
 // Light columns sent to the admin "Pictures" tab (no fingerprint, sizes...)
-const MANAGED_ATTRIBUTES = ["id", "key", "tags", "adult_content"];
+const MANAGED_ATTRIBUTES = ["id", "key", "tags", "adult_content", "userId"];
 
 /**
  * Where clause of the admin "Pictures" tab: tagged pictures only, optionally
@@ -63,6 +64,16 @@ export const applyTagChanges = (tags, addTags = [], removeTags = []) => {
   return result;
 };
 
+// The pictures of an uploader: online (tagged) or waiting for moderation,
+// with or without the 18+ ones
+const userPicturesWhere = (userId, online, includeAdult) => {
+  const where = { userId, tags_missing: !online };
+  if (!includeAdult) {
+    where.adult_content = { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] };
+  }
+  return where;
+};
+
 const buildWhere = (showMissing, filter) => {
   const where = { tags_missing: showMissing };
   if (Array.isArray(filter) && filter.length > 0) {
@@ -79,6 +90,7 @@ export const pictureService = {
     maxWidth,
     maxHeight,
     imgBuffer,
+    userId = null,
   ) {
     try {
       const fingerprint = await createFingerPrintImage(imgBuffer);
@@ -89,6 +101,7 @@ export const pictureService = {
         fingerprint,
         maxWidth,
         maxHeight,
+        userId,
       });
       return await picture.save();
     } catch (err) {
@@ -97,10 +110,18 @@ export const pictureService = {
     }
   },
 
-  async deletePicture(key, userId) {
+  // The files are in the folder of the uploader (see picturePath)
+  async deletePicture(key) {
     try {
-      await deleteFileFromS3(`${userId}/${key}`, "photos");
-      await deleteFileFromS3(`${userId}/${key}_t`, "photos");
+      const picture = await Picture.findOne({
+        attributes: ["id", "key", "userId"],
+        where: { key },
+      });
+      if (!picture) {
+        throw new Error(`No picture with key ${key}`);
+      }
+      await deleteFileFromS3(picturePath(picture), "photos");
+      await deleteFileFromS3(picturePath(picture, "_t"), "photos");
       await Picture.destroy({
         where: {
           key,
@@ -314,6 +335,85 @@ export const pictureService = {
       where: buildWhere(showMissing, tags),
       order: [["id", order]],
     });
+  },
+
+  /** How many pictures of this user wait for moderation (no tags yet) */
+  async countPendingPicturesOf(userId) {
+    return await Picture.count({ where: { userId, tags_missing: true } });
+  },
+
+  /**
+   * The pictures uploaded by a user, newest first: online (tagged by an
+   * admin, in the gallery) or waiting for moderation. Without the 18+ ones
+   * unless `includeAdult`.
+   */
+  async getPicturesOfUser(
+    userId,
+    { online = true, includeAdult = true, limit = null } = {},
+  ) {
+    return await Picture.findAll({
+      attributes: [
+        "id",
+        "key",
+        "tags",
+        "adult_content",
+        "userId",
+        "createdAt",
+        "updatedAt",
+      ],
+      where: userPicturesWhere(userId, online, includeAdult),
+      limit,
+      order: [["id", "DESC"]],
+    });
+  },
+
+  /**
+   * The pictures of these ids that are online (tagged), without the 18+
+   * ones unless `includeAdult`.
+   */
+  async getOnlinePicturesByIds(ids, { includeAdult = true } = {}) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return [];
+    }
+    const where = { id: { [Op.in]: ids }, tags_missing: false };
+    if (!includeAdult) {
+      where.adult_content = {
+        [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }],
+      };
+    }
+    return await Picture.findAll({
+      attributes: ["id", "key", "adult_content", "userId", "createdAt"],
+      where,
+    });
+  },
+
+  /** How many pictures a user uploaded (see getPicturesOfUser) */
+  async countPicturesOfUser(
+    userId,
+    { online = true, includeAdult = true } = {},
+  ) {
+    return await Picture.count({
+      where: userPicturesWhere(userId, online, includeAdult),
+    });
+  },
+
+  /**
+   * Deletes a picture of this user that still waits for moderation (its
+   * files and its row). Once online, only an admin can delete it. Returns
+   * false when there is no such picture.
+   */
+  async deletePendingPictureOf(userId, id) {
+    const picture = await Picture.findOne({
+      attributes: ["id", "key", "userId"],
+      where: { id, userId, tags_missing: true },
+    });
+    if (!picture) {
+      return false;
+    }
+    await deleteFileFromS3(picturePath(picture), "photos");
+    await deleteFileFromS3(picturePath(picture, "_t"), "photos");
+    await Picture.destroy({ where: { id: picture.id } });
+    return true;
   },
 
   async getAllPictures() {

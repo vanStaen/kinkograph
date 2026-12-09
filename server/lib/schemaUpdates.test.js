@@ -1,20 +1,32 @@
 /**
  * @jest-environment node
  */
-import { ARCHIVED_AT_STATEMENTS, updateSchema } from "./schemaUpdates.js";
+import {
+  ARCHIVED_AT_STATEMENTS,
+  PICTURE_USER_STATEMENTS,
+  updateSchema,
+} from "./schemaUpdates.js";
 
 describe("updateSchema", () => {
   it("adds users.archivedAt, then dates the accounts archived before it", async () => {
     const sequelize = { query: jest.fn().mockResolvedValue([]) };
     await updateSchema(sequelize);
-    expect(sequelize.query.mock.calls.map(([sql]) => sql)).toEqual(
-      ARCHIVED_AT_STATEMENTS,
-    );
+    expect(sequelize.query.mock.calls.map(([sql]) => sql)).toEqual([
+      ...ARCHIVED_AT_STATEMENTS,
+      ...PICTURE_USER_STATEMENTS,
+    ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change
     expect(ARCHIVED_AT_STATEMENTS[1]).toMatch(
       /SET "archivedAt" = "updatedAt" WHERE "archived" = true AND "archivedAt" IS NULL/,
     );
+  });
+
+  it("adds pictures.userId, the uploader, with an index", () => {
+    expect(PICTURE_USER_STATEMENTS[0]).toBe(
+      'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "userId" INTEGER',
+    );
+    expect(PICTURE_USER_STATEMENTS[1]).toMatch(/CREATE INDEX IF NOT EXISTS/);
   });
 
   it("stops at the first failure", async () => {

@@ -1,0 +1,133 @@
+import { apiRequest } from "../../helpers/api";
+
+/** A user as shown on a profile, in a list or in an activity */
+export interface UserSummary {
+  id: number;
+  username: string;
+  firstname: string | null;
+  lastname: string | null;
+  avatarUrl: string | null;
+}
+
+/** How the viewer relates to the user of a profile, as to friendship */
+export type FriendshipRelation = "none" | "friends" | "requested" | "incoming";
+
+export interface ProfileData {
+  user: UserSummary & { createdAt: string };
+  isOwn: boolean;
+  counts: {
+    following: number;
+    followers: number;
+    friends: number;
+    pictures: number;
+  };
+  /** null on one's own profile, and for guests */
+  relation: { isFollowing: boolean; friendship: FriendshipRelation } | null;
+}
+
+export interface ProfilePicture {
+  id: number;
+  key: string;
+  adult_content: boolean | null;
+  createdAt: string;
+  thumbUrl: string | null;
+}
+
+export type ActivityItem =
+  | { type: "friendship"; date: string; friend: UserSummary }
+  | { type: "pictures"; date: string; pictures: ProfilePicture[] }
+  // Pictures added to the favorites that day
+  | { type: "favorites"; date: string; pictures: ProfilePicture[] };
+
+export interface OwnPictures {
+  pending: ProfilePicture[];
+  online: ProfilePicture[];
+  onlineTotal: number;
+}
+
+const user = (username: string) => `/profile/${encodeURIComponent(username)}`;
+
+export const getProfile = (username: string) =>
+  apiRequest<ProfileData>(user(username));
+
+export const getActivity = (username: string) =>
+  apiRequest<ActivityItem[]>(`${user(username)}/activity`);
+
+export const getFollowing = (username: string) =>
+  apiRequest<UserSummary[]>(`${user(username)}/following`);
+
+export const getFriends = (username: string) =>
+  apiRequest<UserSummary[]>(`${user(username)}/friends`);
+
+export const follow = (username: string) =>
+  apiRequest<{ isFollowing: boolean }>(`${user(username)}/follow`, {
+    method: "POST",
+  });
+
+export const unfollow = (username: string) =>
+  apiRequest<{ isFollowing: boolean }>(`${user(username)}/follow`, {
+    method: "DELETE",
+  });
+
+/** Asks to be friends, or accepts the request of this user */
+export const requestFriendship = (username: string) =>
+  apiRequest<{ friendship: FriendshipRelation }>(
+    `${user(username)}/friendship`,
+    { method: "POST" },
+  );
+
+/** Cancels a request, declines one, or ends a friendship */
+export const removeFriendship = (username: string) =>
+  apiRequest<{ friendship: FriendshipRelation }>(
+    `${user(username)}/friendship`,
+    { method: "DELETE" },
+  );
+
+export const getOwnPictures = () =>
+  apiRequest<OwnPictures>("/profile/me/pictures");
+
+export const deleteOwnPendingPicture = (id: number) =>
+  apiRequest(`/profile/me/pictures/${id}`, { method: "DELETE" });
+
+export const getFriendRequests = () =>
+  apiRequest<UserSummary[]>("/profile/me/requests");
+
+export const uploadAvatar = (file: File) => {
+  const body = new FormData();
+  body.append("file", file);
+  return apiRequest<{ avatarUrl: string | null }>("/profile/me/avatar", {
+    method: "POST",
+    body,
+  });
+};
+
+export const removeAvatar = () =>
+  apiRequest<{ avatarUrl: null }>("/profile/me/avatar", { method: "DELETE" });
+
+/** Uploads a picture: it waits for moderation */
+export const uploadPicture = (file: File) => {
+  const body = new FormData();
+  body.append("file", file);
+  return apiRequest("/pictures", { method: "POST", body });
+};
+
+/** "Firstname Lastname", or the username when there is no name */
+export const displayName = (
+  user: Pick<UserSummary, "username" | "firstname" | "lastname">,
+): string =>
+  [user.firstname, user.lastname]
+    .map((name) => name?.trim())
+    .filter(Boolean)
+    .join(" ") || user.username;
+
+export const initialsOf = (
+  user: Pick<UserSummary, "username" | "firstname" | "lastname">,
+): string => {
+  const fromNames = [user.firstname, user.lastname]
+    .map((name) => name?.trim()?.[0] ?? "")
+    .join("");
+  return (fromNames || user.username?.slice(0, 2) || "?").toUpperCase();
+};
+
+export const profilePath = (username: string) =>
+  `/profile/${encodeURIComponent(username)}`;

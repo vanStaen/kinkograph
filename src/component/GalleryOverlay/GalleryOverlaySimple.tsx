@@ -9,6 +9,7 @@ import {
 
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
+import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 
 import { DarkScope } from "../DarkScope/DarkScope";
@@ -59,8 +60,7 @@ export const GalleryOverlaySimple = (props) => {
       setIsLoading(false);
       return;
     }
-    // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${key}`, "photos");
+    const url = await getPictureUrl(picturePath(res ?? { key }), "photos");
     try {
       await preloadImage(url);
     } catch (e) {

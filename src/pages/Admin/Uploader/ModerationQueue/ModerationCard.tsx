@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { picturePath } from "../../../../helpers/picture/picturePath";
 import { useInView } from "../../../../helpers/useInView";
 import { parsePictureTags } from "../../../../helpers/upload/saveTags";
 import { TagInput, QuickTags } from "./TagInput";
@@ -56,13 +57,13 @@ export const ModerationCard = ({
   const [isSaving, setIsSaving] = useState(false);
   const similar = useSimilarPictures(picture, isVisible);
 
+  const path = picturePath(picture, "_t");
   useEffect(() => {
     if (!isVisible) {
       return undefined;
     }
     let cancelled = false;
-    // TODO: use createdBy as folder
-    getPictureUrl(`1/${picture.key}_t`, "photos").then((signedUrl) => {
+    getPictureUrl(path, "photos").then((signedUrl) => {
       if (cancelled) {
         return;
       }
@@ -75,7 +76,7 @@ export const ModerationCard = ({
     return () => {
       cancelled = true;
     };
-  }, [isVisible, picture.key]);
+  }, [isVisible, path]);
 
   const save = useCallback(async () => {
     if (tags.length === 0 || isSaving) {

@@ -1,0 +1,165 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { observer } from "mobx-react";
+import { Badge, Spin, Tabs } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
+
+import { authStore } from "../../store/authStore";
+import { userStore } from "../../store/userStore";
+import { ErrorState } from "../../component/ErrorState/ErrorState";
+import { NotFound } from "../NotFound/NotFound";
+import { toApiError } from "../../helpers/errors";
+import { ProfileHeader } from "./ProfileHeader";
+import { Activity } from "./Activity";
+import { Following } from "./Following";
+import { Friends } from "./Friends";
+import { MyPictures } from "./MyPictures";
+import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
+
+import "./Profile.less";
+
+const OWN_TABS = ["pictures", "activity", "following", "friends"];
+const VISITOR_TABS = ["activity", "following", "friends"];
+
+/** The profile of a user, as the viewer sees it */
+const ProfileView = observer(({ username }: { username: string }) => {
+  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [requests, setRequests] = useState(0);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await getProfile(username);
+      setProfile(data);
+      if (data.isOwn) {
+        const pending = await getFriendRequests().catch(() => []);
+        setRequests(pending.length);
+      }
+    } catch (err) {
+      setError(err);
+    }
+  }, [username]);
+
+  useEffect(() => {
+    setProfile(null);
+    load();
+  }, [load]);
+
+  if (error) {
+    return toApiError(error).kind === "notFound" ? (
+      <NotFound message={t("profile.notFound")} />
+    ) : (
+      <ErrorState error={error} onRetry={load} />
+    );
+  }
+  if (!profile) {
+    return (
+      <div className="profile">
+        <Spin className="profile__spinner" />
+      </div>
+    );
+  }
+
+  const tabs = profile.isOwn ? OWN_TABS : VISITOR_TABS;
+  const requestedTab = searchParams.get("tab");
+  const activeTab =
+    requestedTab && tabs.includes(requestedTab) ? requestedTab : tabs[0];
+
+  const items = [
+    profile.isOwn && {
+      key: "pictures",
+      label: t("profile.tabMyPictures"),
+      children: <MyPictures onChange={load} />,
+    },
+    {
+      key: "activity",
+      label: t("profile.tabActivity"),
+      children: <Activity user={profile.user} />,
+    },
+    {
+      key: "following",
+      label: t("profile.tabFollowing"),
+      children: <Following username={profile.user.username} />,
+    },
+    {
+      key: "friends",
+      label: (
+        <Badge
+          count={profile.isOwn ? requests : 0}
+          size="small"
+          offset={[8, 0]}
+        >
+          {t("profile.tabFriends")}
+        </Badge>
+      ),
+      children: (
+        <Friends
+          username={profile.user.username}
+          isOwn={profile.isOwn}
+          onChange={load}
+        />
+      ),
+    },
+  ].filter(Boolean) as {
+    key: string;
+    label: React.ReactNode;
+    children: React.ReactNode;
+  }[];
+
+  return (
+    <div className="profile">
+      <div className="profile__background" />
+      <div className="profile__content">
+        <Link className="profile__back" to="/" aria-label={t("profile.back")}>
+          <ArrowLeftOutlined />
+        </Link>
+        <ProfileHeader
+          profile={profile}
+          onChange={load}
+          canInteract={!authStore.isGuest}
+        />
+        <Tabs
+          className="profile__tabs"
+          centered
+          activeKey={activeTab}
+          destroyOnHidden
+          onChange={(tab) => setSearchParams({ tab }, { replace: true })}
+          items={items}
+        />
+        <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
+      </div>
+    </div>
+  );
+});
+
+/**
+ * /profile/:username, and /profile for one's own. For logged in users and
+ * guests; guests have no profile of their own.
+ */
+export const Profile = observer(() => {
+  const { t } = useTranslation();
+  const { username } = useParams();
+
+  if (authStore.loading) return null;
+  if (!authStore.hasAccess) return <Navigate to="/" replace />;
+
+  if (username) {
+    return <ProfileView key={username} username={username} />;
+  }
+  if (authStore.isGuest) {
+    return <NotFound message={t("profile.guestNoProfile")} />;
+  }
+  if (userStore.username) {
+    return (
+      <Navigate
+        to={`/profile/${encodeURIComponent(userStore.username)}`}
+        replace
+      />
+    );
+  }
+  return null;
+});

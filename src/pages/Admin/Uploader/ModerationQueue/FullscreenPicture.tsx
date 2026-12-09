@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
+import { picturePath } from "../../../../helpers/picture/picturePath";
 
 import "./FullscreenPicture.less";
 
@@ -22,12 +23,12 @@ export const FullscreenPicture = ({
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "loaded" | "error">("loading");
 
+  const path = picturePath(picture);
   useEffect(() => {
     let cancelled = false;
     setState("loading");
     setUrl(null);
-    // TODO: use createdBy as folder
-    getPictureUrl(`1/${picture.key}`, "photos").then((signedUrl) => {
+    getPictureUrl(path, "photos").then((signedUrl) => {
       if (cancelled) {
         return;
       }
@@ -40,7 +41,7 @@ export const FullscreenPicture = ({
     return () => {
       cancelled = true;
     };
-  }, [picture.key]);
+  }, [path]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

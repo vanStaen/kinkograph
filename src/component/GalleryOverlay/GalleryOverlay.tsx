@@ -22,6 +22,7 @@ import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
+import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 
 const MIN_SWIPE_DISTANCE = 50;
@@ -56,8 +57,7 @@ export const GalleryOverlay = observer(() => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    // TODO: use createdBy as folder
-    const url = await getPictureUrl(`1/${selected.key}`, "photos");
+    const url = await getPictureUrl(picturePath(selected), "photos");
 
     try {
       await preloadImage(url);

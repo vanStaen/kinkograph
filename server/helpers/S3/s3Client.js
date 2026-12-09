@@ -10,9 +10,12 @@ export const s3 = new S3Client({
   },
 });
 
+// The avatars of the users, in the folder of each user (`<userId>/...`)
+export const DEFAULT_USERS_BUCKET = "kinkograph-users-bucket";
+
 const BUCKETS = {
   photos: () => process.env.S3_BUCKET_PHOTOS,
-  users: () => process.env.S3_BUCKET_USERS,
+  users: () => process.env.S3_BUCKET_USERS || DEFAULT_USERS_BUCKET,
 };
 
 /** Resolves a logical bucket name ("photos", "users") to the S3 bucket id. */

@@ -1,0 +1,128 @@
+/**
+ * @jest-environment node
+ */
+import express from "express";
+
+jest.mock("../service/profileService.js", () => ({
+  profileService: {
+    getProfile: jest.fn(async () => ({ isOwn: false })),
+    getActivity: jest.fn(async () => []),
+    getFollowing: jest.fn(async () => []),
+    getFriends: jest.fn(async () => []),
+    getFriendRequests: jest.fn(async () => []),
+    getOwnPictures: jest.fn(async () => ({ pending: [], online: [] })),
+    deleteOwnPendingPicture: jest.fn(async () => ({ deleted: true })),
+    follow: jest.fn(async () => ({ isFollowing: true })),
+    unfollow: jest.fn(async () => ({ isFollowing: false })),
+    requestFriendship: jest.fn(async () => ({ friendship: "requested" })),
+    removeFriendship: jest.fn(async () => ({ friendship: "none" })),
+    setAvatar: jest.fn(),
+    removeAvatar: jest.fn(async () => ({ avatarUrl: null })),
+  },
+}));
+
+const { profileService } = require("../service/profileService.js");
+const { router } = require("./profileController.js");
+
+// x-test-user: the id of the logged in user ("guest" for a guest)
+const startApp = () => {
+  const app = express();
+  app.use(express.json());
+  app.use((req, _, next) => {
+    const user = req.headers["x-test-user"];
+    req.isAuth = Boolean(user);
+    req.isAdmin = false;
+    req.userId = user === "guest" ? "guest" : user ? Number(user) : undefined;
+    next();
+  });
+  app.use("/profile", router);
+  return new Promise((resolve) => {
+    const server = app.listen(0, "127.0.0.1", () => resolve(server));
+  });
+};
+
+let server;
+let baseUrl;
+
+beforeAll(async () => {
+  server = await startApp();
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+afterAll(() => new Promise((resolve) => server.close(resolve)));
+
+beforeEach(() => jest.clearAllMocks());
+
+const call = (method, path, user) =>
+  fetch(`${baseUrl}${path}`, {
+    method,
+    headers: user ? { "x-test-user": user } : {},
+  });
+
+describe("reading a profile", () => {
+  it.each([
+    "/profile/jane",
+    "/profile/jane/activity",
+    "/profile/jane/following",
+    "/profile/jane/friends",
+  ])("GET %s: 401 logged out, open to guests and members", async (path) => {
+    expect((await call("GET", path)).status).toBe(401);
+    expect((await call("GET", path, "guest")).status).toBe(200);
+    expect((await call("GET", path, "5")).status).toBe(200);
+  });
+
+  it("tells the service who looks", async () => {
+    await call("GET", "/profile/jane", "guest");
+    expect(profileService.getProfile).toHaveBeenLastCalledWith(
+      { userId: "guest", isMember: false },
+      "jane",
+    );
+    await call("GET", "/profile/jane", "5");
+    expect(profileService.getProfile).toHaveBeenLastCalledWith(
+      { userId: 5, isMember: true },
+      "jane",
+    );
+  });
+
+  it("answers the status of the service's error", async () => {
+    const error = new Error("User not found");
+    error.status = 404;
+    profileService.getProfile.mockRejectedValueOnce(error);
+    const res = await call("GET", "/profile/nobody", "5");
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "User not found" });
+  });
+});
+
+describe.each([
+  ["POST", "/profile/jane/follow", "follow"],
+  ["DELETE", "/profile/jane/follow", "unfollow"],
+  ["POST", "/profile/jane/friendship", "requestFriendship"],
+  ["DELETE", "/profile/jane/friendship", "removeFriendship"],
+  ["GET", "/profile/me/pictures", "getOwnPictures"],
+  ["DELETE", "/profile/me/pictures/12", "deleteOwnPendingPicture"],
+  ["GET", "/profile/me/requests", "getFriendRequests"],
+  ["DELETE", "/profile/me/avatar", "removeAvatar"],
+])("%s %s", (method, path, action) => {
+  it("needs an account: 401 logged out, 403 to a guest", async () => {
+    expect((await call(method, path)).status).toBe(401);
+    expect((await call(method, path, "guest")).status).toBe(403);
+    expect(profileService[action]).not.toHaveBeenCalled();
+  });
+
+  it("acts as the logged in user", async () => {
+    expect((await call(method, path, "5")).status).toBe(200);
+    expect(profileService[action].mock.calls[0][0]).toBe(5);
+  });
+});
+
+it("never takes /me/... for a username", async () => {
+  await call("GET", "/profile/me/pictures", "5");
+  expect(profileService.getProfile).not.toHaveBeenCalled();
+});
+
+it("refuses an avatar upload without a picture", async () => {
+  const res = await call("POST", "/profile/me/avatar", "5");
+  expect(res.status).toBe(400);
+  expect(profileService.setAvatar).not.toHaveBeenCalled();
+});

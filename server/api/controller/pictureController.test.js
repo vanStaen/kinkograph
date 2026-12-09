@@ -8,16 +8,30 @@ jest.mock("../service/pictureService.js", () => ({
   pictureService: {
     getManagedPictures: jest.fn(),
     bulkUpdatePictures: jest.fn(),
+    countPendingPicturesOf: jest.fn(),
+    addPicture: jest.fn(),
   },
 }));
-jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({}));
-jest.mock("../../helpers/createThumbnail.js", () => ({}));
+jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
+  uploadFileToS3: jest.fn(),
+}));
+jest.mock("../../helpers/createThumbnail.js", () => ({
+  createThumbnail: jest.fn(async () => ({
+    buffer: Buffer.from("t"),
+    mimetype: "image/jpeg",
+  })),
+}));
+jest.mock("buffer-image-size", () => () => ({ width: 4, height: 3 }));
 jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
   getUrlFromS3: jest.fn(async (path) => `https://s3/${path}`),
 }));
 
 const { pictureService } = require("../service/pictureService.js");
-const { router } = require("./pictureController.js");
+const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
+const {
+  router,
+  MAX_PENDING_PICTURES_PER_USER,
+} = require("./pictureController.js");
 
 // The request is authenticated as told by the x-test-* headers
 const startApp = () => {
@@ -26,7 +40,7 @@ const startApp = () => {
   app.use((req, _, next) => {
     req.isAuth = req.headers["x-test-auth"] === "true";
     req.isAdmin = req.headers["x-test-admin"] === "true";
-    req.userId = req.isAuth ? 1 : undefined;
+    req.userId = req.isAuth ? (req.headers["x-test-user"] ?? 1) : undefined;
     next();
   });
   app.use("/pictures", router);
@@ -136,5 +150,61 @@ describe("PATCH /pictures/bulk", () => {
     const res = await call("PATCH", "/pictures/bulk", ADMIN, body);
     expect(res.status).toBe(400);
     expect(pictureService.bulkUpdatePictures).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /pictures (upload)", () => {
+  const upload = (headers) => {
+    const body = new FormData();
+    body.append(
+      "file",
+      new Blob([Buffer.from("img")], { type: "image/jpeg" }),
+      "photo.jpg",
+    );
+    return fetch(`${baseUrl}/pictures`, { method: "POST", headers, body });
+  };
+
+  it("needs an account: 401 logged out, 403 to a guest", async () => {
+    expect((await upload({})).status).toBe(401);
+    expect(
+      (await upload({ "x-test-auth": "true", "x-test-user": "guest" })).status,
+    ).toBe(403);
+    expect(pictureService.addPicture).not.toHaveBeenCalled();
+  });
+
+  it("stores the picture of a user in their folder, for moderation", async () => {
+    pictureService.countPendingPicturesOf.mockResolvedValue(0);
+    const res = await upload({ "x-test-auth": "true", "x-test-user": "7" });
+    expect(res.status).toBe(200);
+    expect(uploadFileToS3).toHaveBeenCalledWith(
+      "uuid",
+      expect.anything(),
+      "photos",
+      "7",
+    );
+    expect(pictureService.addPicture).toHaveBeenCalledWith(
+      "photo",
+      "jpeg",
+      "uuid",
+      4,
+      3,
+      expect.any(Buffer),
+      "7",
+    );
+  });
+
+  it("refuses more pictures from a user with too many waiting", async () => {
+    pictureService.countPendingPicturesOf.mockResolvedValue(
+      MAX_PENDING_PICTURES_PER_USER,
+    );
+    const res = await upload({ "x-test-auth": "true", "x-test-user": "7" });
+    expect(res.status).toBe(429);
+    expect(pictureService.addPicture).not.toHaveBeenCalled();
+  });
+
+  it("has no limit for an admin", async () => {
+    const res = await upload(ADMIN);
+    expect(res.status).toBe(200);
+    expect(pictureService.countPendingPicturesOf).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,9 @@ import { Tag } from "./Tag.js";
 import { Collection } from "./Collection.js";
 import { Appsetting } from "./Appsetting.js";
 import { Emailtemplate } from "./Emailtemplate.js";
+import { Follow } from "./Follow.js";
+import { Friendship } from "./Friendship.js";
+import { FavoriteEvent } from "./FavoriteEvent.js";
 
 const db = {
   User,
@@ -15,6 +18,9 @@ const db = {
   Collection,
   Appsetting,
   Emailtemplate,
+  Follow,
+  Friendship,
+  FavoriteEvent,
   sequelize: sequelize.sequelize,
   Sequelize,
 };
