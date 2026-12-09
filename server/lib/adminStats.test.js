@@ -237,7 +237,11 @@ describe("computeAdminStats", () => {
       collections: 1,
     });
     const admin = stats.users.list.find((u) => u.id === 1);
-    expect(admin).toMatchObject({ favorites: 2, collections: 1 });
+    expect(admin).toMatchObject({
+      favorites: 2,
+      favoriteIds: [10, 11],
+      collections: 1,
+    });
     stats.users.list.forEach((row) => {
       expect(row).not.toHaveProperty("pwd");
       expect(row).not.toHaveProperty("access_code");

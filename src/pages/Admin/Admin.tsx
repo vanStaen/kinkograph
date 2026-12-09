@@ -5,21 +5,34 @@ import { Link } from "react-router-dom";
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
 import { Uploader } from "./Uploader/Uploader";
-import { AdminHeader } from "./AdminHeader/AdminHeader";
-import { UserAdmin } from "./UserAdmin/UserAdmin";
+import { AdminDisplay, AdminHeader } from "./AdminHeader/AdminHeader";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
+import {
+  DASHBOARD_VIEWS,
+  Dashboard,
+  DashboardView,
+} from "./Dashboard/Dashboard";
+import { useAdminStats } from "./Dashboard/useAdminStats";
 
 import "./Admin.less";
 
+const isDashboardView = (display: AdminDisplay): display is DashboardView =>
+  (DASHBOARD_VIEWS as string[]).includes(display);
+
 export const Admin = observer(() => {
-  const [display, setDisplay] = useState("upload");
+  const [display, setDisplay] = useState<AdminDisplay>("overview");
+  // Loaded once a dashboard tab is opened by an admin, kept between tabs
+  const adminStats = useAdminStats(
+    userStore.isAdmin && isDashboardView(display),
+  );
+
   return userStore.isAdmin ? (
     <div>
-      <AdminHeader setDisplay={setDisplay} />
+      <AdminHeader selected={display} setDisplay={setDisplay} />
+      {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
-      {display === "user" && <UserAdmin />}
       {display === "pic" && <PicAdmin />}
     </div>
   ) : authStore.hasAccess ? (

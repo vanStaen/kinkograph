@@ -1,0 +1,790 @@
+// Admin dashboard (statistics, users), ported from rewaer.
+// Charts only use shades of gold, the colour of Kinkograph. Each entity
+// keeps its shade on every chart; the shades drawn together differ in
+// lightness (adjacent steps ΔE ≥ 15, also under colour blindness), and
+// lines also differ by their dash pattern. Every chart has a legend and a
+// table view.
+
+.dashboard {
+  // Three steps of gold, far apart in lightness (dark, mid, light). Series
+  // drawn together always use different steps.
+  --viz-dark: #6e5314;
+  --viz-mid: #a9821f;
+  --viz-light: #d4b45e;
+  --viz-users: var(--viz-mid);
+  --viz-pictures: var(--viz-dark);
+  --viz-collections: var(--viz-light);
+  --viz-favorites: var(--viz-dark);
+  // The "rest" of a whole (unverified, archived, ...)
+  --viz-rest: #e7e1d3;
+  --viz-empty: var(--kg-fill);
+  --viz-grid: var(--kg-border-subtle);
+  --viz-axis: var(--kg-border-strong);
+
+  // Sequential ramp: near zero is lightest
+  --seq-0: #f1e7cc;
+  --seq-1: #e3cf98;
+  --seq-2: #d1b466;
+  --seq-3: #b8963c;
+  --seq-4: #977725;
+  --seq-5: #735a17;
+  --seq-6: #4f3d0d;
+
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 48px 48px;
+  color: var(--kg-text);
+  text-align: left;
+  letter-spacing: normal;
+
+  .ant-btn,
+  .ant-input,
+  .ant-segmented,
+  .ant-table {
+    letter-spacing: normal;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 20px;
+  }
+
+  &__titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border: 1px solid var(--kg-gold-line);
+    border-radius: 12px;
+    background: var(--kg-gold-wash);
+    color: var(--kg-accent);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  &__tagline {
+    margin: 4px 0 0;
+    color: var(--kg-text-subtle);
+    font-size: 13px;
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 80px 0;
+  }
+
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+    gap: 16px;
+  }
+
+  &__proportions {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__section {
+    margin-top: 32px;
+  }
+
+  &__sectionTitle {
+    margin: 0 0 12px;
+    color: var(--kg-text-muted);
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+[data-theme="dark"] .dashboard,
+.dashboard[data-theme="dark"] {
+  // On the dark surface the order is reversed: light is the strongest
+  --viz-dark: #ecd9a6;
+  --viz-mid: #c6a75e;
+  --viz-light: #8a6c22;
+  --viz-rest: #3a352a;
+
+  // Near zero recedes toward the dark surface
+  --seq-0: #2e2817;
+  --seq-1: #4a3d18;
+  --seq-2: #6a561e;
+  --seq-3: #8d7228;
+  --seq-4: #b2933d;
+  --seq-5: #d2b468;
+  --seq-6: #efdba3;
+}
+
+// ---------- KPI tiles ----------
+.kpi {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--kg-border-subtle);
+  border-top: 2px solid var(--kg-gold-line);
+  border-radius: 10px;
+  background: var(--kg-surface);
+
+  &__label {
+    color: var(--kg-text-subtle);
+    font-size: 13px;
+  }
+
+  &__value {
+    margin-top: 4px;
+    color: var(--kg-text);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__caption {
+    margin-top: 6px;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__delta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &--up {
+      color: #2f7d32;
+    }
+
+    &--down {
+      color: var(--kg-danger-text);
+    }
+
+    &--flat {
+      color: var(--kg-text-subtle);
+    }
+  }
+
+  &__deltaLabel {
+    color: var(--kg-text-subtle);
+    font-weight: 400;
+  }
+}
+
+[data-theme="dark"] .kpi__delta--up {
+  color: #6cc56f;
+}
+
+// ---------- Chart cards ----------
+.chartCard {
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 10px;
+  background: var(--kg-surface);
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  &__subtitle {
+    margin: 2px 0 0;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--kg-border-subtle);
+    border-radius: 6px;
+    background: none;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--kg-gold-line);
+      color: var(--kg-accent);
+    }
+  }
+
+  &__body {
+    margin-top: 16px;
+  }
+
+  &__tableWrapper {
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--kg-border-subtle);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--kg-surface-solid);
+      color: var(--kg-text-subtle);
+      font-weight: 500;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    .chartCard__names {
+      min-width: 240px;
+      color: var(--kg-text-subtle);
+      text-align: left;
+      white-space: normal;
+    }
+  }
+}
+
+// ---------- SVG charts ----------
+.viz {
+  width: 100%;
+
+  &__plot {
+    position: relative;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  &__grid {
+    stroke: var(--viz-grid);
+    stroke-width: 1;
+  }
+
+  &__baseline,
+  &__crosshair {
+    stroke: var(--viz-axis);
+    stroke-width: 1;
+  }
+
+  &__hoverBand {
+    fill: var(--kg-text);
+    opacity: 0.05;
+  }
+
+  &__tick {
+    fill: var(--kg-text-subtle);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__directLabel {
+    fill: var(--kg-text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__dot {
+    stroke: var(--kg-surface-solid);
+    stroke-width: 2;
+  }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    color: var(--kg-text-faint);
+    font-size: 13px;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0 0 10px;
+    padding: 0;
+    color: var(--kg-text-muted);
+    font-size: 12px;
+    list-style: none;
+  }
+
+  &__legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__swatchLine {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  &__swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  &__tooltip {
+    position: absolute;
+    z-index: 2;
+    min-width: 160px;
+    padding: 10px 12px;
+    border: 1px solid var(--kg-border);
+    border-radius: 8px;
+    background: var(--kg-surface-solid);
+    box-shadow: 0 4px 16px var(--kg-shadow);
+    color: var(--kg-text);
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  &__tooltipTitle {
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  &__tooltipLine {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__tooltipLabel {
+    flex: 1;
+    color: var(--kg-text-subtle);
+  }
+
+  &__tooltipValue {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tooltipNames {
+    max-width: 240px;
+    margin: 6px 0 0;
+    padding: 6px 0 0;
+    border-top: 1px solid var(--kg-border-subtle);
+    list-style: none;
+
+    li {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__tooltipMore {
+    color: var(--kg-text-subtle);
+  }
+}
+
+// ---------- Horizontal bar list ----------
+.barList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(90px, 34%) 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 3px 4px;
+    border-radius: 4px;
+
+    &--hover {
+      background: var(--kg-hover-soft);
+    }
+  }
+
+  &__label {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--kg-text);
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__hint {
+    color: var(--kg-text-subtle);
+    font-size: 11px;
+  }
+
+  &__track {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__bar {
+    flex-shrink: 0;
+    max-width: calc(100% - 48px);
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  &__value {
+    color: var(--kg-text);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---------- 100% proportion bar ----------
+.proportion {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  &__title {
+    color: var(--kg-text);
+    font-weight: 500;
+  }
+
+  &__total {
+    color: var(--kg-text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  &__segment {
+    min-width: 2px;
+    height: 100%;
+  }
+
+  &__segment--empty {
+    flex: 1;
+    background: var(--viz-empty);
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 6px 0 0;
+    padding: 0;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__legendValue {
+    color: var(--kg-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__legendShare {
+    margin-left: 4px;
+    color: var(--kg-text-subtle);
+    font-weight: 400;
+  }
+}
+
+// ---------- Heatmap ----------
+.heatmap {
+  overflow-x: auto;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 36px repeat(24, minmax(14px, 1fr));
+    gap: 2px;
+    min-width: 520px;
+  }
+
+  &__hour,
+  &__day {
+    color: var(--kg-text-subtle);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__day {
+    align-self: center;
+  }
+
+  &__cell {
+    height: 22px;
+    border-radius: 3px;
+
+    &--hover {
+      outline: 2px solid var(--kg-text);
+      outline-offset: -1px;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__scaleStep {
+    width: 16px;
+    height: 10px;
+
+    &:first-of-type {
+      margin-left: 6px;
+      border-radius: 2px 0 0 2px;
+    }
+
+    &:last-of-type {
+      margin-right: 6px;
+      border-radius: 0 2px 2px 0;
+    }
+  }
+}
+
+// ---------- Users table ----------
+.userTable {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  &__search {
+    width: 320px;
+    max-width: 100%;
+  }
+
+  &__count {
+    margin-left: auto;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  .ant-table {
+    background: var(--kg-surface);
+    font-size: 13px;
+  }
+
+  .ant-table-tbody > tr.userTable__row--archived > td {
+    opacity: 0.55;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  &__names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__muted {
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    .ant-tag {
+      margin: 0;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  &__favorites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__favorite {
+    width: 72px;
+    height: 72px;
+    border-radius: 4px;
+    object-fit: cover;
+    cursor: pointer;
+  }
+}
+
+// ---------- Every user's avatar ----------
+.avatarWall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__avatar {
+    border: 1px solid var(--kg-gold-line);
+    background: var(--kg-gold-wash);
+    color: var(--kg-accent);
+    font-weight: 500;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+
+    &:hover {
+      box-shadow: 0 0 0 2px var(--kg-accent);
+      transform: scale(1.08);
+    }
+  }
+
+  &__user--archived {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--kg-text-subtle);
+  }
+}
+
+// "+ N archived": shows the archived accounts. Discreet on purpose
+.dashboard__discreetToggle {
+  display: block;
+  margin: 12px 0 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--kg-text-faint);
+  font-size: 11px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--kg-text-muted);
+    text-decoration: underline;
+  }
+}
+
+@media (width <= 1100px) {
+  .dashboard {
+    padding: 20px 24px 48px;
+  }
+
+  .dashboard__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width <= 600px) {
+  .dashboard {
+    padding: 16px 16px 40px;
+  }
+
+  .dashboard__kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,69 +1,60 @@
-import React, { useState } from "react";
+import React from "react";
 import {
+  BarChartOutlined,
   CloudUploadOutlined,
+  DashboardOutlined,
   PictureOutlined,
   TagsOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
+import { Tooltip } from "antd";
 
 import "./AdminHeader.less";
 
-export const AdminHeader = (props) => {
-  const [selected, setSelected] = useState("upload");
-  const clickHandler = (target) => {
-    setSelected(target);
-    props.setDisplay(target);
-  };
+export type AdminDisplay =
+  "overview" | "stats" | "upload" | "pic" | "tag" | "user";
 
-  return (
-    <div className="adminHeader__main">
-      <div
-        className={`adminHeader__element ${
-          selected === "upload" && `adminHeader__elementSelected`
-        }`}
-        onClick={() => clickHandler("upload")}
-      >
-        <div className="adminHeader__elementTitle">
-          <CloudUploadOutlined />
+const TABS: { key: AdminDisplay; label: string; icon: React.ReactNode }[] = [
+  { key: "overview", label: "Overview", icon: <DashboardOutlined /> },
+  { key: "stats", label: "Content statistics", icon: <BarChartOutlined /> },
+  { key: "upload", label: "Upload", icon: <CloudUploadOutlined /> },
+  { key: "pic", label: "Pictures", icon: <PictureOutlined /> },
+  { key: "tag", label: "Tags", icon: <TagsOutlined /> },
+  { key: "user", label: "Users", icon: <TeamOutlined /> },
+];
+
+interface AdminHeaderProps {
+  selected: AdminDisplay;
+  setDisplay: (display: AdminDisplay) => void;
+}
+
+export const AdminHeader: React.FC<AdminHeaderProps> = ({
+  selected,
+  setDisplay,
+}) => (
+  <div className="adminHeader__main" role="tablist" aria-label="Admin">
+    {TABS.map((tab) => (
+      <Tooltip key={tab.key} title={tab.label} placement="bottom">
+        <div
+          role="tab"
+          tabIndex={0}
+          aria-selected={selected === tab.key}
+          aria-label={tab.label}
+          className={`adminHeader__element${
+            selected === tab.key ? " adminHeader__elementSelected" : ""
+          }`}
+          style={{ width: `${100 / TABS.length}%` }}
+          onClick={() => setDisplay(tab.key)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setDisplay(tab.key);
+            }
+          }}
+        >
+          <div className="adminHeader__elementTitle">{tab.icon}</div>
         </div>
-      </div>
-      <div
-        className={`adminHeader__element ${
-          selected === "pic" && `adminHeader__elementSelected`
-        }`}
-        onClick={() => clickHandler("pic")}
-      >
-        <div className="adminHeader__elementTitle">
-          <PictureOutlined />
-        </div>
-      </div>
-      <div
-        className={`adminHeader__element ${
-          selected === "tag" && `adminHeader__elementSelected`
-        }`}
-        onClick={() => clickHandler("tag")}
-      >
-        <div className="adminHeader__elementTitle">
-          <TagsOutlined />
-        </div>
-      </div>
-      <div
-        className={`adminHeader__element ${
-          selected === "user" && `adminHeader__elementSelected`
-        }`}
-        onClick={() => clickHandler("user")}
-      >
-        <div className="adminHeader__elementTitle">
-          <TeamOutlined />
-        </div>
-      </div>
-      {/* <div className={`adminHeader__close`}>
-        <Link to="/">
-          <div className="adminHeader__elementTitle">
-            <CloseOutlined />
-          </div>
-        </Link>
-      </div> */}
-    </div>
-  );
-};
+      </Tooltip>
+    ))}
+  </div>
+);

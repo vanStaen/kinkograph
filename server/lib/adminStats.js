@@ -178,23 +178,30 @@ const buildUserList = ({ users, collections, pictureIds }) => {
     stats.picturesInCollections += arrayOf(c.pictures).length;
   });
   return users
-    .map((u) => ({
-      id: u.id,
-      username: u.username,
-      firstname: u.firstname ?? null,
-      lastname: u.lastname ?? null,
-      email: u.email ?? null,
-      avatar: u.avatar || null,
-      language: u.language ?? null,
-      verifiedEmail: Boolean(u.verifiedEmail),
-      archived: Boolean(u.archived),
-      is_admin: Boolean(u.is_admin),
-      has_access_code: Boolean(u.has_access_code),
-      createdAt: iso(u.createdAt),
-      last_login: iso(u.last_login),
-      favorites: arrayOf(u.favorites).filter((id) => pictureIds.has(id)).length,
-      ...perUser.get(u.id),
-    }))
+    .map((u) => {
+      // Favorites of pictures that still exist
+      const favoriteIds = arrayOf(u.favorites).filter((id) =>
+        pictureIds.has(id),
+      );
+      return {
+        id: u.id,
+        username: u.username,
+        firstname: u.firstname ?? null,
+        lastname: u.lastname ?? null,
+        email: u.email ?? null,
+        avatar: u.avatar || null,
+        language: u.language ?? null,
+        verifiedEmail: Boolean(u.verifiedEmail),
+        archived: Boolean(u.archived),
+        is_admin: Boolean(u.is_admin),
+        has_access_code: Boolean(u.has_access_code),
+        createdAt: iso(u.createdAt),
+        last_login: iso(u.last_login),
+        favorites: favoriteIds.length,
+        favoriteIds,
+        ...perUser.get(u.id),
+      };
+    })
     .sort((a, b) => a.id - b.id);
 };
 
