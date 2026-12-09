@@ -143,11 +143,19 @@
   background-color: var(--kg-tooltip-bg) !important;
 }
 
-/* Notifications follow the theme (they are rendered outside of the app) */
-.ant-notification-notice-wrapper,
+/* Notifications follow the theme (they are rendered outside of the app).
+   The card is .ant-notification-notice (which also gets the className of
+   the notification); the wrapper inside it only lays out the icon and the
+   text, without a border or a background of its own. */
+.ant-notification-notice,
 .app__blackNotification {
   background: var(--kg-surface-solid) !important;
   border: 1px solid var(--kg-border-subtle);
+}
+
+.ant-notification-notice-wrapper {
+  border: none !important;
+  background: transparent !important;
 }
 
 .ant-notification-notice-message,
