@@ -260,5 +260,26 @@
     "terms": "Conditions d’utilisation",
     "privacy": "Confidentialité",
     "impressum": "Impressum"
+  },
+  "search": {
+    "label": "Rechercher par tag",
+    "open": "Rechercher par tag",
+    "openShortcut": "Rechercher par tag (/)",
+    "close": "Fermer la recherche",
+    "placeholder": "Rechercher des tags…",
+    "placeholderMore": "Ajouter un tag…",
+    "removeTag": "Retirer {{tag}}",
+    "clear": "Effacer la recherche",
+    "results_one": "{{count}} photo",
+    "results_other": "{{count}} photos",
+    "popular": "Tags populaires",
+    "refine": "Affiner",
+    "matching": "Tags correspondants",
+    "noMatch": "Aucun tag ne correspond à « {{query}} »",
+    "noMore": "Aucun autre tag à ajouter",
+    "hintNavigate": "pour naviguer",
+    "hintAdd": "pour ajouter",
+    "hintClose": "pour fermer",
+    "backToMain": "Retour à la page principale"
   }
 }

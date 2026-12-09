@@ -260,5 +260,26 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "impressum": "Impressum"
+  },
+  "search": {
+    "label": "Search by tag",
+    "open": "Search by tag",
+    "openShortcut": "Search by tag (/)",
+    "close": "Close the search",
+    "placeholder": "Search tags…",
+    "placeholderMore": "Add a tag…",
+    "removeTag": "Remove {{tag}}",
+    "clear": "Clear the search",
+    "results_one": "{{count}} picture",
+    "results_other": "{{count}} pictures",
+    "popular": "Popular tags",
+    "refine": "Narrow it down",
+    "matching": "Matching tags",
+    "noMatch": "No tag matches “{{query}}”",
+    "noMore": "No other tag to add",
+    "hintNavigate": "to navigate",
+    "hintAdd": "to add",
+    "hintClose": "to close",
+    "backToMain": "Back to main page"
   }
 }

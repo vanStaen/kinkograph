@@ -259,5 +259,26 @@
     "terms": "Nutzungsbedingungen",
     "privacy": "Datenschutz",
     "impressum": "Impressum"
+  },
+  "search": {
+    "label": "Nach Tag suchen",
+    "open": "Nach Tag suchen",
+    "openShortcut": "Nach Tag suchen (/)",
+    "close": "Suche schließen",
+    "placeholder": "Tags suchen…",
+    "placeholderMore": "Tag hinzufügen…",
+    "removeTag": "{{tag}} entfernen",
+    "clear": "Suche zurücksetzen",
+    "results_one": "{{count}} Bild",
+    "results_other": "{{count}} Bilder",
+    "popular": "Beliebte Tags",
+    "refine": "Weiter eingrenzen",
+    "matching": "Passende Tags",
+    "noMatch": "Kein Tag passt zu „{{query}}“",
+    "noMore": "Kein weiterer Tag verfügbar",
+    "hintNavigate": "navigieren",
+    "hintAdd": "hinzufügen",
+    "hintClose": "schließen",
+    "backToMain": "Zurück zur Hauptseite"
   }
 }
