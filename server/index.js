@@ -23,6 +23,7 @@ import { router as TagRouter } from "./api/controller/tagController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
 import { router as CollectionRouter } from "./api/controller/collectionController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
+import { router as DevRouter } from "./api/controller/devController.js";
 import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
 
 const PORT = process.env.PORT || 5009;
@@ -69,6 +70,8 @@ app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
 app.use("/admin", AdminRouter);
+// Development only (404 elsewhere): the user the dev login shortcut is
+app.use("/dev", DevRouter);
 app.use("/maintenance", MaintenanceRouter);
 // For uptime checks: the server answers (whatever the maintenance mode)
 app.get("/healthcheck", (req, res) => res.status(200).json({ status: "ok" }));

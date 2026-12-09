@@ -4,12 +4,15 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
+import { devStore } from "../../store/devStore";
 import { Uploader } from "./Uploader/Uploader";
 import {
+  ADMIN_TABS,
   AdminDisplay,
   AdminHeader,
   isAdminDisplay,
 } from "./AdminHeader/AdminHeader";
+import { DevTab } from "./Dev/DevTab";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
 import {
@@ -31,20 +34,29 @@ export const Admin = observer(() => {
   const [searchParams] = useSearchParams();
   const { key: navigationKey } = useLocation();
   const tabParam = searchParams.get("tab");
-  const [display, setDisplay] = useState<AdminDisplay>(
+  const [selected, setDisplay] = useState<AdminDisplay>(
     isAdminDisplay(tabParam) ? tabParam : "overview",
   );
   useEffect(() => {
     if (isAdminDisplay(tabParam)) setDisplay(tabParam);
   }, [tabParam, navigationKey]);
-  // Loaded once a dashboard tab is opened by an admin, kept between tabs
-  const adminStats = useAdminStats(
-    userStore.isAdmin && isDashboardView(display),
+  const isAdmin = userStore.isAdmin;
+  // In development (see devStore), the page also has a "Dev" tab, to be any
+  // user. A user who is not an admin sees this tab only, to switch back.
+  const devMode = devStore.isDevMode;
+  const tabs = ADMIN_TABS.map((tab) => tab.key).filter((key) =>
+    key === "dev" ? devMode : isAdmin,
   );
+  // The selected tab, or the first one when it is not shown (any more)
+  const display = tabs.includes(selected) ? selected : tabs[0];
 
-  return userStore.isAdmin ? (
+  // Loaded once a dashboard tab is opened by an admin, kept between tabs
+  const adminStats = useAdminStats(isAdmin && isDashboardView(display));
+
+  return isAdmin || devMode ? (
     <div>
-      <AdminHeader selected={display} setDisplay={setDisplay} />
+      <AdminHeader selected={display} setDisplay={setDisplay} tabs={tabs} />
+      {display === "dev" && <DevTab />}
       {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
