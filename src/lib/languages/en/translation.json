@@ -253,5 +253,12 @@
         "description": "Free-form email sent by an admin: the subject and the message are given with each email."
       }
     }
+  },
+  "footer": {
+    "legal": "Legal",
+    "about": "About",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "impressum": "Impressum"
   }
 }

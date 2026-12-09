@@ -252,5 +252,12 @@
         "description": "Freie E-Mail eines Admins: Betreff und Nachricht werden mit jeder E-Mail angegeben."
       }
     }
+  },
+  "footer": {
+    "legal": "Rechtliches",
+    "about": "Über uns",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
+    "impressum": "Impressum"
   }
 }
