@@ -1,0 +1,40 @@
+.notificationBell__button {
+  color: var(--kg-text-soft);
+  font-size: 18px;
+}
+
+.notificationBell__panel {
+  width: min(320px, 80vw);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.notificationBell__empty {
+  margin: 0;
+  color: var(--kg-text-subtle);
+}
+
+.notificationBell__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notificationBell__item a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--kg-border-subtle);
+  color: inherit;
+}
+
+.notificationBell__item--new .notificationBell__text {
+  font-weight: 600;
+}
+
+.notificationBell__date {
+  color: var(--kg-text-subtle);
+  white-space: nowrap;
+  font-size: 0.85em;
+}

@@ -29,6 +29,10 @@ import { getTotalPictures } from "../../store/calls/getPictures";
 
 import "./Gallery.less";
 
+// The last search is restored once per visit (see the setting
+// "rememberFilter"), not each time the gallery opens
+let restoredLastView = false;
+
 export const Gallery = observer(() => {
   const throttling = useRef(false);
   const { tagInUrl, collectionUuId } = useParams();
@@ -41,10 +45,31 @@ export const Gallery = observer(() => {
 
   useEffect(() => {
     if (pictureStore.galleryNeedsRefresh && !collectionUuId) {
+      // The last search, the first time, if the user wants it remembered
+      if (!tagInUrl && !restoredLastView) {
+        restoredLastView = true;
+        pictureStore.restoreLastView();
+      }
       pictureStore.fetchPictures();
       pictureStore.setGalleryNeedsRefresh(false);
     }
   }, [pictureStore.galleryNeedsRefresh]);
+
+  // The gallery settings that change which pictures a page has: the
+  // gallery starts again from its first page when one of them changes
+  // (on the settings page, or once the settings of the user are loaded)
+  const galleryOptions = [
+    settingsStore.value<string>("pageSize"),
+    settingsStore.value<string>("sort"),
+    settingsStore.value<string>("galleryMode"),
+    settingsStore.value<string>("tagMatch"),
+  ].join("|");
+  const shownOptions = useRef(galleryOptions);
+  useEffect(() => {
+    if (shownOptions.current === galleryOptions) return;
+    shownOptions.current = galleryOptions;
+    if (!collectionUuId) pictureStore.reload();
+  }, [galleryOptions, collectionUuId]);
 
   useEffect(() => {
     document.addEventListener("keydown", keyDownHandler);

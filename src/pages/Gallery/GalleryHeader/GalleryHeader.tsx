@@ -8,6 +8,8 @@ import { authStore } from "../../../store/authStore";
 import { pageStore } from "../../../store/pageStore";
 import { Menu } from "./Menu/Menu";
 import { Filter } from "./Filter/Filter";
+import { NotificationBell } from "../../../component/NotificationBell/NotificationBell";
+import { settingsStore } from "../../../store/settingsStore";
 
 import diaboliAvatar from "../../../img/diaboliAvatar.png";
 
@@ -47,6 +49,11 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
       </div>
 
       <div className="galleryHeader__profile">
+        {settingsStore.hasAccount && (
+          <div className="galleryHeader__bell">
+            <NotificationBell />
+          </div>
+        )}
         <button
           type="button"
           aria-label="Menu"

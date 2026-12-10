@@ -152,6 +152,39 @@ describe("buildWhere (gallery)", () => {
       offline: false,
     });
   });
+  it("matches any of the tags when asked to", () => {
+    const where = buildWhere(false, ["Rope", "Wax"], null, "any");
+    expect(where.tags).toEqual({
+      [Op.or]: [{ [Op.like]: '%"Rope"%' }, { [Op.like]: '%"Wax"%' }],
+    });
+  });
+
+  it("leaves out the pictures of the users the viewer hides", () => {
+    const where = buildWhere(false, [], {
+      hideAdult: false,
+      mutedTags: [],
+      hiddenUserIds: [7, 9],
+    });
+    expect(where.userId).toEqual({
+      [Op.or]: [{ [Op.notIn]: [7, 9] }, { [Op.is]: null }],
+    });
+  });
+});
+
+describe("hasPictureWithFingerprint", () => {
+  it("finds a picture with the same fingerprint", async () => {
+    Picture.findOne.mockResolvedValue({ id: 3 });
+    expect(await pictureService.hasPictureWithFingerprint("abc")).toBe(true);
+    expect(Picture.findOne).toHaveBeenCalledWith({
+      attributes: ["id"],
+      where: { fingerprint: "abc" },
+    });
+  });
+
+  it("finds nothing without a fingerprint", async () => {
+    expect(await pictureService.hasPictureWithFingerprint(null)).toBe(false);
+    expect(Picture.findOne).not.toHaveBeenCalled();
+  });
 });
 
 describe("pictures of their uploader", () => {

@@ -15,7 +15,7 @@ import {
 } from "./settingsDefinitions";
 
 // Changing these changes the pictures of the gallery
-const GALLERY_CONTENT_SETTINGS = ["adult", "mutedTags"];
+const GALLERY_CONTENT_SETTINGS = ["adult", "mutedTags", "hideBlockedPictures"];
 
 /** Saves a setting, and says so when it could not be saved */
 export const useSaveSetting = () => {
@@ -25,6 +25,10 @@ export const useSaveSetting = () => {
       await settingsStore.set(key, value);
       if (GALLERY_CONTENT_SETTINGS.includes(key)) {
         pictureStore.setGalleryNeedsRefresh(true);
+      }
+      // Remembers the current search right away, or forgets the last one
+      if (key === "rememberFilter") {
+        pictureStore.rememberView();
       }
     } catch (err) {
       notifyError(err, t("settings.saveFailed"));
@@ -129,7 +133,14 @@ const SettingControl = observer(
 
 /** A section of the settings page */
 export const SettingsSection = observer(
-  ({ section }: { section: SettingsSectionDefinition }) => {
+  ({
+    section,
+    children,
+  }: {
+    section: SettingsSectionDefinition;
+    /** Shown after the settings (e.g. the blocked users) */
+    children?: React.ReactNode;
+  }) => {
     const { t } = useTranslation();
     const save = useSaveSetting();
     const titleId = `settings-${section.key}`;
@@ -173,6 +184,7 @@ export const SettingsSection = observer(
             </div>
           );
         })}
+        {children}
       </section>
     );
   },

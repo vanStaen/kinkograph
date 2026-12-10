@@ -339,7 +339,7 @@ const sendFollowingUploads = async (uploads) => {
         })
         .filter(Boolean);
       if (parts.length === 0) return;
-      await notifyInApp(followerId, "followingUploads", {
+      await notifyInApp(user.id, "followingUploads", {
         summary: parts.join(", "),
       });
       if (

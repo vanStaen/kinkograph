@@ -138,7 +138,27 @@
       "density_comfortable": "Moyenne",
       "density_large": "Grande",
       "blurUntilHover": "Flouter toutes les photos",
-      "blurUntilHoverHelp": "Les photos ne sont nettes que sous la souris, ou quand vous les touchez. Enregistré dans ce navigateur seulement."
+      "blurUntilHoverHelp": "Les photos ne sont nettes que sous la souris, ou quand vous les touchez. Enregistré dans ce navigateur seulement.",
+      "pageSize": "Images par page",
+      "pageSize_12": "12",
+      "pageSize_24": "24",
+      "pageSize_48": "48",
+      "pageSize_96": "96",
+      "sort": "Ordre",
+      "sort_newest": "Récentes",
+      "sort_oldest": "Anciennes",
+      "sort_random": "Aléatoire",
+      "sortHelp": "Aléatoire mélange la galerie à chaque visite.",
+      "galleryMode": "Navigation",
+      "galleryMode_scroll": "Défilement infini",
+      "galleryMode_pages": "Pages",
+      "galleryModeHelp": "Charger d'autres images en faisant défiler, ou aller de page en page.",
+      "tagMatch": "Recherche avec plusieurs tags",
+      "tagMatch_all": "Tous les tags",
+      "tagMatch_any": "Un des tags",
+      "tagMatchHelp": "Montre les images qui ont tous les tags recherchés, ou au moins l'un d'eux.",
+      "rememberFilter": "Retenir ma recherche",
+      "rememberFilterHelp": "La galerie s'ouvre sur votre dernière recherche (et page). Enregistré dans ce navigateur seulement."
     },
     "content": {
       "title": "Contenu",
@@ -150,11 +170,13 @@
       "adultHelp": "Les photos floutées s'affichent quand vous cliquez dessus.",
       "mutedTags": "Tags masqués",
       "mutedTagsPlaceholder": "Les tags que vous ne voulez jamais voir",
-      "mutedTagsHelp": "Les photos avec l'un de ces tags n'apparaissent ni dans la galerie, ni dans l'activité des autres, ni dans les e-mails."
+      "mutedTagsHelp": "Les photos avec l'un de ces tags n'apparaissent ni dans la galerie, ni dans l'activité des autres, ni dans les e-mails.",
+      "hideBlockedPictures": "Masquer les images des utilisateurs bloqués",
+      "hideBlockedPicturesHelp": "Les images envoyées par les utilisateurs que vous avez bloqués n'apparaissent pas dans la galerie."
     },
     "privacy": {
       "title": "Profil et confidentialité",
-      "intro": "Qui peut voir votre profil et ce qu'il montre. Vos collections ne sont jamais sur votre profil.",
+      "intro": "Qui peut voir votre profil et ce qu'il montre.",
       "profileVisibility": "Qui peut voir mon profil",
       "profileVisibility_everyone": "Tout le monde",
       "profileVisibility_members": "Membres",
@@ -173,7 +195,30 @@
       "friendRequests_everyone": "Tout le monde",
       "friendRequests_following": "Ceux que je suis",
       "friendRequests_nobody": "Personne",
-      "friendRequestsHelp": "Qui peut vous envoyer une demande d'ami. Vous pouvez toujours en envoyer."
+      "friendRequestsHelp": "Qui peut vous envoyer une demande d'ami. Vous pouvez toujours en envoyer.",
+      "lastOnlineVisibility": "Qui voit ma dernière connexion",
+      "lastOnlineVisibility_everyone": "Tout le monde",
+      "lastOnlineVisibility_friends": "Amis",
+      "lastOnlineVisibility_nobody": "Personne",
+      "lastOnlineVisibilityHelp": "Seul le jour est affiché, jamais l'heure.",
+      "favoritesVisibility": "Qui voit mes favoris",
+      "favoritesVisibility_everyone": "Tout le monde",
+      "favoritesVisibility_friends": "Amis",
+      "favoritesVisibility_nobody": "Personne",
+      "favoritesVisibilityHelp": "Un onglet Favoris sur votre profil.",
+      "collectionsVisibility": "Qui voit mes collections partagées",
+      "collectionsVisibility_everyone": "Tout le monde",
+      "collectionsVisibility_friends": "Amis",
+      "collectionsVisibility_nobody": "Personne",
+      "collectionsVisibilityHelp": "Un onglet Collections sur votre profil, avec les collections que vous avez partagées. Les collections privées n'y sont jamais.",
+      "listed": "Apparaître dans les listes des autres",
+      "listedHelp": "Désactivé, vous n'apparaissez pas dans les listes d'amis et d'abonnements des autres profils.",
+      "blocked": "Utilisateurs bloqués",
+      "blockedHelp": "Ils ne voient pas votre profil, ne peuvent pas vous suivre ni vous demander en ami. Bloquez quelqu'un depuis son profil.",
+      "noBlocked": "Vous n'avez bloqué personne.",
+      "unblock": "Débloquer",
+      "unblockFailed": "Cet utilisateur n'a pas pu être débloqué",
+      "blockedFailed": "Les utilisateurs bloqués n'ont pas pu être chargés"
     },
     "notifications": {
       "title": "E-mails",
@@ -188,7 +233,14 @@
       "digest_weekly": "Chaque semaine",
       "digest_monthly": "Chaque mois",
       "digest_quarterly": "Tous les 3 mois",
-      "digestHelp": "Envoyé seulement s'il y a de nouvelles photos depuis votre dernière visite."
+      "digestHelp": "Envoyé seulement s'il y a de nouvelles photos depuis votre dernière visite.",
+      "favorited": "Mes images sont ajoutées aux favoris",
+      "favorited_never": "Jamais",
+      "favorited_instant": "Tout de suite",
+      "favorited_daily": "Une fois par jour",
+      "favoritedHelp": "Quand d'autres utilisateurs ajoutent à leurs favoris des images que vous avez envoyées. Tout de suite regroupe celles de quelques minutes en un email.",
+      "contactReply": "Kinkograph répond à mon message",
+      "contactReplyHelp": "Quand l'équipe répond à un message envoyé depuis la page de contact."
     },
     "uploads": {
       "title": "Envois",
@@ -198,7 +250,9 @@
       "stripMetadata": "Retirer la position et les données de l'appareil",
       "stripMetadataHelp": "Retire la position GPS, la date et l'appareil du fichier avant de l'enregistrer.",
       "credit": "Me créditer",
-      "creditHelp": "Affiche votre nom d'utilisateur avec un lien vers votre profil sous les photos que vous avez envoyées."
+      "creditHelp": "Affiche votre nom d'utilisateur avec un lien vers votre profil sous les photos que vous avez envoyées.",
+      "warnDuplicates": "M'avertir des doublons",
+      "warnDuplicatesHelp": "Avant d'envoyer une image déjà sur kinkograph, on vous demande si vous voulez l'envoyer quand même."
     },
     "account": {
       "title": "Compte",
@@ -233,7 +287,17 @@
       "passwordFailed": "Votre mot de passe n'a pas pu être changé",
       "exportFailed": "Vos données n'ont pas pu être téléchargées"
     },
-    "saveFailed": "Ce réglage n'a pas pu être enregistré"
+    "saveFailed": "Ce réglage n'a pas pu être enregistré",
+    "inApp": {
+      "title": "Notifications",
+      "intro": "Ce que vous signale la cloche de la galerie.",
+      "notifyFriendRequest": "Une demande d'ami",
+      "notifyNewFollower": "Un nouvel abonné",
+      "notifyModeration": "Mes images sont examinées",
+      "notifyFollowingUploads": "Les personnes que je suis mettent des images en ligne",
+      "notifyFavorited": "Mes images sont ajoutées aux favoris",
+      "notifyContactReply": "Kinkograph répond à mon message"
+    }
   },
   "confirm": {
     "cancel": "Annuler",
@@ -481,7 +545,7 @@
     "notFound": "Il n’y a pas de profil à cette adresse.",
     "loadFailed": "Ce profil n’a pas pu être chargé",
     "actionFailed": "Cela n’a pas pu être fait",
-    "collectionsPrivate": "Les collections sont privées : elles n’apparaissent jamais sur un profil.",
+    "collectionsPrivate": "Les collections privées n'apparaissent jamais sur un profil.",
     "guestNoProfile": "Les invités n’ont pas de profil : inscrivez-vous pour avoir le vôtre.",
     "creditBy": "Mis en ligne par",
     "private": "Ce profil est privé.",
@@ -499,7 +563,26 @@
     "offline": "Hors ligne",
     "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez.",
     "adultFlag": "18+ (contenu adulte)",
-    "participants": "Participants"
+    "participants": "Participants",
+    "tabFavorites": "Favoris",
+    "tabCollections": "Collections",
+    "noFavorites": "Pas encore de favoris.",
+    "noCollections": "Pas encore de collection partagée.",
+    "collectionCount_one": "{{count}} image",
+    "collectionCount_other": "{{count}} images",
+    "lastOnline": "Dernière connexion {{when}}",
+    "lastOnlineToday": "aujourd'hui",
+    "lastOnlineYesterday": "hier",
+    "lastOnlineDaysAgo": "il y a {{count}} jours",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "blockConfirm": "Bloquer {{name}} ?",
+    "blockText": "Cette personne ne verra plus votre profil et ne pourra ni vous suivre ni vous demander en ami. Vos abonnements et votre amitié prennent fin. Vous pourrez la débloquer depuis vos réglages.",
+    "isBlocked": "Vous avez bloqué cet utilisateur.",
+    "duplicateTitle": "{{name}} est déjà sur kinkograph",
+    "duplicateText": "Cette image a déjà été envoyée. L'envoyer quand même ?",
+    "duplicateUpload": "Envoyer quand même",
+    "duplicateSkip": "Passer"
   },
   "inbox": {
     "title": "Contact",
@@ -515,5 +598,24 @@
     "send": "Envoyer",
     "sendError": "Le message n’a pas pu être envoyé",
     "close": "Fermer"
+  },
+  "notificationsBell": {
+    "title": "Notifications",
+    "empty": "Rien de nouveau.",
+    "markRead": "Tout marquer comme lu",
+    "friendRequest": "{{username}} veut être votre ami",
+    "newFollower": "{{username}} vous suit",
+    "moderationOnline_one": "{{count}} de vos images a été mise en ligne",
+    "moderationOnline_other": "{{count}} de vos images ont été mises en ligne",
+    "moderationRefused_one": "{{count}} de vos images a été refusée",
+    "moderationRefused_other": "{{count}} de vos images ont été refusées",
+    "followingUploads": "Nouvelles images des personnes que vous suivez : {{summary}}",
+    "favorited_one": "Une de vos images a été ajoutée aux favoris",
+    "favorited_other": "{{count}} de vos images ont été ajoutées aux favoris",
+    "contactReply": "kinkograph a répondu à votre message",
+    "loadFailed": "Les notifications n'ont pas pu être chargées"
+  },
+  "gallery": {
+    "pagination": "Pages de la galerie"
   }
 }

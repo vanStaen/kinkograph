@@ -1,0 +1,69 @@
+import { action, makeObservable, observable, runInAction } from "mobx";
+
+import { apiRequest } from "../helpers/api";
+import { InAppNotificationKind } from "../pages/Settings/settingsDefinitions";
+
+/** A notification of the app (the bell of the gallery) */
+export interface AppNotification {
+  id: number;
+  kind: InAppNotificationKind;
+  /** Who or how many, depending on the kind */
+  data: {
+    username?: string;
+    count?: number;
+    online?: number;
+    refused?: number;
+    summary?: string;
+  };
+  read: boolean;
+  createdAt: string;
+}
+
+/** The latest notifications of the logged in user, and how many are new */
+export class NotificationStore {
+  notifications: AppNotification[] = [];
+  unread = 0;
+  loadError: unknown = null;
+
+  constructor() {
+    makeObservable(this, {
+      notifications: observable,
+      unread: observable,
+      loadError: observable,
+      load: action,
+      markAllRead: action,
+    });
+  }
+
+  load = async () => {
+    try {
+      const result = await apiRequest<{
+        notifications: AppNotification[];
+        unread: number;
+      }>("/notifications");
+      runInAction(() => {
+        this.notifications = result?.notifications ?? [];
+        this.unread = result?.unread ?? 0;
+        this.loadError = null;
+      });
+    } catch (err) {
+      runInAction(() => {
+        this.loadError = err;
+      });
+    }
+  };
+
+  /** Marks them all as read (they stay in the list) */
+  markAllRead = async () => {
+    if (this.unread === 0) return;
+    this.unread = 0;
+    try {
+      await apiRequest("/notifications/read", { method: "POST" });
+    } catch (err) {
+      // Shown as new again at the next load
+      console.error(err);
+    }
+  };
+}
+
+export const notificationStore = new NotificationStore();

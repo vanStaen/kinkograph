@@ -19,6 +19,8 @@ jest.mock("./mailService.js", () => ({
 const { User } = require("../../models/User.js");
 const { Follow } = require("../../models/Follow.js");
 const { mailService } = require("./mailService.js");
+const { Picture } = require("../../models/Picture.js");
+const { Notification } = require("../../models/Notification.js");
 const { notificationService } = require("./notificationService.js");
 
 const account = (id, username, emailSettings = {}, extra = {}) => ({
@@ -132,4 +134,109 @@ describe("moderation, grouped", () => {
       expect.objectContaining({ summary: "jane: 1 picture" }),
     );
   });
+});
+
+describe("in the app", () => {
+  const notified = () =>
+    Notification.create.mock.calls.map(([row]) => ({
+      userId: row.userId,
+      kind: row.kind,
+      data: JSON.parse(row.data),
+    }));
+
+  it("shows a friend request and a new follower, even without the emails", async () => {
+    users[3] = account(3, "jane", { friendRequest: false });
+    users[5] = account(5, "bob");
+    await notificationService.friendRequest(3, 5);
+    await notificationService.newFollower(3, 5);
+    expect(mailService.send).not.toHaveBeenCalled();
+    expect(notified()).toEqual([
+      { userId: 3, kind: "friendRequest", data: { username: "bob" } },
+      { userId: 3, kind: "newFollower", data: { username: "bob" } },
+    ]);
+  });
+
+  it("shows nothing the user turned off", async () => {
+    users[3] = account(
+      3,
+      "jane",
+      {},
+      {
+        profilSettings: '{"notifyFriendRequest":false}',
+      },
+    );
+    users[5] = account(5, "bob");
+    await notificationService.friendRequest(3, 5);
+    expect(Notification.create).not.toHaveBeenCalled();
+    // The email is still sent
+    expect(mailService.send).toHaveBeenCalled();
+  });
+
+  it("shows the moderation and the new pictures of people followed", async () => {
+    users[7] = account(7, "jane");
+    users[8] = account(8, "bob");
+    Follow.findAll.mockResolvedValue([{ followerId: 8, followingId: 7 }]);
+    notificationService.pictureReviewed({ id: 1, userId: 7, tags: "[]" }, true);
+    await notificationService.flush();
+    expect(notified()).toEqual([
+      { userId: 7, kind: "moderation", data: { online: 1, refused: 0 } },
+      {
+        userId: 8,
+        kind: "followingUploads",
+        data: { summary: "jane: 1 picture" },
+      },
+    ]);
+    // Bob didn't ask for the email of new pictures
+    expect(mailService.send).not.toHaveBeenCalledWith(
+      "bob@example.com",
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it("tells a member the team answered", async () => {
+    users[3] = account(3, "jane");
+    await notificationService.contactReply(3);
+    expect(notified()).toEqual([{ userId: 3, kind: "contactReply", data: {} }]);
+  });
+});
+
+describe("pictures added to favorites", () => {
+  beforeEach(() => {
+    Picture.findAll.mockResolvedValue([
+      { id: 1, userId: 7 },
+      { id: 2, userId: 7 },
+      // Bob's own picture doesn't count
+      { id: 3, userId: 8 },
+    ]);
+  });
+
+  it("emails at once (grouped) when the uploader asked for it", async () => {
+    users[7] = account(7, "jane", { favorited: "instant" });
+    await notificationService.picturesFavorited(8, [1, 2, 3]);
+    await notificationService.flush();
+    expect(mailService.send).toHaveBeenCalledTimes(1);
+    expect(mailService.send).toHaveBeenCalledWith(
+      "jane@example.com",
+      "picturesFavorited",
+      expect.objectContaining({
+        summary: "2 of your pictures were added to favorites.",
+      }),
+    );
+    expect(Notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 7, kind: "favorited" }),
+    );
+  });
+
+  it.each(["never", "daily"])(
+    "sends no email at once when the uploader chose %s",
+    async (favorited) => {
+      users[7] = account(7, "jane", { favorited });
+      await notificationService.picturesFavorited(8, [1, 2]);
+      await notificationService.flush();
+      expect(mailService.send).not.toHaveBeenCalled();
+      // Still shown in the app
+      expect(Notification.create).toHaveBeenCalled();
+    },
+  );
 });

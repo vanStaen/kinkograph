@@ -66,6 +66,9 @@ jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
 const { User } = require("../../models/User.js");
 const { Follow } = require("../../models/Follow.js");
 const { Friendship } = require("../../models/Friendship.js");
+const { Block } = require("../../models/Block.js");
+const { Collection } = require("../../models/Collection.js");
+const { settingsService } = require("./settingsService.js");
 const { pictureService } = require("./pictureService.js");
 const { favoriteEventService } = require("./favoriteEventService.js");
 const { createAvatarImage } = require("../../helpers/avatar.js");
@@ -98,6 +101,7 @@ beforeEach(() => {
   pictureService.countPicturesOfUser.mockResolvedValue(0);
   pictureService.getOnlinePicturesByIds.mockResolvedValue([]);
   favoriteEventService.getLatest.mockResolvedValue([]);
+  Block.findAll.mockResolvedValue([]);
 });
 
 describe("relationOf", () => {
@@ -688,5 +692,205 @@ describe("putting a picture offline", () => {
     await expect(
       profileService.putOwnPictureOffline(5, 12),
     ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("blocking", () => {
+  // Jane (3) blocked the member (5)
+  const JANE_BLOCKED_MEMBER = { blockerId: 3, blockedId: 5 };
+  // The member (5) blocked Jane (3)
+  const MEMBER_BLOCKED_JANE = { blockerId: 5, blockedId: 3 };
+
+  it("blocks a user, and ends the follows and the friendship both ways", async () => {
+    await expect(profileService.block(5, "jane")).resolves.toEqual({
+      isBlocked: true,
+    });
+    expect(Block.findOrCreate).toHaveBeenCalledWith({
+      where: { blockerId: 5, blockedId: 3 },
+    });
+    expect(Follow.destroy.mock.calls[0][0].where).toBeDefined();
+    expect(Friendship.destroy).toHaveBeenCalled();
+  });
+
+  it("can't block oneself", async () => {
+    await expect(profileService.block(3, "jane")).rejects.toBeInstanceOf(
+      ProfileError,
+    );
+    expect(Block.findOrCreate).not.toHaveBeenCalled();
+  });
+
+  it("unblocks", async () => {
+    await profileService.unblock(5, "jane");
+    expect(Block.destroy).toHaveBeenCalledWith({
+      where: { blockerId: 5, blockedId: 3 },
+    });
+  });
+
+  it("hides the profile from a user one blocked (404)", async () => {
+    Block.findAll.mockResolvedValue([JANE_BLOCKED_MEMBER]);
+    await expect(
+      profileService.getProfile(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      profileService.getActivity(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("shows nothing but the unblock to the blocker", async () => {
+    Block.findAll.mockResolvedValue([MEMBER_BLOCKED_JANE]);
+    const profile = await profileService.getProfile(MEMBER, "jane");
+    expect(profile.visibility.profile).toBe(false);
+    expect(profile.counts).toBeNull();
+    expect(profile.relation).toMatchObject({
+      isBlocked: true,
+      canRequestFriendship: false,
+    });
+  });
+
+  it.each([
+    ["Jane blocked the member", JANE_BLOCKED_MEMBER, 404],
+    ["the member blocked Jane", MEMBER_BLOCKED_JANE, 403],
+  ])("can't follow nor ask to be friends when %s", async (_, block, status) => {
+    Block.findAll.mockResolvedValue([block]);
+    await expect(profileService.follow(5, "jane")).rejects.toMatchObject({
+      status,
+    });
+    await expect(
+      profileService.requestFriendship(5, "jane"),
+    ).rejects.toMatchObject({ status });
+    expect(Follow.findOrCreate).not.toHaveBeenCalled();
+    expect(Friendship.create).not.toHaveBeenCalled();
+  });
+
+  it("lists the users one blocked, the latest first", async () => {
+    Block.findAll.mockResolvedValue([{ blockedId: 9 }, { blockedId: 8 }]);
+    User.findAll.mockResolvedValue([
+      { id: 8, username: "bob" },
+      { id: 9, username: "eve" },
+    ]);
+    const users = await profileService.getBlocked(5);
+    expect(users.map((user) => user.username)).toEqual(["eve", "bob"]);
+    expect(Block.findAll.mock.calls[0][0]).toMatchObject({
+      where: { blockerId: 5 },
+    });
+  });
+});
+
+describe("lists of other profiles", () => {
+  beforeEach(() => {
+    Follow.findAll.mockResolvedValue([
+      { followingId: 9 },
+      { followingId: 8 },
+      { followingId: 7 },
+    ]);
+    User.findAll.mockResolvedValue([
+      { id: 7, username: "ann", profilSettings: "{}" },
+      { id: 8, username: "bob", profilSettings: '{"listed":false}' },
+      { id: 9, username: "eve", profilSettings: "{}" },
+    ]);
+  });
+
+  it("leaves out the users who don't want to be listed, and the blocked ones", async () => {
+    // Eve (9) blocked the viewer (5)
+    Block.findAll.mockResolvedValue([{ blockerId: 9, blockedId: 5 }]);
+    const users = await profileService.getFollowing(MEMBER, "jane");
+    expect(users.map((user) => user.username)).toEqual(["ann"]);
+  });
+
+  it("shows a user who isn't listed to themselves", async () => {
+    const users = await profileService.getFollowing(
+      { userId: 8, isMember: true },
+      "jane",
+    );
+    expect(users.map((user) => user.username)).toEqual(["eve", "bob", "ann"]);
+  });
+
+  it("shows one's own list in full", async () => {
+    const users = await profileService.getFollowing(
+      { userId: 3, isMember: true },
+      "jane",
+    );
+    expect(users.map((user) => user.username)).toEqual(["eve", "bob", "ann"]);
+  });
+});
+
+describe("last online, favorites and collections", () => {
+  const janeWith = (settings, extra = {}) => ({
+    ...JANE,
+    profilSettings: JSON.stringify(settings),
+    ...extra,
+  });
+  const FRIENDS = { status: "accepted", requesterId: 5, addresseeId: 3 };
+
+  it.each([
+    ["everyone", null, "2026-03-04"],
+    ["friends", null, null],
+    ["friends", FRIENDS, "2026-03-04"],
+    ["nobody", FRIENDS, null],
+  ])(
+    "shows the day of the last visit to %s (friendship %o): %p",
+    async (lastOnlineVisibility, friendship, expected) => {
+      User.findOne.mockResolvedValue(
+        janeWith(
+          { lastOnlineVisibility },
+          { last_login: "2026-03-04T21:30:00.000Z" },
+        ),
+      );
+      Friendship.findOne.mockResolvedValue(friendship);
+      const profile = await profileService.getProfile(MEMBER, "jane");
+      expect(profile.user.lastOnline).toBe(expected);
+    },
+  );
+
+  it("hides the favorites by default", async () => {
+    User.findOne.mockResolvedValue(janeWith({}));
+    const profile = await profileService.getProfile(MEMBER, "jane");
+    expect(profile.visibility.favorites).toBe(false);
+    expect(profile.visibility.collections).toBe(false);
+    await expect(
+      profileService.getFavorites(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(
+      profileService.getCollections(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("lists the favorites the user shows, the latest first, filtered for the viewer", async () => {
+    User.findOne
+      .mockResolvedValueOnce(janeWith({ favoritesVisibility: "everyone" }))
+      .mockResolvedValueOnce({ id: 3, favorites: [10, 11, 12] });
+    pictureService.getOnlinePicturesByIds.mockResolvedValue([
+      { id: 10, key: "a", userId: 1 },
+      { id: 11, key: "b", userId: 4 },
+      { id: 12, key: "c", userId: 1 },
+    ]);
+    settingsService.contentFilterOf.mockResolvedValueOnce({
+      hideAdult: false,
+      mutedTags: [],
+      hiddenUserIds: [4],
+    });
+    const pictures = await profileService.getFavorites(MEMBER, "jane");
+    expect(pictureService.getOnlinePicturesByIds).toHaveBeenCalledWith(
+      [12, 11, 10],
+      { includeAdult: true },
+    );
+    expect(pictures.map((picture) => picture.id)).toEqual([12, 10]);
+  });
+
+  it("lists the shared collections only", async () => {
+    User.findOne.mockResolvedValue(
+      janeWith({ collectionsVisibility: "everyone" }),
+    );
+    Collection.findAll.mockResolvedValue([
+      { uuid: "u1", title: "Ropes", desc: null, pictures: [1, 2] },
+    ]);
+    const collections = await profileService.getCollections(GUEST, "jane");
+    expect(collections).toEqual([
+      { uuid: "u1", title: "Ropes", desc: null, count: 2 },
+    ]);
+    const { where } = Collection.findAll.mock.calls[0][0];
+    expect(where.userId).toBe(3);
+    expect(where.private).toBeDefined();
+    expect(where.archived).toBeDefined();
   });
 });
