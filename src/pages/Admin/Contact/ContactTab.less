@@ -71,8 +71,8 @@
 
   &__thread {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 12px;
     width: 100%;
     padding: 12px 14px;
     border: 0;
@@ -98,6 +98,22 @@
       color: var(--kg-text);
       font-weight: 600;
     }
+  }
+
+  &__avatar {
+    flex: none;
+    background-color: var(--kg-fill);
+    color: var(--kg-text-muted);
+    font-size: 13px;
+  }
+
+  &__threadBody {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+    // Lets the preview be cut with an ellipsis
+    min-width: 0;
   }
 
   &__threadName {

@@ -15,7 +15,13 @@ export interface ContactThread {
   /** "user-<id>" or "visitor-<email>" */
   key: string;
   /** The member of the thread (username null: deleted); null for a visitor */
-  user: { id: number; username: string | null; archived: boolean } | null;
+  user: {
+    id: number;
+    username: string | null;
+    archived: boolean;
+    /** The URL of their avatar; null: the initials show */
+    avatarUrl: string | null;
+  } | null;
   /** The visitor of the thread; null for a member */
   visitor: { name: string; email: string } | null;
   /** Oldest first */

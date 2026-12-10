@@ -30,7 +30,12 @@ const DATA: AdminContact = {
   threads: [
     {
       key: "user-5",
-      user: { id: 5, username: "jane", archived: false },
+      user: {
+        id: 5,
+        username: "jane",
+        archived: false,
+        avatarUrl: "https://cdn.example.com/jane.jpg",
+      },
       visitor: null,
       unreadCount: 2,
       resolved: false,
@@ -85,6 +90,16 @@ describe("ContactTab", () => {
     expect(await screen.findByText("@jane")).toBeInTheDocument();
     expect(screen.getByText("Ann")).toBeInTheDocument();
     expect(onUnreadCount).toHaveBeenCalledWith(2);
+  });
+
+  it("shows the member's avatar, the visitor's initials", async () => {
+    const { container } = renderTab();
+    await screen.findByText("@jane");
+    expect(container.querySelector(".contactTab__avatar img")).toHaveAttribute(
+      "src",
+      "https://cdn.example.com/jane.jpg",
+    );
+    expect(screen.getByText("AN")).toBeInTheDocument();
   });
 
   it("opens a member's thread, marks it read and answers", async () => {

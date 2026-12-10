@@ -12,6 +12,11 @@ jest.mock("../../models/Contactmessage.js", () => ({
   Contactmessage: model(),
 }));
 jest.mock("../../models/User.js", () => ({ User: model() }));
+jest.mock("../../helpers/avatar.js", () => ({
+  avatarUrlOf: jest.fn(async (user) =>
+    user.avatar ? `https://cdn.example.com/${user.avatar}` : null,
+  ),
+}));
 jest.mock("./mailService.js", () => ({
   mailService: { mail: jest.fn().mockResolvedValue(true) },
 }));
@@ -146,7 +151,7 @@ describe("getAdminThreads", () => {
       }),
     ]);
     User.findAll.mockResolvedValue([
-      { id: 5, username: "jane", archived: false },
+      { id: 5, username: "jane", archived: false, avatar: "jane.jpg" },
     ]);
 
     const { threads, unreadCount } = await contactService.getAdminThreads();
@@ -167,6 +172,7 @@ describe("getAdminThreads", () => {
       id: 5,
       username: "jane",
       archived: false,
+      avatarUrl: "https://cdn.example.com/jane.jpg",
     });
     expect(threads[1].messages.map((m) => m.id)).toEqual([1, 3]);
     expect(threads[1].unreadCount).toBe(1);
