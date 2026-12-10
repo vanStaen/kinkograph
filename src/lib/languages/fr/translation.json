@@ -396,6 +396,19 @@
     "hintClose": "pour fermer",
     "backToMain": "Retour à la page principale"
   },
+  "personal": {
+    "navigation": "Votre espace",
+    "profile": "Profil",
+    "favorites": "Favoris",
+    "collections": "Collections",
+    "close": "Retour à la galerie"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "remove": "Retirer des favoris",
+    "empty": "Pas encore de favori",
+    "emptyText": "Faites un clic droit sur une photo de la galerie (appui long sur un téléphone) et touchez le cœur pour la garder ici."
+  },
   "collections": {
     "title": "Collections",
     "count_one": "{{count}} collection",
@@ -412,7 +425,6 @@
     "namePlaceholder": "Nom de la collection",
     "create": "Créer",
     "cancel": "Annuler",
-    "close": "Fermer",
     "back": "Toutes les collections",
     "rename": "Renommer",
     "delete": "Supprimer la collection",
@@ -428,7 +440,6 @@
   },
   "profile": {
     "title": "Profil",
-    "back": "Retour à la galerie",
     "memberSince": "Membre depuis le {{date}}",
     "pictures": "Photos",
     "following": "Abonnements",

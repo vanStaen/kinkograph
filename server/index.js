@@ -70,7 +70,7 @@ app.use("/mail", MailRouter);
 app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
-app.use("/profile", ProfileRouter);
+app.use("/profiles", ProfileRouter);
 app.use("/admin", AdminRouter);
 // Development only (404 elsewhere): the user the dev login shortcut is
 app.use("/dev", DevRouter);

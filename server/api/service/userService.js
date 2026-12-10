@@ -91,7 +91,7 @@ export const userService = {
   async updateUser(userId, data) {
     const updateFields = {};
     // Not the avatar: it is uploaded from the profile page (POST
-    // /profile/me/avatar), never set to free text
+    // /profiles/me/avatar), never set to free text
     const updatableFields = [
       "firstname",
       "lastname",
