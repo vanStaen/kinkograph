@@ -1,18 +1,14 @@
-// The personal space: the profile, the favorites and the collections share
-// this page, this header and these pieces. In the style of the gallery
-// header: a quiet wordmark, round icon buttons, the gold accent for what
-// matters.
+// The personal space: the profile, the favorites, the collections and the
+// settings share this page, this header and these pieces. In the style of
+// the gallery header: a quiet wordmark, round icon buttons, the gold accent
+// for what matters.
 
-.personalDrawer {
-  // Black like the gallery behind it (antd 6 paints .ant-drawer-section)
-  .ant-drawer-section,
-  .ant-drawer-content {
-    background-color: var(--kg-bg) !important;
-  }
-
-  .ant-drawer-body {
-    padding: 0 !important;
-  }
+// The page of the favorites and the collections, scrolling above the footer
+.personalSpace {
+  position: relative;
+  height: calc(100vh - var(--kg-footer-height));
+  overflow-y: auto;
+  background-color: var(--kg-bg);
 }
 
 .personalPage {

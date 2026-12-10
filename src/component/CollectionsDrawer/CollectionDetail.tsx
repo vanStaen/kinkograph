@@ -17,7 +17,6 @@ import {
 
 import { collectionStore } from "../../store/collectionStore";
 import type { CollectionData } from "../../store/collectionStore";
-import { pageStore } from "../../store/pageStore";
 import { Confirm } from "../Confirm/Confirm";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
@@ -199,7 +198,6 @@ export const CollectionDetail = observer(
                   to={`/collection/${collection.uuid}`}
                   className="personal__iconButton"
                   aria-label={t("collections.openInGallery")}
-                  onClick={() => pageStore.setShowCollections(false)}
                 >
                   <ExpandOutlined />
                 </Link>

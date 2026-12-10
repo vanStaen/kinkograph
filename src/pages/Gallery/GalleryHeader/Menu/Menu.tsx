@@ -63,11 +63,6 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
     }, 500);
   };
 
-  const openDrawer = (open: () => void) => {
-    handleHideMenu();
-    open();
-  };
-
   const visibleClass = isVisible ? " menu--visible" : "";
 
   return (
@@ -123,26 +118,24 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
           </>
         ) : (
           <>
-            <div
+            <Link
               role="menuitem"
               className="link menu__element"
-              onClick={() =>
-                openDrawer(() => pageStore.openPersonal("favorites"))
-              }
+              to="/favorites"
+              onClick={handleHideMenu}
             >
               <HeartOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Favorites</span>
-            </div>
-            <div
+            </Link>
+            <Link
               role="menuitem"
               className="link menu__element"
-              onClick={() =>
-                openDrawer(() => pageStore.openPersonal("collections"))
-              }
+              to="/my-collections"
+              onClick={handleHideMenu}
             >
               <AppstoreOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Collections</span>
-            </div>
+            </Link>
             <Link
               role="menuitem"
               className="link menu__element"

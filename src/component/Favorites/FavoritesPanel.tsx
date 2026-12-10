@@ -7,7 +7,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 
-import { pageStore } from "../../store/pageStore";
+import { useNavigate } from "react-router-dom";
 import { favoriteStore } from "../../store/favoriteStore";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
@@ -15,9 +15,10 @@ import { CollectionThumb } from "../CollectionsDrawer/CollectionThumb";
 import type { CollectionPicture } from "../CollectionsDrawer/useCollectionPictures";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
 
-/** The favorite pictures of the user, the latest first */
+/** /favorites: the favorite pictures of the user, the latest first */
 export const FavoritesPanel = observer(() => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [fullscreen, setFullscreen] = useState<CollectionPicture | null>(null);
   const ids: number[] = favoriteStore.favoritesId;
   const count = ids.length;
@@ -107,7 +108,7 @@ export const FavoritesPanel = observer(() => {
         section="favorites"
         title={t("favorites.title")}
         subtitle={t("collections.pictures", { count })}
-        onClose={() => pageStore.openPersonal(null)}
+        onClose={() => navigate("/")}
       />
       {renderContent()}
       {fullscreen && (

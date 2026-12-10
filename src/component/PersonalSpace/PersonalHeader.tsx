@@ -1,6 +1,6 @@
 import React from "react";
 import { observer } from "mobx-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AppstoreOutlined,
@@ -10,12 +10,10 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 
-import { pageStore } from "../../store/pageStore";
-import type { PersonalSection } from "../../store/pageStore";
-
 import "./PersonalSpace.less";
 
-export type PersonalPageSection = PersonalSection | "profile" | "settings";
+export type PersonalPageSection =
+  "profile" | "favorites" | "collections" | "settings";
 
 interface PersonalHeaderProps {
   /** The section shown, highlighted in the switcher (none: someone else's profile) */
@@ -29,6 +27,17 @@ interface PersonalHeaderProps {
   /** The switcher between profile, favorites, collections and settings (not for guests) */
   showNav?: boolean;
 }
+
+/**
+ * The path of every section. Not /collections: the API answers there, on the
+ * same domain in production, so a reload would show its JSON.
+ */
+export const PERSONAL_PATHS: Record<PersonalPageSection, string> = {
+  profile: "/profile",
+  favorites: "/favorites",
+  collections: "/my-collections",
+  settings: "/settings",
+};
 
 const SECTIONS: {
   key: PersonalPageSection;
@@ -60,20 +69,10 @@ export const PersonalHeader = observer(
   }: PersonalHeaderProps) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { pathname } = useLocation();
 
+    // Every section is a page of its own
     const goTo = (target: PersonalPageSection) => {
-      if (target === section) return;
-      if (target === "profile" || target === "settings") {
-        pageStore.openPersonal(null);
-        navigate(`/${target}`);
-        return;
-      }
-      // Favorites and collections open over the gallery
-      pageStore.openPersonal(target);
-      if (pathname.startsWith("/profile") || pathname.startsWith("/settings")) {
-        navigate("/");
-      }
+      if (target !== section) navigate(PERSONAL_PATHS[target]);
     };
 
     return (

@@ -11,6 +11,9 @@ import { Info } from "./pages/Info/Info";
 import { Service } from "./pages/Service/Service";
 import { Privacy } from "./pages/Privacy/Privacy";
 import { Settings } from "./pages/Settings/Settings";
+import { PersonalPage } from "./component/PersonalSpace/PersonalPage";
+import { FavoritesPanel } from "./component/Favorites/FavoritesPanel";
+import { CollectionsPanel } from "./component/CollectionsDrawer/CollectionsDrawer";
 import { Admin } from "./pages/Admin/Admin";
 import { Profile } from "./pages/Profile/Profile";
 import { authStore } from "./store/authStore";
@@ -129,6 +132,22 @@ const App = observer(() => {
                 <Route path="/service" element={<Service />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route
+                  path="/favorites"
+                  element={
+                    <PersonalPage>
+                      <FavoritesPanel />
+                    </PersonalPage>
+                  }
+                />
+                <Route
+                  path="/my-collections"
+                  element={
+                    <PersonalPage>
+                      <CollectionsPanel />
+                    </PersonalPage>
+                  }
+                />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/:username" element={<Profile />} />
                 <Route path="/signup" element={<Welcome signup={true} />} />
