@@ -67,8 +67,8 @@ const CLOSED = [
   ["GET", "/pictures/abc.jpg"],
   ["GET", "/collections/"],
   ["GET", "/collections/single/Uuid/xyz/"],
-  ["GET", "/profile/jane"],
-  ["POST", "/profile/jane/follow"],
+  ["GET", "/profiles/jane"],
+  ["POST", "/profiles/jane/follow"],
 ];
 
 // What stays reachable, so that an admin can log in and bring the app back

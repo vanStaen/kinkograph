@@ -45,7 +45,7 @@ export interface OwnPictures {
   onlineTotal: number;
 }
 
-const user = (username: string) => `/profile/${encodeURIComponent(username)}`;
+const user = (username: string) => `/profiles/${encodeURIComponent(username)}`;
 
 export const getProfile = (username: string) =>
   apiRequest<ProfileData>(user(username));
@@ -84,25 +84,25 @@ export const removeFriendship = (username: string) =>
   );
 
 export const getOwnPictures = () =>
-  apiRequest<OwnPictures>("/profile/me/pictures");
+  apiRequest<OwnPictures>("/profiles/me/pictures");
 
 export const deleteOwnPendingPicture = (id: number) =>
-  apiRequest(`/profile/me/pictures/${id}`, { method: "DELETE" });
+  apiRequest(`/profiles/me/pictures/${id}`, { method: "DELETE" });
 
 export const getFriendRequests = () =>
-  apiRequest<UserSummary[]>("/profile/me/requests");
+  apiRequest<UserSummary[]>("/profiles/me/requests");
 
 export const uploadAvatar = (file: File) => {
   const body = new FormData();
   body.append("file", file);
-  return apiRequest<{ avatarUrl: string | null }>("/profile/me/avatar", {
+  return apiRequest<{ avatarUrl: string | null }>("/profiles/me/avatar", {
     method: "POST",
     body,
   });
 };
 
 export const removeAvatar = () =>
-  apiRequest<{ avatarUrl: null }>("/profile/me/avatar", { method: "DELETE" });
+  apiRequest<{ avatarUrl: null }>("/profiles/me/avatar", { method: "DELETE" });
 
 /** Uploads a picture: it waits for moderation */
 export const uploadPicture = (file: File) => {
