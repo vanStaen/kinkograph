@@ -43,6 +43,13 @@ export const Picture = sequelize.sequelize.define("picture", {
     allowNull: false,
     defaultValue: false,
   },
+  // The uploader put the picture offline: it is no longer in the gallery
+  // (nor in the moderation queue), only on the profile of its uploader
+  offline: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
   key: {
     type: DataTypes.STRING,
     allowNull: true,

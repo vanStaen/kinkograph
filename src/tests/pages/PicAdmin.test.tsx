@@ -229,6 +229,49 @@ describe("PicAdmin", () => {
     expect(patchPicture).not.toHaveBeenCalled();
   });
 
+  it("replaces the participants of the selected pictures", async () => {
+    (getManagedPictures as jest.Mock).mockResolvedValue({
+      pictures: makePictures(10, 2),
+      total: 2,
+    });
+    (patchPicturesBulk as jest.Mock).mockResolvedValue([
+      { id: 10, tags: '["Rope","FF"]', adult_content: false },
+    ]);
+
+    render(<PicAdmin />);
+    fireEvent.click(await screen.findByLabelText("Select picture #10"));
+    const bulkBar = screen.getByRole("region", { name: "Bulk actions" });
+    const set = within(bulkBar).getByRole("button", {
+      name: /Set participants/,
+    });
+    expect(set).toBeDisabled();
+    fireEvent.click(within(bulkBar).getByRole("radio", { name: "FF" }));
+    fireEvent.click(set);
+
+    await waitFor(() =>
+      expect(patchPicturesBulk).toHaveBeenCalledWith([10], {
+        addTags: ["FF"],
+        removeTags: ["MF", "MFF", "MMF", "MMMF", "FFF", "FFF+", "M", "F"],
+      }),
+    );
+  });
+
+  it("needs the participants to save the tags of a picture", async () => {
+    (getManagedPictures as jest.Mock).mockResolvedValue({
+      pictures: makePictures(10, 1),
+      total: 1,
+    });
+
+    render(<PicAdmin />);
+    const card = await screen.findByTestId("pic-admin-card-10");
+    fireEvent.click(within(card).getByRole("radio", { name: "MMF" }));
+    fireEvent.click(within(card).getByRole("button", { name: /Save/ }));
+
+    await waitFor(() =>
+      expect(patchPicture).toHaveBeenCalledWith(["MMF", "Rope"], 10),
+    );
+  });
+
   it("drops the pictures left without tags (back to moderation)", async () => {
     (getManagedPictures as jest.Mock).mockResolvedValue({
       pictures: makePictures(10, 2),

@@ -1,0 +1,35 @@
+// The participants of a picture: one small button per choice, wrapping
+.participantsPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+
+  .ant-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  // Separate buttons rather than a joined bar, so that they can wrap
+  .ant-radio-button-wrapper {
+    border-radius: 6px !important;
+    border-inline-start-width: 1px;
+    padding-inline: 8px;
+
+    &::before {
+      display: none;
+    }
+  }
+}
+
+.participantsPicker__label {
+  color: var(--kg-text-subtle);
+  font-size: 12px;
+}
+
+// None picked yet: the picture can't be saved
+.participantsPicker--missing .ant-radio-button-wrapper {
+  border-color: var(--kg-gold-line);
+}

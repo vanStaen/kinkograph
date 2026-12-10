@@ -27,10 +27,16 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   getFriends: jest.fn().mockResolvedValue([]),
   getFriendRequests: jest.fn().mockResolvedValue([]),
   getOwnPictures: jest.fn(),
+  updateOwnPendingPicture: jest.fn(),
+  putPictureOffline: jest.fn().mockResolvedValue({ id: 2, offline: true }),
   follow: jest.fn().mockResolvedValue({ isFollowing: true }),
   unfollow: jest.fn(),
   requestFriendship: jest.fn().mockResolvedValue({ friendship: "requested" }),
   removeFriendship: jest.fn(),
+}));
+
+jest.mock("../../store/calls/getTags", () => ({
+  getTags: jest.fn().mockResolvedValue([{ id: 1, tag: "Rope" }]),
 }));
 
 import { Profile } from "../../pages/Profile/Profile";
@@ -169,6 +175,7 @@ describe("Profile page", () => {
       ],
       online: [],
       onlineTotal: 0,
+      offline: [],
     });
     renderAt("/profile/jane");
     expect(await screen.findByText("profile.pending")).toBeInTheDocument();
@@ -177,6 +184,85 @@ describe("Profile page", () => {
     expect(screen.getByLabelText("profile.withdraw")).toBeInTheDocument();
     expect(screen.getByLabelText("profile.changeAvatar")).toBeInTheDocument();
     expect(screen.queryByText("profile.follow")).not.toBeInTheDocument();
+  });
+
+  describe("one's own pictures", () => {
+    // jsdom can't measure pseudo-elements, which the antd modals ask for
+    const getComputedStyle = window.getComputedStyle;
+    beforeAll(() => {
+      window.getComputedStyle = (element) => getComputedStyle(element);
+    });
+    afterAll(() => {
+      window.getComputedStyle = getComputedStyle;
+    });
+
+    const picture = (id: number, tags: string[] = []): api.ProfilePicture => ({
+      id,
+      key: `p${id}`,
+      adult_content: null,
+      createdAt: "2026-03-01T00:00:00.000Z",
+      thumbUrl: `https://s3/p${id}_t`,
+      tags,
+    });
+
+    beforeEach(() => {
+      mocked.getProfile.mockResolvedValue(
+        profile({ isOwn: true, relation: null }),
+      );
+      mocked.getOwnPictures.mockResolvedValue({
+        pending: [picture(1, ["Rope"])],
+        online: [picture(2, ["Red"])],
+        onlineTotal: 1,
+        offline: [picture(3)],
+      });
+    });
+
+    it("tags and flags 18+ only the pictures waiting for moderation", async () => {
+      mocked.updateOwnPendingPicture.mockResolvedValue({
+        id: 1,
+        tags: ["Rope"],
+        adult_content: true,
+      });
+      renderAt("/profile/jane");
+      await screen.findByText("profile.pending");
+      // One tag button: on the pending picture, none on the online one
+      fireEvent.click(screen.getByLabelText("profile.tagsAdd"));
+      expect(
+        await screen.findByText("profile.tagsPendingHelp"),
+      ).toBeInTheDocument();
+      // Nothing saved before the participants are picked
+      const save = screen.getByText("profile.tagsSave").closest("button")!;
+      expect(save).toBeDisabled();
+      fireEvent.click(screen.getByRole("radio", { name: "MFF" }));
+      // Flagged 18+ by its uploader
+      fireEvent.click(screen.getByRole("switch"));
+      fireEvent.click(save);
+      await waitFor(() =>
+        expect(mocked.updateOwnPendingPicture).toHaveBeenCalledWith(1, {
+          tags: ["MFF", "Rope"],
+          isAdult: true,
+        }),
+      );
+    });
+
+    it("puts an online picture offline, after confirming", async () => {
+      renderAt("/profile/jane");
+      await screen.findByText("profile.pending");
+      fireEvent.click(screen.getByLabelText("profile.putOffline"));
+      expect(
+        await screen.findByText("profile.putOfflineText"),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByText("profile.putOfflineOk"));
+      await waitFor(() =>
+        expect(mocked.putPictureOffline).toHaveBeenCalledWith(2),
+      );
+    });
+
+    it("lists the pictures put offline", async () => {
+      renderAt("/profile/jane");
+      expect(await screen.findByText("profile.offline")).toBeInTheDocument();
+      expect(screen.getByText("profile.offlineHelp")).toBeInTheDocument();
+    });
   });
 
   it("shows the 404 page for an unknown user", async () => {
@@ -191,6 +277,7 @@ describe("Profile page", () => {
       pending: [],
       online: [],
       onlineTotal: 0,
+      offline: [],
     });
     renderAt("/profile");
     await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledWith("me"));

@@ -26,6 +26,7 @@ const recordLogin = async (userId) => {
     const count = await Picture.count({
       where: {
         tags_missing: false,
+        offline: false,
       },
     });
     await User.update(

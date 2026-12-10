@@ -491,6 +491,20 @@
     "loadFailed": "Ce profil n’a pas pu être chargé",
     "actionFailed": "Cela n’a pas pu être fait",
     "collectionsPrivate": "Les collections sont privées : elles n’apparaissent jamais sur un profil.",
-    "guestNoProfile": "Les invités n’ont pas de profil : inscrivez-vous pour avoir le vôtre."
+    "guestNoProfile": "Les invités n’ont pas de profil : inscrivez-vous pour avoir le vôtre.",
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags de la photo",
+    "tagsSave": "Enregistrer",
+    "tagsPlaceholder": "Ajouter des tags",
+    "tagsPendingHelp": "Suggérez des tags pour cette photo, parmi ceux qui existent, et si elle est 18+ : le modérateur les verra en la vérifiant.",
+    "tagsFailed": "Les tags n'ont pas pu être enregistrés",
+    "putOffline": "Mettre hors ligne",
+    "putOfflineText": "Elle quitte la galerie, et ne pourra pas être remise en ligne.",
+    "putOfflineOk": "Mettre hors ligne",
+    "putOfflineFailed": "La photo n'a pas pu être mise hors ligne",
+    "offline": "Hors ligne",
+    "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez.",
+    "adultFlag": "18+ (contenu adulte)",
+    "participants": "Participants"
   }
 }

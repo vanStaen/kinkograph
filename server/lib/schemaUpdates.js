@@ -33,11 +33,19 @@ export const PICTURE_ADULT_CHECKED_STATEMENTS = [
   'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "adult_checked" BOOLEAN NOT NULL DEFAULT false',
 ];
 
+/**
+ * The pictures."offline" column: the uploader put the picture offline.
+ */
+export const PICTURE_OFFLINE_STATEMENTS = [
+  'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "offline" BOOLEAN NOT NULL DEFAULT false',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
     ...PICTURE_USER_STATEMENTS,
     ...PICTURE_ADULT_CHECKED_STATEMENTS,
+    ...PICTURE_OFFLINE_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

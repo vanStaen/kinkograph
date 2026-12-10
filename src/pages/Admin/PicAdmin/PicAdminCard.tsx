@@ -11,7 +11,8 @@ import {
 import { parsePictureTags } from "../../../helpers/upload/saveTags";
 import type { ManagedPicture } from "../../../store/calls/getManagedPictures";
 import type { ClickMode } from "./PicAdmin";
-import { TagInput } from "../Uploader/ModerationQueue/TagInput";
+import { PictureTagsField } from "../Uploader/ModerationQueue/TagInput";
+import { hasOneParticipant } from "../../../helpers/participants";
 
 interface PicAdminCardProps {
   picture: ManagedPicture;
@@ -54,7 +55,7 @@ export const PicAdminCard = ({
   const isDirty = !sameTags(tags, savedTags);
 
   const save = async () => {
-    if (!isDirty || tags.length === 0 || isSaving) {
+    if (!isDirty || !hasOneParticipant(tags) || isSaving) {
       return;
     }
     setIsSaving(true);
@@ -139,7 +140,7 @@ export const PicAdminCard = ({
 
       <div className="picAdminCard__body">
         <div className="picAdminCard__name">#{picture.id}</div>
-        <TagInput
+        <PictureTagsField
           value={tags}
           onChange={setTags}
           tagOptions={tagOptions}
@@ -170,9 +171,9 @@ export const PicAdminCard = ({
               </Tooltip>
               <Tooltip
                 title={
-                  tags.length === 0
-                    ? "A picture needs at least one tag"
-                    : "Save the tags (Ctrl+Enter)"
+                  hasOneParticipant(tags)
+                    ? "Save the tags (Ctrl+Enter)"
+                    : "Pick the participants first"
                 }
               >
                 <Button
@@ -180,7 +181,7 @@ export const PicAdminCard = ({
                   type="primary"
                   icon={<CheckOutlined />}
                   loading={isSaving}
-                  disabled={tags.length === 0}
+                  disabled={!hasOneParticipant(tags)}
                   onClick={save}
                 >
                   Save

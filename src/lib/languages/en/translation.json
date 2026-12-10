@@ -491,6 +491,20 @@
     "loadFailed": "This profile could not be loaded",
     "actionFailed": "This could not be done",
     "collectionsPrivate": "Collections are private: they never show on a profile.",
-    "guestNoProfile": "Guests have no profile: sign up to get yours."
+    "guestNoProfile": "Guests have no profile: sign up to get yours.",
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags of the picture",
+    "tagsSave": "Save",
+    "tagsPlaceholder": "Add tags",
+    "tagsPendingHelp": "Suggest tags for this picture, among the existing ones, and whether it is 18+: the moderator sees them when reviewing it.",
+    "tagsFailed": "The tags could not be saved",
+    "putOffline": "Put offline",
+    "putOfflineText": "It leaves the gallery, and can't be put back online.",
+    "putOfflineOk": "Put offline",
+    "putOfflineFailed": "The picture could not be put offline",
+    "offline": "Offline",
+    "offlineHelp": "Pictures you put offline: only you see them.",
+    "adultFlag": "18+ (adult content)",
+    "participants": "Participants"
   }
 }

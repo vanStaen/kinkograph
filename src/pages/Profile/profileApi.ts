@@ -31,6 +31,8 @@ export interface ProfilePicture {
   adult_content: boolean | null;
   createdAt: string;
   thumbUrl: string | null;
+  /** Only on one's own pictures */
+  tags?: string[];
 }
 
 export type ActivityItem =
@@ -43,6 +45,8 @@ export interface OwnPictures {
   pending: ProfilePicture[];
   online: ProfilePicture[];
   onlineTotal: number;
+  /** The ones the user put offline */
+  offline: ProfilePicture[];
 }
 
 const user = (username: string) => `/profiles/${encodeURIComponent(username)}`;
@@ -88,6 +92,26 @@ export const getOwnPictures = () =>
 
 export const deleteOwnPendingPicture = (id: number) =>
   apiRequest(`/profiles/me/pictures/${id}`, { method: "DELETE" });
+
+/**
+ * What one suggests for one of one's pictures waiting for moderation: its
+ * tags (known tags only) and whether it is 18+. Answers them as saved.
+ */
+export const updateOwnPendingPicture = (
+  id: number,
+  changes: { tags: string[]; isAdult?: boolean },
+) =>
+  apiRequest<{ id: number; tags: string[]; adult_content?: boolean }>(
+    `/profiles/me/pictures/${id}`,
+    { method: "PUT", body: changes },
+  );
+
+/** Puts one of one's online pictures offline (it can't be undone) */
+export const putPictureOffline = (id: number) =>
+  apiRequest<{ id: number; offline: true }>(
+    `/profiles/me/pictures/${id}/offline`,
+    { method: "POST" },
+  );
 
 export const getFriendRequests = () =>
   apiRequest<UserSummary[]>("/profiles/me/requests");
