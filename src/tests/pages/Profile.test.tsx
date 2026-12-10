@@ -230,12 +230,16 @@ describe("Profile page", () => {
       expect(
         await screen.findByText("profile.tagsPendingHelp"),
       ).toBeInTheDocument();
+      // Nothing saved before the participants are picked
+      const save = screen.getByText("profile.tagsSave").closest("button")!;
+      expect(save).toBeDisabled();
+      fireEvent.click(screen.getByRole("radio", { name: "MFF" }));
       // Flagged 18+ by its uploader
       fireEvent.click(screen.getByRole("switch"));
-      fireEvent.click(screen.getByText("profile.tagsSave"));
+      fireEvent.click(save);
       await waitFor(() =>
         expect(mocked.updateOwnPendingPicture).toHaveBeenCalledWith(1, {
-          tags: ["Rope"],
+          tags: ["MFF", "Rope"],
           isAdult: true,
         }),
       );

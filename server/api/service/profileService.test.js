@@ -475,6 +475,10 @@ describe("tags of own pictures", () => {
     ]);
   });
 
+  it("always knows the participants tags", async () => {
+    expect(await knownTagsOf(["fff+", "Rope"])).toEqual(["FFF+", "Rope"]);
+  });
+
   it.each([
     ["not a list", "rope"],
     ["not strings", [1]],
@@ -487,12 +491,12 @@ describe("tags of own pictures", () => {
   it("saves the suggested tags of a pending picture of the user", async () => {
     pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
     await expect(
-      profileService.updateOwnPendingPicture(5, 12, { tags: ["rope"] }),
-    ).resolves.toEqual({ id: 12, tags: ["Rope"] });
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["mf", "rope"] }),
+    ).resolves.toEqual({ id: 12, tags: ["MF", "Rope"] });
     expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
       5,
       12,
-      { tags: ["Rope"], isAdult: undefined },
+      { tags: ["MF", "Rope"], isAdult: undefined },
     );
   });
 
@@ -500,14 +504,14 @@ describe("tags of own pictures", () => {
     pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
     await expect(
       profileService.updateOwnPendingPicture(5, 12, {
-        tags: [],
+        tags: ["F"],
         isAdult: true,
       }),
-    ).resolves.toEqual({ id: 12, tags: [], adult_content: true });
+    ).resolves.toEqual({ id: 12, tags: ["F"], adult_content: true });
     expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
       5,
       12,
-      { tags: [], isAdult: true },
+      { tags: ["F"], isAdult: true },
     );
   });
 
@@ -524,8 +528,18 @@ describe("tags of own pictures", () => {
   it("answers 404 for a picture not waiting for moderation", async () => {
     pictureService.updatePendingPictureOfUser.mockResolvedValue(false);
     await expect(
-      profileService.updateOwnPendingPicture(5, 12, { tags: ["Rope"] }),
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["MF"] }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it.each([
+    ["none", ["Rope"]],
+    ["two", ["MF", "FF", "Rope"]],
+  ])("refuses %s participants tag, saving nothing", async (_, tags) => {
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
   });
 
   it("saves nothing with an unknown tag", async () => {

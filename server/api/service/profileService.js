@@ -10,6 +10,10 @@ import {
 } from "../../models/Friendship.js";
 import { parseTags, pictureService } from "./pictureService.js";
 import { tagService } from "./tagService.js";
+import {
+  PARTICIPANT_TAGS,
+  countParticipantTags,
+} from "../../helpers/participants.js";
 import { favoriteEventService } from "./favoriteEventService.js";
 import {
   avatarUrlOf,
@@ -178,8 +182,12 @@ export const knownTagsOf = async (tags) => {
     );
   }
   if (wanted.length === 0) return [];
+  // The participants tags are always known, as spelled in their list
   const known = new Map(
-    (await tagService.getTags()).map(({ tag }) => [tag.toLowerCase(), tag]),
+    [
+      ...(await tagService.getTags()).map(({ tag }) => tag),
+      ...PARTICIPANT_TAGS,
+    ].map((tag) => [tag.toLowerCase(), tag]),
   );
   const unknown = wanted.filter((tag) => !known.has(tag));
   if (unknown.length > 0) {
@@ -405,8 +413,8 @@ export const profileService = {
 
   /**
    * What the user suggests for one of their pictures waiting for
-   * moderation: its tags, picked among the known tags, and whether it is
-   * 18+ (optional). Once online, a picture can't be changed by its uploader
+   * moderation: its tags, picked among the known tags, with exactly one
+   * participants tag (MF, MFF...), and whether it is 18+ (optional). Once online, a picture can't be changed by its uploader
    * any more.
    */
   async updateOwnPendingPicture(userId, pictureId, { tags, isAdult } = {}) {
@@ -417,6 +425,12 @@ export const profileService = {
       throw new ProfileError("Invalid adult flag", 400);
     }
     const known = await knownTagsOf(tags);
+    if (countParticipantTags(known) !== 1) {
+      throw new ProfileError(
+        `Pick exactly one of the participants tags (${PARTICIPANT_TAGS.join(", ")})`,
+        400,
+      );
+    }
     const saved = await pictureService.updatePendingPictureOfUser(
       userId,
       pictureId,

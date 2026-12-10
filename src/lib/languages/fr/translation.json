@@ -493,6 +493,7 @@
     "putOfflineFailed": "La photo n'a pas pu être mise hors ligne",
     "offline": "Hors ligne",
     "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez.",
-    "adultFlag": "18+ (contenu adulte)"
+    "adultFlag": "18+ (contenu adulte)",
+    "participants": "Participants"
   }
 }

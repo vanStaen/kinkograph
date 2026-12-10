@@ -493,6 +493,7 @@
     "putOfflineFailed": "The picture could not be put offline",
     "offline": "Offline",
     "offlineHelp": "Pictures you put offline: only you see them.",
-    "adultFlag": "18+ (adult content)"
+    "adultFlag": "18+ (adult content)",
+    "participants": "Participants"
   }
 }

@@ -2,6 +2,13 @@ import React, { useMemo } from "react";
 import { Select, Tag } from "antd";
 
 import { normalizeTags } from "../../../../helpers/upload/saveTags";
+import {
+  isParticipantTag,
+  participantOf,
+  withParticipant,
+  withoutParticipants,
+} from "../../../../helpers/participants";
+import { ParticipantsPicker } from "../../../../component/ParticipantsPicker/ParticipantsPicker";
 
 interface TagInputProps {
   value: string[];
@@ -20,7 +27,8 @@ interface TagInputProps {
 /**
  * Tag picker: pick known tags or type new ones (Enter or comma to add one,
  * several can be pasted at once separated by commas). With `allowNew`
- * false, only known tags can be picked.
+ * false, only known tags can be picked. Never the participants tags (MF,
+ * MFF...): they are picked apart, with the ParticipantsPicker.
  */
 export const TagInput = ({
   value,
@@ -33,7 +41,11 @@ export const TagInput = ({
   allowNew = true,
 }: TagInputProps) => {
   const options = useMemo(
-    () => tagOptions.map((tag) => ({ value: tag, label: tag })),
+    () =>
+      withoutParticipants(tagOptions).map((tag) => ({
+        value: tag,
+        label: tag,
+      })),
     [tagOptions],
   );
 
@@ -48,7 +60,9 @@ export const TagInput = ({
       placeholder={placeholder}
       disabled={disabled}
       allowClear
-      onChange={(tags: string[]) => onChange(normalizeTags(tags))}
+      onChange={(tags: string[]) =>
+        onChange(withoutParticipants(normalizeTags(tags)))
+      }
       onKeyDown={(e) => {
         if (onSubmit && e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
@@ -74,13 +88,14 @@ export const QuickTags = ({
   onChange,
   disabled = false,
 }: QuickTagsProps) => {
-  if (tags.length === 0) {
+  const quick = tags.filter((tag) => !isParticipantTag(tag));
+  if (quick.length === 0) {
     return null;
   }
   const lowerValue = value.map((tag) => tag.toLowerCase());
   return (
     <div className="moderation__quickTags">
-      {tags.map((tag) => {
+      {quick.map((tag) => {
         const checked = lowerValue.includes(tag.toLowerCase());
         return (
           <Tag.CheckableTag
@@ -102,5 +117,49 @@ export const QuickTags = ({
         );
       })}
     </div>
+  );
+};
+
+interface PictureTagsFieldProps extends Omit<
+  TagInputProps,
+  "value" | "onChange"
+> {
+  /** All the tags of the picture, its participants tag included */
+  value: string[];
+  onChange: (tags: string[]) => void;
+  /** Shown before the participants choices */
+  participantsLabel?: React.ReactNode;
+}
+
+/**
+ * The tags of a picture: its participants (exactly one, picked with the
+ * ParticipantsPicker) and its other tags (TagInput). `value` and
+ * `onChange` hold all of them, the participants tag first.
+ */
+export const PictureTagsField = ({
+  value,
+  onChange,
+  participantsLabel,
+  ariaLabel = "Tags",
+  ...tagInputProps
+}: PictureTagsFieldProps) => {
+  const participant = participantOf(value);
+  const others = withoutParticipants(value);
+  return (
+    <>
+      <ParticipantsPicker
+        value={participant}
+        onChange={(picked) => onChange(withParticipant(others, picked))}
+        disabled={tagInputProps.disabled}
+        ariaLabel={`Participants (${ariaLabel})`}
+        label={participantsLabel}
+      />
+      <TagInput
+        {...tagInputProps}
+        ariaLabel={ariaLabel}
+        value={others}
+        onChange={(tags) => onChange(withParticipant(tags, participant))}
+      />
+    </>
   );
 };

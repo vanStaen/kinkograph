@@ -30,6 +30,8 @@ import {
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { FullscreenPicture } from "../Uploader/ModerationQueue/FullscreenPicture";
 import { TagInput } from "../Uploader/ModerationQueue/TagInput";
+import { ParticipantsPicker } from "../../../component/ParticipantsPicker/ParticipantsPicker";
+import { PARTICIPANT_TAGS } from "../../../helpers/participants";
 import { PicAdminCard } from "./PicAdminCard";
 
 import "../Uploader/ModerationQueue/ModerationQueue.less";
@@ -72,6 +74,7 @@ export const PicAdmin = () => {
   // Selection and bulk actions
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkTags, setBulkTags] = useState<string[]>([]);
+  const [bulkParticipant, setBulkParticipant] = useState<string | null>(null);
   const [isBulkRunning, setIsBulkRunning] = useState(false);
   const [openedPicture, setOpenedPicture] = useState<ManagedPicture | null>(
     null,
@@ -384,6 +387,34 @@ export const PicAdmin = () => {
             {selected.size} selected
           </span>
           <div className="moderation__bulkTags">
+            <div className="moderation__bulkParticipants">
+              <ParticipantsPicker
+                value={bulkParticipant}
+                onChange={setBulkParticipant}
+                disabled={isBulkRunning}
+                ariaLabel="Participants of the selected pictures"
+              />
+              <Button
+                size="small"
+                type="primary"
+                disabled={!bulkParticipant || isBulkRunning}
+                onClick={() =>
+                  bulkParticipant &&
+                  runBulk(
+                    {
+                      // Replaces the participants tag of each picture
+                      addTags: [bulkParticipant],
+                      removeTags: PARTICIPANT_TAGS.filter(
+                        (tag) => tag !== bulkParticipant,
+                      ),
+                    },
+                    "errors.actions.saveTags",
+                  ).then(() => setBulkParticipant(null))
+                }
+              >
+                Set participants
+              </Button>
+            </div>
             <TagInput
               value={bulkTags}
               onChange={setBulkTags}

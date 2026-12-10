@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Modal, Switch } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { TagInput } from "../Admin/Uploader/ModerationQueue/TagInput";
+import { PictureTagsField } from "../Admin/Uploader/ModerationQueue/TagInput";
+import { hasOneParticipant } from "../../helpers/participants";
 import { getTags } from "../../store/calls/getTags";
 import { notifyError } from "../../helpers/notifyError";
 import { ProfilePicture, updateOwnPendingPicture } from "./profileApi";
@@ -55,7 +56,7 @@ export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
   }, [picture]);
 
   const save = async () => {
-    if (!picture || isSaving) return;
+    if (!picture || isSaving || !hasOneParticipant(tags)) return;
     setIsSaving(true);
     try {
       const saved = await updateOwnPendingPicture(picture.id, {
@@ -80,13 +81,15 @@ export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
       onOk={save}
       onCancel={onClose}
       confirmLoading={isSaving}
+      okButtonProps={{ disabled: !hasOneParticipant(tags) }}
       destroyOnHidden
     >
       {picture?.thumbUrl && (
         <img className="profile__tagsThumb" src={picture.thumbUrl} alt="" />
       )}
       <p className="profile__help">{t("profile.tagsPendingHelp")}</p>
-      <TagInput
+      <PictureTagsField
+        participantsLabel={t("profile.participants")}
         value={tags}
         onChange={setTags}
         tagOptions={options}

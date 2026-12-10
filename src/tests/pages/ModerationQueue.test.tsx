@@ -112,10 +112,14 @@ describe("ModerationQueue", () => {
 
     const card = await screen.findByTestId("moderation-card-10");
     fireEvent.click(await within(card).findByText("Rope"));
-    fireEvent.click(within(card).getByRole("button", { name: /Approve/ }));
+    // No approval before the participants are picked
+    const approve = within(card).getByRole("button", { name: /Approve/ });
+    expect(approve).toBeDisabled();
+    fireEvent.click(within(card).getByRole("radio", { name: "MF" }));
+    fireEvent.click(approve);
 
     await waitFor(() =>
-      expect(patchPicture).toHaveBeenCalledWith(["Rope"], 10),
+      expect(patchPicture).toHaveBeenCalledWith(["MF", "Rope"], 10),
     );
     await waitFor(() =>
       expect(
@@ -139,13 +143,16 @@ describe("ModerationQueue", () => {
     const bulkBar = screen.getByRole("region", { name: "Bulk actions" });
     expect(within(bulkBar).getByText("2 selected")).toBeInTheDocument();
     fireEvent.click(await within(bulkBar).findByText("Latex"));
-    fireEvent.click(
-      within(bulkBar).getByRole("button", { name: /Tag & approve/ }),
-    );
+    const approve = within(bulkBar).getByRole("button", {
+      name: /Tag & approve/,
+    });
+    expect(approve).toBeDisabled();
+    fireEvent.click(within(bulkBar).getByRole("radio", { name: "FF" }));
+    fireEvent.click(approve);
 
     await waitFor(() => expect(patchPicture).toHaveBeenCalledTimes(2));
-    expect(patchPicture).toHaveBeenCalledWith(["Latex"], 10);
-    expect(patchPicture).toHaveBeenCalledWith(["Latex"], 9);
+    expect(patchPicture).toHaveBeenCalledWith(["FF", "Latex"], 10);
+    expect(patchPicture).toHaveBeenCalledWith(["FF", "Latex"], 9);
     await waitFor(() =>
       expect(screen.getAllByTestId(/moderation-card-/)).toHaveLength(1),
     );
@@ -303,8 +310,11 @@ describe("ModerationQueue", () => {
     render(<ModerationQueue refreshKey={0} />);
 
     const card = await screen.findByTestId("moderation-card-10");
+    // The participants tag is picked apart, the others in the tag input
+    expect(within(card).getByRole("radio", { name: "M" })).toBeChecked();
     const selector = card.querySelector(".moderation__tagInput")!;
-    for (const tag of ["M", "Naked", "Rope", "Latex"]) {
+    expect(within(selector as HTMLElement).queryByText("M")).toBeNull();
+    for (const tag of ["Naked", "Rope", "Latex"]) {
       expect(within(selector as HTMLElement).getByText(tag)).toBeTruthy();
     }
     expect(within(selector as HTMLElement).queryByText(/\+ \d/)).toBeNull();
