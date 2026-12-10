@@ -1,0 +1,94 @@
+import React from "react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) =>
+      options?.count === undefined ? key : `${key}:${options.count}`,
+  }),
+}));
+jest.mock("../../store/calls/getPicturesFromId", () => ({
+  getPicturesFromId: jest.fn(),
+}));
+jest.mock("../../store/calls/patchUser", () => ({
+  patchUser: jest.fn().mockResolvedValue({}),
+}));
+jest.mock("../../helpers/picture/getPictureUrl", () => ({
+  getPictureUrl: jest.fn().mockResolvedValue("https://s3/thumb.jpg"),
+}));
+
+import { FavoritesPanel } from "../../component/Favorites/FavoritesPanel";
+import { favoriteStore } from "../../store/favoriteStore";
+import { pageStore } from "../../store/pageStore";
+import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
+import { patchUser } from "../../store/calls/patchUser";
+
+const renderPanel = () =>
+  render(
+    <MemoryRouter>
+      <FavoritesPanel />
+    </MemoryRouter>,
+  );
+
+describe("FavoritesPanel", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    pageStore.openPersonal("favorites");
+    favoriteStore.setFavoriteObject([]);
+    favoriteStore.setFavoriteObjectError(null);
+    favoriteStore.setFavoriteObjectLoading(true);
+    (getPicturesFromId as jest.Mock).mockImplementation(async (ids) =>
+      ids.map((id: number) => ({ id, key: `key${id}` })),
+    );
+  });
+
+  it("shows the favorites, the latest first", async () => {
+    favoriteStore.setFavoritesId([1, 2, 3]);
+    renderPanel();
+    expect(screen.getByText("collections.pictures:3")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /^#/ })).toHaveLength(3),
+    );
+    expect(
+      screen.getAllByRole("button", { name: /^#/ }).map((b) => b.textContent),
+    ).toEqual(["#3", "#2", "#1"]);
+    expect(getPicturesFromId).toHaveBeenCalledTimes(1);
+  });
+
+  it("says when there is no favorite", () => {
+    favoriteStore.setFavoritesId([]);
+    renderPanel();
+    expect(screen.getByText("favorites.empty")).toBeInTheDocument();
+  });
+
+  it("removes a picture from the favorites, without fetching again", async () => {
+    favoriteStore.setFavoritesId([1, 2]);
+    renderPanel();
+    await waitFor(() =>
+      expect(screen.getAllByLabelText("favorites.remove")).toHaveLength(2),
+    );
+    fireEvent.click(screen.getAllByLabelText("favorites.remove")[0]);
+    await waitFor(() =>
+      expect(screen.getAllByLabelText("favorites.remove")).toHaveLength(1),
+    );
+    expect(patchUser).toHaveBeenCalledWith({ favorites: [1] });
+    expect(getPicturesFromId).toHaveBeenCalledTimes(1);
+  });
+
+  it("switches to the collections from the shared header", () => {
+    favoriteStore.setFavoritesId([]);
+    renderPanel();
+    fireEvent.click(
+      screen.getByRole("button", { name: "personal.collections" }),
+    );
+    expect(pageStore.personalSection).toBe("collections");
+  });
+
+  it("closes", () => {
+    favoriteStore.setFavoritesId([]);
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: "personal.close" }));
+    expect(pageStore.personalSection).toBeNull();
+  });
+});

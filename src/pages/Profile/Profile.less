@@ -11,43 +11,14 @@
 }
 
 .profile__content {
-  width: min(92vw, 920px);
+  max-width: 920px;
   margin: 0 auto;
-  padding: 16px 0 56px 0;
+  padding: 0 0 16px 0;
 }
 
 .profile__spinner {
   display: block;
   margin: 48px auto;
-}
-
-.profile__topbar {
-  display: flex;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.profile__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: var(--kg-text-muted);
-  font-size: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--kg-border-subtle);
-  background-color: var(--kg-fill);
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.profile__back:hover {
-  color: var(--kg-text);
-  border-color: var(--kg-border);
-  background-color: var(--kg-hover-soft);
 }
 
 // Header: identity on top, a strip of counts below

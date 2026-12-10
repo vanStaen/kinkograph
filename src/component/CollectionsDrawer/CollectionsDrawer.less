@@ -1,131 +1,5 @@
-// The collections drawer, in the style of the gallery header: a quiet
-// wordmark, round icon buttons, and the gold accent for what matters.
-
-.collectionsDrawer {
-  // Black like the gallery behind it (antd 6 paints .ant-drawer-section)
-  .ant-drawer-section,
-  .ant-drawer-content {
-    background-color: var(--kg-bg) !important;
-  }
-
-  .ant-drawer-body {
-    padding: 0 !important;
-  }
-}
-
-.collectionsDrawer__page {
-  box-sizing: border-box;
-  max-width: 1600px;
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 0 20px 40px;
-  color: var(--kg-text-muted);
-}
-
-// Header ------------------------------------------------------------------
-
-.collectionsDrawer__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: start;
-  padding: 14px 0 18px;
-  margin-bottom: 24px;
-  background-color: var(--kg-bg);
-}
-
-// Hairline under the header, fading out at both ends
-.collectionsDrawer__header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--kg-border) 20%,
-    var(--kg-border) 80%,
-    transparent
-  );
-}
-
-.collectionsDrawer__heading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  text-align: center;
-}
-
-.collectionsDrawer__wordmark {
-  font-size: 17px;
-  font-weight: 300;
-  letter-spacing: 0.6em;
-  // Trailing letter-spacing pushes the word off-centre: compensate for it
-  padding-left: 0.6em;
-  text-transform: lowercase;
-  color: var(--kg-text-muted);
-  white-space: nowrap;
-  user-select: none;
-}
-
-.collectionsDrawer__count {
-  margin-top: 8px;
-  font-size: 11px;
-  font-weight: 300;
-  letter-spacing: 0.35em;
-  padding-left: 0.35em;
-  text-transform: uppercase;
-  color: var(--kg-accent);
-}
-
-// Buttons -----------------------------------------------------------------
-
-.collectionsDrawer__iconButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--kg-border-subtle);
-  border-radius: 50%;
-  background-color: var(--kg-fill);
-  color: var(--kg-text-muted) !important;
-  font-size: 17px;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    background-color 0.2s,
-    transform 0.2s;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--kg-text) !important;
-    border-color: var(--kg-border-strong);
-    background-color: var(--kg-hover-soft);
-    outline: none;
-  }
-
-  &:active {
-    transform: scale(0.94);
-  }
-}
-
-.collectionsDrawer__iconButton--danger:hover,
-.collectionsDrawer__iconButton--danger:focus-visible {
-  color: var(--kg-danger-text) !important;
-  border-color: var(--kg-danger-text);
-  background-color: var(--kg-danger-hover);
-}
+// The collections: their cards, and one collection opened. The page, the
+// header and the shared pieces are in PersonalSpace.less.
 
 .collectionsDrawer__textButton {
   padding: 4px 2px;
@@ -174,46 +48,6 @@
   &::placeholder {
     color: var(--kg-text-faint);
   }
-}
-
-// States ------------------------------------------------------------------
-
-.collectionsDrawer__loading {
-  display: flex;
-  justify-content: center;
-  padding: 60px 0;
-  font-size: 28px;
-  color: var(--kg-accent);
-}
-
-.collectionsDrawer__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 420px;
-  margin: 20px auto 40px;
-  text-align: center;
-}
-
-.collectionsDrawer__emptyIcon {
-  font-size: 34px;
-  color: var(--kg-accent);
-  margin-bottom: 16px;
-}
-
-.collectionsDrawer__emptyTitle {
-  font-size: 13px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--kg-text);
-  margin-bottom: 10px;
-}
-
-.collectionsDrawer__emptyText {
-  font-size: 14px;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--kg-text-subtle);
 }
 
 // The list of collections -------------------------------------------------
@@ -363,42 +197,6 @@
   margin-top: 6px;
 }
 
-// A thumbnail -------------------------------------------------------------
-
-.collectionThumb {
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-  background-color: var(--kg-fill);
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    opacity: 0;
-    transition:
-      opacity 0.4s,
-      transform 0.4s ease;
-  }
-}
-
-.collectionThumb--loaded img {
-  opacity: 1;
-}
-
-.collectionThumb__placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  color: var(--kg-text-faint);
-}
-
 // One collection ----------------------------------------------------------
 
 .collectionDetail__top {
@@ -521,116 +319,10 @@
   gap: 10px;
 }
 
-.collectionDetail__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-}
-
-.collectionDetail__item {
-  position: relative;
-  aspect-ratio: 3 / 4;
-
-  &:hover .collectionDetail__remove,
-  &:focus-within .collectionDetail__remove,
-  &:hover .collectionDetail__id {
-    opacity: 1;
-  }
-
-  &:hover .collectionThumb img {
-    transform: scale(1.03);
-  }
-}
-
-.collectionDetail__open {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  overflow: hidden;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  cursor: zoom-in;
-
-  .collectionThumb {
-    width: 100%;
-    height: 100%;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--kg-accent);
-    outline-offset: 2px;
-  }
-}
-
-.collectionDetail__id {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background-color: var(--kg-veil);
-  color: var(--kg-text);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
-}
-
-.collectionDetail__remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--kg-border);
-  border-radius: 50%;
-  background-color: var(--kg-veil);
-  color: var(--kg-text);
-  font-size: 12px;
-  opacity: 0;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition:
-    opacity 0.2s,
-    background-color 0.2s,
-    border-color 0.2s;
-
-  &:hover,
-  &:focus-visible {
-    background-color: var(--kg-danger-fill-strong);
-    border-color: var(--kg-danger-fill-strong);
-    color: #fff;
-    outline: none;
-  }
-}
-
-// No hover on touch screens: keep the remove buttons visible
-@media (hover: none) {
-  .collectionDetail__remove {
-    opacity: 1;
-  }
-}
-
 @media (max-width: 600px) {
-  .collectionsDrawer__page {
-    padding: 0 14px 40px;
-  }
-
   .collectionsDrawer__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 12px;
-  }
-
-  .collectionDetail__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
 
   .collectionDetail__toolbar {
@@ -645,12 +337,6 @@
 
   .collectionDetail__actions {
     gap: 6px;
-
-    .collectionsDrawer__iconButton {
-      width: 38px;
-      height: 38px;
-      font-size: 15px;
-    }
   }
 
   .collectionDetail__titleButton,

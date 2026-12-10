@@ -1,13 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { observer } from "mobx-react";
 import { Badge, Spin, Tabs } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { authStore } from "../../store/authStore";
 import { userStore } from "../../store/userStore";
 import { ErrorState } from "../../component/ErrorState/ErrorState";
+import { PersonalHeader } from "../../component/PersonalSpace/PersonalHeader";
 import { NotFound } from "../NotFound/NotFound";
 import { toApiError } from "../../helpers/errors";
 import { ProfileHeader } from "./ProfileHeader";
@@ -25,6 +30,7 @@ const VISITOR_TABS = ["activity", "following", "friends"];
 /** The profile of a user, as the viewer sees it */
 const ProfileView = observer(({ username }: { username: string }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -56,10 +62,24 @@ const ProfileView = observer(({ username }: { username: string }) => {
       <ErrorState error={error} onRetry={load} />
     );
   }
+  // The same header as the favorites and the collections; the profile of
+  // someone else lights none of the sections
+  const header = (
+    <PersonalHeader
+      section={profile?.isOwn ? "profile" : null}
+      title={t("profile.title")}
+      onClose={() => navigate("/")}
+      showNav={!authStore.isGuest}
+    />
+  );
+
   if (!profile) {
     return (
       <div className="profile">
-        <Spin className="profile__spinner" />
+        <div className="personalPage">
+          {header}
+          <Spin className="profile__spinner" />
+        </div>
       </div>
     );
   }
@@ -112,25 +132,23 @@ const ProfileView = observer(({ username }: { username: string }) => {
 
   return (
     <div className="profile">
-      <div className="profile__content">
-        <nav className="profile__topbar">
-          <Link className="profile__back" to="/" aria-label={t("profile.back")}>
-            <ArrowLeftOutlined />
-          </Link>
-        </nav>
-        <ProfileHeader
-          profile={profile}
-          onChange={load}
-          canInteract={!authStore.isGuest}
-        />
-        <Tabs
-          className="profile__tabs"
-          activeKey={activeTab}
-          destroyOnHidden
-          onChange={(tab) => setSearchParams({ tab }, { replace: true })}
-          items={items}
-        />
-        <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
+      <div className="personalPage">
+        {header}
+        <div className="profile__content">
+          <ProfileHeader
+            profile={profile}
+            onChange={load}
+            canInteract={!authStore.isGuest}
+          />
+          <Tabs
+            className="profile__tabs"
+            activeKey={activeTab}
+            destroyOnHidden
+            onChange={(tab) => setSearchParams({ tab }, { replace: true })}
+            items={items}
+          />
+          <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
+        </div>
       </div>
     </div>
   );
