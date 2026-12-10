@@ -529,5 +529,21 @@
     "send": "Senden",
     "sendError": "Die Nachricht konnte nicht gesendet werden",
     "close": "Schließen"
+  },
+  "emailPreferences": {
+    "eyebrow": "E-Mail-Einstellungen",
+    "title": "Deine E-Mails",
+    "intro": "Die E-Mails, die Kinkograph an {{email}} sendet (Konto {{username}}). Änderungen werden sofort gespeichert.",
+    "unsubscribeAll": "Von allen E-Mails abmelden",
+    "unsubscribed": "Du bist abgemeldet: Wir senden dir diese E-Mails nicht mehr.",
+    "alwaysSent": "E-Mails zu deinem Konto, wie das Zurücksetzen des Passworts, werden immer gesendet.",
+    "loading": "Deine Einstellungen werden geladen…",
+    "goHome": "Zu Kinkograph",
+    "invalidTitle": "Dieser Link ist ungültig",
+    "invalidText": "Nutze den Abmeldelink einer aktuellen E-Mail von Kinkograph, oder ändere deine E-Mails in den Einstellungen, sobald du angemeldet bist.",
+    "noAccountTitle": "Kein Konto gefunden",
+    "noAccountText": "Kein Kinkograph-Konto nutzt diese E-Mail-Adresse mehr: Wir senden ihr keine Benachrichtigungen.",
+    "failedTitle": "Etwas ist schiefgelaufen",
+    "failedText": "Deine Einstellungen konnten nicht geladen werden. Bitte versuche es gleich noch einmal."
   }
 }

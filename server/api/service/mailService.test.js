@@ -159,3 +159,35 @@ describe("mailService", () => {
     expect(sgMail.send).not.toHaveBeenCalled();
   });
 });
+
+describe("unsubscribe footer", () => {
+  beforeEach(() => {
+    process.env.EMAIL_PREFERENCES_SECRET = "preferences-secret";
+  });
+
+  it("ends every email with the link to the preferences of its address", async () => {
+    const { makePreferencesToken } = require("../../lib/emailPreferences.js");
+    const token = makePreferencesToken("jane@example.com");
+    await mailService.recover("jane@example.com");
+    const email = sent();
+    expect(email.html).toContain("This email was sent to jane@example.com.");
+    expect(email.html).toContain(
+      `<a href="https://kinkograph.com/email-preferences/${token}"`,
+    );
+    expect(email.html).toContain(">Unsubscribe</a>");
+    expect(email.headers).toEqual({
+      "List-Unsubscribe": `<https://kinkograph.com/emailsettings/unsubscribe/${token}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    });
+  });
+
+  it("adds it to the edited templates too", async () => {
+    Emailtemplate.findByPk.mockResolvedValue({
+      subject: "Hi",
+      html: "<p>Edited</p>",
+    });
+    await mailService.mail("john@example.com", "Hi", "Hello");
+    expect(sent().html).toContain("This email was sent to john@example.com.");
+    expect(sent().html).toContain(">Unsubscribe</a>");
+  });
+});

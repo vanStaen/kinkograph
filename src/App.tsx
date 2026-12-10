@@ -24,6 +24,7 @@ import { themeStore } from "./store/themeStore";
 import { devStore } from "./store/devStore";
 import { Welcome } from "./pages/Welcome/Welcome";
 import { EmailVerified } from "./pages/EmailVerified/EmailVerified";
+import { EmailPreferences } from "./pages/EmailPreferences/EmailPreferences";
 import { NewPassword } from "./pages/NewPassword/NewPassword";
 import { NotFound } from "./pages/NotFound/NotFound";
 import { Maintenance } from "./pages/Maintenance/Maintenance";
@@ -128,6 +129,11 @@ const App = observer(() => {
                 <Route
                   path="/emailverify/:verifyCode"
                   element={<EmailVerified />}
+                />
+                {/* The unsubscribe link of the emails (no login needed) */}
+                <Route
+                  path="/email-preferences/:token"
+                  element={<EmailPreferences />}
                 />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/info" element={<Info />} />

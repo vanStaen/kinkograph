@@ -5,6 +5,11 @@ import {
   renderEmailTemplate,
   sampleValues,
 } from "../../lib/emailTemplates.js";
+import { preferencesLink } from "../../lib/emailPreferences.js";
+
+// The unsubscribe footer of an email sent to `recipient`
+const footerFor = (recipient) =>
+  recipient ? { recipient, preferencesLink: preferencesLink(recipient) } : {};
 
 export const MAX_SUBJECT_LENGTH = 300;
 export const MAX_HTML_LENGTH = 100000;
@@ -116,23 +121,33 @@ export const emailTemplateService = {
     return { subject: template.subject, html: template.html };
   },
 
-  /** The email `key` with these values, ready to send. */
-  async renderEmail(key, values) {
+  /**
+   * The email `key` with these values, ready to send to `recipient` (its
+   * unsubscribe footer links to the email preferences of that address).
+   */
+  async renderEmail(key, values, recipient) {
     const template = defaultOf(key);
     const texts = await this.resolveTemplate(key);
-    return renderEmailTemplate(texts, values, template.variables);
+    return renderEmailTemplate(
+      texts,
+      values,
+      template.variables,
+      footerFor(recipient),
+    );
   },
 
   /**
    * A draft (not saved yet) rendered with the sample values: for the
-   * preview and the test emails of the admin page.
+   * preview and the test emails of the admin page. With `recipient`, the
+   * unsubscribe footer of that address (the preview shows a sample one).
    */
-  renderSample(key, draft) {
+  renderSample(key, draft, recipient = "jane@example.com") {
     const template = defaultOf(key);
     return renderEmailTemplate(
       checkDraft(draft),
       sampleValues(template),
       template.variables,
+      footerFor(recipient),
     );
   },
 };

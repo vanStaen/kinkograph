@@ -4,6 +4,7 @@ import "../../helpers/loadEnv.js";
 import { User } from "../../models/User.js";
 import { EMAIL_FROM, MAIN_DOMAIN } from "../../lib/emailTemplates.js";
 import { emailTemplateService } from "./emailTemplateService.js";
+import { unsubscribeHeaders } from "../../lib/emailPreferences.js";
 
 sgMail.setApiKey(process.env.KINKOGRAPH_SENDGRID_API_KEY);
 
@@ -56,10 +57,17 @@ export class MailError extends Error {
 }
 
 export const mailService = {
-  // Sends a rendered email. Returns true when SendGrid accepted it.
+  // Sends a rendered email. Returns true when SendGrid accepted it. Its
+  // headers let mail clients offer their own "Unsubscribe" button.
   async deliver(sendto, { subject, html }) {
     try {
-      await sgMail.send({ from: EMAIL_FROM, to: sendto, subject, html });
+      await sgMail.send({
+        from: EMAIL_FROM,
+        to: sendto,
+        subject,
+        html,
+        headers: unsubscribeHeaders(sendto),
+      });
       return true;
     } catch (err) {
       logSendError(err);
@@ -68,11 +76,12 @@ export const mailService = {
   },
 
   // Sends the email `key` (see lib/emailTemplates.js), in its edited
-  // version when an admin edited it
+  // version when an admin edited it. Every email ends with the link to
+  // unsubscribe (the email preferences of `sendto`).
   async send(sendto, key, values) {
     let email;
     try {
-      email = await emailTemplateService.renderEmail(key, values);
+      email = await emailTemplateService.renderEmail(key, values, sendto);
     } catch (err) {
       console.log(err);
       return false;
@@ -135,7 +144,11 @@ export const mailService = {
   // A draft of the template `key` with its sample values, to the admin
   // Throws a MailError saying why when the email is not sent
   async sendTest(sendto, key, draft) {
-    const { subject, html } = emailTemplateService.renderSample(key, draft);
+    const { subject, html } = emailTemplateService.renderSample(
+      key,
+      draft,
+      sendto,
+    );
     if (!process.env.KINKOGRAPH_SENDGRID_API_KEY) {
       throw new MailError(
         "Emails can't be sent: KINKOGRAPH_SENDGRID_API_KEY is not set on the server.",
@@ -148,6 +161,7 @@ export const mailService = {
         to: sendto,
         subject: `[Test] ${subject}`,
         html,
+        headers: unsubscribeHeaders(sendto),
       });
       return true;
     } catch (err) {

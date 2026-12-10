@@ -13,6 +13,7 @@ describe("getSpaStatus", () => {
     "/emailverify/abc/",
     "/profile",
     "/profile/jane",
+    "/email-preferences/abc.def",
   ])("is 200 for %s", (path) => {
     expect(getSpaStatus(path)).toBe(200);
   });

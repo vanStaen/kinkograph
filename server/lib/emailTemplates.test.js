@@ -8,6 +8,7 @@ import {
   findDefaultTemplate,
   renderEmailTemplate,
   sampleValues,
+  unsubscribeFooter,
   wrapInLayout,
 } from "./emailTemplates.js";
 
@@ -126,5 +127,39 @@ describe("the default templates", () => {
         '<a href="{{link}}">{{link}}</a>',
       );
     });
+  });
+});
+
+describe("unsubscribeFooter", () => {
+  it("says to whom the email was sent and links to unsubscribe", () => {
+    const footer = unsubscribeFooter({
+      recipient: "<jane>@example.com",
+      preferencesLink: "https://kinkograph.com/email-preferences/a.b",
+    });
+    expect(footer).toContain(
+      "This email was sent to &lt;jane&gt;@example.com.",
+    );
+    expect(footer).toContain(
+      '<a href="https://kinkograph.com/email-preferences/a.b"',
+    );
+    expect(footer).toContain(">Unsubscribe</a>");
+  });
+
+  it("is empty without a link", () => {
+    expect(unsubscribeFooter({ recipient: "jane@example.com" })).toBe("");
+    expect(unsubscribeFooter()).toBe("");
+  });
+
+  it("goes into the layout, before the disclaimer", () => {
+    const html = wrapInLayout("<p>Body</p>", {
+      recipient: "jane@example.com",
+      preferencesLink: "https://kinkograph.com/email-preferences/a.b",
+    });
+    expect(html.indexOf("Unsubscribe")).toBeGreaterThan(
+      html.indexOf("<p>Body</p>"),
+    );
+    expect(html.indexOf("Unsubscribe")).toBeLessThan(
+      html.indexOf("Eco friendly"),
+    );
   });
 });
