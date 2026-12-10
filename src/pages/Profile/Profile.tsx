@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Badge, Spin, Tabs } from "antd";
+import { Badge, ConfigProvider, Spin, Tabs } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +16,7 @@ import { Following } from "./Following";
 import { Friends } from "./Friends";
 import { MyPictures } from "./MyPictures";
 import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
+import { GOLD_THEME } from "../../style/goldTheme";
 
 import "./Profile.less";
 
@@ -111,28 +112,35 @@ const ProfileView = observer(({ username }: { username: string }) => {
   }[];
 
   return (
-    <div className="profile">
-      <div className="profile__content">
-        <nav className="profile__topbar">
-          <Link className="profile__back" to="/" aria-label={t("profile.back")}>
-            <ArrowLeftOutlined />
-          </Link>
-        </nav>
-        <ProfileHeader
-          profile={profile}
-          onChange={load}
-          canInteract={!authStore.isGuest}
-        />
-        <Tabs
-          className="profile__tabs"
-          activeKey={activeTab}
-          destroyOnHidden
-          onChange={(tab) => setSearchParams({ tab }, { replace: true })}
-          items={items}
-        />
-        <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
+    // Gold where antd would be blue, modals included
+    <ConfigProvider theme={GOLD_THEME}>
+      <div className="profile">
+        <div className="profile__content">
+          <nav className="profile__topbar">
+            <Link
+              className="profile__back"
+              to="/"
+              aria-label={t("profile.back")}
+            >
+              <ArrowLeftOutlined />
+            </Link>
+          </nav>
+          <ProfileHeader
+            profile={profile}
+            onChange={load}
+            canInteract={!authStore.isGuest}
+          />
+          <Tabs
+            className="profile__tabs"
+            activeKey={activeTab}
+            destroyOnHidden
+            onChange={(tab) => setSearchParams({ tab }, { replace: true })}
+            items={items}
+          />
+          <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
+        </div>
       </div>
-    </div>
+    </ConfigProvider>
   );
 });
 

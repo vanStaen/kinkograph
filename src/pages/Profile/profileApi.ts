@@ -94,13 +94,16 @@ export const deleteOwnPendingPicture = (id: number) =>
   apiRequest(`/profile/me/pictures/${id}`, { method: "DELETE" });
 
 /**
- * The tags suggested for one of one's pictures waiting for moderation,
- * known tags only. Answers the tags as saved.
+ * What one suggests for one of one's pictures waiting for moderation: its
+ * tags (known tags only) and whether it is 18+. Answers them as saved.
  */
-export const setOwnPictureTags = (id: number, tags: string[]) =>
-  apiRequest<{ id: number; tags: string[] }>(
-    `/profile/me/pictures/${id}/tags`,
-    { method: "PUT", body: { tags } },
+export const updateOwnPendingPicture = (
+  id: number,
+  changes: { tags: string[]; isAdult?: boolean },
+) =>
+  apiRequest<{ id: number; tags: string[]; adult_content?: boolean }>(
+    `/profile/me/pictures/${id}`,
+    { method: "PUT", body: changes },
   );
 
 /** Puts one of one's online pictures offline (it can't be undone) */

@@ -464,15 +464,19 @@ export const pictureService = {
   },
 
   /**
-   * The tags suggested by the uploader for one of their pictures waiting
-   * for moderation: it stays in the queue, the moderator sees them filled
-   * in. Returns false when the user has no such picture.
+   * What the uploader suggests for one of their pictures waiting for
+   * moderation: its tags, and whether it is 18+ (unchanged when not a
+   * boolean). It stays in the queue, the moderator sees them filled in.
+   * Returns false when the user has no such picture.
    */
-  async setSuggestedTagsOfUserPicture(userId, id, tags) {
-    const [count] = await Picture.update(
-      { tags: tags.length > 0 ? JSON.stringify(tags) : null },
-      { where: { id, userId, tags_missing: true, offline: false } },
-    );
+  async updatePendingPictureOfUser(userId, id, { tags, isAdult }) {
+    const changes = { tags: tags.length > 0 ? JSON.stringify(tags) : null };
+    if (typeof isAdult === "boolean") {
+      changes.adult_content = isAdult;
+    }
+    const [count] = await Picture.update(changes, {
+      where: { id, userId, tags_missing: true, offline: false },
+    });
     return count > 0;
   },
 

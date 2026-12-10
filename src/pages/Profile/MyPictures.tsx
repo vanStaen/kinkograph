@@ -110,14 +110,16 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       },
     });
 
-  // The tags saved in the modal, put on the picture without reloading
-  const onTagsSaved = (id: number, tags: string[]) =>
+  // What was saved in the modal, put on the picture without reloading
+  const onTagsSaved = (id: number, tags: string[], isAdult: boolean) =>
     setPictures((current) =>
       current
         ? {
             ...current,
             pending: current.pending.map((picture) =>
-              picture.id === id ? { ...picture, tags } : picture,
+              picture.id === id
+                ? { ...picture, tags, adult_content: isAdult }
+                : picture,
             ),
           }
         : current,

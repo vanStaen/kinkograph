@@ -24,7 +24,7 @@ jest.mock("./pictureService.js", () => ({
     getPicturesOfUser: jest.fn(),
     countPicturesOfUser: jest.fn(),
     deletePendingPictureOf: jest.fn(),
-    setSuggestedTagsOfUserPicture: jest.fn(),
+    updatePendingPictureOfUser: jest.fn(),
     putPictureOfUserOffline: jest.fn(),
     getOnlinePicturesByIds: jest.fn(),
   },
@@ -485,29 +485,54 @@ describe("tags of own pictures", () => {
   });
 
   it("saves the suggested tags of a pending picture of the user", async () => {
-    pictureService.setSuggestedTagsOfUserPicture.mockResolvedValue(true);
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
     await expect(
-      profileService.setOwnPictureTags(5, 12, ["rope"]),
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["rope"] }),
     ).resolves.toEqual({ id: 12, tags: ["Rope"] });
-    expect(pictureService.setSuggestedTagsOfUserPicture).toHaveBeenCalledWith(
+    expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
       5,
       12,
-      ["Rope"],
+      { tags: ["Rope"], isAdult: undefined },
     );
   });
 
-  it("answers 404 for a picture not waiting for moderation", async () => {
-    pictureService.setSuggestedTagsOfUserPicture.mockResolvedValue(false);
+  it("saves the 18+ flag of a pending picture", async () => {
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
     await expect(
-      profileService.setOwnPictureTags(5, 12, ["Rope"]),
+      profileService.updateOwnPendingPicture(5, 12, {
+        tags: [],
+        isAdult: true,
+      }),
+    ).resolves.toEqual({ id: 12, tags: [], adult_content: true });
+    expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
+      5,
+      12,
+      { tags: [], isAdult: true },
+    );
+  });
+
+  it("refuses an 18+ flag that is not a boolean", async () => {
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, {
+        tags: [],
+        isAdult: "yes",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a picture not waiting for moderation", async () => {
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(false);
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["Rope"] }),
     ).rejects.toMatchObject({ status: 404 });
   });
 
   it("saves nothing with an unknown tag", async () => {
     await expect(
-      profileService.setOwnPictureTags(5, 12, ["Blue"]),
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["Blue"] }),
     ).rejects.toMatchObject({ status: 400 });
-    expect(pictureService.setSuggestedTagsOfUserPicture).not.toHaveBeenCalled();
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
   });
 });
 

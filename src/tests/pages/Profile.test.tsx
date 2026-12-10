@@ -27,7 +27,7 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   getFriends: jest.fn().mockResolvedValue([]),
   getFriendRequests: jest.fn().mockResolvedValue([]),
   getOwnPictures: jest.fn(),
-  setOwnPictureTags: jest.fn(),
+  updateOwnPendingPicture: jest.fn(),
   putPictureOffline: jest.fn().mockResolvedValue({ id: 2, offline: true }),
   follow: jest.fn().mockResolvedValue({ isFollowing: true }),
   unfollow: jest.fn(),
@@ -217,8 +217,12 @@ describe("Profile page", () => {
       });
     });
 
-    it("tags only the pictures waiting for moderation", async () => {
-      mocked.setOwnPictureTags.mockResolvedValue({ id: 1, tags: ["Rope"] });
+    it("tags and flags 18+ only the pictures waiting for moderation", async () => {
+      mocked.updateOwnPendingPicture.mockResolvedValue({
+        id: 1,
+        tags: ["Rope"],
+        adult_content: true,
+      });
       renderAt("/profile/jane");
       await screen.findByText("profile.pending");
       // One tag button: on the pending picture, none on the online one
@@ -226,9 +230,14 @@ describe("Profile page", () => {
       expect(
         await screen.findByText("profile.tagsPendingHelp"),
       ).toBeInTheDocument();
+      // Flagged 18+ by its uploader
+      fireEvent.click(screen.getByRole("switch"));
       fireEvent.click(screen.getByText("profile.tagsSave"));
       await waitFor(() =>
-        expect(mocked.setOwnPictureTags).toHaveBeenCalledWith(1, ["Rope"]),
+        expect(mocked.updateOwnPendingPicture).toHaveBeenCalledWith(1, {
+          tags: ["Rope"],
+          isAdult: true,
+        }),
       );
     });
 

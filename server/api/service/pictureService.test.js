@@ -132,7 +132,9 @@ describe("pictures of their uploader", () => {
   it("only sets the suggested tags of a pending picture of the user", async () => {
     Picture.update.mockResolvedValue([1]);
     expect(
-      await pictureService.setSuggestedTagsOfUserPicture(5, 12, ["Rope"]),
+      await pictureService.updatePendingPictureOfUser(5, 12, {
+        tags: ["Rope"],
+      }),
     ).toBe(true);
     expect(Picture.update).toHaveBeenCalledWith(
       { tags: '["Rope"]' },
@@ -142,14 +144,28 @@ describe("pictures of their uploader", () => {
 
   it("clears the suggested tags", async () => {
     Picture.update.mockResolvedValue([1]);
-    await pictureService.setSuggestedTagsOfUserPicture(5, 12, []);
+    await pictureService.updatePendingPictureOfUser(5, 12, { tags: [] });
     expect(Picture.update.mock.calls[0][0]).toEqual({ tags: null });
+  });
+
+  it("sets the 18+ flag suggested by the uploader", async () => {
+    Picture.update.mockResolvedValue([1]);
+    await pictureService.updatePendingPictureOfUser(5, 12, {
+      tags: [],
+      isAdult: true,
+    });
+    expect(Picture.update.mock.calls[0][0]).toEqual({
+      tags: null,
+      adult_content: true,
+    });
   });
 
   it("answers false when the user has no such picture", async () => {
     Picture.update.mockResolvedValue([0]);
     expect(
-      await pictureService.setSuggestedTagsOfUserPicture(5, 12, ["Rope"]),
+      await pictureService.updatePendingPictureOfUser(5, 12, {
+        tags: ["Rope"],
+      }),
     ).toBe(false);
     expect(await pictureService.putPictureOfUserOffline(5, 12)).toBe(false);
   });

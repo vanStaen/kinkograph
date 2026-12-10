@@ -51,17 +51,16 @@ router.delete(
   ),
 );
 
-// The tags suggested for one of one's pictures waiting for moderation:
-// body { tags: string[] }, known tags only
+// What one suggests for one of one's pictures waiting for moderation:
+// body { tags: string[] (known tags only), isAdult?: boolean }
 router.put(
-  "/me/pictures/:id/tags",
+  "/me/pictures/:id",
   requireMember,
   handle((req) =>
-    profileService.setOwnPictureTags(
-      req.userId,
-      Number(req.params.id),
-      req.body?.tags,
-    ),
+    profileService.updateOwnPendingPicture(req.userId, Number(req.params.id), {
+      tags: req.body?.tags,
+      isAdult: req.body?.isAdult,
+    }),
   ),
 );
 

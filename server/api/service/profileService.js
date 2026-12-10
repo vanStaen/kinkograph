@@ -404,24 +404,32 @@ export const profileService = {
   },
 
   /**
-   * The tags the user suggests for one of their pictures waiting for
-   * moderation, picked among the known tags. Once online, a picture can't
-   * be tagged by its uploader any more.
+   * What the user suggests for one of their pictures waiting for
+   * moderation: its tags, picked among the known tags, and whether it is
+   * 18+ (optional). Once online, a picture can't be changed by its uploader
+   * any more.
    */
-  async setOwnPictureTags(userId, pictureId, tags) {
+  async updateOwnPendingPicture(userId, pictureId, { tags, isAdult } = {}) {
     if (!Number.isInteger(pictureId) || pictureId <= 0) {
       throw new ProfileError("Invalid picture id", 400);
     }
+    if (isAdult !== undefined && typeof isAdult !== "boolean") {
+      throw new ProfileError("Invalid adult flag", 400);
+    }
     const known = await knownTagsOf(tags);
-    const saved = await pictureService.setSuggestedTagsOfUserPicture(
+    const saved = await pictureService.updatePendingPictureOfUser(
       userId,
       pictureId,
-      known,
+      { tags: known, isAdult },
     );
     if (!saved) {
       throw new ProfileError("No such picture waiting for moderation", 404);
     }
-    return { id: pictureId, tags: known };
+    return {
+      id: pictureId,
+      tags: known,
+      ...(isAdult === undefined ? {} : { adult_content: isAdult }),
+    };
   },
 
   /** The user puts one of their online pictures offline, for good */

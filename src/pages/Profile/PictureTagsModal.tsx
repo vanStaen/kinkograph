@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { Modal } from "antd";
+import { Modal, Switch } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { TagInput } from "../Admin/Uploader/ModerationQueue/TagInput";
 import { getTags } from "../../store/calls/getTags";
 import { notifyError } from "../../helpers/notifyError";
-import { ProfilePicture, setOwnPictureTags } from "./profileApi";
+import { ProfilePicture, updateOwnPendingPicture } from "./profileApi";
 
 interface PictureTagsModalProps {
   /** The picture whose tags are edited; the modal is closed when null */
   picture: ProfilePicture | null;
   onClose: () => void;
-  /** Called with the tags of the picture once saved */
-  onSaved: (id: number, tags: string[]) => void;
+  /** Called with the tags and the 18+ flag of the picture once saved */
+  onSaved: (id: number, tags: string[], isAdult: boolean) => void;
 }
 
 // The known tags (the only ones a user can pick), loaded once
@@ -32,9 +32,9 @@ const loadKnownTags = () => {
 };
 
 /**
- * The tags a user suggests for one of their pictures waiting for
- * moderation, picked among the known tags: the moderator sees them filled
- * in when reviewing it.
+ * What a user suggests for one of their pictures waiting for moderation:
+ * its tags, picked among the known tags, and whether it is 18+. The
+ * moderator sees them filled in when reviewing it.
  */
 export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
   picture,
@@ -44,11 +44,13 @@ export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
   const { t } = useTranslation();
   const [options, setOptions] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [isAdult, setIsAdult] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!picture) return;
     setTags(picture.tags ?? []);
+    setIsAdult(picture.adult_content === true);
     loadKnownTags().then(setOptions);
   }, [picture]);
 
@@ -56,8 +58,11 @@ export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
     if (!picture || isSaving) return;
     setIsSaving(true);
     try {
-      const saved = await setOwnPictureTags(picture.id, tags);
-      onSaved(picture.id, saved.tags);
+      const saved = await updateOwnPendingPicture(picture.id, {
+        tags,
+        isAdult,
+      });
+      onSaved(picture.id, saved.tags, saved.adult_content ?? isAdult);
       onClose();
     } catch (err) {
       notifyError(err, t("profile.tagsFailed"));
@@ -91,6 +96,15 @@ export const PictureTagsModal: React.FC<PictureTagsModalProps> = ({
         placeholder={t("profile.tagsPlaceholder")}
         ariaLabel={t("profile.tagsTitle")}
       />
+      <label className="profile__adultSwitch">
+        <Switch
+          size="small"
+          checked={isAdult}
+          disabled={isSaving}
+          onChange={setIsAdult}
+        />
+        {t("profile.adultFlag")}
+      </label>
     </Modal>
   );
 };

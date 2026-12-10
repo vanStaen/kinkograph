@@ -12,7 +12,7 @@ jest.mock("../service/profileService.js", () => ({
     getFriendRequests: jest.fn(async () => []),
     getOwnPictures: jest.fn(async () => ({ pending: [], online: [] })),
     deleteOwnPendingPicture: jest.fn(async () => ({ deleted: true })),
-    setOwnPictureTags: jest.fn(async () => ({ id: 12, tags: [] })),
+    updateOwnPendingPicture: jest.fn(async () => ({ id: 12, tags: [] })),
     putOwnPictureOffline: jest.fn(async () => ({ id: 12, offline: true })),
     follow: jest.fn(async () => ({ isFollowing: true })),
     unfollow: jest.fn(async () => ({ isFollowing: false })),
@@ -103,7 +103,7 @@ describe.each([
   ["DELETE", "/profile/jane/friendship", "removeFriendship"],
   ["GET", "/profile/me/pictures", "getOwnPictures"],
   ["DELETE", "/profile/me/pictures/12", "deleteOwnPendingPicture"],
-  ["PUT", "/profile/me/pictures/12/tags", "setOwnPictureTags"],
+  ["PUT", "/profile/me/pictures/12", "updateOwnPendingPicture"],
   ["POST", "/profile/me/pictures/12/offline", "putOwnPictureOffline"],
   ["GET", "/profile/me/requests", "getFriendRequests"],
   ["DELETE", "/profile/me/avatar", "removeAvatar"],
@@ -131,15 +131,15 @@ it("refuses an avatar upload without a picture", async () => {
   expect(profileService.setAvatar).not.toHaveBeenCalled();
 });
 
-it("sets the tags of one's picture", async () => {
-  const res = await fetch(`${baseUrl}/profile/me/pictures/12/tags`, {
+it("sets the tags and the 18+ flag of one's pending picture", async () => {
+  const res = await fetch(`${baseUrl}/profile/me/pictures/12`, {
     method: "PUT",
     headers: { "x-test-user": "5", "Content-Type": "application/json" },
-    body: JSON.stringify({ tags: ["Rope", "Red"] }),
+    body: JSON.stringify({ tags: ["Rope", "Red"], isAdult: true }),
   });
   expect(res.status).toBe(200);
-  expect(profileService.setOwnPictureTags).toHaveBeenCalledWith(5, 12, [
-    "Rope",
-    "Red",
-  ]);
+  expect(profileService.updateOwnPendingPicture).toHaveBeenCalledWith(5, 12, {
+    tags: ["Rope", "Red"],
+    isAdult: true,
+  });
 });
