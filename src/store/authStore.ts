@@ -10,6 +10,8 @@ export class AuthStore {
   isGuest = false;
   hasAccess = false;
   loading = true;
+  // The last login reactivated the account the user had archived
+  reactivated = false;
 
   constructor() {
     makeObservable(this, {
@@ -43,6 +45,7 @@ export class AuthStore {
     if (resultLogIn?.result?.access) {
       this.setHasAccess(true);
       this.setIsGuest(false);
+      this.reactivated = resultLogIn.result.reactivated === true;
       userStore.setNumberOfPicAtLastLogin(
         resultLogIn.result.nb_picture_at_last_login,
       );

@@ -109,7 +109,9 @@
     "goToLogin": "Zur Anmeldung",
     "verifyingEmail": "Ihre E-Mail wird bestätigt…",
     "redirectedSoon": "In wenigen Sekunden geht es weiter zur Anmeldung.",
-    "requestNewLinkHint": "Melden Sie sich mit Ihrem Konto an: Ihnen wird ein neuer Bestätigungslink angeboten."
+    "requestNewLinkHint": "Melden Sie sich mit Ihrem Konto an: Ihnen wird ein neuer Bestätigungslink angeboten.",
+    "accountReactivated": "Dein Konto ist wieder aktiv.",
+    "gladToHaveYouBack": "Schön, dass du wieder da bist!"
   },
   "welcome": {
     "newPicturesAdded": "neuen Bilder würde hinzugefügt innerhalb",
@@ -232,7 +234,17 @@
       "passwordFailed": "Dein Passwort konnte nicht geändert werden",
       "exportFailed": "Deine Daten konnten nicht heruntergeladen werden"
     },
-    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden"
+    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden",
+    "danger": {
+      "title": "Gefahrenzone",
+      "archiveDescription": "Archiviere dein Konto: Du wirst abgemeldet, und dein Profil ist für niemanden mehr sichtbar. Melde dich wieder an, um es zu reaktivieren. Andernfalls kann es nach 30 Tagen gelöscht werden.",
+      "archiveAccount": "Konto archivieren",
+      "areYouSure": "Bist du sicher?",
+      "archived": "Dein Konto ist jetzt archiviert.",
+      "loginToReactivate": "Melde dich an, um es zu reaktivieren. Andernfalls kann es nach 30 Tagen gelöscht werden.",
+      "archiveFailed": "Dein Konto konnte nicht archiviert werden",
+      "adminCantArchive": "Ein Admin-Konto kann nicht archiviert werden."
+    }
   },
   "confirm": {
     "cancel": "Abbrechen",

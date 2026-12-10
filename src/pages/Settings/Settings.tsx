@@ -15,6 +15,7 @@ import { GOLD_THEME } from "../../style/goldTheme";
 import { SETTINGS_SECTIONS } from "./settingsDefinitions";
 import { SettingsSection } from "./SettingsSection";
 import { AccountSection } from "./AccountSection";
+import { DangerZone } from "./DangerZone";
 
 import "./Settings.less";
 
@@ -91,6 +92,7 @@ export const Settings = observer(() => {
               <SettingsSection key={section.key} section={section} />
             ))}
             <AccountSection />
+            <DangerZone />
           </div>
         </div>
       </div>

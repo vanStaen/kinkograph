@@ -103,8 +103,9 @@ export const adminService = {
     if (archived && user.is_admin) {
       throw new AdminError("An admin account can't be archived", 403);
     }
-    // The date is the day it was archived: archiving it again keeps it
-    const changes = { archived };
+    // The date is the day it was archived: archiving it again keeps it.
+    // Archived by an admin, it is not reactivated by a login of the user.
+    const changes = { archived, selfArchived: false };
     if (archived !== Boolean(user.archived)) {
       changes.archivedAt = archived ? new Date() : null;
     }

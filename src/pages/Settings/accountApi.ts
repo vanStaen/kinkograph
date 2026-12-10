@@ -24,6 +24,13 @@ export const requestEmailChange = (email: string, password: string) =>
     body: { email, password },
   });
 
+/**
+ * Archives the account of the logged in user, who is logged out: logging
+ * in again reactivates it
+ */
+export const archiveAccount = () =>
+  apiRequest<{ archived: boolean }>("/user/archive", { method: "POST" });
+
 /** Downloads everything kept about the logged in user, as a JSON file */
 export const downloadMyData = async () => {
   const response = await apiFetch("/user/export");

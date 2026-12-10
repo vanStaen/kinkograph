@@ -110,7 +110,9 @@
     "goToLogin": "Aller à la connexion",
     "verifyingEmail": "Vérification de votre email…",
     "redirectedSoon": "Vous serez redirigé vers la page de connexion dans quelques secondes.",
-    "requestNewLinkHint": "Connectez-vous avec votre compte : un nouveau lien de vérification vous sera proposé."
+    "requestNewLinkHint": "Connectez-vous avec votre compte : un nouveau lien de vérification vous sera proposé.",
+    "accountReactivated": "Votre compte est de nouveau actif.",
+    "gladToHaveYouBack": "Ravis de vous revoir !"
   },
   "welcome": {
     "newPicturesAdded": "nouvelles images ajoutées dans les derniers",
@@ -233,7 +235,17 @@
       "passwordFailed": "Votre mot de passe n'a pas pu être changé",
       "exportFailed": "Vos données n'ont pas pu être téléchargées"
     },
-    "saveFailed": "Ce réglage n'a pas pu être enregistré"
+    "saveFailed": "Ce réglage n'a pas pu être enregistré",
+    "danger": {
+      "title": "Zone de danger",
+      "archiveDescription": "Archivez votre compte : vous êtes déconnecté, et votre profil n'est plus visible par personne. Reconnectez-vous pour le réactiver. Sinon, il pourra être supprimé après 30 jours.",
+      "archiveAccount": "Archiver le compte",
+      "areYouSure": "Êtes-vous sûr ?",
+      "archived": "Votre compte est maintenant archivé.",
+      "loginToReactivate": "Connectez-vous pour le réactiver. Sinon, il pourra être supprimé après 30 jours.",
+      "archiveFailed": "Votre compte n'a pas pu être archivé",
+      "adminCantArchive": "Un compte admin ne peut pas être archivé."
+    }
   },
   "confirm": {
     "cancel": "Annuler",

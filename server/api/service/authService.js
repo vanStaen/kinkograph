@@ -38,6 +38,19 @@ const recordLogin = async (userId) => {
   }
 };
 
+// A user who archived their account themselves reactivates it by logging
+// in again (not an account archived by an admin). Whether it was.
+const reactivateSelfArchived = async (user) => {
+  if (!user.archived || !user.selfArchived) {
+    return false;
+  }
+  await User.update(
+    { archived: false, archivedAt: null, selfArchived: false },
+    { where: { id: user.id } },
+  );
+  return true;
+};
+
 export const authService = {
   async login(req, email, username, password, remindMe) {
     let foundUser;
@@ -74,12 +87,14 @@ export const authService = {
       );
 
       await recordLogin(foundUser.id);
+      const reactivated = await reactivateSelfArchived(foundUser);
 
       // Return some data if success
       return {
         access: true,
         id: foundUser.id,
         nb_picture_at_last_login: foundUser.nb_picture_at_last_login,
+        ...(reactivated ? { reactivated: true } : {}),
       };
     }
   },

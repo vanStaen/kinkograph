@@ -16,6 +16,14 @@ export const ARCHIVED_AT_STATEMENTS = [
 ];
 
 /**
+ * The users."selfArchived" column: the user archived their account
+ * themselves, and a login reactivates it.
+ */
+export const USER_SELF_ARCHIVED_STATEMENTS = [
+  'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "selfArchived" BOOLEAN NOT NULL DEFAULT false',
+];
+
+/**
  * The pictures."userId" column: who uploaded the picture. Left empty for
  * the pictures uploaded before it existed (all in the S3 folder of the
  * user 1).
@@ -59,6 +67,7 @@ export const CONTACT_RESOLVED_STATEMENTS = [
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
+    ...USER_SELF_ARCHIVED_STATEMENTS,
     ...PICTURE_USER_STATEMENTS,
     ...PICTURE_ADULT_CHECKED_STATEMENTS,
     ...USER_LAST_DIGEST_STATEMENTS,

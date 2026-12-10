@@ -39,6 +39,18 @@ router.post("/email/change", requireMember, async (req, res) => {
   }
 });
 
+// Archive the account of the logged in user, then log them out: logging in
+// again reactivates it
+router.post("/archive", requireMember, async (req, res) => {
+  try {
+    const result = await userService.archiveOwnAccount(req.userId);
+    req.session = null;
+    res.status(200).json(result);
+  } catch (err) {
+    sendAccountError(res, err);
+  }
+});
+
 // Everything kept about the logged in user, as a file to download
 router.get("/export", requireMember, async (req, res) => {
   try {

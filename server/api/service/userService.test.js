@@ -183,6 +183,42 @@ describe("userService.updateUser (account and settings)", () => {
   });
 });
 
+describe("userService.archiveOwnAccount", () => {
+  it("archives the account, to be reactivated by a login", async () => {
+    User.findOne.mockResolvedValue({ id: 3, is_admin: false, archived: false });
+    await expect(userService.archiveOwnAccount(3)).resolves.toEqual({
+      archived: true,
+    });
+    expect(User.update).toHaveBeenCalledWith(
+      { archived: true, selfArchived: true, archivedAt: expect.any(Date) },
+      { where: { id: 3 } },
+    );
+  });
+
+  it("keeps the archive date of an account already archived", async () => {
+    User.findOne.mockResolvedValue({ id: 3, is_admin: false, archived: true });
+    await userService.archiveOwnAccount(3);
+    expect(User.update).toHaveBeenCalledWith(
+      { archived: true, selfArchived: true },
+      { where: { id: 3 } },
+    );
+  });
+
+  it("refuses to archive an admin account", async () => {
+    User.findOne.mockResolvedValue({ id: 3, is_admin: true, archived: false });
+    await expect(userService.archiveOwnAccount(3)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(User.update).not.toHaveBeenCalled();
+  });
+
+  it("is not changed by a PATCH of the user", async () => {
+    User.update.mockResolvedValue([1, []]);
+    await userService.updateUser(3, { input: { archived: true } });
+    expect(User.update.mock.calls[0][0]).not.toHaveProperty("archived");
+  });
+});
+
 describe("password and email changes", () => {
   let pwd;
   beforeAll(async () => {
