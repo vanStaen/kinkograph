@@ -27,6 +27,12 @@ jest.mock("./pictureService.js", () => ({
     getOnlinePicturesByIds: jest.fn(),
   },
 }));
+jest.mock("./settingsService.js", () => ({
+  settingsService: { contentFilterOf: jest.fn(async () => null) },
+}));
+jest.mock("./notificationService.js", () => ({
+  notificationService: { friendRequest: jest.fn(), newFollower: jest.fn() },
+}));
 jest.mock("./favoriteEventService.js", () => ({
   favoriteEventService: { getLatest: jest.fn() },
 }));
@@ -192,6 +198,7 @@ describe("profileService.getProfile", () => {
     expect(profile.relation).toEqual({
       isFollowing: true,
       friendship: "incoming",
+      canRequestFriendship: true,
     });
   });
 
@@ -320,7 +327,7 @@ describe("profileService.getFollowing", () => {
       { id: 8, username: "bob" },
       { id: 9, username: "eve" },
     ]);
-    const users = await profileService.getFollowing("jane");
+    const users = await profileService.getFollowing(MEMBER, "jane");
     expect(users.map((user) => user.username)).toEqual(["eve", "bob"]);
     expect(User.findAll.mock.calls[0][0].where.archived).toBeDefined();
   });
@@ -450,4 +457,113 @@ describe("own pictures", () => {
     ).rejects.toMatchObject({ status: 404 });
     expect(pictureService.deletePendingPictureOf).toHaveBeenCalledWith(5, 12);
   });
+});
+
+describe("privacy settings", () => {
+  const janeWith = (settings) => ({
+    ...JANE,
+    profilSettings: JSON.stringify(settings),
+  });
+  const FRIENDS = { status: "accepted", requesterId: 5, addresseeId: 3 };
+
+  it.each([
+    ["everyone", GUEST, null, true],
+    ["members", GUEST, null, false],
+    ["members", MEMBER, null, true],
+    ["friends", MEMBER, null, false],
+    ["friends", MEMBER, FRIENDS, true],
+  ])(
+    "a profile open to %s, seen by %o (friendship %o): %p",
+    async (profileVisibility, viewer, friendship, visible) => {
+      User.findOne.mockResolvedValue(janeWith({ profileVisibility }));
+      Friendship.findOne.mockResolvedValue(friendship);
+      const profile = await profileService.getProfile(viewer, "jane");
+      expect(profile.visibility.profile).toBe(visible);
+      expect(profile.counts === null).toBe(!visible);
+      // The name and avatar always show, to ask to be friends
+      expect(profile.user.username).toBe("jane");
+    },
+  );
+
+  it("always shows everything on one's own profile", async () => {
+    User.findOne.mockResolvedValue(
+      janeWith({
+        profileVisibility: "friends",
+        activityVisibility: "nobody",
+        showFollowing: false,
+      }),
+    );
+    const profile = await profileService.getProfile(
+      { userId: 3, isMember: true },
+      "jane",
+    );
+    expect(profile.visibility).toEqual({
+      profile: true,
+      activity: true,
+      following: true,
+    });
+  });
+
+  it("refuses the activity hidden from the viewer", async () => {
+    User.findOne.mockResolvedValue(janeWith({ activityVisibility: "nobody" }));
+    await expect(
+      profileService.getActivity(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("refuses who the user follows when they hide it", async () => {
+    User.findOne.mockResolvedValue(janeWith({ showFollowing: false }));
+    await expect(
+      profileService.getFollowing(MEMBER, "jane"),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("leaves out of the activity what the user doesn't show", async () => {
+    User.findOne.mockResolvedValue(
+      janeWith({ activityUploads: false, activityFavorites: false }),
+    );
+    Friendship.findAll.mockResolvedValue([]);
+    await profileService.getActivity(MEMBER, "jane");
+    expect(pictureService.getPicturesOfUser).not.toHaveBeenCalled();
+    expect(favoriteEventService.getLatest).not.toHaveBeenCalled();
+  });
+
+  it("leaves out the pictures with a tag the viewer muted", async () => {
+    const { settingsService } = require("./settingsService.js");
+    settingsService.contentFilterOf.mockResolvedValueOnce({
+      hideAdult: false,
+      mutedTags: ["rope"],
+    });
+    Friendship.findAll.mockResolvedValue([]);
+    pictureService.getPicturesOfUser.mockResolvedValue([
+      { id: 1, key: "a", tags: '["Rope"]', createdAt: "2026-03-01" },
+      { id: 2, key: "b", tags: '["Wax"]', createdAt: "2026-03-01" },
+    ]);
+    const activity = await profileService.getActivity(MEMBER, "jane");
+    expect(activity[0].pictures.map((p) => p.id)).toEqual([2]);
+  });
+
+  it.each([
+    ["nobody", null, false],
+    ["following", null, false],
+    ["following", { id: 1 }, true],
+    ["everyone", null, true],
+  ])(
+    "friend requests from %s (jane follows the viewer: %o): %p",
+    async (friendRequests, follow, accepted) => {
+      const { notificationService } = require("./notificationService.js");
+      User.findOne.mockResolvedValue(janeWith({ friendRequests }));
+      Friendship.findOne.mockResolvedValue(null);
+      Follow.findOne.mockResolvedValue(follow);
+      Friendship.create.mockImplementation(async (data) => data);
+      const request = profileService.requestFriendship(5, "jane");
+      if (accepted) {
+        await expect(request).resolves.toEqual({ friendship: "requested" });
+        expect(notificationService.friendRequest).toHaveBeenCalledWith(3, 5);
+      } else {
+        await expect(request).rejects.toMatchObject({ status: 403 });
+        expect(Friendship.create).not.toHaveBeenCalled();
+      }
+    },
+  );
 });

@@ -2,8 +2,19 @@
  * @jest-environment node
  */
 jest.mock("../../helpers/loadEnv.js", () => ({}));
+// uuid v14 (used by sequelize) is ESM only
+jest.mock("uuid", () => ({ v4: () => "uuid" }));
+const otherModel = () => ({ findAll: jest.fn(async () => []) });
+jest.mock("../../models/Collection.js", () => ({ Collection: otherModel() }));
+jest.mock("../../models/Follow.js", () => ({ Follow: otherModel() }));
+jest.mock("../../models/Friendship.js", () => ({ Friendship: otherModel() }));
+jest.mock("../../models/Picture.js", () => ({ Picture: otherModel() }));
 jest.mock("./mailService.js", () => ({
-  mailService: { mail: jest.fn(), emailVerifiedNotice: jest.fn() },
+  mailService: {
+    mail: jest.fn(),
+    emailVerifiedNotice: jest.fn(),
+    emailChange: jest.fn(async () => true),
+  },
 }));
 jest.mock("../../helpers/avatar.js", () => ({
   avatarUrlOf: jest.fn(async (user) =>
@@ -27,6 +38,8 @@ jest.mock("../../models/User.js", () => {
 const { User } = require("../../models/User.js");
 const { userService } = require("./userService.js");
 const { favoriteEventService } = require("./favoriteEventService.js");
+const { mailService } = require("./mailService.js");
+const bcrypt = require("bcryptjs");
 
 const row = {
   id: 3,
@@ -119,5 +132,110 @@ describe("userService.updateUser (favorites)", () => {
     await userService.updateUser(3, { input: { language: "fr" } });
     expect(User.findOne).not.toHaveBeenCalled();
     expect(favoriteEventService.recordChanges).not.toHaveBeenCalled();
+  });
+});
+
+describe("userService.updateUser (account and settings)", () => {
+  beforeEach(() => User.update.mockResolvedValue([1, {}]));
+
+  it("saves only the known settings with a valid value", async () => {
+    await userService.updateUser(3, {
+      input: {
+        profilSettings: JSON.stringify({ adult: "blur", hacked: true }),
+        emailSettings: { digest: "sometimes", newFollower: true },
+      },
+    });
+    expect(User.update).toHaveBeenCalledWith(
+      {
+        profilSettings: '{"adult":"blur"}',
+        emailSettings: '{"newFollower":true}',
+      },
+      expect.anything(),
+    );
+  });
+
+  it.each([["ab"], ["with space"], ["jane@example.com"]])(
+    "refuses the username %p",
+    async (username) => {
+      await expect(
+        userService.updateUser(3, { input: { username } }),
+      ).rejects.toMatchObject({ status: 400 });
+      expect(User.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses a username another account has", async () => {
+    User.findOne.mockResolvedValue({ id: 9 });
+    await expect(
+      userService.updateUser(3, { input: { username: "eve" } }),
+    ).rejects.toThrow("already taken");
+  });
+
+  it("refuses an unknown language", async () => {
+    await expect(
+      userService.updateUser(3, { input: { language: "xx" } }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("never changes the password without the current one", async () => {
+    await userService.updateUser(3, { input: { password: "new", pwd: "x" } });
+    expect(User.update).toHaveBeenCalledWith({}, expect.anything());
+  });
+});
+
+describe("password and email changes", () => {
+  let pwd;
+  beforeAll(async () => {
+    pwd = await bcrypt.hash("current-pass", 4);
+  });
+
+  it("changes the password when the current one is right", async () => {
+    User.findOne.mockResolvedValue({ id: 3, pwd });
+    await userService.changeOwnPassword(3, "current-pass", "new-password");
+    const [{ pwd: saved }] = User.update.mock.calls[0];
+    expect(await bcrypt.compare("new-password", saved)).toBe(true);
+  });
+
+  it("refuses a wrong current password, and a short new one", async () => {
+    User.findOne.mockResolvedValue({ id: 3, pwd });
+    await expect(
+      userService.changeOwnPassword(3, "wrong", "new-password"),
+    ).rejects.toMatchObject({ status: 403 });
+    await expect(
+      userService.changeOwnPassword(3, "current-pass", "short"),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.update).not.toHaveBeenCalled();
+  });
+
+  it("sends a link to the new email, and keeps the old one until then", async () => {
+    User.findOne
+      .mockResolvedValueOnce({ id: 3, pwd, email: "jane@example.com" })
+      .mockResolvedValueOnce(null);
+    await userService.requestEmailChange(3, "current-pass", "new@example.com");
+    expect(mailService.emailChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 3 }),
+      "new@example.com",
+    );
+    expect(User.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an email another account uses", async () => {
+    User.findOne
+      .mockResolvedValueOnce({ id: 3, pwd, email: "jane@example.com" })
+      .mockResolvedValueOnce({ id: 9 });
+    await expect(
+      userService.requestEmailChange(3, "current-pass", "eve@example.com"),
+    ).rejects.toThrow("already associated");
+  });
+});
+
+describe("userService.exportData", () => {
+  it("has the account, settings and favorites, never a secret", async () => {
+    User.findOne.mockResolvedValue({ get: () => ({ ...row }) });
+    const data = await userService.exportData(3);
+    expect(data.account.username).toBe("jane");
+    expect(data.settings.emails.digest).toBe("quarterly");
+    expect(JSON.stringify(data)).not.toContain("$2a$12$hash");
+    expect(JSON.stringify(data)).not.toContain("1234");
   });
 });

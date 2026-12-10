@@ -13,6 +13,11 @@ import {
   requireMember,
 } from "../../middleware/guards.js";
 import { picturePath } from "../../helpers/picturePath.js";
+import { stripMetadata } from "../../helpers/stripMetadata.js";
+import { settingsService } from "../service/settingsService.js";
+import { notificationService } from "../service/notificationService.js";
+import { User } from "../../models/User.js";
+import { readProfilSettings } from "../../lib/userSettings.js";
 
 const router = Router();
 
@@ -35,6 +40,9 @@ const isValidPicturePath = (path) =>
   path.length > 0 &&
   !path.startsWith("/") &&
   !path.split("/").includes("..");
+
+const sameUser = (a, b) =>
+  a !== null && a !== undefined && String(a) === String(b);
 
 const sendError = (res, err, status = 400) =>
   res.status(status).json({ error: `${err}` });
@@ -74,6 +82,12 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
         );
       }
     }
+    // The settings of the uploader: remove the metadata (GPS, camera...)
+    // before anything is saved, and whether it starts marked as 18+
+    const settings = await settingsService.profilSettingsOf(req.userId);
+    if (settings.stripMetadata) {
+      req.file.buffer = stripMetadata(req.file.buffer);
+    }
     const key = uuid();
     const thumbnail = await createThumbnail(req.file.buffer);
 
@@ -97,6 +111,7 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
       dimensions.height,
       req.file.buffer,
       req.userId,
+      settings.defaultAdult,
     );
 
     return res.status(200).json({
@@ -113,7 +128,12 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
 // DELETE single picture (based on key), from s3 and from the db
 router.delete("/:key", requireAdmin, async (req, res) => {
   try {
+    const picture = await pictureService.getPictureByKey(req.params.key);
     await pictureService.deletePicture(req.params.key);
+    // Deleted from the moderation queue: the picture was refused
+    if (picture?.tags_missing && !sameUser(picture.userId, req.userId)) {
+      notificationService.pictureReviewed(picture, false);
+    }
     res
       .status(200)
       .json({ success: `Picture with key #${req.params.key} was deleted.` });
@@ -257,17 +277,20 @@ router.get("/all/unfiltered/", requireAuth, async (req, res) => {
   }
 });
 
-// POST all pictures, with pagination and filter
+// POST all pictures, with pagination and filter. Without the pictures the
+// settings of the viewer leave out (18+ hidden, muted tags).
 router.post("/page/", requireAuth, async (req, res) => {
   try {
     const { pageNumber, pageSize, filter } = req.body;
     const offSet = pageSize * (pageNumber - 1);
+    const contentFilter = await settingsService.contentFilterOf(req.userId);
     const pictures = await pictureService.getPictures(
       false,
       pageSize,
       offSet,
       filter,
       "DESC",
+      contentFilter,
     );
     res.status(201).json(pictures);
   } catch (err) {
@@ -278,7 +301,14 @@ router.post("/page/", requireAuth, async (req, res) => {
 // POST: Get Total of pictures, with filter
 router.post("/total/", async (req, res) => {
   try {
-    const count = await pictureService.countPictures(false, req.body.filter);
+    const contentFilter = req.isAuth
+      ? await settingsService.contentFilterOf(req.userId)
+      : null;
+    const count = await pictureService.countPictures(
+      false,
+      req.body.filter,
+      contentFilter,
+    );
     res.status(201).json(count);
   } catch (err) {
     sendError(res, err);
@@ -363,7 +393,20 @@ router.get("/tagsmissingcount/", requireAdmin, async (req, res) => {
 // PATCH picture tags, based on ID
 router.patch("/:id", requireAdmin, async (req, res) => {
   try {
+    const before = await pictureService.getPictureById(req.params.id);
     await pictureService.patchPictureById(req.params.id, req.body.tags);
+    // Out of the moderation queue: the picture is online now
+    if (before?.tags_missing && !sameUser(before.userId, req.userId)) {
+      notificationService.pictureReviewed(
+        {
+          id: before.id,
+          userId: before.userId,
+          tags: req.body.tags,
+          adult_content: before.adult_content,
+        },
+        true,
+      );
+    }
     res.status(201).json(`Picture with id #${req.params.id} was updated`);
   } catch (err) {
     sendError(res, err);
@@ -378,6 +421,28 @@ router.patch("/isAdult/:id", requireAdmin, async (req, res) => {
       req.body.isAdult,
     );
     res.status(201).json(`Picture with id #${req.params.id} was updated`);
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// GET who to credit for a picture: the username of the uploader, when
+// their settings say so (null otherwise)
+router.get("/credit/:id", async (req, res) => {
+  try {
+    const picture = await pictureService.getPictureById(req.params.id);
+    let username = null;
+    if (picture?.userId && !picture.tags_missing) {
+      const uploader = await User.findOne({
+        attributes: ["id", "username", "archived", "profilSettings"],
+        where: { id: picture.userId },
+      });
+      if (uploader && !uploader.archived) {
+        const { credit } = readProfilSettings(uploader.profilSettings);
+        username = credit ? uploader.username : null;
+      }
+    }
+    res.status(200).json({ username });
   } catch (err) {
     sendError(res, err);
   }

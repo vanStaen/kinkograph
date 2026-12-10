@@ -122,6 +122,174 @@ This link will only be active for 24 hours.<br/>
   },
 ];
 
+// The notification emails end with where to turn them off
+const SETTINGS_FOOTER = `<br/>
+<span style="color: #999">You get this email because of your settings: change them on
+<a href="https://${MAIN_DOMAIN}/settings">${MAIN_DOMAIN}/settings</a>.</span><br/>`;
+
+const usernameVariable = {
+  name: "username",
+  description: "Username of the account the email is sent to",
+  sample: "jane",
+};
+
+EMAIL_TEMPLATES.push(
+  {
+    key: "emailChange",
+    name: "New email address",
+    description:
+      "Sent to the new address when a user changes their email in the settings, with the link that confirms it (valid 24 hours).",
+    variables: [
+      usernameVariable,
+      {
+        name: "email",
+        description: "The new email address",
+        sample: "jane@example.com",
+      },
+      {
+        name: "link",
+        description: "Link that confirms the new address",
+        sample: `https://${MAIN_DOMAIN}/emailverify/sample-token`,
+      },
+    ],
+    subject: "Kinkograph.com | Confirm your new email address",
+    html: `Hello {{username}},<br/>
+<br/>
+You asked to use this email address ({{email}}) for your Kinkograph account.
+Follow this link to confirm it: until then, your account keeps its previous address.<br/>
+<b>If you did not ask for this, ignore this email</b> and nothing else will happen.<br/>
+<br/>
+This link will only be active for 24 hours.<br/>
+<a href="{{link}}">{{link}}</a><br/>`,
+  },
+  {
+    key: "friendRequest",
+    name: "Friend request",
+    description:
+      "Sent when someone asks the user to be friends (if the user wants this email, see the settings).",
+    variables: [
+      usernameVariable,
+      {
+        name: "from",
+        description: "Name of who sent the request",
+        sample: "John Smith",
+      },
+      {
+        name: "link",
+        description: "Link to the profile of who sent the request",
+        sample: `https://${MAIN_DOMAIN}/profile/john`,
+      },
+    ],
+    subject: "Kinkograph | {{from}} wants to be your friend",
+    html: `Hello {{username}},<br/>
+<br/>
+<b>{{from}}</b> sent you a friend request on Kinkograph.
+Accept or decline it on their profile:<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+  {
+    key: "newFollower",
+    name: "New follower",
+    description:
+      "Sent when someone starts following the user (if the user wants this email, see the settings).",
+    variables: [
+      usernameVariable,
+      {
+        name: "from",
+        description: "Name of the new follower",
+        sample: "John Smith",
+      },
+      {
+        name: "link",
+        description: "Link to the profile of the new follower",
+        sample: `https://${MAIN_DOMAIN}/profile/john`,
+      },
+    ],
+    subject: "Kinkograph | {{from}} follows you",
+    html: `Hello {{username}},<br/>
+<br/>
+<b>{{from}}</b> now follows you on Kinkograph.<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+  {
+    key: "picturesReviewed",
+    name: "Pictures reviewed",
+    description:
+      "Sent when the moderators put online or refused pictures the user uploaded (several are grouped in one email).",
+    variables: [
+      usernameVariable,
+      {
+        name: "summary",
+        description: "What was decided, e.g. '2 pictures were put online.'",
+        sample: "2 pictures were put online. 1 picture was refused.",
+      },
+      {
+        name: "link",
+        description: "Link to the pictures of the user",
+        sample: `https://${MAIN_DOMAIN}/profile?tab=pictures`,
+      },
+    ],
+    subject: "Kinkograph | Your pictures were reviewed",
+    html: `Hello {{username}},<br/>
+<br/>
+The moderators reviewed the pictures you uploaded: {{summary}}<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+  {
+    key: "followingUploads",
+    name: "New pictures of people followed",
+    description:
+      "Sent when people the user follows put pictures online (several are grouped in one email).",
+    variables: [
+      usernameVariable,
+      {
+        name: "summary",
+        description: "Who put how many pictures online",
+        sample: "john: 3 pictures, mia: 1 picture",
+      },
+      {
+        name: "link",
+        description: "Link to the gallery",
+        sample: `https://${MAIN_DOMAIN}`,
+      },
+    ],
+    subject: "Kinkograph | New pictures from people you follow",
+    html: `Hello {{username}},<br/>
+<br/>
+People you follow put new pictures online: {{summary}}.<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+  {
+    key: "digest",
+    name: "Summary of new pictures",
+    description:
+      "Sent weekly, monthly or every 3 months (as the user chose) when there are new pictures since their last visit.",
+    variables: [
+      usernameVariable,
+      {
+        name: "count",
+        description: "How many new pictures there are",
+        sample: "42",
+      },
+      {
+        name: "link",
+        description: "Link to the gallery",
+        sample: `https://${MAIN_DOMAIN}`,
+      },
+    ],
+    subject: "Kinkograph | {{count}} new pictures since your last visit",
+    html: `Hello {{username}},<br/>
+<br/>
+{{count}} new pictures were put online since your last visit. Come and have a look:<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+);
+
 export const findDefaultTemplate = (key) =>
   EMAIL_TEMPLATES.find((template) => template.key === key);
 

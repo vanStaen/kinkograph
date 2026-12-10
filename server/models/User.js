@@ -84,6 +84,11 @@ export const User = sequelize.sequelize.define("user", {
     allowNull: false,
     defaultValue: false,
   },
+  // When the last summary of new pictures was sent (see lib/digest.js)
+  last_digest_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   nb_picture_at_last_login: {
     type: DataTypes.INTEGER,
     allowNull: true,

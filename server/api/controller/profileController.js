@@ -57,6 +57,19 @@ router.get(
   handle((req) => profileService.getFriendRequests(req.userId)),
 );
 
+// Marks a picture waiting for moderation as 18+ or not
+router.patch(
+  "/me/pictures/:id",
+  requireMember,
+  handle((req) =>
+    profileService.setOwnPendingAdult(
+      req.userId,
+      Number(req.params.id),
+      req.body?.adult,
+    ),
+  ),
+);
+
 router.post(
   "/me/avatar",
   requireMember,
@@ -99,13 +112,17 @@ router.get(
 router.get(
   "/:username/following",
   requireAuth,
-  handle((req) => profileService.getFollowing(req.params.username)),
+  handle((req) =>
+    profileService.getFollowing(viewerOf(req), req.params.username),
+  ),
 );
 
 router.get(
   "/:username/friends",
   requireAuth,
-  handle((req) => profileService.getFriends(req.params.username)),
+  handle((req) =>
+    profileService.getFriends(viewerOf(req), req.params.username),
+  ),
 );
 
 // Following and friendships need an account

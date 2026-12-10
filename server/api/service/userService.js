@@ -6,6 +6,18 @@ import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js"
 import { usernameProblem } from "../../helpers/usernameRules.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
 import { favoriteEventService } from "./favoriteEventService.js";
+import { Op } from "sequelize";
+import { Collection } from "../../models/Collection.js";
+import { Follow } from "../../models/Follow.js";
+import { Friendship } from "../../models/Friendship.js";
+import { Picture } from "../../models/Picture.js";
+import {
+  LANGUAGES,
+  readEmailSettings,
+  readProfilSettings,
+  sanitizeEmailSettings,
+  sanitizeProfilSettings,
+} from "../../lib/userSettings.js";
 
 import {
   ADMIN_USER_FIELDS,
@@ -13,6 +25,78 @@ import {
   serializeOwnUser,
   serializeUserForAdmin,
 } from "../../helpers/serializers.js";
+
+// The errors of a user's own change, with the status to answer
+export class AccountError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.name = "AccountError";
+    this.status = status;
+  }
+}
+
+export const NAME_MAX_LENGTH = 50;
+export const PASSWORD_MIN_LENGTH = 8;
+
+const cleanName = (value) => {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") {
+    throw new AccountError("A name must be text.");
+  }
+  const name = value.trim();
+  if (name.length > NAME_MAX_LENGTH) {
+    throw new AccountError(
+      `A name can't be longer than ${NAME_MAX_LENGTH} characters.`,
+    );
+  }
+  return name || null;
+};
+
+const isEmail = (value) =>
+  typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+/**
+ * The fields of the logged in user that PATCH /user changes, checked: the
+ * names, a username that follows the rules and is free, a known language,
+ * and only the known settings with a valid value.
+ */
+const checkedUpdates = async (userId, input) => {
+  const updates = {};
+  ["firstname", "lastname"].forEach((field) => {
+    if (field in input) updates[field] = cleanName(input[field]);
+  });
+  if ("username" in input) {
+    const username = String(input.username ?? "").trim();
+    if (usernameProblem(username)) {
+      throw new AccountError("This username can't be used.");
+    }
+    const taken = await User.findOne({
+      attributes: ["id"],
+      where: { username, id: { [Op.ne]: userId } },
+    });
+    if (taken || checkUsernameforbidden(username)) {
+      throw new AccountError("This username is already taken.");
+    }
+    updates.username = username;
+  }
+  if ("language" in input) {
+    if (!LANGUAGES.includes(input.language)) {
+      throw new AccountError("This language is not available.");
+    }
+    updates.language = input.language;
+  }
+  if ("profilSettings" in input) {
+    updates.profilSettings = JSON.stringify(
+      sanitizeProfilSettings(input.profilSettings),
+    );
+  }
+  if ("emailSettings" in input) {
+    updates.emailSettings = JSON.stringify(
+      sanitizeEmailSettings(input.emailSettings),
+    );
+  }
+  return updates;
+};
 
 export const userService = {
   // For admins. The access_code is read only to tell whether a user has one:
@@ -89,28 +173,16 @@ export const userService = {
   },
 
   async updateUser(userId, data) {
-    const updateFields = {};
+    const input = data?.input ?? {};
     // Not the avatar: it is uploaded from the profile page (POST
-    // /profiles/me/avatar), never set to free text
-    const updatableFields = [
-      "firstname",
-      "lastname",
-      "username",
-      "emailSettings",
-      "profilSettings",
-      "language",
-      "gender",
-      "archived",
-      "favorites",
-    ];
-    updatableFields.forEach((field) => {
-      if (field in data.input) {
-        updateFields[field] = data.input[field];
+    // /profiles/me/avatar), never set to free text. Not the password nor
+    // the email: they have their own requests, which ask for the password.
+    const updateFields = await checkedUpdates(userId, input);
+    ["gender", "archived", "favorites"].forEach((field) => {
+      if (field in input) {
+        updateFields[field] = input[field];
       }
     });
-    if (data.input.password) {
-      updateFields.pwd = await bcrypt.hash(data.input.password, 12);
-    }
     const changesFavorites = "favorites" in updateFields;
     try {
       // The favorites before the change: to date the ones added (activity
@@ -142,6 +214,169 @@ export const userService = {
       console.error(err);
       throw new Error("Error when updating the user!");
     }
+  },
+
+  /** The user, if `password` is theirs: before changing a credential */
+  async checkPassword(userId, password) {
+    const user = await User.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new AccountError("User not found", 404);
+    }
+    const isValid =
+      typeof password === "string" &&
+      Boolean(user.pwd) &&
+      (await bcrypt.compare(password, user.pwd));
+    if (!isValid) {
+      throw new AccountError("The password is incorrect.", 403);
+    }
+    return user;
+  },
+
+  /** Changes the password of the logged in user, who gives the current one */
+  async changeOwnPassword(userId, currentPassword, newPassword) {
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < PASSWORD_MIN_LENGTH
+    ) {
+      throw new AccountError(
+        `The new password needs at least ${PASSWORD_MIN_LENGTH} characters.`,
+      );
+    }
+    await this.checkPassword(userId, currentPassword);
+    const pwd = await bcrypt.hash(newPassword, 12);
+    await User.update({ pwd }, { where: { id: userId } });
+    return true;
+  },
+
+  /**
+   * Asks to change the email of the logged in user: a link is sent to the
+   * new address, and the account keeps the old one until it is followed
+   * (see emailverified).
+   */
+  async requestEmailChange(userId, password, newEmail) {
+    const email = typeof newEmail === "string" ? newEmail.trim() : "";
+    if (!isEmail(email)) {
+      throw new AccountError("This email address is not valid.");
+    }
+    const user = await this.checkPassword(userId, password);
+    if (user.email === email) {
+      throw new AccountError("This is already your email address.");
+    }
+    const taken = await User.findOne({ attributes: ["id"], where: { email } });
+    if (taken) {
+      throw new AccountError(
+        "This email is already associated with an account.",
+      );
+    }
+    const sent = await mailService.emailChange(user, email);
+    if (!sent) {
+      throw new AccountError("The email could not be sent.", 502);
+    }
+    return true;
+  },
+
+  /**
+   * Everything Kinkograph keeps about the logged in user, in one object:
+   * the account (no password nor access code), the settings, favorites,
+   * collections, friends, follows and the list of their uploads.
+   */
+  async exportData(userId) {
+    const user = await User.findOne({
+      attributes: OWN_USER_FIELDS.concat("createdAt"),
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new AccountError("User not found", 404);
+    }
+    const own = serializeOwnUser(user);
+    const [collections, following, followers, friendships, pictures] =
+      await Promise.all([
+        Collection.findAll({ where: { userId }, order: [["id", "ASC"]] }),
+        Follow.findAll({ where: { followerId: userId } }),
+        Follow.findAll({ where: { followingId: userId } }),
+        Friendship.findAll({
+          where: {
+            [Op.or]: [{ requesterId: userId }, { addresseeId: userId }],
+          },
+        }),
+        Picture.findAll({
+          attributes: [
+            "id",
+            "key",
+            "original_name",
+            "tags",
+            "adult_content",
+            "tags_missing",
+            "createdAt",
+          ],
+          where: { userId },
+          order: [["id", "ASC"]],
+        }),
+      ]);
+    const otherIds = new Set([
+      ...following.map((f) => f.followingId),
+      ...followers.map((f) => f.followerId),
+      ...friendships.map((f) =>
+        String(f.requesterId) === String(userId)
+          ? f.addresseeId
+          : f.requesterId,
+      ),
+    ]);
+    const others = otherIds.size
+      ? await User.findAll({
+          attributes: ["id", "username"],
+          where: { id: { [Op.in]: [...otherIds] } },
+        })
+      : [];
+    const usernameOf = new Map(others.map((u) => [String(u.id), u.username]));
+    const nameOf = (id) => usernameOf.get(String(id)) ?? null;
+    return {
+      exportedAt: new Date().toISOString(),
+      account: {
+        id: own.id,
+        username: own.username,
+        firstname: own.firstname,
+        lastname: own.lastname,
+        email: own.email,
+        language: own.language,
+        verifiedEmail: own.verifiedEmail,
+        createdAt: user.createdAt ?? null,
+        lastLogin: own.last_login ?? null,
+      },
+      settings: {
+        profile: readProfilSettings(own.profilSettings),
+        emails: readEmailSettings(own.emailSettings),
+      },
+      favorites: own.favorites ?? [],
+      collections: collections.map((c) => ({
+        title: c.title,
+        description: c.desc ?? null,
+        pictures: c.pictures ?? [],
+        createdAt: c.createdAt,
+      })),
+      following: following.map((f) => nameOf(f.followingId)).filter(Boolean),
+      followers: followers.map((f) => nameOf(f.followerId)).filter(Boolean),
+      friendships: friendships
+        .map((f) => {
+          const asked = String(f.requesterId) === String(userId);
+          return {
+            username: nameOf(asked ? f.addresseeId : f.requesterId),
+            status: f.status,
+            askedBy: asked ? "you" : "them",
+            since: f.acceptedAt ?? f.createdAt,
+          };
+        })
+        .filter((f) => f.username),
+      uploads: pictures.map((p) => ({
+        id: p.id,
+        key: p.key,
+        originalName: p.original_name,
+        tags: p.tags ? JSON.parse(p.tags) : [],
+        adult: p.adult_content ?? null,
+        status: p.tags_missing ? "waiting for moderation" : "online",
+        uploadedAt: p.createdAt,
+      })),
+    };
   },
 
   async taken(username) {
@@ -198,6 +433,21 @@ export const userService = {
         token,
         process.env.AUTH_SECRET_KEY_EMAILVERIFY,
       );
+      // A new address of an existing account (see requestEmailChange)
+      if (decodedToken.newEmail && decodedToken.userId) {
+        const taken = await User.findOne({
+          attributes: ["id"],
+          where: { email: decodedToken.newEmail },
+        });
+        if (taken && String(taken.id) !== String(decodedToken.userId)) {
+          return false;
+        }
+        await User.update(
+          { email: decodedToken.newEmail, verifiedEmail: true },
+          { where: { id: decodedToken.userId } },
+        );
+        return true;
+      }
       const email = decodedToken.email;
       await User.update(
         { verifiedEmail: true },

@@ -5,6 +5,7 @@ import {
   ARCHIVED_AT_STATEMENTS,
   PICTURE_USER_STATEMENTS,
   PICTURE_ADULT_CHECKED_STATEMENTS,
+  USER_LAST_DIGEST_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -16,6 +17,7 @@ describe("updateSchema", () => {
       ...ARCHIVED_AT_STATEMENTS,
       ...PICTURE_USER_STATEMENTS,
       ...PICTURE_ADULT_CHECKED_STATEMENTS,
+      ...USER_LAST_DIGEST_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change

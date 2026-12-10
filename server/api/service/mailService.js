@@ -111,6 +111,20 @@ export const mailService = {
     });
   },
 
+  // The link that confirms the new email address of an account
+  async emailChange(user, newEmail) {
+    const token = jsonwebtoken.sign(
+      { userId: user.id, newEmail },
+      process.env.AUTH_SECRET_KEY_EMAILVERIFY,
+      { expiresIn: "24h" },
+    );
+    return this.send(newEmail, "emailChange", {
+      username: user.username,
+      email: newEmail,
+      link: `https://${MAIN_DOMAIN}/emailverify/${token}`,
+    });
+  },
+
   // Tells the admin that a user has verified their email
   async emailVerifiedNotice(email) {
     return this.send(process.env.ADMIN_EMAIL, "emailVerifiedNotice", {

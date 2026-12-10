@@ -33,11 +33,20 @@ export const PICTURE_ADULT_CHECKED_STATEMENTS = [
   'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "adult_checked" BOOLEAN NOT NULL DEFAULT false',
 ];
 
+/**
+ * The users."last_digest_at" column: when the last summary of new pictures
+ * was sent to the user (see lib/digest.js).
+ */
+export const USER_LAST_DIGEST_STATEMENTS = [
+  'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "last_digest_at" TIMESTAMP WITH TIME ZONE',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
     ...PICTURE_USER_STATEMENTS,
     ...PICTURE_ADULT_CHECKED_STATEMENTS,
+    ...USER_LAST_DIGEST_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

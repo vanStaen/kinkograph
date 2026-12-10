@@ -19,6 +19,7 @@ const { Picture } = require("../../models/Picture.js");
 const {
   applyTagChanges,
   buildManagedWhere,
+  buildWhere,
   pictureService,
 } = require("./pictureService.js");
 
@@ -124,5 +125,26 @@ describe("bulkUpdatePictures", () => {
       { adult_content: false },
       { where: { id: 4 } },
     );
+  });
+});
+
+describe("buildWhere (gallery)", () => {
+  it("leaves out the 18+ pictures and the muted tags of the viewer", () => {
+    const where = buildWhere(false, ["Rope"], {
+      hideAdult: true,
+      mutedTags: ["Wax_1"],
+    });
+    expect(where.tags_missing).toBe(false);
+    expect(where.adult_content).toEqual({
+      [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }],
+    });
+    expect(where.tags[Op.and]).toEqual([
+      { [Op.and]: [{ [Op.like]: '%"Rope"%' }] },
+      { [Op.notILike]: '%"Wax\\_1"%' },
+    ]);
+  });
+
+  it("filters nothing more without settings", () => {
+    expect(buildWhere(false, [], null)).toEqual({ tags_missing: false });
   });
 });
