@@ -25,10 +25,19 @@ export const PICTURE_USER_STATEMENTS = [
   'CREATE INDEX IF NOT EXISTS "pictures_user_id" ON "pictures" ("userId")',
 ];
 
+/**
+ * The pictures."adult_checked" column: an admin confirmed that the picture
+ * is not 18+ (see the admin "+18" tab).
+ */
+export const PICTURE_ADULT_CHECKED_STATEMENTS = [
+  'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "adult_checked" BOOLEAN NOT NULL DEFAULT false',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
     ...PICTURE_USER_STATEMENTS,
+    ...PICTURE_ADULT_CHECKED_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

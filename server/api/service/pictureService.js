@@ -6,6 +6,7 @@ import { picturePath } from "../../helpers/picturePath.js";
 import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
 import { fingerprintSimilarity } from "../../helpers/fingerprintSimilarity.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
+import { findAdultSuspects } from "../../lib/adultSuspects.js";
 
 // Tags are stored as a JSON array in a string column: '["tag1","tag2"]'.
 const tagFilter = (tags) => ({
@@ -189,6 +190,39 @@ export const pictureService = {
         };
       }),
     );
+  },
+
+  /**
+   * The tagged pictures not flagged 18+ that probably should be, the most
+   * likely first (see findAdultSuspects), for the admin "+18" tab.
+   */
+  async getAdultSuspects() {
+    const pictures = await Picture.findAll({
+      attributes: [
+        "id",
+        "key",
+        "userId",
+        "tags",
+        "adult_content",
+        "adult_checked",
+        "fingerprint",
+      ],
+      where: { tags_missing: false },
+      raw: true,
+    });
+    return findAdultSuspects(pictures);
+  },
+
+  /**
+   * An admin confirmed these pictures are not 18+: no longer suggested in
+   * the "+18" tab. Returns how many were updated.
+   */
+  async markAdultChecked(ids) {
+    const [count] = await Picture.update(
+      { adult_checked: true, adult_content: false },
+      { where: { id: { [Op.in]: ids } } },
+    );
+    return count;
   },
 
   async countPictures(showMissing, filter) {

@@ -4,6 +4,7 @@
 import {
   ARCHIVED_AT_STATEMENTS,
   PICTURE_USER_STATEMENTS,
+  PICTURE_ADULT_CHECKED_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -14,6 +15,7 @@ describe("updateSchema", () => {
     expect(sequelize.query.mock.calls.map(([sql]) => sql)).toEqual([
       ...ARCHIVED_AT_STATEMENTS,
       ...PICTURE_USER_STATEMENTS,
+      ...PICTURE_ADULT_CHECKED_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change
@@ -27,6 +29,12 @@ describe("updateSchema", () => {
       'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "userId" INTEGER',
     );
     expect(PICTURE_USER_STATEMENTS[1]).toMatch(/CREATE INDEX IF NOT EXISTS/);
+  });
+
+  it("adds pictures.adult_checked, false by default", () => {
+    expect(PICTURE_ADULT_CHECKED_STATEMENTS[0]).toMatch(
+      /ADD COLUMN IF NOT EXISTS "adult_checked" BOOLEAN NOT NULL DEFAULT false/,
+    );
   });
 
   it("stops at the first failure", async () => {
