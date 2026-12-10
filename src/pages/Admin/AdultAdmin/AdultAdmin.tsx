@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Checkbox, Empty, Spin, Tag, Tooltip } from "antd";
+import { Button, Checkbox, Empty, Pagination, Spin, Tag, Tooltip } from "antd";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -27,6 +27,9 @@ import "./AdultAdmin.less";
 
 /** The pictures changed at once, at most (as the server accepts) */
 const MAX_BATCH = 200;
+/** Pictures shown (and fetched) per page */
+export const ADULT_PAGE_SIZE = 48;
+const PAGE_SIZES = [24, 48, 96];
 
 /** Why a picture is suggested, in a few words */
 export const describeReason = (reason: AdultSuspectReason): string => {
@@ -186,20 +189,32 @@ const AdultSuspectCard = ({
 export const AdultAdmin = () => {
   const { t } = useTranslation();
   const [pictures, setPictures] = useState<AdultSuspect[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(ADULT_PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
   const [openedPicture, setOpenedPicture] = useState<AdultSuspect | null>(null);
   const requestRef = useRef(0);
+  const topRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     const request = ++requestRef.current;
     setIsLoading(true);
     try {
-      const result = await getAdultSuspects();
+      const result = await getAdultSuspects(page, pageSize);
       if (request !== requestRef.current) return;
-      setPictures(result?.pictures ?? []);
+      const found = result?.pictures ?? [];
+      const count = result?.total ?? 0;
+      // The last page emptied (all decided): back to the one before
+      if (found.length === 0 && page > 1 && count > 0) {
+        setPage(Math.ceil(count / pageSize));
+        return;
+      }
+      setPictures(found);
+      setTotal(count);
       setSelected(new Set());
       setLoadError(null);
     } catch (err) {
@@ -209,11 +224,21 @@ export const AdultAdmin = () => {
     } finally {
       if (request === requestRef.current) setIsLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const changePage = (nextPage: number, nextPageSize: number) => {
+    if (nextPageSize !== pageSize) {
+      setPageSize(nextPageSize);
+      setPage(1);
+    } else {
+      setPage(nextPage);
+    }
+    topRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  };
 
   const toggleSelect = useCallback((id: number) => {
     setSelected((current) => {
@@ -242,6 +267,7 @@ export const AdultAdmin = () => {
         }
         const done = new Set(batch);
         setPictures((current) => current.filter((p) => !done.has(p.id)));
+        setTotal((current) => Math.max(0, current - batch.length));
         setSelected((current) => {
           const next = new Set(current);
           batch.forEach((id) => next.delete(id));
@@ -253,6 +279,10 @@ export const AdultAdmin = () => {
     } finally {
       setBusy(false);
     }
+    // More pictures than this page: the next ones fill the gaps
+    if (total > pictures.length) {
+      load();
+    }
   };
 
   const allSelected =
@@ -261,8 +291,22 @@ export const AdultAdmin = () => {
     .filter((p) => selected.has(p.id))
     .map((p) => p.id);
 
+  const pagination = total > pageSize && (
+    <Pagination
+      className="picAdmin__pagination"
+      current={page}
+      pageSize={pageSize}
+      total={total}
+      pageSizeOptions={PAGE_SIZES}
+      showSizeChanger
+      onChange={changePage}
+      size="small"
+    />
+  );
+
   return (
     <section className="picAdmin adultAdmin" aria-label="Suggested 18+">
+      <div ref={topRef} />
       {openedPicture && (
         <FullscreenPicture
           picture={openedPicture}
@@ -280,7 +324,7 @@ export const AdultAdmin = () => {
         <span className="picAdmin__total">
           {isLoading && pictures.length === 0
             ? "Loading…"
-            : `${pictures.length} picture${pictures.length === 1 ? "" : "s"} to check`}
+            : `${total} picture${total === 1 ? "" : "s"} to check`}
         </span>
         {pictures.length > 0 && (
           <Button
@@ -291,7 +335,7 @@ export const AdultAdmin = () => {
               )
             }
           >
-            {allSelected ? "Unselect all" : "Select all"}
+            {allSelected ? "Unselect all" : "Select page"}
           </Button>
         )}
         <Button
@@ -300,6 +344,7 @@ export const AdultAdmin = () => {
           aria-label="Reload"
           onClick={load}
         />
+        {pagination}
       </div>
 
       {selected.size > 0 && (
@@ -357,6 +402,10 @@ export const AdultAdmin = () => {
             )
           )}
         </Spin>
+      )}
+
+      {pictures.length > 0 && (
+        <div className="picAdmin__footer">{pagination}</div>
       )}
     </section>
   );

@@ -198,13 +198,20 @@ router.patch("/bulk", requireAdmin, async (req, res) => {
   }
 });
 
-// GET the tagged pictures not flagged 18+ that probably should be, for the
-// admin "+18" tab, the most likely first, with signed thumbnails
+// GET a page of the tagged pictures not flagged 18+ that probably should
+// be, for the admin "+18" tab, the most likely first. Query: page,
+// pageSize. Only the thumbnails of this page come signed.
 router.get("/adult-suspects", requireAdmin, async (req, res) => {
   try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageSize = Math.min(
+      MANAGE_MAX_PAGE_SIZE,
+      Math.max(1, parseInt(req.query.pageSize, 10) || 48),
+    );
     const suspects = await pictureService.getAdultSuspects();
+    const start = pageSize * (page - 1);
     const pictures = await Promise.all(
-      suspects.map(async (picture) => {
+      suspects.slice(start, start + pageSize).map(async (picture) => {
         let thumbUrl = null;
         try {
           thumbUrl = await getUrlFromS3(picturePath(picture, "_t"), "photos");
@@ -214,7 +221,7 @@ router.get("/adult-suspects", requireAdmin, async (req, res) => {
         return { ...picture, thumbUrl };
       }),
     );
-    res.status(200).json({ pictures, total: pictures.length });
+    res.status(200).json({ pictures, total: suspects.length, page, pageSize });
   } catch (err) {
     sendError(res, err);
   }

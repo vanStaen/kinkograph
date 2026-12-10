@@ -30,6 +30,7 @@ jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
 
 const { pictureService } = require("../service/pictureService.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
+const { getUrlFromS3 } = require("../../helpers/S3/getUrlFromS3.js");
 const {
   router,
   MAX_PENDING_PICTURES_PER_USER,
@@ -109,7 +110,32 @@ describe("GET /pictures/adult-suspects", () => {
         },
       ],
       total: 1,
+      page: 1,
+      pageSize: 48,
     });
+  });
+
+  it("returns one page, and signs only its thumbnails", async () => {
+    pictureService.getAdultSuspects.mockResolvedValue(
+      Array.from({ length: 30 }, (_, i) => ({
+        id: 100 - i,
+        key: `k${i}`,
+        userId: 1,
+        score: 0.9,
+        reasons: [],
+      })),
+    );
+    const res = await call(
+      "GET",
+      "/pictures/adult-suspects?page=2&pageSize=12",
+      ADMIN,
+    );
+    const body = await res.json();
+    expect(body.total).toBe(30);
+    expect(body.pictures.map((p) => p.id)).toEqual(
+      Array.from({ length: 12 }, (_, i) => 88 - i),
+    );
+    expect(getUrlFromS3).toHaveBeenCalledTimes(12);
   });
 });
 

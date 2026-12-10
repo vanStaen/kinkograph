@@ -17,6 +17,7 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 }));
 
 import {
+  ADULT_PAGE_SIZE,
   AdultAdmin,
   describeReason,
 } from "../../pages/Admin/AdultAdmin/AdultAdmin";
@@ -94,7 +95,7 @@ describe("AdultAdmin", () => {
 
   it("flags the selected pictures at once", async () => {
     render(<AdultAdmin />);
-    fireEvent.click(await screen.findByText("Select all"));
+    fireEvent.click(await screen.findByText("Select page"));
     fireEvent.click(screen.getByRole("button", { name: "Mark 18+" }));
     await waitFor(() =>
       expect(patchPicturesBulk).toHaveBeenCalledWith([12, 7], {
@@ -102,6 +103,38 @@ describe("AdultAdmin", () => {
       }),
     );
     expect(await screen.findByText(/No picture to check/)).toBeInTheDocument();
+  });
+
+  it("loads one page at a time", async () => {
+    (getAdultSuspects as jest.Mock).mockResolvedValue({
+      pictures: SUSPECTS,
+      total: 500,
+    });
+    render(<AdultAdmin />);
+    expect(
+      await screen.findByText("500 pictures to check"),
+    ).toBeInTheDocument();
+    expect(getAdultSuspects).toHaveBeenCalledWith(1, ADULT_PAGE_SIZE);
+
+    fireEvent.click(
+      document.querySelector(".ant-pagination-item-2 a") as Element,
+    );
+    await waitFor(() =>
+      expect(getAdultSuspects).toHaveBeenLastCalledWith(2, ADULT_PAGE_SIZE),
+    );
+  });
+
+  it("refills the page once pictures are decided", async () => {
+    (getAdultSuspects as jest.Mock).mockResolvedValue({
+      pictures: SUSPECTS,
+      total: 500,
+    });
+    render(<AdultAdmin />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Picture #7 is not 18+" }),
+    );
+    await waitFor(() => expect(getAdultSuspects).toHaveBeenCalledTimes(2));
+    expect(getAdultSuspects).toHaveBeenLastCalledWith(1, ADULT_PAGE_SIZE);
   });
 
   it("describes each kind of reason", () => {

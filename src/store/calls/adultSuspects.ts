@@ -21,10 +21,16 @@ export interface AdultSuspect {
   thumbUrl: string | null;
 }
 
-/** The pictures not flagged 18+ that probably should be, most likely first */
-export const getAdultSuspects = () =>
+/**
+ * A page of the pictures not flagged 18+ that probably should be, most
+ * likely first, with the total of them.
+ */
+export const getAdultSuspects = (page: number, pageSize: number) =>
   apiRequest<{ pictures: AdultSuspect[]; total: number }>(
-    "/pictures/adult-suspects",
+    `/pictures/adult-suspects?${new URLSearchParams({
+      page: `${page}`,
+      pageSize: `${pageSize}`,
+    })}`,
   );
 
 /** These pictures are not 18+: no longer suggested */
