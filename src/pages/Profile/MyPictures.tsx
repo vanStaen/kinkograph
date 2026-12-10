@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Button, Modal, Spin, Tooltip, notification } from "antd";
-import { DeleteOutlined, TagsOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EyeInvisibleOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
@@ -14,6 +18,7 @@ import {
   ProfilePicture,
   deleteOwnPendingPicture,
   getOwnPictures,
+  putPictureOffline,
   uploadPicture,
 } from "./profileApi";
 
@@ -33,10 +38,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   const [error, setError] = useState<unknown>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState<[number, number]>([0, 0]);
-  const [tagging, setTagging] = useState<{
-    picture: ProfilePicture;
-    online: boolean;
-  } | null>(null);
+  const [tagging, setTagging] = useState<ProfilePicture | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -91,6 +93,23 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       },
     });
 
+  const putOffline = (id: number) =>
+    confirmDialog(modal.confirm, {
+      title: t("profile.putOffline"),
+      content: t("profile.putOfflineText"),
+      okText: t("profile.putOfflineOk"),
+      cancelText: t("confirm.cancel"),
+      onOk: async () => {
+        try {
+          await putPictureOffline(id);
+          await load();
+          onChange?.();
+        } catch (err) {
+          notifyError(err, t("profile.putOfflineFailed"));
+        }
+      },
+    });
+
   // The tags saved in the modal, put on the picture without reloading
   const onTagsSaved = (id: number, tags: string[]) =>
     setPictures((current) =>
@@ -100,14 +119,11 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
             pending: current.pending.map((picture) =>
               picture.id === id ? { ...picture, tags } : picture,
             ),
-            online: current.online.map((picture) =>
-              picture.id === id ? { ...picture, tags } : picture,
-            ),
           }
         : current,
     );
 
-  const tagButton = (picture: ProfilePicture, online: boolean) => {
+  const tagButton = (picture: ProfilePicture) => {
     const tags = picture.tags ?? [];
     return (
       <Tooltip title={tags.length > 0 ? tags.join(", ") : t("profile.tagsAdd")}>
@@ -117,7 +133,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
           type={tags.length > 0 ? "primary" : "default"}
           icon={<TagsOutlined />}
           aria-label={t("profile.tagsAdd")}
-          onClick={() => setTagging({ picture, online })}
+          onClick={() => setTagging(picture)}
         />
       </Tooltip>
     );
@@ -135,8 +151,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
     <div className="profile__myPictures">
       {contextHolder}
       <PictureTagsModal
-        picture={tagging?.picture ?? null}
-        online={tagging?.online ?? false}
+        picture={tagging}
         onClose={() => setTagging(null)}
         onSaved={onTagsSaved}
       />
@@ -163,7 +178,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
               linkToPicture={false}
               action={(picture) => (
                 <>
-                  {tagButton(picture, false)}
+                  {tagButton(picture)}
                   <Tooltip title={t("profile.withdraw")}>
                     <Button
                       size="small"
@@ -196,8 +211,31 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
               )}
               <PictureGrid
                 pictures={pictures.online}
-                action={(picture) => tagButton(picture, true)}
+                action={(picture) => (
+                  <Tooltip title={t("profile.putOffline")}>
+                    <Button
+                      size="small"
+                      shape="circle"
+                      icon={<EyeInvisibleOutlined />}
+                      aria-label={t("profile.putOffline")}
+                      onClick={() => putOffline(picture.id)}
+                    />
+                  </Tooltip>
+                )}
               />
+            </>
+          )}
+
+          {(pictures.offline ?? []).length > 0 && (
+            <>
+              <h2 className="profile__sectionTitle">
+                {t("profile.offline")}
+                <span className="profile__count">
+                  {pictures.offline.length}
+                </span>
+              </h2>
+              <p className="profile__help">{t("profile.offlineHelp")}</p>
+              <PictureGrid pictures={pictures.offline} linkToPicture={false} />
             </>
           )}
         </>

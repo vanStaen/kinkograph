@@ -33,7 +33,7 @@ const MANAGED_ATTRIBUTES = ["id", "key", "tags", "adult_content", "userId"];
  * with a tag, by 18+ flag, or a single one by id.
  */
 export const buildManagedWhere = ({ tag, adult, id }) => {
-  const conditions = [{ tags_missing: false }];
+  const conditions = [{ tags_missing: false, offline: false }];
   if (tag) {
     conditions.push({ tags: { [Op.like]: `%"${tag}"%` } });
   }
@@ -65,18 +65,22 @@ export const applyTagChanges = (tags, addTags = [], removeTags = []) => {
   return result;
 };
 
-// The pictures of an uploader: online (tagged) or waiting for moderation,
-// with or without the 18+ ones
-const userPicturesWhere = (userId, online, includeAdult) => {
-  const where = { userId, tags_missing: !online };
+// The pictures of an uploader: online (tagged), waiting for moderation, or
+// put offline by the uploader, with or without the 18+ ones
+const userPicturesWhere = (userId, online, offline, includeAdult) => {
+  const where = offline
+    ? { userId, offline: true }
+    : { userId, tags_missing: !online, offline: false };
   if (!includeAdult) {
     where.adult_content = { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] };
   }
   return where;
 };
 
+// The gallery (tagged pictures) or the moderation queue, never the
+// pictures put offline by their uploader
 const buildWhere = (showMissing, filter) => {
-  const where = { tags_missing: showMissing };
+  const where = { tags_missing: showMissing, offline: false };
   if (Array.isArray(filter) && filter.length > 0) {
     where.tags = tagFilter(filter);
   }
@@ -207,7 +211,7 @@ export const pictureService = {
         "adult_checked",
         "fingerprint",
       ],
-      where: { tags_missing: false },
+      where: { tags_missing: false, offline: false },
       raw: true,
     });
     return findAdultSuspects(pictures);
@@ -257,6 +261,7 @@ export const pictureService = {
     return await Picture.findOne({
       where: {
         key,
+        offline: false,
       },
     });
   },
@@ -265,6 +270,7 @@ export const pictureService = {
     return await Picture.findOne({
       where: {
         id,
+        offline: false,
       },
     });
   },
@@ -311,6 +317,7 @@ export const pictureService = {
     return await Picture.findAll({
       where: {
         id: { [Op.in]: ids },
+        offline: false,
       },
     });
   },
@@ -373,17 +380,19 @@ export const pictureService = {
 
   /** How many pictures of this user wait for moderation (no tags yet) */
   async countPendingPicturesOf(userId) {
-    return await Picture.count({ where: { userId, tags_missing: true } });
+    return await Picture.count({
+      where: { userId, tags_missing: true, offline: false },
+    });
   },
 
   /**
    * The pictures uploaded by a user, newest first: online (tagged by an
-   * admin, in the gallery) or waiting for moderation. Without the 18+ ones
-   * unless `includeAdult`.
+   * admin, in the gallery), waiting for moderation, or (`offline`) put
+   * offline by the user. Without the 18+ ones unless `includeAdult`.
    */
   async getPicturesOfUser(
     userId,
-    { online = true, includeAdult = true, limit = null } = {},
+    { online = true, offline = false, includeAdult = true, limit = null } = {},
   ) {
     return await Picture.findAll({
       attributes: [
@@ -395,7 +404,7 @@ export const pictureService = {
         "createdAt",
         "updatedAt",
       ],
-      where: userPicturesWhere(userId, online, includeAdult),
+      where: userPicturesWhere(userId, online, offline, includeAdult),
       limit,
       order: [["id", "DESC"]],
     });
@@ -409,7 +418,11 @@ export const pictureService = {
     if (!Array.isArray(ids) || ids.length === 0) {
       return [];
     }
-    const where = { id: { [Op.in]: ids }, tags_missing: false };
+    const where = {
+      id: { [Op.in]: ids },
+      tags_missing: false,
+      offline: false,
+    };
     if (!includeAdult) {
       where.adult_content = {
         [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }],
@@ -424,10 +437,10 @@ export const pictureService = {
   /** How many pictures a user uploaded (see getPicturesOfUser) */
   async countPicturesOfUser(
     userId,
-    { online = true, includeAdult = true } = {},
+    { online = true, offline = false, includeAdult = true } = {},
   ) {
     return await Picture.count({
-      where: userPicturesWhere(userId, online, includeAdult),
+      where: userPicturesWhere(userId, online, offline, includeAdult),
     });
   },
 
@@ -439,7 +452,7 @@ export const pictureService = {
   async deletePendingPictureOf(userId, id) {
     const picture = await Picture.findOne({
       attributes: ["id", "key", "userId"],
-      where: { id, userId, tags_missing: true },
+      where: { id, userId, tags_missing: true, offline: false },
     });
     if (!picture) {
       return false;
@@ -451,46 +464,29 @@ export const pictureService = {
   },
 
   /**
-   * The tags set by the uploader on one of their pictures. While it waits
-   * for moderation the tags are a suggestion (the picture stays in the
-   * queue, the moderator sees them filled in) and can be changed freely.
-   * Once online, the tags of the moderator are kept: the new ones are only
-   * added. Nothing is saved when that makes more than `maxTags` tags.
-   * Returns null when the user has no such picture, otherwise
-   * { picture: { id, tags, online }, added, tooMany } (`added`: the tags
-   * put on an online picture).
+   * The tags suggested by the uploader for one of their pictures waiting
+   * for moderation: it stays in the queue, the moderator sees them filled
+   * in. Returns false when the user has no such picture.
    */
-  async setTagsOfUserPicture(userId, id, tags, { maxTags = Infinity } = {}) {
-    const picture = await Picture.findOne({
-      attributes: ["id", "tags", "tags_missing"],
-      where: { id, userId },
-    });
-    if (!picture) {
-      return null;
-    }
-    const online = picture.tags_missing === false;
-    const current = parseTags(picture.tags);
-    const result = online ? applyTagChanges(current, tags) : tags;
-    const known = new Set(current.map((tag) => tag.toLowerCase()));
-    const added = online
-      ? result.filter((tag) => !known.has(tag.toLowerCase()))
-      : [];
-    if (result.length > maxTags) {
-      return {
-        picture: { id: picture.id, tags: current, online },
-        added: [],
-        tooMany: true,
-      };
-    }
-    await Picture.update(
-      { tags: result.length > 0 ? JSON.stringify(result) : null },
-      { where: { id: picture.id } },
+  async setSuggestedTagsOfUserPicture(userId, id, tags) {
+    const [count] = await Picture.update(
+      { tags: tags.length > 0 ? JSON.stringify(tags) : null },
+      { where: { id, userId, tags_missing: true, offline: false } },
     );
-    return {
-      picture: { id: picture.id, tags: result, online },
-      added,
-      tooMany: false,
-    };
+    return count > 0;
+  },
+
+  /**
+   * The uploader puts one of their online pictures offline: it leaves the
+   * gallery and every list but the profile of the user, who can not put it
+   * back online. Returns false when the user has no such picture online.
+   */
+  async putPictureOfUserOffline(userId, id) {
+    const [count] = await Picture.update(
+      { offline: true },
+      { where: { id, userId, tags_missing: false, offline: false } },
+    );
+    return count > 0;
   },
 
   async getAllPictures() {

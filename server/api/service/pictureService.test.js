@@ -26,9 +26,9 @@ const {
 beforeEach(() => jest.clearAllMocks());
 
 describe("buildManagedWhere", () => {
-  it("only keeps tagged pictures without filters", () => {
+  it("only keeps tagged pictures still online without filters", () => {
     expect(buildManagedWhere({})).toEqual({
-      [Op.and]: [{ tags_missing: false }],
+      [Op.and]: [{ tags_missing: false, offline: false }],
     });
   });
 
@@ -128,78 +128,38 @@ describe("bulkUpdatePictures", () => {
   });
 });
 
-describe("setTagsOfUserPicture", () => {
-  it("only finds a picture of this user", async () => {
-    Picture.findOne.mockResolvedValue(null);
-    expect(await pictureService.setTagsOfUserPicture(5, 12, ["Rope"])).toBe(
-      null,
-    );
-    expect(Picture.findOne.mock.calls[0][0].where).toEqual({
-      id: 12,
-      userId: 5,
-    });
-    expect(Picture.update).not.toHaveBeenCalled();
-  });
-
-  it("replaces the suggested tags of a pending picture, keeping it pending", async () => {
-    Picture.findOne.mockResolvedValue({
-      id: 12,
-      tags: '["Old"]',
-      tags_missing: true,
-    });
-    const result = await pictureService.setTagsOfUserPicture(5, 12, ["Rope"]);
+describe("pictures of their uploader", () => {
+  it("only sets the suggested tags of a pending picture of the user", async () => {
+    Picture.update.mockResolvedValue([1]);
+    expect(
+      await pictureService.setSuggestedTagsOfUserPicture(5, 12, ["Rope"]),
+    ).toBe(true);
     expect(Picture.update).toHaveBeenCalledWith(
       { tags: '["Rope"]' },
-      { where: { id: 12 } },
+      { where: { id: 12, userId: 5, tags_missing: true, offline: false } },
     );
-    expect(result).toEqual({
-      picture: { id: 12, tags: ["Rope"], online: false },
-      added: [],
-      tooMany: false,
-    });
   });
 
-  it("clears the suggested tags of a pending picture", async () => {
-    Picture.findOne.mockResolvedValue({
-      id: 12,
-      tags: '["Old"]',
-      tags_missing: true,
-    });
-    await pictureService.setTagsOfUserPicture(5, 12, []);
+  it("clears the suggested tags", async () => {
+    Picture.update.mockResolvedValue([1]);
+    await pictureService.setSuggestedTagsOfUserPicture(5, 12, []);
+    expect(Picture.update.mock.calls[0][0]).toEqual({ tags: null });
+  });
+
+  it("answers false when the user has no such picture", async () => {
+    Picture.update.mockResolvedValue([0]);
+    expect(
+      await pictureService.setSuggestedTagsOfUserPicture(5, 12, ["Rope"]),
+    ).toBe(false);
+    expect(await pictureService.putPictureOfUserOffline(5, 12)).toBe(false);
+  });
+
+  it("only puts an online picture of the user offline", async () => {
+    Picture.update.mockResolvedValue([1]);
+    expect(await pictureService.putPictureOfUserOffline(5, 12)).toBe(true);
     expect(Picture.update).toHaveBeenCalledWith(
-      { tags: null },
-      { where: { id: 12 } },
+      { offline: true },
+      { where: { id: 12, userId: 5, tags_missing: false, offline: false } },
     );
-  });
-
-  it("only adds tags to an online picture", async () => {
-    Picture.findOne.mockResolvedValue({
-      id: 12,
-      tags: '["Rope","Red"]',
-      tags_missing: false,
-    });
-    const result = await pictureService.setTagsOfUserPicture(5, 12, [
-      "red",
-      "Blue",
-    ]);
-    expect(Picture.update).toHaveBeenCalledWith(
-      { tags: '["Rope","Red","Blue"]' },
-      { where: { id: 12 } },
-    );
-    expect(result.added).toEqual(["Blue"]);
-    expect(result.picture.online).toBe(true);
-  });
-
-  it("saves nothing past the maximum of tags", async () => {
-    Picture.findOne.mockResolvedValue({
-      id: 12,
-      tags: '["Rope","Red"]',
-      tags_missing: false,
-    });
-    const result = await pictureService.setTagsOfUserPicture(5, 12, ["Blue"], {
-      maxTags: 2,
-    });
-    expect(result.tooMany).toBe(true);
-    expect(Picture.update).not.toHaveBeenCalled();
   });
 });

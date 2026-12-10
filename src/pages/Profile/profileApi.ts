@@ -45,6 +45,8 @@ export interface OwnPictures {
   pending: ProfilePicture[];
   online: ProfilePicture[];
   onlineTotal: number;
+  /** The ones the user put offline */
+  offline: ProfilePicture[];
 }
 
 const user = (username: string) => `/profile/${encodeURIComponent(username)}`;
@@ -92,14 +94,20 @@ export const deleteOwnPendingPicture = (id: number) =>
   apiRequest(`/profile/me/pictures/${id}`, { method: "DELETE" });
 
 /**
- * Sets the tags of one of one's pictures: any tags while it waits for
- * moderation (a suggestion), only new ones once it is online. Answers the
- * tags of the picture afterwards.
+ * The tags suggested for one of one's pictures waiting for moderation,
+ * known tags only. Answers the tags as saved.
  */
 export const setOwnPictureTags = (id: number, tags: string[]) =>
-  apiRequest<{ id: number; tags: string[]; online: boolean }>(
+  apiRequest<{ id: number; tags: string[] }>(
     `/profile/me/pictures/${id}/tags`,
     { method: "PUT", body: { tags } },
+  );
+
+/** Puts one of one's online pictures offline (it can't be undone) */
+export const putPictureOffline = (id: number) =>
+  apiRequest<{ id: number; offline: true }>(
+    `/profile/me/pictures/${id}/offline`,
+    { method: "POST" },
   );
 
 export const getFriendRequests = () =>

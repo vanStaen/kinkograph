@@ -13,11 +13,14 @@ interface TagInputProps {
   placeholder?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  /** false: only the known tags can be picked */
+  allowNew?: boolean;
 }
 
 /**
  * Tag picker: pick known tags or type new ones (Enter or comma to add one,
- * several can be pasted at once separated by commas).
+ * several can be pasted at once separated by commas). With `allowNew`
+ * false, only known tags can be picked.
  */
 export const TagInput = ({
   value,
@@ -27,6 +30,7 @@ export const TagInput = ({
   placeholder = "Add tags",
   disabled = false,
   ariaLabel = "Tags",
+  allowNew = true,
 }: TagInputProps) => {
   const options = useMemo(
     () => tagOptions.map((tag) => ({ value: tag, label: tag })),
@@ -35,12 +39,12 @@ export const TagInput = ({
 
   return (
     <Select
-      mode="tags"
+      mode={allowNew ? "tags" : "multiple"}
       className="moderation__tagInput"
       aria-label={ariaLabel}
       value={value}
       options={options}
-      tokenSeparators={[","]}
+      tokenSeparators={allowNew ? [","] : undefined}
       placeholder={placeholder}
       disabled={disabled}
       allowClear

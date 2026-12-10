@@ -5,6 +5,7 @@ import {
   ARCHIVED_AT_STATEMENTS,
   PICTURE_USER_STATEMENTS,
   PICTURE_ADULT_CHECKED_STATEMENTS,
+  PICTURE_OFFLINE_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -16,6 +17,7 @@ describe("updateSchema", () => {
       ...ARCHIVED_AT_STATEMENTS,
       ...PICTURE_USER_STATEMENTS,
       ...PICTURE_ADULT_CHECKED_STATEMENTS,
+      ...PICTURE_OFFLINE_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change
@@ -34,6 +36,12 @@ describe("updateSchema", () => {
   it("adds pictures.adult_checked, false by default", () => {
     expect(PICTURE_ADULT_CHECKED_STATEMENTS[0]).toMatch(
       /ADD COLUMN IF NOT EXISTS "adult_checked" BOOLEAN NOT NULL DEFAULT false/,
+    );
+  });
+
+  it("adds pictures.offline, false by default", () => {
+    expect(PICTURE_OFFLINE_STATEMENTS[0]).toMatch(
+      /ADD COLUMN IF NOT EXISTS "offline" BOOLEAN NOT NULL DEFAULT false/,
     );
   });
 

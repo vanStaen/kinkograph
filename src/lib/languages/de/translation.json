@@ -484,8 +484,13 @@
     "tagsTitle": "Tags des Bildes",
     "tagsSave": "Speichern",
     "tagsPlaceholder": "Tags hinzufügen",
-    "tagsPendingHelp": "Schlage Tags für dieses Bild vor: Der Moderator sieht sie bei der Prüfung.",
-    "tagsOnlineHelp": "Dieses Bild ist online: Du kannst seinen Tags weitere hinzufügen.",
-    "tagsFailed": "Die Tags konnten nicht gespeichert werden"
+    "tagsPendingHelp": "Schlage Tags für dieses Bild vor, aus den vorhandenen: Der Moderator sieht sie bei der Prüfung.",
+    "tagsFailed": "Die Tags konnten nicht gespeichert werden",
+    "putOffline": "Offline nehmen",
+    "putOfflineText": "Es verlässt die Galerie und kann nicht wieder online gestellt werden.",
+    "putOfflineOk": "Offline nehmen",
+    "putOfflineFailed": "Das Bild konnte nicht offline genommen werden",
+    "offline": "Offline",
+    "offlineHelp": "Bilder, die du offline genommen hast: Nur du siehst sie."
   }
 }

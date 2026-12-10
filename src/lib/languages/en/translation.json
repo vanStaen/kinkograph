@@ -485,8 +485,13 @@
     "tagsTitle": "Tags of the picture",
     "tagsSave": "Save",
     "tagsPlaceholder": "Add tags",
-    "tagsPendingHelp": "Suggest tags for this picture: the moderator sees them when reviewing it.",
-    "tagsOnlineHelp": "This picture is online: you can add tags to the ones it already has.",
-    "tagsFailed": "The tags could not be saved"
+    "tagsPendingHelp": "Suggest tags for this picture, among the existing ones: the moderator sees them when reviewing it.",
+    "tagsFailed": "The tags could not be saved",
+    "putOffline": "Put offline",
+    "putOfflineText": "It leaves the gallery, and can't be put back online.",
+    "putOfflineOk": "Put offline",
+    "putOfflineFailed": "The picture could not be put offline",
+    "offline": "Offline",
+    "offlineHelp": "Pictures you put offline: only you see them."
   }
 }

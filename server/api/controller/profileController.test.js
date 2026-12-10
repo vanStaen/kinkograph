@@ -13,6 +13,7 @@ jest.mock("../service/profileService.js", () => ({
     getOwnPictures: jest.fn(async () => ({ pending: [], online: [] })),
     deleteOwnPendingPicture: jest.fn(async () => ({ deleted: true })),
     setOwnPictureTags: jest.fn(async () => ({ id: 12, tags: [] })),
+    putOwnPictureOffline: jest.fn(async () => ({ id: 12, offline: true })),
     follow: jest.fn(async () => ({ isFollowing: true })),
     unfollow: jest.fn(async () => ({ isFollowing: false })),
     requestFriendship: jest.fn(async () => ({ friendship: "requested" })),
@@ -103,6 +104,7 @@ describe.each([
   ["GET", "/profile/me/pictures", "getOwnPictures"],
   ["DELETE", "/profile/me/pictures/12", "deleteOwnPendingPicture"],
   ["PUT", "/profile/me/pictures/12/tags", "setOwnPictureTags"],
+  ["POST", "/profile/me/pictures/12/offline", "putOwnPictureOffline"],
   ["GET", "/profile/me/requests", "getFriendRequests"],
   ["DELETE", "/profile/me/avatar", "removeAvatar"],
 ])("%s %s", (method, path, action) => {

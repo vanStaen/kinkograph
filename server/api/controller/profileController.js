@@ -51,7 +51,8 @@ router.delete(
   ),
 );
 
-// The tags of one of one's pictures: body { tags: string[] }
+// The tags suggested for one of one's pictures waiting for moderation:
+// body { tags: string[] }, known tags only
 router.put(
   "/me/pictures/:id/tags",
   requireMember,
@@ -61,6 +62,15 @@ router.put(
       Number(req.params.id),
       req.body?.tags,
     ),
+  ),
+);
+
+// Puts one of one's online pictures offline
+router.post(
+  "/me/pictures/:id/offline",
+  requireMember,
+  handle((req) =>
+    profileService.putOwnPictureOffline(req.userId, Number(req.params.id)),
   ),
 );
 

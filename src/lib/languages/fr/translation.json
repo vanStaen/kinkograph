@@ -485,8 +485,13 @@
     "tagsTitle": "Tags de la photo",
     "tagsSave": "Enregistrer",
     "tagsPlaceholder": "Ajouter des tags",
-    "tagsPendingHelp": "Suggérez des tags pour cette photo : le modérateur les verra en la vérifiant.",
-    "tagsOnlineHelp": "Cette photo est en ligne : vous pouvez ajouter des tags à ceux qu'elle a déjà.",
-    "tagsFailed": "Les tags n'ont pas pu être enregistrés"
+    "tagsPendingHelp": "Suggérez des tags pour cette photo, parmi ceux qui existent : le modérateur les verra en la vérifiant.",
+    "tagsFailed": "Les tags n'ont pas pu être enregistrés",
+    "putOffline": "Mettre hors ligne",
+    "putOfflineText": "Elle quitte la galerie, et ne pourra pas être remise en ligne.",
+    "putOfflineOk": "Mettre hors ligne",
+    "putOfflineFailed": "La photo n'a pas pu être mise hors ligne",
+    "offline": "Hors ligne",
+    "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez."
   }
 }

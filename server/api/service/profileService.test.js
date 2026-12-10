@@ -24,12 +24,13 @@ jest.mock("./pictureService.js", () => ({
     getPicturesOfUser: jest.fn(),
     countPicturesOfUser: jest.fn(),
     deletePendingPictureOf: jest.fn(),
-    setTagsOfUserPicture: jest.fn(),
+    setSuggestedTagsOfUserPicture: jest.fn(),
+    putPictureOfUserOffline: jest.fn(),
     getOnlinePicturesByIds: jest.fn(),
   },
 }));
 jest.mock("./tagService.js", () => ({
-  tagService: { checkTagExist: jest.fn(), addTag: jest.fn() },
+  tagService: { getTags: jest.fn() },
 }));
 jest.mock("./favoriteEventService.js", () => ({
   favoriteEventService: { getLatest: jest.fn() },
@@ -458,13 +459,17 @@ describe("own pictures", () => {
 
 describe("tags of own pictures", () => {
   const { tagService } = require("./tagService.js");
-  const {
-    normalizeUserTags,
-    MAX_TAGS_PER_PICTURE,
-  } = require("./profileService.js");
+  const { knownTagsOf } = require("./profileService.js");
 
-  it("cleans the tags: trimmed, capitalized, without duplicates", () => {
-    expect(normalizeUserTags([" rope ", "Rope", "", "red  light"])).toEqual([
+  beforeEach(() =>
+    tagService.getTags.mockResolvedValue([
+      { id: 1, tag: "Rope" },
+      { id: 2, tag: "Red light" },
+    ]),
+  );
+
+  it("keeps known tags only, spelled as in the list, without duplicates", async () => {
+    expect(await knownTagsOf([" rope ", "ROPE", "", "red light"])).toEqual([
       "Rope",
       "Red light",
     ]);
@@ -473,59 +478,53 @@ describe("tags of own pictures", () => {
   it.each([
     ["not a list", "rope"],
     ["not strings", [1]],
-    ["too long", ["x".repeat(41)]],
+    ["unknown", ["Rope", "Blue"]],
     ["too many", Array.from({ length: 21 }, (_, i) => `tag${i}`)],
-  ])("refuses tags %s", (_, tags) => {
-    expect(() => normalizeUserTags(tags)).toThrow(
-      expect.objectContaining({ status: 400 }),
-    );
+  ])("refuses tags %s", async (_, tags) => {
+    await expect(knownTagsOf(tags)).rejects.toMatchObject({ status: 400 });
   });
 
-  it("saves the cleaned tags of the user's picture", async () => {
-    pictureService.setTagsOfUserPicture.mockResolvedValue({
-      picture: { id: 12, tags: ["Rope"], online: false },
-      added: [],
-      tooMany: false,
-    });
+  it("saves the suggested tags of a pending picture of the user", async () => {
+    pictureService.setSuggestedTagsOfUserPicture.mockResolvedValue(true);
     await expect(
       profileService.setOwnPictureTags(5, 12, ["rope"]),
-    ).resolves.toEqual({ id: 12, tags: ["Rope"], online: false });
-    expect(pictureService.setTagsOfUserPicture).toHaveBeenCalledWith(
+    ).resolves.toEqual({ id: 12, tags: ["Rope"] });
+    expect(pictureService.setSuggestedTagsOfUserPicture).toHaveBeenCalledWith(
       5,
       12,
       ["Rope"],
-      { maxTags: MAX_TAGS_PER_PICTURE },
     );
-    expect(tagService.addTag).not.toHaveBeenCalled();
   });
 
-  it("adds to the list of tags the new tags of an online picture", async () => {
-    pictureService.setTagsOfUserPicture.mockResolvedValue({
-      picture: { id: 12, tags: ["Rope", "Red", "Blue"], online: true },
-      added: ["Red", "Blue"],
-      tooMany: false,
-    });
-    tagService.checkTagExist.mockImplementation(async (tag) => tag === "Red");
-    await profileService.setOwnPictureTags(5, 12, ["Red", "Blue"]);
-    expect(tagService.addTag).toHaveBeenCalledTimes(1);
-    expect(tagService.addTag).toHaveBeenCalledWith("Blue");
-  });
-
-  it("answers 404 for a picture of somebody else", async () => {
-    pictureService.setTagsOfUserPicture.mockResolvedValue(null);
+  it("answers 404 for a picture not waiting for moderation", async () => {
+    pictureService.setSuggestedTagsOfUserPicture.mockResolvedValue(false);
     await expect(
       profileService.setOwnPictureTags(5, 12, ["Rope"]),
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it("answers 400 when an online picture would have too many tags", async () => {
-    pictureService.setTagsOfUserPicture.mockResolvedValue({
-      picture: { id: 12, tags: [], online: true },
-      added: [],
-      tooMany: true,
-    });
+  it("saves nothing with an unknown tag", async () => {
     await expect(
-      profileService.setOwnPictureTags(5, 12, ["Rope"]),
+      profileService.setOwnPictureTags(5, 12, ["Blue"]),
     ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.setSuggestedTagsOfUserPicture).not.toHaveBeenCalled();
+  });
+});
+
+describe("putting a picture offline", () => {
+  it("puts an online picture of the user offline", async () => {
+    pictureService.putPictureOfUserOffline.mockResolvedValue(true);
+    await expect(profileService.putOwnPictureOffline(5, 12)).resolves.toEqual({
+      id: 12,
+      offline: true,
+    });
+    expect(pictureService.putPictureOfUserOffline).toHaveBeenCalledWith(5, 12);
+  });
+
+  it("answers 404 when the user has no such picture online", async () => {
+    pictureService.putPictureOfUserOffline.mockResolvedValue(false);
+    await expect(
+      profileService.putOwnPictureOffline(5, 12),
+    ).rejects.toMatchObject({ status: 404 });
   });
 });
