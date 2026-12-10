@@ -27,7 +27,7 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn().mockResolvedValue("https://s3/thumb.jpg"),
 }));
 
-import { CollectionsDrawer } from "../../component/CollectionsDrawer/CollectionsDrawer";
+import { CollectionsPanel } from "../../component/CollectionsDrawer/CollectionsDrawer";
 import { collectionStore } from "../../store/collectionStore";
 import { pageStore } from "../../store/pageStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
@@ -37,7 +37,7 @@ import { patchCollection } from "../../store/calls/patchCollection";
 const renderDrawer = () =>
   render(
     <MemoryRouter>
-      <CollectionsDrawer />
+      <CollectionsPanel />
     </MemoryRouter>,
   );
 

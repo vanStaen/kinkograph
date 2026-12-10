@@ -395,6 +395,19 @@
     "hintClose": "schließen",
     "backToMain": "Zurück zur Hauptseite"
   },
+  "personal": {
+    "navigation": "Dein Bereich",
+    "profile": "Profil",
+    "favorites": "Favoriten",
+    "collections": "Sammlungen",
+    "close": "Zurück zur Galerie"
+  },
+  "favorites": {
+    "title": "Favoriten",
+    "remove": "Aus den Favoriten entfernen",
+    "empty": "Noch keine Favoriten",
+    "emptyText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (lange drücken auf dem Handy) und tippe auf das Herz, um es hier zu behalten."
+  },
   "collections": {
     "title": "Sammlungen",
     "count_one": "{{count}} Sammlung",
@@ -411,7 +424,6 @@
     "namePlaceholder": "Name der Sammlung",
     "create": "Erstellen",
     "cancel": "Abbrechen",
-    "close": "Schließen",
     "back": "Alle Sammlungen",
     "rename": "Umbenennen",
     "delete": "Sammlung löschen",
@@ -427,7 +439,6 @@
   },
   "profile": {
     "title": "Profil",
-    "back": "Zurück zur Galerie",
     "memberSince": "Mitglied seit {{date}}",
     "pictures": "Bilder",
     "following": "Folgt",

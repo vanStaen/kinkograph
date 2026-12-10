@@ -126,7 +126,9 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
             <div
               role="menuitem"
               className="link menu__element"
-              onClick={() => openDrawer(() => pageStore.setShowFavorite(true))}
+              onClick={() =>
+                openDrawer(() => pageStore.openPersonal("favorites"))
+              }
             >
               <HeartOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Favorites</span>
@@ -135,7 +137,7 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               role="menuitem"
               className="link menu__element"
               onClick={() =>
-                openDrawer(() => pageStore.setShowCollections(true))
+                openDrawer(() => pageStore.openPersonal("collections"))
               }
             >
               <AppstoreOutlined className="menu__elementIcon" />

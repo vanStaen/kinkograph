@@ -1,4 +1,7 @@
-import { action, makeObservable, observable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
+
+/** What the drawer over the gallery shows */
+export type PersonalSection = "favorites" | "collections";
 
 export class PageStore {
   showMenu = false;
@@ -13,6 +16,8 @@ export class PageStore {
       setShowFavorite: action,
       showCollections: observable,
       setShowCollections: action,
+      openPersonal: action,
+      personalSection: computed,
     });
   }
 
@@ -27,6 +32,18 @@ export class PageStore {
   setShowCollections = async (showCollections) => {
     this.showCollections = showCollections;
   };
+
+  /** Shows the favorites or the collections (only one), or neither */
+  openPersonal = (section: PersonalSection | null) => {
+    this.showFavorite = section === "favorites";
+    this.showCollections = section === "collections";
+  };
+
+  get personalSection(): PersonalSection | null {
+    if (this.showCollections) return "collections";
+    if (this.showFavorite) return "favorites";
+    return null;
+  }
 }
 
 export const pageStore = new PageStore();
