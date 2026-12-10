@@ -8,6 +8,9 @@ import { forbiddenUsername } from "./data/forbiddenUsername.js";
 
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 30;
+// How many times a user may change their username after signing up. Admins
+// may change it any number of times, to any username.
+export const USERNAME_MAX_CHANGES = 3;
 
 // Letters (any alphabet), digits, dots, dashes and underscores
 const USERNAME_CHARACTERS = /^[\p{L}\p{N}._-]+$/u;

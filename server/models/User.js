@@ -83,6 +83,13 @@ export const User = sequelize.sequelize.define("user", {
     allowNull: false,
     defaultValue: false,
   },
+  // How many times the user changed their username (see
+  // USERNAME_MAX_CHANGES in helpers/usernameRules.js)
+  username_changes: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
   last_login: {
     type: DataTypes.DATE,
     allowNull: true,

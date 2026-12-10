@@ -64,6 +64,14 @@ export const CONTACT_RESOLVED_STATEMENTS = [
   'ALTER TABLE "contactmessages" ADD COLUMN IF NOT EXISTS "resolved" BOOLEAN NOT NULL DEFAULT false',
 ];
 
+/**
+ * The users."username_changes" column: how many times the user changed
+ * their username (limited, see helpers/usernameRules.js).
+ */
+export const USER_USERNAME_CHANGES_STATEMENTS = [
+  'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "username_changes" INTEGER NOT NULL DEFAULT 0',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
@@ -73,6 +81,7 @@ export const updateSchema = async (sequelize) => {
     ...USER_LAST_DIGEST_STATEMENTS,
     ...PICTURE_OFFLINE_STATEMENTS,
     ...CONTACT_RESOLVED_STATEMENTS,
+    ...USER_USERNAME_CHANGES_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }
