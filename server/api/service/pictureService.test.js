@@ -8,6 +8,7 @@ const { Op } = require("sequelize");
 jest.mock("../../models/Picture.js", () => ({
   Picture: {
     findAll: jest.fn(),
+    findOne: jest.fn(),
     findAndCountAll: jest.fn(),
     update: jest.fn(),
   },
@@ -124,5 +125,81 @@ describe("bulkUpdatePictures", () => {
       { adult_content: false },
       { where: { id: 4 } },
     );
+  });
+});
+
+describe("setTagsOfUserPicture", () => {
+  it("only finds a picture of this user", async () => {
+    Picture.findOne.mockResolvedValue(null);
+    expect(await pictureService.setTagsOfUserPicture(5, 12, ["Rope"])).toBe(
+      null,
+    );
+    expect(Picture.findOne.mock.calls[0][0].where).toEqual({
+      id: 12,
+      userId: 5,
+    });
+    expect(Picture.update).not.toHaveBeenCalled();
+  });
+
+  it("replaces the suggested tags of a pending picture, keeping it pending", async () => {
+    Picture.findOne.mockResolvedValue({
+      id: 12,
+      tags: '["Old"]',
+      tags_missing: true,
+    });
+    const result = await pictureService.setTagsOfUserPicture(5, 12, ["Rope"]);
+    expect(Picture.update).toHaveBeenCalledWith(
+      { tags: '["Rope"]' },
+      { where: { id: 12 } },
+    );
+    expect(result).toEqual({
+      picture: { id: 12, tags: ["Rope"], online: false },
+      added: [],
+      tooMany: false,
+    });
+  });
+
+  it("clears the suggested tags of a pending picture", async () => {
+    Picture.findOne.mockResolvedValue({
+      id: 12,
+      tags: '["Old"]',
+      tags_missing: true,
+    });
+    await pictureService.setTagsOfUserPicture(5, 12, []);
+    expect(Picture.update).toHaveBeenCalledWith(
+      { tags: null },
+      { where: { id: 12 } },
+    );
+  });
+
+  it("only adds tags to an online picture", async () => {
+    Picture.findOne.mockResolvedValue({
+      id: 12,
+      tags: '["Rope","Red"]',
+      tags_missing: false,
+    });
+    const result = await pictureService.setTagsOfUserPicture(5, 12, [
+      "red",
+      "Blue",
+    ]);
+    expect(Picture.update).toHaveBeenCalledWith(
+      { tags: '["Rope","Red","Blue"]' },
+      { where: { id: 12 } },
+    );
+    expect(result.added).toEqual(["Blue"]);
+    expect(result.picture.online).toBe(true);
+  });
+
+  it("saves nothing past the maximum of tags", async () => {
+    Picture.findOne.mockResolvedValue({
+      id: 12,
+      tags: '["Rope","Red"]',
+      tags_missing: false,
+    });
+    const result = await pictureService.setTagsOfUserPicture(5, 12, ["Blue"], {
+      maxTags: 2,
+    });
+    expect(result.tooMany).toBe(true);
+    expect(Picture.update).not.toHaveBeenCalled();
   });
 });

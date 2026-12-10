@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Button, Modal, Spin, Tooltip, notification } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { DeleteOutlined, TagsOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
@@ -8,8 +8,10 @@ import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../helpers/confirmAction";
 import { notifyError } from "../../helpers/notifyError";
 import { PictureGrid } from "./PictureGrid";
+import { PictureTagsModal } from "./PictureTagsModal";
 import {
   OwnPictures,
+  ProfilePicture,
   deleteOwnPendingPicture,
   getOwnPictures,
   uploadPicture,
@@ -31,6 +33,10 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   const [error, setError] = useState<unknown>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState<[number, number]>([0, 0]);
+  const [tagging, setTagging] = useState<{
+    picture: ProfilePicture;
+    online: boolean;
+  } | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -85,6 +91,38 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       },
     });
 
+  // The tags saved in the modal, put on the picture without reloading
+  const onTagsSaved = (id: number, tags: string[]) =>
+    setPictures((current) =>
+      current
+        ? {
+            ...current,
+            pending: current.pending.map((picture) =>
+              picture.id === id ? { ...picture, tags } : picture,
+            ),
+            online: current.online.map((picture) =>
+              picture.id === id ? { ...picture, tags } : picture,
+            ),
+          }
+        : current,
+    );
+
+  const tagButton = (picture: ProfilePicture, online: boolean) => {
+    const tags = picture.tags ?? [];
+    return (
+      <Tooltip title={tags.length > 0 ? tags.join(", ") : t("profile.tagsAdd")}>
+        <Button
+          size="small"
+          shape="circle"
+          type={tags.length > 0 ? "primary" : "default"}
+          icon={<TagsOutlined />}
+          aria-label={t("profile.tagsAdd")}
+          onClick={() => setTagging({ picture, online })}
+        />
+      </Tooltip>
+    );
+  };
+
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
 
@@ -96,6 +134,12 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   return (
     <div className="profile__myPictures">
       {contextHolder}
+      <PictureTagsModal
+        picture={tagging?.picture ?? null}
+        online={tagging?.online ?? false}
+        onClose={() => setTagging(null)}
+        onSaved={onTagsSaved}
+      />
       <p className="profile__help">{t("profile.uploadIntro")}</p>
       <DropZone
         large={isEmpty}
@@ -118,15 +162,18 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
               pictures={pictures.pending}
               linkToPicture={false}
               action={(picture) => (
-                <Tooltip title={t("profile.withdraw")}>
-                  <Button
-                    size="small"
-                    shape="circle"
-                    icon={<DeleteOutlined />}
-                    aria-label={t("profile.withdraw")}
-                    onClick={() => withdraw(picture.id)}
-                  />
-                </Tooltip>
+                <>
+                  {tagButton(picture, false)}
+                  <Tooltip title={t("profile.withdraw")}>
+                    <Button
+                      size="small"
+                      shape="circle"
+                      icon={<DeleteOutlined />}
+                      aria-label={t("profile.withdraw")}
+                      onClick={() => withdraw(picture.id)}
+                    />
+                  </Tooltip>
+                </>
               )}
             />
           )}
@@ -147,7 +194,10 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
                   })}
                 </p>
               )}
-              <PictureGrid pictures={pictures.online} />
+              <PictureGrid
+                pictures={pictures.online}
+                action={(picture) => tagButton(picture, true)}
+              />
             </>
           )}
         </>

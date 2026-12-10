@@ -51,6 +51,19 @@ router.delete(
   ),
 );
 
+// The tags of one of one's pictures: body { tags: string[] }
+router.put(
+  "/me/pictures/:id/tags",
+  requireMember,
+  handle((req) =>
+    profileService.setOwnPictureTags(
+      req.userId,
+      Number(req.params.id),
+      req.body?.tags,
+    ),
+  ),
+);
+
 router.get(
   "/me/requests",
   requireMember,

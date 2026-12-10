@@ -480,6 +480,13 @@
     "loadFailed": "Ce profil n’a pas pu être chargé",
     "actionFailed": "Cela n’a pas pu être fait",
     "collectionsPrivate": "Les collections sont privées : elles n’apparaissent jamais sur un profil.",
-    "guestNoProfile": "Les invités n’ont pas de profil : inscrivez-vous pour avoir le vôtre."
+    "guestNoProfile": "Les invités n’ont pas de profil : inscrivez-vous pour avoir le vôtre.",
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags de la photo",
+    "tagsSave": "Enregistrer",
+    "tagsPlaceholder": "Ajouter des tags",
+    "tagsPendingHelp": "Suggérez des tags pour cette photo : le modérateur les verra en la vérifiant.",
+    "tagsOnlineHelp": "Cette photo est en ligne : vous pouvez ajouter des tags à ceux qu'elle a déjà.",
+    "tagsFailed": "Les tags n'ont pas pu être enregistrés"
   }
 }

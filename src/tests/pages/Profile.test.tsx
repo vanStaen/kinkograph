@@ -27,10 +27,15 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   getFriends: jest.fn().mockResolvedValue([]),
   getFriendRequests: jest.fn().mockResolvedValue([]),
   getOwnPictures: jest.fn(),
+  setOwnPictureTags: jest.fn(),
   follow: jest.fn().mockResolvedValue({ isFollowing: true }),
   unfollow: jest.fn(),
   requestFriendship: jest.fn().mockResolvedValue({ friendship: "requested" }),
   removeFriendship: jest.fn(),
+}));
+
+jest.mock("../../store/calls/getTags", () => ({
+  getTags: jest.fn().mockResolvedValue([{ id: 1, tag: "Rope" }]),
 }));
 
 import { Profile } from "../../pages/Profile/Profile";
@@ -177,6 +182,95 @@ describe("Profile page", () => {
     expect(screen.getByLabelText("profile.withdraw")).toBeInTheDocument();
     expect(screen.getByLabelText("profile.changeAvatar")).toBeInTheDocument();
     expect(screen.queryByText("profile.follow")).not.toBeInTheDocument();
+  });
+
+  describe("tags of one's pictures", () => {
+    // jsdom can't measure pseudo-elements, which the antd modal asks for
+    const getComputedStyle = window.getComputedStyle;
+    beforeAll(() => {
+      window.getComputedStyle = (element) => getComputedStyle(element);
+    });
+    afterAll(() => {
+      window.getComputedStyle = getComputedStyle;
+    });
+
+    it("lets the user tag their pictures", async () => {
+      mocked.getProfile.mockResolvedValue(
+        profile({ isOwn: true, relation: null }),
+      );
+      mocked.getOwnPictures.mockResolvedValue({
+        pending: [
+          {
+            id: 1,
+            key: "p1",
+            adult_content: null,
+            createdAt: "2026-03-01T00:00:00.000Z",
+            thumbUrl: "https://s3/p1_t",
+            tags: ["Rope"],
+          },
+        ],
+        online: [
+          {
+            id: 2,
+            key: "p2",
+            adult_content: null,
+            createdAt: "2026-02-01T00:00:00.000Z",
+            thumbUrl: "https://s3/p2_t",
+            tags: ["Red"],
+          },
+        ],
+        onlineTotal: 1,
+      });
+      mocked.setOwnPictureTags.mockResolvedValue({
+        id: 1,
+        tags: ["Rope"],
+        online: false,
+      });
+      renderAt("/profile/jane");
+      await screen.findByText("profile.pending");
+      const buttons = screen.getAllByLabelText("profile.tagsAdd");
+      expect(buttons).toHaveLength(2);
+
+      // A pending picture: its suggested tags, saved as they are
+      fireEvent.click(buttons[0]);
+      expect(
+        await screen.findByText("profile.tagsPendingHelp"),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByText("profile.tagsSave"));
+      await waitFor(() =>
+        expect(mocked.setOwnPictureTags).toHaveBeenCalledWith(1, ["Rope"]),
+      );
+    });
+
+    it("only adds tags to an online picture", async () => {
+      mocked.getProfile.mockResolvedValue(
+        profile({ isOwn: true, relation: null }),
+      );
+      mocked.getOwnPictures.mockResolvedValue({
+        pending: [],
+        online: [
+          {
+            id: 2,
+            key: "p2",
+            adult_content: null,
+            createdAt: "2026-02-01T00:00:00.000Z",
+            thumbUrl: "https://s3/p2_t",
+            tags: ["Red"],
+          },
+        ],
+        onlineTotal: 1,
+      });
+      renderAt("/profile/jane");
+      fireEvent.click(await screen.findByLabelText("profile.tagsAdd"));
+      expect(
+        await screen.findByText("profile.tagsOnlineHelp"),
+      ).toBeInTheDocument();
+      // The tags of the moderator are shown, nothing new to save yet
+      expect(screen.getByText("Red")).toBeInTheDocument();
+      expect(
+        screen.getByText("profile.tagsSave").closest("button"),
+      ).toBeDisabled();
+    });
   });
 
   it("shows the 404 page for an unknown user", async () => {

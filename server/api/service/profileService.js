@@ -8,7 +8,8 @@ import {
   FRIENDSHIP_ACCEPTED,
   FRIENDSHIP_PENDING,
 } from "../../models/Friendship.js";
-import { pictureService } from "./pictureService.js";
+import { parseTags, pictureService } from "./pictureService.js";
+import { tagService } from "./tagService.js";
 import { favoriteEventService } from "./favoriteEventService.js";
 import {
   avatarUrlOf,
@@ -41,6 +42,10 @@ const SUMMARY_ATTRIBUTES = [
 export const ACTIVITY_LENGTH = 30;
 const ACTIVITY_PICTURES = 90;
 export const OWN_ONLINE_PICTURES = 120;
+
+// What a user may put as tags on one of their pictures
+export const MAX_TAGS_PER_PICTURE = 20;
+export const MAX_TAG_LENGTH = 40;
 
 // The relation of the viewer to the user of the profile
 export const RELATION = {
@@ -147,6 +152,46 @@ const withThumbnail = async (picture) => ({
   createdAt: picture.createdAt,
   thumbUrl: await signThumbnail(picture),
 });
+
+// One's own pictures also come with their tags
+const withTags = async (picture) => ({
+  ...(await withThumbnail(picture)),
+  tags: parseTags(picture.tags),
+});
+
+/**
+ * The tags typed by a user, as stored: trimmed, first letter capitalized,
+ * without empty or duplicate ones (case ignored). Throws a 400 when it is
+ * not a list of strings, or when there are too many or too long ones.
+ */
+export const normalizeUserTags = (tags) => {
+  if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === "string")) {
+    throw new ProfileError("Invalid list of tags", 400);
+  }
+  const seen = new Set();
+  const result = [];
+  tags.forEach((rawTag) => {
+    const trimmed = rawTag.trim().replace(/\s+/g, " ");
+    const tag = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+    if (tag && !seen.has(tag.toLowerCase())) {
+      seen.add(tag.toLowerCase());
+      result.push(tag);
+    }
+  });
+  if (result.some((tag) => tag.length > MAX_TAG_LENGTH)) {
+    throw new ProfileError(
+      `A tag can be at most ${MAX_TAG_LENGTH} characters long`,
+      400,
+    );
+  }
+  if (result.length > MAX_TAGS_PER_PICTURE) {
+    throw new ProfileError(
+      `A picture can have at most ${MAX_TAGS_PER_PICTURE} tags`,
+      400,
+    );
+  }
+  return result;
+};
 
 const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
 
@@ -337,8 +382,8 @@ export const profileService = {
       pictureService.countPicturesOfUser(userId, { online: true }),
     ]);
     return {
-      pending: await Promise.all(pending.map(withThumbnail)),
-      online: await Promise.all(online.map(withThumbnail)),
+      pending: await Promise.all(pending.map(withTags)),
+      online: await Promise.all(online.map(withTags)),
       onlineTotal,
     };
   },
@@ -355,6 +400,41 @@ export const profileService = {
       throw new ProfileError("No such picture waiting for moderation", 404);
     }
     return { id: pictureId, deleted: true };
+  },
+
+  /**
+   * Sets the tags of one of the user's pictures: any tags while it waits
+   * for moderation (a suggestion to the moderator), only new ones once it
+   * is online (see pictureService.setTagsOfUserPicture). The tags put on an
+   * online picture are added to the list of tags if it lacks them.
+   */
+  async setOwnPictureTags(userId, pictureId, tags) {
+    if (!Number.isInteger(pictureId) || pictureId <= 0) {
+      throw new ProfileError("Invalid picture id", 400);
+    }
+    const cleaned = normalizeUserTags(tags);
+    const result = await pictureService.setTagsOfUserPicture(
+      userId,
+      pictureId,
+      cleaned,
+      { maxTags: MAX_TAGS_PER_PICTURE },
+    );
+    if (!result) {
+      throw new ProfileError("No such picture", 404);
+    }
+    if (result.tooMany) {
+      // Only possible online, where the moderator's tags are kept
+      throw new ProfileError(
+        `A picture can have at most ${MAX_TAGS_PER_PICTURE} tags`,
+        400,
+      );
+    }
+    for (const tag of result.added) {
+      if (!(await tagService.checkTagExist(tag))) {
+        await tagService.addTag(tag);
+      }
+    }
+    return result.picture;
   },
 
   async follow(viewerId, username) {

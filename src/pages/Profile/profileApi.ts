@@ -31,6 +31,8 @@ export interface ProfilePicture {
   adult_content: boolean | null;
   createdAt: string;
   thumbUrl: string | null;
+  /** Only on one's own pictures */
+  tags?: string[];
 }
 
 export type ActivityItem =
@@ -88,6 +90,17 @@ export const getOwnPictures = () =>
 
 export const deleteOwnPendingPicture = (id: number) =>
   apiRequest(`/profile/me/pictures/${id}`, { method: "DELETE" });
+
+/**
+ * Sets the tags of one of one's pictures: any tags while it waits for
+ * moderation (a suggestion), only new ones once it is online. Answers the
+ * tags of the picture afterwards.
+ */
+export const setOwnPictureTags = (id: number, tags: string[]) =>
+  apiRequest<{ id: number; tags: string[]; online: boolean }>(
+    `/profile/me/pictures/${id}/tags`,
+    { method: "PUT", body: { tags } },
+  );
 
 export const getFriendRequests = () =>
   apiRequest<UserSummary[]>("/profile/me/requests");

@@ -12,6 +12,7 @@ jest.mock("../service/profileService.js", () => ({
     getFriendRequests: jest.fn(async () => []),
     getOwnPictures: jest.fn(async () => ({ pending: [], online: [] })),
     deleteOwnPendingPicture: jest.fn(async () => ({ deleted: true })),
+    setOwnPictureTags: jest.fn(async () => ({ id: 12, tags: [] })),
     follow: jest.fn(async () => ({ isFollowing: true })),
     unfollow: jest.fn(async () => ({ isFollowing: false })),
     requestFriendship: jest.fn(async () => ({ friendship: "requested" })),
@@ -101,6 +102,7 @@ describe.each([
   ["DELETE", "/profile/jane/friendship", "removeFriendship"],
   ["GET", "/profile/me/pictures", "getOwnPictures"],
   ["DELETE", "/profile/me/pictures/12", "deleteOwnPendingPicture"],
+  ["PUT", "/profile/me/pictures/12/tags", "setOwnPictureTags"],
   ["GET", "/profile/me/requests", "getFriendRequests"],
   ["DELETE", "/profile/me/avatar", "removeAvatar"],
 ])("%s %s", (method, path, action) => {
@@ -125,4 +127,17 @@ it("refuses an avatar upload without a picture", async () => {
   const res = await call("POST", "/profile/me/avatar", "5");
   expect(res.status).toBe(400);
   expect(profileService.setAvatar).not.toHaveBeenCalled();
+});
+
+it("sets the tags of one's picture", async () => {
+  const res = await fetch(`${baseUrl}/profile/me/pictures/12/tags`, {
+    method: "PUT",
+    headers: { "x-test-user": "5", "Content-Type": "application/json" },
+    body: JSON.stringify({ tags: ["Rope", "Red"] }),
+  });
+  expect(res.status).toBe(200);
+  expect(profileService.setOwnPictureTags).toHaveBeenCalledWith(5, 12, [
+    "Rope",
+    "Red",
+  ]);
 });

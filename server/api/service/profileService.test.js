@@ -24,8 +24,12 @@ jest.mock("./pictureService.js", () => ({
     getPicturesOfUser: jest.fn(),
     countPicturesOfUser: jest.fn(),
     deletePendingPictureOf: jest.fn(),
+    setTagsOfUserPicture: jest.fn(),
     getOnlinePicturesByIds: jest.fn(),
   },
+}));
+jest.mock("./tagService.js", () => ({
+  tagService: { checkTagExist: jest.fn(), addTag: jest.fn() },
 }));
 jest.mock("./favoriteEventService.js", () => ({
   favoriteEventService: { getLatest: jest.fn() },
@@ -449,5 +453,79 @@ describe("own pictures", () => {
       profileService.deleteOwnPendingPicture(5, 12),
     ).rejects.toMatchObject({ status: 404 });
     expect(pictureService.deletePendingPictureOf).toHaveBeenCalledWith(5, 12);
+  });
+});
+
+describe("tags of own pictures", () => {
+  const { tagService } = require("./tagService.js");
+  const {
+    normalizeUserTags,
+    MAX_TAGS_PER_PICTURE,
+  } = require("./profileService.js");
+
+  it("cleans the tags: trimmed, capitalized, without duplicates", () => {
+    expect(normalizeUserTags([" rope ", "Rope", "", "red  light"])).toEqual([
+      "Rope",
+      "Red light",
+    ]);
+  });
+
+  it.each([
+    ["not a list", "rope"],
+    ["not strings", [1]],
+    ["too long", ["x".repeat(41)]],
+    ["too many", Array.from({ length: 21 }, (_, i) => `tag${i}`)],
+  ])("refuses tags %s", (_, tags) => {
+    expect(() => normalizeUserTags(tags)).toThrow(
+      expect.objectContaining({ status: 400 }),
+    );
+  });
+
+  it("saves the cleaned tags of the user's picture", async () => {
+    pictureService.setTagsOfUserPicture.mockResolvedValue({
+      picture: { id: 12, tags: ["Rope"], online: false },
+      added: [],
+      tooMany: false,
+    });
+    await expect(
+      profileService.setOwnPictureTags(5, 12, ["rope"]),
+    ).resolves.toEqual({ id: 12, tags: ["Rope"], online: false });
+    expect(pictureService.setTagsOfUserPicture).toHaveBeenCalledWith(
+      5,
+      12,
+      ["Rope"],
+      { maxTags: MAX_TAGS_PER_PICTURE },
+    );
+    expect(tagService.addTag).not.toHaveBeenCalled();
+  });
+
+  it("adds to the list of tags the new tags of an online picture", async () => {
+    pictureService.setTagsOfUserPicture.mockResolvedValue({
+      picture: { id: 12, tags: ["Rope", "Red", "Blue"], online: true },
+      added: ["Red", "Blue"],
+      tooMany: false,
+    });
+    tagService.checkTagExist.mockImplementation(async (tag) => tag === "Red");
+    await profileService.setOwnPictureTags(5, 12, ["Red", "Blue"]);
+    expect(tagService.addTag).toHaveBeenCalledTimes(1);
+    expect(tagService.addTag).toHaveBeenCalledWith("Blue");
+  });
+
+  it("answers 404 for a picture of somebody else", async () => {
+    pictureService.setTagsOfUserPicture.mockResolvedValue(null);
+    await expect(
+      profileService.setOwnPictureTags(5, 12, ["Rope"]),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("answers 400 when an online picture would have too many tags", async () => {
+    pictureService.setTagsOfUserPicture.mockResolvedValue({
+      picture: { id: 12, tags: [], online: true },
+      added: [],
+      tooMany: true,
+    });
+    await expect(
+      profileService.setOwnPictureTags(5, 12, ["Rope"]),
+    ).rejects.toMatchObject({ status: 400 });
   });
 });

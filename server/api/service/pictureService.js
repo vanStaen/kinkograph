@@ -14,7 +14,7 @@ const tagFilter = (tags) => ({
 });
 
 // Tags as a list (the column holds a JSON array), [] when unreadable
-const parseTags = (tags) => {
+export const parseTags = (tags) => {
   try {
     const parsed = JSON.parse(tags);
     return Array.isArray(parsed)
@@ -448,6 +448,49 @@ export const pictureService = {
     await deleteFileFromS3(picturePath(picture, "_t"), "photos");
     await Picture.destroy({ where: { id: picture.id } });
     return true;
+  },
+
+  /**
+   * The tags set by the uploader on one of their pictures. While it waits
+   * for moderation the tags are a suggestion (the picture stays in the
+   * queue, the moderator sees them filled in) and can be changed freely.
+   * Once online, the tags of the moderator are kept: the new ones are only
+   * added. Nothing is saved when that makes more than `maxTags` tags.
+   * Returns null when the user has no such picture, otherwise
+   * { picture: { id, tags, online }, added, tooMany } (`added`: the tags
+   * put on an online picture).
+   */
+  async setTagsOfUserPicture(userId, id, tags, { maxTags = Infinity } = {}) {
+    const picture = await Picture.findOne({
+      attributes: ["id", "tags", "tags_missing"],
+      where: { id, userId },
+    });
+    if (!picture) {
+      return null;
+    }
+    const online = picture.tags_missing === false;
+    const current = parseTags(picture.tags);
+    const result = online ? applyTagChanges(current, tags) : tags;
+    const known = new Set(current.map((tag) => tag.toLowerCase()));
+    const added = online
+      ? result.filter((tag) => !known.has(tag.toLowerCase()))
+      : [];
+    if (result.length > maxTags) {
+      return {
+        picture: { id: picture.id, tags: current, online },
+        added: [],
+        tooMany: true,
+      };
+    }
+    await Picture.update(
+      { tags: result.length > 0 ? JSON.stringify(result) : null },
+      { where: { id: picture.id } },
+    );
+    return {
+      picture: { id: picture.id, tags: result, online },
+      added,
+      tooMany: false,
+    };
   },
 
   async getAllPictures() {

@@ -480,6 +480,13 @@
     "loadFailed": "This profile could not be loaded",
     "actionFailed": "This could not be done",
     "collectionsPrivate": "Collections are private: they never show on a profile.",
-    "guestNoProfile": "Guests have no profile: sign up to get yours."
+    "guestNoProfile": "Guests have no profile: sign up to get yours.",
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags of the picture",
+    "tagsSave": "Save",
+    "tagsPlaceholder": "Add tags",
+    "tagsPendingHelp": "Suggest tags for this picture: the moderator sees them when reviewing it.",
+    "tagsOnlineHelp": "This picture is online: you can add tags to the ones it already has.",
+    "tagsFailed": "The tags could not be saved"
   }
 }

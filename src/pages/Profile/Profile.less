@@ -347,6 +347,34 @@
   position: absolute;
   top: 6px;
   right: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+// Tags of one's own picture (modal)
+
+.profile__tagsThumb {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 0 auto 8px;
+  border-radius: 8px;
+}
+
+.profile__tagsCurrent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.profile__tagsThumb + .profile__help,
+.profile__tagsCurrent + .moderation__tagInput {
+  margin-top: 4px;
+}
+
+.ant-modal .moderation__tagInput {
+  width: 100%;
 }
 
 // Following and friends: rows of people

@@ -479,6 +479,13 @@
     "loadFailed": "Dieses Profil konnte nicht geladen werden",
     "actionFailed": "Das hat nicht geklappt",
     "collectionsPrivate": "Sammlungen sind privat: sie erscheinen nie in einem Profil.",
-    "guestNoProfile": "Gäste haben kein Profil: registriere dich, um deins zu bekommen."
+    "guestNoProfile": "Gäste haben kein Profil: registriere dich, um deins zu bekommen.",
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags des Bildes",
+    "tagsSave": "Speichern",
+    "tagsPlaceholder": "Tags hinzufügen",
+    "tagsPendingHelp": "Schlage Tags für dieses Bild vor: Der Moderator sieht sie bei der Prüfung.",
+    "tagsOnlineHelp": "Dieses Bild ist online: Du kannst seinen Tags weitere hinzufügen.",
+    "tagsFailed": "Die Tags konnten nicht gespeichert werden"
   }
 }
