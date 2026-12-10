@@ -1,28 +1,19 @@
+// The profile page: flat surfaces on the page colour, no background image.
+// Wide screens put the avatar beside the name; narrow ones stack them.
+
 .profile {
   position: relative;
   height: calc(100vh - var(--kg-footer-height));
   overflow-y: auto;
   color: var(--kg-text);
   font-weight: 300;
-}
-
-.profile__background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  opacity: var(--kg-pattern-opacity);
-  background-image: url("../../img/diaboli.png");
-  background-size: cover;
-  background-position: center;
-  pointer-events: none;
+  background-color: var(--kg-bg);
 }
 
 .profile__content {
-  position: relative;
-  z-index: 1;
-  width: min(92vw, 880px);
+  width: min(92vw, 920px);
   margin: 0 auto;
-  padding: 24px 0 48px 0;
+  padding: 16px 0 56px 0;
 }
 
 .profile__spinner {
@@ -30,34 +21,70 @@
   margin: 48px auto;
 }
 
+.profile__topbar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
 .profile__back {
-  position: absolute;
-  z-index: 1;
-  top: 36px;
-  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   color: var(--kg-text-muted);
-  font-size: 22px;
-  padding: 4px 10px;
-  border-radius: 50px;
-  border: 1px solid var(--kg-border);
+  font-size: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--kg-border-subtle);
+  background-color: var(--kg-fill);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
 }
 
 .profile__back:hover {
   color: var(--kg-text);
-  border-color: var(--kg-border-strong);
-  background-color: var(--kg-veil);
+  border-color: var(--kg-border);
+  background-color: var(--kg-hover-soft);
 }
 
+// Header: identity on top, a strip of counts below
+
 .profile__header {
+  position: relative;
+  margin-bottom: 24px;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 16px;
+  background-color: var(--kg-surface-solid);
+  box-shadow: 0 8px 24px var(--kg-shadow);
+  overflow: hidden;
+
+  // A thin band of the accent colour along the top
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--kg-accent);
+  }
+}
+
+.profile__identity {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 32px 32px 28px 32px;
+}
+
+.profile__identityText {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 24px;
-  margin-bottom: 8px;
-  border: 1px solid var(--kg-border);
-  border-radius: 12px;
-  background-color: var(--kg-surface);
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .profile__avatar {
@@ -67,8 +94,17 @@
   font-weight: 400;
 }
 
+.profile__identity > .profile__avatar,
+.profile__avatarEditor > .profile__avatar {
+  border: 1px solid var(--kg-border);
+  box-shadow:
+    0 0 0 4px var(--kg-surface-solid),
+    0 0 0 5px var(--kg-accent);
+}
+
 .profile__avatarEditor {
   position: relative;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -79,45 +115,64 @@
 }
 
 .profile__avatarButtons {
-  margin-top: -14px;
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
 }
 
 .profile__name {
-  margin: 16px 0 0 0;
+  margin: 0;
   color: var(--kg-text);
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 300;
-  letter-spacing: 3px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.profile__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 6px;
+  color: var(--kg-text-subtle);
+  font-size: 13px;
 }
 
 .profile__handle {
-  color: var(--kg-text-subtle);
-  font-size: 14px;
-  letter-spacing: 1px;
+  color: var(--kg-text-muted);
+  letter-spacing: 0.5px;
 }
 
-.profile__since {
-  margin-top: 4px;
-  color: var(--kg-text-subtle);
-  font-size: 12px;
+.profile__handle + .profile__since::before {
+  content: "·";
+  margin-right: 12px;
+  color: var(--kg-text-faint);
 }
 
 .profile__counts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 32px;
-  margin: 20px 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--kg-border-subtle);
+  background-color: var(--kg-fill);
 }
 
 .profile__countItem {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+
+  & + & {
+    border-left: 1px solid var(--kg-border-subtle);
+  }
 
   dt {
     color: var(--kg-text-subtle);
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 2px;
     text-transform: uppercase;
   }
@@ -125,15 +180,17 @@
   dd {
     margin: 0;
     color: var(--kg-text);
-    font-size: 20px;
+    font-size: 22px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .profile__actions {
-  margin-top: 20px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
@@ -141,34 +198,75 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 8px 12px;
   padding: 8px 14px;
   font-size: 14px;
   border: 1px solid var(--kg-accent);
+  border-left-width: 4px;
   border-radius: 8px;
+  background-color: var(--kg-fill);
 }
 
+// Tabs: a plain underlined bar, the content sits right on the page
+
 .profile__tabs {
-  padding: 0 16px 16px 16px;
-  border: 1px solid var(--kg-border);
-  border-radius: 12px;
-  background-color: var(--kg-surface);
+  > .ant-tabs-nav {
+    margin-bottom: 8px;
+
+    &::before {
+      border-bottom-color: var(--kg-border-subtle);
+    }
+  }
+
+  .ant-tabs-tab {
+    padding: 12px 2px;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  // The friends tab is wrapped in a badge, which sets its own text style
+  .ant-tabs-tab .ant-badge {
+    color: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+  }
+
+  .ant-tabs-tab:hover,
+  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: var(--kg-text);
+  }
+
+  .ant-tabs-ink-bar {
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--kg-accent);
+  }
 }
 
 .profile__sectionTitle {
-  margin: 24px 0 12px 0;
+  display: flex;
+  align-items: center;
+  margin: 28px 0 12px 0;
   color: var(--kg-text-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 4px;
+  letter-spacing: 3px;
   text-transform: uppercase;
 }
 
 .profile__count {
   margin-left: 10px;
+  padding: 0 8px;
+  min-width: 22px;
+  text-align: center;
   color: var(--kg-accent);
+  font-size: 11px;
+  line-height: 20px;
   letter-spacing: 0;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 10px;
 }
 
 .profile__help,
@@ -180,21 +278,25 @@
 
 .profile__empty {
   text-align: center;
-  padding: 24px 0;
+  padding: 32px 16px;
+  border: 1px dashed var(--kg-border-subtle);
+  border-radius: 12px;
 }
 
 .profile__footnote {
-  margin-top: 16px;
+  margin-top: 32px;
   text-align: center;
   color: var(--kg-text-faint);
   font-size: 11px;
   letter-spacing: 1px;
 }
 
+// Pictures
+
 .profile__pictureGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -204,8 +306,10 @@
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 8px;
   background-color: var(--kg-fill);
+  outline: 1px solid var(--kg-border-subtle);
+  outline-offset: -1px;
 
   a {
     display: block;
@@ -218,11 +322,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 0.2s;
+  transition:
+    filter 0.2s,
+    transform 0.3s;
 }
 
-.profile__thumb a:hover .profile__thumbImage {
-  filter: brightness(70%);
+.profile__thumb a:hover .profile__thumbImage,
+.profile__thumb a:focus-visible .profile__thumbImage {
+  filter: brightness(75%);
+  transform: scale(1.04);
 }
 
 .profile__thumbMissing {
@@ -237,11 +345,16 @@
 
 .profile__thumbAction {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 6px;
+  right: 6px;
 }
 
+// Following and friends: rows of people
+
 .profile__userList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -252,12 +365,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--kg-border-subtle);
+  padding: 10px 14px;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 12px;
+  background-color: var(--kg-surface-solid);
+  transition: border-color 0.2s;
 }
 
-.profile__userRow:last-child {
-  border-bottom: none;
+.profile__userRow:hover {
+  border-color: var(--kg-border);
 }
 
 .profile__userLink {
@@ -282,6 +398,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.2s;
 }
 
 .profile__userHandle {
@@ -289,26 +406,57 @@
   font-size: 12px;
 }
 
+.profile__userActions {
+  flex-shrink: 0;
+}
+
+// Activity: a timeline, a dot per event on a vertical line
+
 .profile__activity {
-  margin: 0;
-  padding: 0;
+  position: relative;
+  margin: 8px 0 0 0;
+  padding: 0 0 0 28px;
   list-style: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 6px;
+    width: 1px;
+    background-color: var(--kg-border-subtle);
+  }
 }
 
 .profile__activityItem {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--kg-border-subtle);
+  position: relative;
+  padding: 0 0 28px 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -27px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--kg-accent);
+    background-color: var(--kg-bg);
+  }
 }
 
 .profile__activityItem:last-child {
-  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .profile__activityHeader {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  color: var(--kg-text-muted);
 
   a {
     color: var(--kg-accent);
@@ -324,8 +472,57 @@
   flex-shrink: 0;
   color: var(--kg-text-subtle);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .profile__activityFriend {
   display: inline-block;
+}
+
+// Narrow screens: stack the header and centre it
+
+@media (max-width: 600px) {
+  .profile__identity {
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px 20px 22px 20px;
+    text-align: center;
+  }
+
+  .profile__identityText,
+  .profile__actions {
+    align-items: center;
+  }
+
+  .profile__meta,
+  .profile__incoming {
+    justify-content: center;
+  }
+
+  .profile__name {
+    font-size: 24px;
+  }
+
+  .profile__counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile__countItem {
+    &:nth-child(3) {
+      border-left: none;
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--kg-border-subtle);
+    }
+  }
+
+  .profile__pictureGrid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 6px;
+  }
+
+  .profile__tabs .ant-tabs-tab {
+    letter-spacing: 1px;
+  }
 }

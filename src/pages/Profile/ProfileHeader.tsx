@@ -236,22 +236,31 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 
   return (
     <header className="profile__header">
-      {profile.isOwn ? (
-        <AvatarEditor profile={profile} onChange={onChange} />
-      ) : (
-        <ProfileAvatar user={user} size={112} />
-      )}
-      <h1 className="profile__name">{name}</h1>
-      {name !== user.username && (
-        <div className="profile__handle">@{user.username}</div>
-      )}
-      <div className="profile__since">
-        {t("profile.memberSince", {
-          date: new Date(user.createdAt).toLocaleDateString(i18n.language, {
-            year: "numeric",
-            month: "long",
-          }),
-        })}
+      <div className="profile__identity">
+        {profile.isOwn ? (
+          <AvatarEditor profile={profile} onChange={onChange} />
+        ) : (
+          <ProfileAvatar user={user} size={112} />
+        )}
+        <div className="profile__identityText">
+          <h1 className="profile__name">{name}</h1>
+          <div className="profile__meta">
+            {name !== user.username && (
+              <span className="profile__handle">@{user.username}</span>
+            )}
+            <span className="profile__since">
+              {t("profile.memberSince", {
+                date: new Date(user.createdAt).toLocaleDateString(
+                  i18n.language,
+                  { year: "numeric", month: "long" },
+                ),
+              })}
+            </span>
+          </div>
+          {canInteract && !profile.isOwn && (
+            <SocialActions profile={profile} onChange={onChange} />
+          )}
+        </div>
       </div>
       <dl className="profile__counts">
         {(
@@ -268,9 +277,6 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           </div>
         ))}
       </dl>
-      {canInteract && !profile.isOwn && (
-        <SocialActions profile={profile} onChange={onChange} />
-      )}
     </header>
   );
 };
