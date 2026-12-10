@@ -74,6 +74,50 @@ beforeEach(() => {
 });
 
 describe("Profile page", () => {
+  it("shows only the name of a private profile, and lets ask to be friends", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        counts: null,
+        visibility: { profile: false, activity: false, following: false },
+      }),
+    );
+    renderAt("/profile/jane");
+    expect(await screen.findByText("profile.private")).toBeInTheDocument();
+    expect(screen.queryByText("profile.tabActivity")).not.toBeInTheDocument();
+    expect(screen.queryByText("12")).not.toBeInTheDocument();
+    expect(mocked.getActivity).not.toHaveBeenCalled();
+    expect(screen.getByText("profile.addFriend")).toBeInTheDocument();
+  });
+
+  it("hides the tabs the user keeps private", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        visibility: { profile: true, activity: false, following: false },
+      }),
+    );
+    renderAt("/profile/jane");
+    expect(await screen.findByText("profile.tabFriends")).toBeInTheDocument();
+    expect(screen.queryByText("profile.tabActivity")).not.toBeInTheDocument();
+    expect(screen.queryByText("profile.tabFollowing")).not.toBeInTheDocument();
+  });
+
+  it("can't ask to be friends when the user doesn't accept it", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        relation: {
+          isFollowing: false,
+          friendship: "none",
+          canRequestFriendship: false,
+        },
+      }),
+    );
+    renderAt("/profile/jane");
+    const button = await screen.findByRole("button", {
+      name: /profile.addFriend/,
+    });
+    expect(button).toBeDisabled();
+  });
+
   it("shows the names, the counts and the activity of a user", async () => {
     mocked.getProfile.mockResolvedValue(profile());
     renderAt("/profile/jane");

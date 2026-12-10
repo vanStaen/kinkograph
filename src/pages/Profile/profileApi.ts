@@ -15,14 +15,22 @@ export type FriendshipRelation = "none" | "friends" | "requested" | "incoming";
 export interface ProfileData {
   user: UserSummary & { createdAt: string };
   isOwn: boolean;
+  /** null when the profile is private for the viewer */
   counts: {
     following: number;
     followers: number;
     friends: number;
     pictures: number;
-  };
+  } | null;
   /** null on one's own profile, and for guests */
-  relation: { isFollowing: boolean; friendship: FriendshipRelation } | null;
+  relation: {
+    isFollowing: boolean;
+    friendship: FriendshipRelation;
+    /** Whether the user accepts a friend request from the viewer */
+    canRequestFriendship?: boolean;
+  } | null;
+  /** What the viewer may see (the privacy settings of the user) */
+  visibility?: { profile: boolean; activity: boolean; following: boolean };
 }
 
 export interface ProfilePicture {
@@ -88,6 +96,13 @@ export const getOwnPictures = () =>
 
 export const deleteOwnPendingPicture = (id: number) =>
   apiRequest(`/profiles/me/pictures/${id}`, { method: "DELETE" });
+
+/** Marks a picture waiting for moderation as 18+ or not */
+export const setOwnPendingAdult = (id: number, adult: boolean) =>
+  apiRequest<{ id: number; adult_content: boolean }>(
+    `/profiles/me/pictures/${id}`,
+    { method: "PATCH", body: { adult } },
+  );
 
 export const getFriendRequests = () =>
   apiRequest<UserSummary[]>("/profiles/me/requests");

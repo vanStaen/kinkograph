@@ -1,19 +1,19 @@
 /**
- * Settings that are shown on the settings page but not working yet.
- *
- * They are placeholders: the controls are disabled and show their default
- * value. Each one is described here so that the page can render it, and so
- * that the future implementation knows where it would be saved:
- * - `profilSettings`: the JSON settings of the user (like the theme)
- * - `emailSettings`: the email settings column of the user
- * - `user`: a column or an action on the user itself
+ * The settings of the settings page, by section. Each one says where it is
+ * saved:
+ * - `profilSettings`: the JSON settings of the user (like the theme). In a
+ *   section open to visitors, a visitor's choice stays in this browser.
+ * - `emailSettings`: the emails the user wants
  * - `browser`: this browser only (localStorage), also for visitors
+ * The values each one accepts, and the defaults, match the server
+ * (server/lib/userSettings.js).
  *
- * Labels and help texts are i18n keys under `settings.<section>.<setting>`.
+ * The language and the account actions have their own controls (see
+ * AccountSection). Labels and help texts are i18n keys under
+ * `settings.<section>.<setting>`.
  */
 
-export type SettingStorage =
-  "profilSettings" | "emailSettings" | "user" | "browser";
+export type SettingStorage = "profilSettings" | "emailSettings" | "browser";
 
 interface BaseSetting {
   key: string;
@@ -37,24 +37,21 @@ export interface ChoiceSetting extends BaseSetting {
 
 export interface TagsSetting extends BaseSetting {
   type: "tags";
+  defaultValue: string[];
 }
 
-export interface ActionSetting extends BaseSetting {
-  type: "action";
-  danger?: boolean;
-}
+export type Setting = SwitchSetting | ChoiceSetting | TagsSetting;
 
-export type PlaceholderSetting =
-  SwitchSetting | ChoiceSetting | TagsSetting | ActionSetting;
+export type SettingValue = boolean | string | string[];
 
-export interface PlaceholderSection {
+export interface SettingsSectionDefinition {
   key: string;
   /** Only makes sense with an account (not for visitors and guests) */
   needsAccount: boolean;
-  settings: PlaceholderSetting[];
+  settings: Setting[];
 }
 
-export const PLACEHOLDER_SECTIONS: PlaceholderSection[] = [
+export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
   {
     key: "gallery",
     needsAccount: false,
@@ -65,29 +62,6 @@ export const PLACEHOLDER_SECTIONS: PlaceholderSection[] = [
         options: ["compact", "comfortable", "large"],
         defaultValue: "comfortable",
         storage: "profilSettings",
-      },
-      {
-        key: "startOn",
-        type: "select",
-        options: ["all", "newSinceLastVisit", "favorites"],
-        defaultValue: "all",
-        storage: "profilSettings",
-        help: true,
-      },
-      {
-        key: "highlightNew",
-        type: "switch",
-        defaultValue: true,
-        storage: "profilSettings",
-        help: true,
-      },
-      {
-        key: "slideshow",
-        type: "select",
-        options: ["off", "3s", "5s", "10s"],
-        defaultValue: "off",
-        storage: "profilSettings",
-        help: true,
       },
     ],
   },
@@ -106,6 +80,7 @@ export const PLACEHOLDER_SECTIONS: PlaceholderSection[] = [
       {
         key: "mutedTags",
         type: "tags",
+        defaultValue: [],
         storage: "profilSettings",
         help: true,
       },
@@ -117,13 +92,6 @@ export const PLACEHOLDER_SECTIONS: PlaceholderSection[] = [
     settings: [
       {
         key: "blurUntilHover",
-        type: "switch",
-        defaultValue: false,
-        storage: "browser",
-        help: true,
-      },
-      {
-        key: "neutralTab",
         type: "switch",
         defaultValue: false,
         storage: "browser",
@@ -266,28 +234,43 @@ export const PLACEHOLDER_SECTIONS: PlaceholderSection[] = [
       },
     ],
   },
-  {
-    key: "account",
-    needsAccount: true,
-    settings: [
-      {
-        key: "language",
-        type: "select",
-        options: ["en", "de", "fr"],
-        defaultValue: "en",
-        storage: "user",
-        help: true,
-      },
-      { key: "editProfile", type: "action", storage: "user" },
-      { key: "changePassword", type: "action", storage: "user" },
-      { key: "exportData", type: "action", storage: "user", help: true },
-      {
-        key: "deleteAccount",
-        type: "action",
-        storage: "user",
-        danger: true,
-        help: true,
-      },
-    ],
-  },
 ];
+
+/** A setting by its key */
+export const findSetting = (key: string): Setting | undefined => {
+  for (const section of SETTINGS_SECTIONS) {
+    const setting = section.settings.find((s) => s.key === key);
+    if (setting) return setting;
+  }
+  return undefined;
+};
+
+const sectionOf = (key: string) =>
+  SETTINGS_SECTIONS.find((section) =>
+    section.settings.some((setting) => setting.key === key),
+  );
+
+/** Whether a visitor's choice of this setting stays in the browser */
+export const isOpenToVisitors = (key: string) =>
+  sectionOf(key)?.needsAccount === false;
+
+/** The value if the setting accepts it, otherwise undefined */
+export const validSettingValue = (
+  setting: Setting,
+  value: unknown,
+): SettingValue | undefined => {
+  switch (setting.type) {
+    case "switch":
+      return typeof value === "boolean" ? value : undefined;
+    case "segmented":
+    case "select":
+      return setting.options.includes(value as string)
+        ? (value as string)
+        : undefined;
+    case "tags":
+      return Array.isArray(value) &&
+        value.every((tag) => typeof tag === "string")
+        ? value
+        : undefined;
+  }
+};

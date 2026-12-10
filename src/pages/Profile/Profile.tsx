@@ -64,7 +64,19 @@ const ProfileView = observer(({ username }: { username: string }) => {
     );
   }
 
-  const tabs = profile.isOwn ? OWN_TABS : VISITOR_TABS;
+  // What the privacy settings of the user let the viewer see
+  const visibility = profile.visibility ?? {
+    profile: true,
+    activity: true,
+    following: true,
+  };
+  const tabs = (profile.isOwn ? OWN_TABS : VISITOR_TABS).filter(
+    (tab) =>
+      tab === "pictures" ||
+      (visibility.profile &&
+        (tab !== "activity" || visibility.activity) &&
+        (tab !== "following" || visibility.following)),
+  );
   const requestedTab = searchParams.get("tab");
   const activeTab =
     requestedTab && tabs.includes(requestedTab) ? requestedTab : tabs[0];
@@ -104,7 +116,7 @@ const ProfileView = observer(({ username }: { username: string }) => {
         />
       ),
     },
-  ].filter(Boolean) as {
+  ].filter((item) => item && tabs.includes(item.key)) as {
     key: string;
     label: React.ReactNode;
     children: React.ReactNode;
@@ -123,13 +135,19 @@ const ProfileView = observer(({ username }: { username: string }) => {
           onChange={load}
           canInteract={!authStore.isGuest}
         />
-        <Tabs
-          className="profile__tabs"
-          activeKey={activeTab}
-          destroyOnHidden
-          onChange={(tab) => setSearchParams({ tab }, { replace: true })}
-          items={items}
-        />
+        {!visibility.profile ? (
+          <p className="profile__private" role="status">
+            {t("profile.private")}
+          </p>
+        ) : items.length > 0 ? (
+          <Tabs
+            className="profile__tabs"
+            activeKey={activeTab}
+            destroyOnHidden
+            onChange={(tab) => setSearchParams({ tab }, { replace: true })}
+            items={items}
+          />
+        ) : null}
         <p className="profile__footnote">{t("profile.collectionsPrivate")}</p>
       </div>
     </div>

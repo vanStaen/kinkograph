@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Modal, Spin, Tooltip, notification } from "antd";
+import { Button, Modal, Space, Spin, Tooltip, notification } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +12,7 @@ import {
   OwnPictures,
   deleteOwnPendingPicture,
   getOwnPictures,
+  setOwnPendingAdult,
   uploadPicture,
 } from "./profileApi";
 
@@ -85,6 +86,16 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       },
     });
 
+  // 18+ or not, while it waits for moderation (moderators check it)
+  const toggleAdult = async (id: number, adult: boolean) => {
+    try {
+      await setOwnPendingAdult(id, adult);
+      await load();
+    } catch (err) {
+      notifyError(err, t("profile.adultFailed"));
+    }
+  };
+
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
 
@@ -118,15 +129,37 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
               pictures={pictures.pending}
               linkToPicture={false}
               action={(picture) => (
-                <Tooltip title={t("profile.withdraw")}>
-                  <Button
-                    size="small"
-                    shape="circle"
-                    icon={<DeleteOutlined />}
-                    aria-label={t("profile.withdraw")}
-                    onClick={() => withdraw(picture.id)}
-                  />
-                </Tooltip>
+                <Space size={4}>
+                  <Tooltip
+                    title={
+                      picture.adult_content
+                        ? t("profile.unmarkAdult")
+                        : t("profile.markAdult")
+                    }
+                  >
+                    <Button
+                      size="small"
+                      shape="round"
+                      type={picture.adult_content ? "primary" : "default"}
+                      aria-pressed={Boolean(picture.adult_content)}
+                      aria-label={t("profile.adultLabel")}
+                      onClick={() =>
+                        toggleAdult(picture.id, !picture.adult_content)
+                      }
+                    >
+                      18+
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title={t("profile.withdraw")}>
+                    <Button
+                      size="small"
+                      shape="circle"
+                      icon={<DeleteOutlined />}
+                      aria-label={t("profile.withdraw")}
+                      onClick={() => withdraw(picture.id)}
+                    />
+                  </Tooltip>
+                </Space>
               )}
             />
           )}
