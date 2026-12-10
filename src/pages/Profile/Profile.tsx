@@ -112,11 +112,12 @@ const ProfileView = observer(({ username }: { username: string }) => {
 
   return (
     <div className="profile">
-      <div className="profile__background" />
       <div className="profile__content">
-        <Link className="profile__back" to="/" aria-label={t("profile.back")}>
-          <ArrowLeftOutlined />
-        </Link>
+        <nav className="profile__topbar">
+          <Link className="profile__back" to="/" aria-label={t("profile.back")}>
+            <ArrowLeftOutlined />
+          </Link>
+        </nav>
         <ProfileHeader
           profile={profile}
           onChange={load}
@@ -124,7 +125,6 @@ const ProfileView = observer(({ username }: { username: string }) => {
         />
         <Tabs
           className="profile__tabs"
-          centered
           activeKey={activeTab}
           destroyOnHidden
           onChange={(tab) => setSearchParams({ tab }, { replace: true })}
