@@ -6,6 +6,7 @@ import {
   AppstoreOutlined,
   CloseOutlined,
   HeartOutlined,
+  SettingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 
@@ -14,7 +15,7 @@ import type { PersonalSection } from "../../store/pageStore";
 
 import "./PersonalSpace.less";
 
-export type PersonalPageSection = PersonalSection | "profile";
+export type PersonalPageSection = PersonalSection | "profile" | "settings";
 
 interface PersonalHeaderProps {
   /** The section shown, highlighted in the switcher (none: someone else's profile) */
@@ -25,7 +26,7 @@ interface PersonalHeaderProps {
   subtitle?: React.ReactNode;
   /** Leaves to the gallery */
   onClose: () => void;
-  /** The switcher between profile, favorites and collections (not for guests) */
+  /** The switcher between profile, favorites, collections and settings (not for guests) */
   showNav?: boolean;
 }
 
@@ -41,11 +42,13 @@ const SECTIONS: {
     icon: <AppstoreOutlined />,
     label: "personal.collections",
   },
+  { key: "settings", icon: <SettingOutlined />, label: "personal.settings" },
 ];
 
 /**
- * The header shared by the profile, the favorites and the collections: a
- * switcher between them, the name of the section and a close button.
+ * The header shared by the profile, the favorites, the collections and the
+ * settings: a switcher between them, the name of the section and a close
+ * button.
  */
 export const PersonalHeader = observer(
   ({
@@ -61,14 +64,16 @@ export const PersonalHeader = observer(
 
     const goTo = (target: PersonalPageSection) => {
       if (target === section) return;
-      if (target === "profile") {
+      if (target === "profile" || target === "settings") {
         pageStore.openPersonal(null);
-        navigate("/profile");
+        navigate(`/${target}`);
         return;
       }
       // Favorites and collections open over the gallery
       pageStore.openPersonal(target);
-      if (pathname.startsWith("/profile")) navigate("/");
+      if (pathname.startsWith("/profile") || pathname.startsWith("/settings")) {
+        navigate("/");
+      }
     };
 
     return (

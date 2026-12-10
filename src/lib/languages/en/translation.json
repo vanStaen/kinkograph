@@ -129,7 +129,6 @@
     "themeSystem": "System",
     "themeHelp": "Dark suits pictures best. System follows the setting of your computer or phone.",
     "themeSaveFailed": "Your theme could not be saved",
-    "back": "Back to the gallery",
     "needsAccount": "Needs an account.",
     "gallery": {
       "title": "Gallery",
@@ -391,6 +390,7 @@
     "profile": "Profile",
     "favorites": "Favorites",
     "collections": "Collections",
+    "settings": "Settings",
     "close": "Back to the gallery"
   },
   "favorites": {

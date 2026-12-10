@@ -1,19 +1,16 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Segmented } from "antd";
-import {
-  ArrowLeftOutlined,
-  DesktopOutlined,
-  MoonOutlined,
-  SunOutlined,
-} from "@ant-design/icons";
+import { ConfigProvider, Segmented } from "antd";
+import { DesktopOutlined, MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { themeStore, ThemeMode } from "../../store/themeStore";
 import { authStore } from "../../store/authStore";
 import { userStore } from "../../store/userStore";
 import { notifyError } from "../../helpers/notifyError";
+import { PersonalHeader } from "../../component/PersonalSpace/PersonalHeader";
+import { GOLD_THEME } from "../../style/goldTheme";
 
 import { SETTINGS_SECTIONS } from "./settingsDefinitions";
 import { SettingsSection } from "./SettingsSection";
@@ -70,25 +67,33 @@ export const ThemeSetting = observer(() => {
   );
 });
 
-export const Settings = () => {
+/**
+ * /settings: under the same header as the profile, the favorites and the
+ * collections. Visitors and guests see it too, without the switcher.
+ */
+export const Settings = observer(() => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
-    <div className="settings__container">
-      <div className="settings__containerBackground"></div>
-      <div className="settings__title">&nbsp;{t("settings.title")}</div>
-      <ThemeSetting />
-      {SETTINGS_SECTIONS.map((section) => (
-        <SettingsSection key={section.key} section={section} />
-      ))}
-      <AccountSection />
-
-      <Link
-        className="settings__returnLink"
-        to="/"
-        aria-label={t("settings.back")}
-      >
-        <ArrowLeftOutlined />
-      </Link>
-    </div>
+    // Gold where antd would be blue: switches, segmented controls, buttons
+    <ConfigProvider theme={GOLD_THEME}>
+      <div className="settings">
+        <div className="personalPage">
+          <PersonalHeader
+            section="settings"
+            title={t("settings.title")}
+            onClose={() => navigate("/")}
+            showNav={authStore.hasAccess && !authStore.isGuest}
+          />
+          <div className="settings__content">
+            <ThemeSetting />
+            {SETTINGS_SECTIONS.map((section) => (
+              <SettingsSection key={section.key} section={section} />
+            ))}
+            <AccountSection />
+          </div>
+        </div>
+      </div>
+    </ConfigProvider>
   );
-};
+});
