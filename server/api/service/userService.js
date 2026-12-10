@@ -178,7 +178,9 @@ export const userService = {
     // /profiles/me/avatar), never set to free text. Not the password nor
     // the email: they have their own requests, which ask for the password.
     const updateFields = await checkedUpdates(userId, input);
-    ["gender", "archived", "favorites"].forEach((field) => {
+    // Not "archived": the account is archived with archiveOwnAccount, and
+    // reactivated by a login.
+    ["gender", "favorites"].forEach((field) => {
       if (field in input) {
         updateFields[field] = input[field];
       }
@@ -214,6 +216,32 @@ export const userService = {
       console.error(err);
       throw new Error("Error when updating the user!");
     }
+  },
+
+  /**
+   * Archives the account of the logged in user, from the settings page: it
+   * is hidden from the others, and reactivated when they log in again
+   * (otherwise an admin can delete it after 30 days). An admin account
+   * can't be archived.
+   */
+  async archiveOwnAccount(userId) {
+    const user = await User.findOne({
+      attributes: ["id", "is_admin", "archived"],
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new AccountError("User not found", 404);
+    }
+    if (user.is_admin) {
+      throw new AccountError("An admin account can't be archived.", 403);
+    }
+    // The date is the day it was archived: archiving it again keeps it
+    const changes = { archived: true, selfArchived: true };
+    if (!user.archived) {
+      changes.archivedAt = new Date();
+    }
+    await User.update(changes, { where: { id: userId } });
+    return { archived: true };
   },
 
   /** The user, if `password` is theirs: before changing a credential */
