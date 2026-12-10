@@ -2,6 +2,13 @@ import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+jest.mock("../../pages/Admin/Contact/contactAdminApi", () => ({
+  fetchAdminContact: jest
+    .fn()
+    .mockResolvedValue({ threads: [], unreadCount: 0 }),
+  markContactThreadRead: jest.fn(),
+  replyToContact: jest.fn(),
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -211,9 +218,9 @@ describe("Admin page in development", () => {
     renderAdmin();
     await screen.findByText("Signups per month");
     expect(tabNames()[0]).toBe("Dev: be another user");
-    expect(tabNames()).toHaveLength(10);
+    expect(tabNames()).toHaveLength(11);
     // Danger stays the last one
-    expect(tabNames()[9]).toBe("Danger");
+    expect(tabNames()[10]).toBe("Danger");
     const devTab = screen.getByRole("tab", { name: "Dev: be another user" });
     expect(devTab).toHaveClass("adminHeader__elementDev");
     fireEvent.click(devTab);

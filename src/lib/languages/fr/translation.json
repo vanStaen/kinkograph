@@ -363,7 +363,8 @@
     "legal": "Mentions légales",
     "about": "À propos",
     "terms": "Conditions d’utilisation",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "contact": "Contact"
   },
   "search": {
     "label": "Rechercher par tag",
@@ -499,5 +500,20 @@
     "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez.",
     "adultFlag": "18+ (contenu adulte)",
     "participants": "Participants"
+  },
+  "inbox": {
+    "title": "Contact",
+    "lead": "Une question, une idée, un problème ? Écrivez à l’équipe de kinkograph.",
+    "team": "L’équipe kinkograph",
+    "intro": "Écrivez-nous : nous lisons chaque message.",
+    "notice": "L’équipe lit chaque message et répond ici, en général sous quelques jours.",
+    "visitorNotice": "Laissez votre nom et votre e-mail : nous vous répondrons par e-mail.",
+    "sentByEmail": "Merci, votre message a été envoyé ! Nous vous répondrons par e-mail.",
+    "name": "Votre nom",
+    "email": "Votre e-mail",
+    "placeholder": "Écrire un message…",
+    "send": "Envoyer",
+    "sendError": "Le message n’a pas pu être envoyé",
+    "close": "Fermer"
   }
 }

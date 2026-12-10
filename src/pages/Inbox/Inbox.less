@@ -1,0 +1,283 @@
+// The inbox and contact pages: one conversation with the team, in a column
+// in the colours of the theme, with the gold of the brand for the accents.
+.inbox {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - var(--kg-footer-height));
+  min-height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height));
+  box-sizing: border-box;
+  padding: 56px 16px 32px;
+  background-color: var(--kg-bg);
+  color: var(--kg-text-soft);
+  font-size: 14px;
+  text-align: left;
+
+  &--loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // Back to where the user came from: the round close button of the
+  // other pages (see AdminHeader.less)
+  &__close {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--kg-border-subtle);
+    border-radius: 50%;
+    background-color: var(--kg-fill);
+    color: var(--kg-text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s,
+      transform 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--kg-text);
+      border-color: var(--kg-border-strong);
+      background-color: var(--kg-hover-soft);
+      outline: none;
+    }
+
+    &:active {
+      transform: scale(0.94);
+    }
+  }
+
+  &__inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  &__header {
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  &__brand {
+    display: inline-block;
+    margin-bottom: 36px;
+    padding-left: 0.6em;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+    letter-spacing: 0.6em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--kg-accent);
+    }
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    color: var(--kg-text);
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 200;
+    letter-spacing: 0.04em;
+  }
+
+  &__lead {
+    margin: 0;
+    color: var(--kg-text-muted);
+    font-weight: 300;
+  }
+}
+
+.inboxThread {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height) - 260px);
+  min-height: 380px;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 12px;
+  background-color: var(--kg-surface);
+  overflow: hidden;
+
+  &--centered {
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--kg-border-subtle);
+  }
+
+  // The brand, in place of a picture
+  &__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--kg-accent);
+    color: #000;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__names {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  &__name {
+    color: var(--kg-text);
+    font-weight: 500;
+  }
+
+  &__subtitle {
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  &__noMessage {
+    margin: 40px auto;
+    max-width: 420px;
+    color: var(--kg-text-subtle);
+    text-align: center;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px;
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 16px 0;
+    border-top: 1px solid var(--kg-border-subtle);
+  }
+
+  &__composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--kg-border-subtle);
+  }
+
+  // The fields sit on the composer's border: one line, not two
+  &__fields + &__composer {
+    border-top: 0;
+  }
+
+  &__send {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--kg-accent);
+    color: #000;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.35;
+    }
+  }
+
+  // Out of sight, but still in the form for bots
+  &__honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
+}
+
+.inboxMessage {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+
+  &--mine {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  &--theirs {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+
+  &__bubble {
+    padding: 8px 12px;
+    border-radius: 14px;
+    background-color: var(--kg-fill);
+    color: var(--kg-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &--mine &__bubble {
+    background-color: var(--kg-accent);
+    color: #000;
+  }
+
+  &__date {
+    margin-top: 2px;
+    color: var(--kg-text-faint);
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 600px) {
+  .inbox {
+    padding-top: 32px;
+  }
+
+  .inboxThread__fields {
+    grid-template-columns: 1fr;
+  }
+}

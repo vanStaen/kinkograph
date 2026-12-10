@@ -9,6 +9,13 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 
+jest.mock("../../pages/Admin/Contact/contactAdminApi", () => ({
+  fetchAdminContact: jest
+    .fn()
+    .mockResolvedValue({ threads: [], unreadCount: 0 }),
+  markContactThreadRead: jest.fn(),
+  replyToContact: jest.fn(),
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

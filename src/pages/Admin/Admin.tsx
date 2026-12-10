@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Modal } from "antd";
@@ -27,6 +27,8 @@ import {
 import { useAdminStats } from "./Dashboard/useAdminStats";
 import { DangerTab } from "./Danger/DangerTab";
 import { EmailsTab } from "./Emails/EmailsTab";
+import { ContactTab } from "./Contact/ContactTab";
+import { fetchAdminContact } from "./Contact/contactAdminApi";
 import { confirmDialog } from "../../helpers/confirmAction";
 
 import "./Admin.less";
@@ -86,6 +88,15 @@ export const Admin = observer(() => {
   const navigate = useNavigate();
   const closeAdmin = () => confirmLeaveTab(() => navigate("/"));
 
+  // Number of unread contact messages, shown on the tab (not blocking)
+  const [unreadContact, setUnreadContact] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) return;
+    fetchAdminContact()
+      .then((contact) => setUnreadContact(contact.unreadCount))
+      .catch(() => setUnreadContact(0));
+  }, [isAdmin]);
+
   // Loaded once a dashboard tab is opened by an admin, kept between tabs
   const adminStats = useAdminStats(isAdmin && isDashboardView(display));
 
@@ -97,6 +108,7 @@ export const Admin = observer(() => {
         setDisplay={changeDisplay}
         tabs={tabs}
         onClose={closeAdmin}
+        counts={{ contact: unreadContact }}
       />
       {display === "dev" && <DevTab />}
       {isDashboardView(display) && <Dashboard view={display} {...adminStats} />}
@@ -104,6 +116,7 @@ export const Admin = observer(() => {
       {display === "tag" && <TagAdmin />}
       {display === "pic" && <PicAdmin />}
       {display === "adult" && <AdultAdmin />}
+      {display === "contact" && <ContactTab onUnreadCount={setUnreadContact} />}
       {display === "emails" && <EmailsTab onDirtyChange={setEmailsDirty} />}
       {display === "danger" && (
         <DangerTab

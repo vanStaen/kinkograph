@@ -16,6 +16,7 @@ export const MAINTENANCE_GUARDED_PATHS = [
   "/pictures",
   "/collections",
   "/profiles",
+  "/contactmessage",
 ];
 
 export const isAdminRequest = (req) =>

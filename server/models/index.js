@@ -10,6 +10,7 @@ import { Emailtemplate } from "./Emailtemplate.js";
 import { Follow } from "./Follow.js";
 import { Friendship } from "./Friendship.js";
 import { FavoriteEvent } from "./FavoriteEvent.js";
+import { Contactmessage } from "./Contactmessage.js";
 
 const db = {
   User,
@@ -21,6 +22,7 @@ const db = {
   Follow,
   Friendship,
   FavoriteEvent,
+  Contactmessage,
   sequelize: sequelize.sequelize,
   Sequelize,
 };
