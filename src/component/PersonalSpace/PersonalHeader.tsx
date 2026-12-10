@@ -1,20 +1,19 @@
 import React from "react";
 import { observer } from "mobx-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AppstoreOutlined,
   CloseOutlined,
   HeartOutlined,
+  SettingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 
-import { pageStore } from "../../store/pageStore";
-import type { PersonalSection } from "../../store/pageStore";
-
 import "./PersonalSpace.less";
 
-export type PersonalPageSection = PersonalSection | "profile";
+export type PersonalPageSection =
+  "profile" | "favorites" | "collections" | "settings";
 
 interface PersonalHeaderProps {
   /** The section shown, highlighted in the switcher (none: someone else's profile) */
@@ -25,9 +24,20 @@ interface PersonalHeaderProps {
   subtitle?: React.ReactNode;
   /** Leaves to the gallery */
   onClose: () => void;
-  /** The switcher between profile, favorites and collections (not for guests) */
+  /** The switcher between profile, favorites, collections and settings (not for guests) */
   showNav?: boolean;
 }
+
+/**
+ * The path of every section. Not /collections: the API answers there, on the
+ * same domain in production, so a reload would show its JSON.
+ */
+export const PERSONAL_PATHS: Record<PersonalPageSection, string> = {
+  profile: "/profile",
+  favorites: "/favorites",
+  collections: "/my-collections",
+  settings: "/settings",
+};
 
 const SECTIONS: {
   key: PersonalPageSection;
@@ -41,11 +51,13 @@ const SECTIONS: {
     icon: <AppstoreOutlined />,
     label: "personal.collections",
   },
+  { key: "settings", icon: <SettingOutlined />, label: "personal.settings" },
 ];
 
 /**
- * The header shared by the profile, the favorites and the collections: a
- * switcher between them, the name of the section and a close button.
+ * The header shared by the profile, the favorites, the collections and the
+ * settings: a switcher between them, the name of the section and a close
+ * button.
  */
 export const PersonalHeader = observer(
   ({
@@ -57,18 +69,10 @@ export const PersonalHeader = observer(
   }: PersonalHeaderProps) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { pathname } = useLocation();
 
+    // Every section is a page of its own
     const goTo = (target: PersonalPageSection) => {
-      if (target === section) return;
-      if (target === "profile") {
-        pageStore.openPersonal(null);
-        navigate("/profile");
-        return;
-      }
-      // Favorites and collections open over the gallery
-      pageStore.openPersonal(target);
-      if (pathname.startsWith("/profile")) navigate("/");
+      if (target !== section) navigate(PERSONAL_PATHS[target]);
     };
 
     return (

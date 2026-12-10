@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -20,21 +20,23 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 
 import { FavoritesPanel } from "../../component/Favorites/FavoritesPanel";
 import { favoriteStore } from "../../store/favoriteStore";
-import { pageStore } from "../../store/pageStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { patchUser } from "../../store/calls/patchUser";
 
 const renderPanel = () =>
   render(
-    <MemoryRouter>
-      <FavoritesPanel />
+    <MemoryRouter initialEntries={["/favorites"]}>
+      <Routes>
+        <Route path="/favorites" element={<FavoritesPanel />} />
+        <Route path="/my-collections" element={<div>collections page</div>} />
+        <Route path="/" element={<div>gallery page</div>} />
+      </Routes>
     </MemoryRouter>,
   );
 
 describe("FavoritesPanel", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    pageStore.openPersonal("favorites");
     favoriteStore.setFavoriteObject([]);
     favoriteStore.setFavoriteObjectError(null);
     favoriteStore.setFavoriteObjectLoading(true);
@@ -82,13 +84,13 @@ describe("FavoritesPanel", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "personal.collections" }),
     );
-    expect(pageStore.personalSection).toBe("collections");
+    expect(screen.getByText("collections page")).toBeInTheDocument();
   });
 
   it("closes", () => {
     favoriteStore.setFavoritesId([]);
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "personal.close" }));
-    expect(pageStore.personalSection).toBeNull();
+    expect(screen.getByText("gallery page")).toBeInTheDocument();
   });
 });

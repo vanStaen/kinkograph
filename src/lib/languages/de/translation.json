@@ -128,7 +128,6 @@
     "themeSystem": "System",
     "themeHelp": "Dunkel passt am besten zu Bildern. System folgt der Einstellung deines Computers oder Handys.",
     "themeSaveFailed": "Dein Design konnte nicht gespeichert werden",
-    "back": "Zurück zur Galerie",
     "needsAccount": "Benötigt ein Konto.",
     "gallery": {
       "title": "Galerie",
@@ -391,6 +390,7 @@
     "profile": "Profil",
     "favorites": "Favoriten",
     "collections": "Sammlungen",
+    "settings": "Einstellungen",
     "close": "Zurück zur Galerie"
   },
   "favorites": {

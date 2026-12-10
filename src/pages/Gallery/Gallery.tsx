@@ -13,12 +13,10 @@ import { useTranslation } from "react-i18next";
 
 import { pictureStore } from "../../store/pictureStore";
 import { settingsStore } from "../../store/settingsStore";
-import { pageStore } from "../../store/pageStore";
 import { PictureThumb } from "../../component/PictureThumb/PictureThumb";
 import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
-import { PersonalDrawer } from "../../component/PersonalSpace/PersonalDrawer";
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
@@ -206,7 +204,6 @@ export const Gallery = observer(() => {
         subTitle={collectionName}
         hideFilter={!!collectionName}
       />
-      {pageStore.personalSection && <PersonalDrawer />}
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
           <LoadingOutlined className="Gallery__spinner" />

@@ -1,74 +1,41 @@
-.settings__container {
-  text-align: center;
+// The settings page: the header of the personal space, then the sections
+// as flat cards on the page colour, like the profile.
+
+.settings {
+  position: relative;
+  height: calc(100vh - var(--kg-footer-height));
+  overflow-y: auto;
+  color: var(--kg-text);
+  font-weight: 300;
+  background-color: var(--kg-bg);
+}
+
+.settings__content {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  height: calc(100vh - var(--kg-footer-height));
-  font-weight: 200;
-  font-size: 1em;
-  overflow: scroll;
-}
-
-.settings__containerBackground {
-  z-index: 1;
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  opacity: var(--kg-pattern-opacity);
-  background-image: url("../../img/diaboli.png");
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-.settings__returnLink {
-  z-index: 2;
-  color: var(--kg-text-muted);
-  padding: 0 10px 0 10px;
-  border-radius: 50px;
-  border: 1px solid var(--kg-border);
-  background-color: transparent;
-  font-size: 33px;
-  margin: 30px;
-}
-
-.settings__returnLink:hover {
-  color: var(--kg-text);
-  border: 1px solid var(--kg-border-strong);
-  background-color: var(--kg-veil);
-}
-
-.settings__title {
-  font-size: 17px;
-  color: var(--kg-text-muted);
-  margin: 2em 0;
-  font-weight: 100;
-  letter-spacing: 10px;
+  gap: 16px;
+  max-width: 920px; // As wide as the profile
+  margin: 0 auto;
+  padding: 0 0 16px 0;
 }
 
 .settings__section {
-  z-index: 2;
-  width: min(90vw, 560px);
-  margin: 0 0 1em 0;
-  padding: 20px 24px;
-  border: 1px solid var(--kg-border);
-  border-radius: 12px;
-  background-color: var(--kg-surface);
+  margin: 0;
+  padding: 22px 26px;
+  border: 1px solid var(--kg-border-subtle);
+  border-radius: 16px;
+  background-color: var(--kg-surface-solid);
+  box-shadow: 0 8px 24px var(--kg-shadow);
   text-align: left;
-  letter-spacing: 1px;
+  letter-spacing: 0.02em;
 }
 
 .settings__sectionTitle {
-  margin: 0 0 8px 0;
-  color: var(--kg-text-muted);
-  font-size: 13px;
+  margin: 0 0 10px 0;
+  color: var(--kg-accent);
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 4px;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
 }
 
@@ -104,7 +71,7 @@
 
 .settings__item {
   padding: 12px 0;
-  border-top: 1px solid var(--kg-border);
+  border-top: 1px solid var(--kg-border-subtle);
 }
 
 .settings__item .settings__help {
@@ -139,4 +106,11 @@
   font-size: 12px;
   cursor: pointer;
   text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .settings__section {
+    padding: 18px 16px;
+    border-radius: 12px;
+  }
 }

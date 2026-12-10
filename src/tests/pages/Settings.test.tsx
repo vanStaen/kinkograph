@@ -232,3 +232,32 @@ describe("Settings Page", () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe("Settings Page header", () => {
+  beforeEach(() => {
+    Object.assign(authStore, { hasAccess: false, isGuest: false });
+  });
+
+  it("lights the settings in the switcher of a logged in user", () => {
+    Object.assign(authStore, { hasAccess: true, isGuest: false });
+    renderSettings();
+    const nav = screen.getByRole("navigation", {
+      name: "personal.navigation",
+    });
+    expect(nav).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "personal.settings" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.getByRole("button", { name: "personal.profile" }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("shows no switcher to visitors", () => {
+    renderSettings();
+    expect(
+      screen.queryByRole("navigation", { name: "personal.navigation" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("personal.close")).toBeInTheDocument();
+  });
+});

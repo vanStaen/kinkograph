@@ -3,7 +3,7 @@ import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { AppstoreOutlined, LoadingOutlined } from "@ant-design/icons";
 
-import { pageStore } from "../../store/pageStore";
+import { useNavigate } from "react-router-dom";
 import { collectionStore } from "../../store/collectionStore";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
@@ -14,9 +14,10 @@ import { useCollectionPictures } from "./useCollectionPictures";
 
 import "./CollectionsDrawer.less";
 
-/** The collections of the user: all of them as cards, or one opened */
+/** /my-collections: all the collections of the user as cards, or one opened */
 export const CollectionsPanel = observer(() => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [openedId, setOpenedId] = useState<number | null>(null);
   const { pictures, load, loading, error } = useCollectionPictures();
   const { collections } = collectionStore;
@@ -36,7 +37,7 @@ export const CollectionsPanel = observer(() => {
     if (openedId !== null && !opened) setOpenedId(null);
   }, [openedId, opened]);
 
-  const close = () => pageStore.openPersonal(null);
+  const close = () => navigate("/");
 
   const renderList = () => {
     if (collectionStore.loading) {

@@ -29,7 +29,6 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 
 import { CollectionsPanel } from "../../component/CollectionsDrawer/CollectionsDrawer";
 import { collectionStore } from "../../store/collectionStore";
-import { pageStore } from "../../store/pageStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { postCollection } from "../../store/calls/postCollection";
 import { patchCollection } from "../../store/calls/patchCollection";
@@ -44,7 +43,6 @@ const renderDrawer = () =>
 describe("CollectionsDrawer", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    pageStore.setShowCollections(true);
     collectionStore.setLoading(false);
     collectionStore.setError(null);
     collectionStore.setCollections([

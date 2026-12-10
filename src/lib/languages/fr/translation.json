@@ -129,7 +129,6 @@
     "themeSystem": "Système",
     "themeHelp": "Le sombre met le mieux les photos en valeur. Système suit le réglage de votre ordinateur ou de votre téléphone.",
     "themeSaveFailed": "Votre thème n'a pas pu être enregistré",
-    "back": "Retour à la galerie",
     "needsAccount": "Nécessite un compte.",
     "gallery": {
       "title": "Galerie",
@@ -392,6 +391,7 @@
     "profile": "Profil",
     "favorites": "Favoris",
     "collections": "Collections",
+    "settings": "Paramètres",
     "close": "Retour à la galerie"
   },
   "favorites": {
