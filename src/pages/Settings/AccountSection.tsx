@@ -7,6 +7,7 @@ import { settingsStore } from "../../store/settingsStore";
 import { userStore } from "../../store/userStore";
 import { notifyError } from "../../helpers/notifyError";
 import {
+  USERNAME_MAX_CHANGES,
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
 } from "../../../server/helpers/usernameRules.js";
@@ -31,6 +32,13 @@ const EditProfileModal = ({ onClose }: { onClose: () => void }) => {
   const [namesForm] = Form.useForm();
   const [emailForm] = Form.useForm();
   const [isSaving, setIsSaving] = useState(false);
+  // An admin may change their username any number of times, to any username
+  const isAdmin = userStore.isAdmin;
+  const changesLeft = Math.max(
+    0,
+    USERNAME_MAX_CHANGES - userStore.usernameChanges,
+  );
+  const canChangeUsername = isAdmin || changesLeft > 0;
 
   const saveProfile = async (values: {
     firstname?: string;
@@ -44,10 +52,14 @@ const EditProfileModal = ({ onClose }: { onClose: () => void }) => {
         lastname: values.lastname?.trim() ?? "",
         username: values.username.trim(),
       };
+      const usernameChanged = input.username !== userStore.username;
       await saveNames(input);
       userStore.setFirstname(input.firstname || null);
       userStore.setLastname(input.lastname || null);
-      userStore.setUsername(input.username);
+      if (usernameChanged) {
+        userStore.setUsername(input.username);
+        userStore.setUsernameChanges(userStore.usernameChanges + 1);
+      }
       success(t("settings.account.profileSaved"));
       onClose();
     } catch (err) {
@@ -105,12 +117,25 @@ const EditProfileModal = ({ onClose }: { onClose: () => void }) => {
         <Form.Item
           name="username"
           label={t("settings.account.username")}
+          extra={
+            isAdmin
+              ? undefined
+              : changesLeft > 0
+                ? t("settings.account.usernameChangesLeft", {
+                    count: changesLeft,
+                  })
+                : t("settings.account.usernameNoChangesLeft", {
+                    count: USERNAME_MAX_CHANGES,
+                  })
+          }
           rules={[
             { required: true, whitespace: true },
-            { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH },
+            ...(isAdmin
+              ? []
+              : [{ min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH }]),
           ]}
         >
-          <Input autoComplete="username" />
+          <Input autoComplete="username" disabled={!canChangeUsername} />
         </Form.Item>
         <Button type="primary" htmlType="submit" loading={isSaving}>
           {t("settings.account.save")}

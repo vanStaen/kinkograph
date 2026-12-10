@@ -3,12 +3,14 @@
  */
 import {
   ARCHIVED_AT_STATEMENTS,
+  USER_SELF_ARCHIVED_STATEMENTS,
   PICTURE_USER_STATEMENTS,
   PICTURE_ADULT_CHECKED_STATEMENTS,
   USER_LAST_DIGEST_STATEMENTS,
   PICTURE_OFFLINE_STATEMENTS,
   CONTACT_RESOLVED_STATEMENTS,
   USER_LAST_FAVORITED_MAIL_STATEMENTS,
+  USER_USERNAME_CHANGES_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -18,18 +20,26 @@ describe("updateSchema", () => {
     await updateSchema(sequelize);
     expect(sequelize.query.mock.calls.map(([sql]) => sql)).toEqual([
       ...ARCHIVED_AT_STATEMENTS,
+      ...USER_SELF_ARCHIVED_STATEMENTS,
       ...PICTURE_USER_STATEMENTS,
       ...PICTURE_ADULT_CHECKED_STATEMENTS,
       ...USER_LAST_DIGEST_STATEMENTS,
       ...PICTURE_OFFLINE_STATEMENTS,
       ...CONTACT_RESOLVED_STATEMENTS,
       ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
+      ...USER_USERNAME_CHANGES_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change
     expect(ARCHIVED_AT_STATEMENTS[1]).toMatch(
       /SET "archivedAt" = "updatedAt" WHERE "archived" = true AND "archivedAt" IS NULL/,
     );
+  });
+
+  it("adds users.selfArchived, false by default", () => {
+    expect(USER_SELF_ARCHIVED_STATEMENTS).toEqual([
+      'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "selfArchived" BOOLEAN NOT NULL DEFAULT false',
+    ]);
   });
 
   it("adds pictures.userId, the uploader, with an index", () => {

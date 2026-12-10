@@ -16,6 +16,7 @@ import { SETTINGS_SECTIONS } from "./settingsDefinitions";
 import { SettingsSection } from "./SettingsSection";
 import { AccountSection } from "./AccountSection";
 import { BlockedUsers } from "./BlockedUsers";
+import { DangerZone } from "./DangerZone";
 
 import "./Settings.less";
 
@@ -94,6 +95,7 @@ export const Settings = observer(() => {
               </SettingsSection>
             ))}
             <AccountSection />
+            <DangerZone />
           </div>
         </div>
       </div>

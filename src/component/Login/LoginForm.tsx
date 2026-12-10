@@ -154,6 +154,13 @@ export const LoginForm: React.FC = () => {
 
       if (!error) {
         notification.destroy(LOGIN_NOTIFICATION_KEY);
+        if (authStore.reactivated) {
+          notification.success({
+            title: t("login.accountReactivated"),
+            description: t("login.gladToHaveYouBack"),
+            placement: "bottomRight",
+          });
+        }
         navigate("/");
       } else if (error === ERROR_EMAIL_NOT_VERIFIED) {
         showEmailNotVerified(email);

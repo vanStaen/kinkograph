@@ -5,6 +5,8 @@ export interface LoginResult {
     access: boolean;
     id?: number;
     nb_picture_at_last_login?: number;
+    // The account the user had archived was reactivated by this login
+    reactivated?: boolean;
     error?: string;
   };
 }

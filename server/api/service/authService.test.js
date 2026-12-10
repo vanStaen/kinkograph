@@ -52,6 +52,40 @@ beforeEach(() => {
 });
 
 describe("authService.login", () => {
+  it("reactivates an account the user archived themselves", async () => {
+    User.findOne.mockResolvedValue(
+      user({ archived: true, selfArchived: true }),
+    );
+    const result = await authService.login(
+      request(),
+      "a@b.c",
+      null,
+      "pwd",
+      true,
+    );
+    expect(result).toMatchObject({ access: true, reactivated: true });
+    expect(User.update).toHaveBeenCalledWith(
+      { archived: false, archivedAt: null, selfArchived: false },
+      { where: { id: 3 } },
+    );
+  });
+
+  it("never reactivates an account archived by an admin", async () => {
+    User.findOne.mockResolvedValue(user({ archived: true }));
+    const result = await authService.login(
+      request(),
+      "a@b.c",
+      null,
+      "pwd",
+      true,
+    );
+    expect(result).not.toHaveProperty("reactivated");
+    expect(User.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({ archived: false }),
+      expect.anything(),
+    );
+  });
+
   it("opens a remembered session with 'Remember me'", async () => {
     const req = request();
     const result = await authService.login(req, "a@b.c", null, "pwd", true);

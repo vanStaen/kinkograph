@@ -114,3 +114,45 @@
     border-radius: 12px;
   }
 }
+
+// The danger zone: red border, red tint and a red title, in both themes
+.settings__section--danger {
+  border-color: color-mix(in srgb, var(--kg-danger) 45%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--kg-danger) 8%,
+    var(--kg-surface-solid)
+  );
+
+  .settings__sectionTitle {
+    color: var(--kg-danger-text);
+  }
+}
+
+.settings__dangerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+// Solid red with white text in both themes
+.settings__dangerButton.ant-btn {
+  border-color: var(--kg-danger-fill-strong);
+  background: var(--kg-danger-fill-strong);
+  color: #fff;
+  box-shadow: none;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--kg-danger-border) !important;
+    background: var(--kg-danger-border) !important;
+    color: #fff !important;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    color: #fff;
+  }
+}

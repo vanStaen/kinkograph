@@ -8,12 +8,24 @@ export const ERROR_PLACEMENT = "bottomLeft" as const;
 
 type NotificationApi = Pick<typeof notification, "error">;
 
-/** Title and text telling the user why something failed. */
+/**
+ * Title and text telling the user why something failed. When the backend
+ * refused the request with a message (a 4xx status, e.g. "This username
+ * can't be used."), that message is the text: it says what is wrong.
+ */
 export const getErrorMessages = (
   error: unknown,
 ): { title: string; description: string } => {
-  const keys = errorTranslationKeys(toApiError(error).kind);
-  return { title: i18n.t(keys.title), description: i18n.t(keys.description) };
+  const apiError = toApiError(error);
+  const keys = errorTranslationKeys(apiError.kind);
+  const fromServer =
+    apiError.serverMessage && apiError.status && apiError.status < 500
+      ? apiError.serverMessage
+      : undefined;
+  return {
+    title: i18n.t(keys.title),
+    description: fromServer ?? i18n.t(keys.description),
+  };
 };
 
 /**
@@ -29,10 +41,13 @@ export const notifyError = (
   api: NotificationApi = notification,
 ): void => {
   console.error(error);
-  const { title, description } = getErrorMessages(error);
+  const apiError = toApiError(error);
+  const { title, description } = getErrorMessages(apiError);
+  const showsServerMessage = description === apiError.serverMessage;
   api.error({
     title: context ?? title,
-    description: context ? `${title}: ${description}` : description,
+    description:
+      context && !showsServerMessage ? `${title}: ${description}` : description,
     placement: ERROR_PLACEMENT,
   });
 };

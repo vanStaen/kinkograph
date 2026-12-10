@@ -64,7 +64,7 @@ describe("adminService.setArchived", () => {
       archived: true,
     });
     expect(User.update).toHaveBeenCalledWith(
-      { archived: true, archivedAt: expect.any(Date) },
+      { archived: true, selfArchived: false, archivedAt: expect.any(Date) },
       { where: { id: 5 } },
     );
     const { archivedAt } = User.update.mock.calls[0][0];
@@ -75,7 +75,7 @@ describe("adminService.setArchived", () => {
     User.findByPk.mockResolvedValue({ id: 5, is_admin: false, archived: true });
     await adminService.setArchived(ADMIN_ID, 5, true);
     expect(User.update).toHaveBeenCalledWith(
-      { archived: true },
+      { archived: true, selfArchived: false },
       { where: { id: 5 } },
     );
   });
@@ -84,7 +84,7 @@ describe("adminService.setArchived", () => {
     User.findByPk.mockResolvedValue({ id: 5, is_admin: false, archived: true });
     await adminService.setArchived(ADMIN_ID, 5, false);
     expect(User.update).toHaveBeenCalledWith(
-      { archived: false, archivedAt: null },
+      { archived: false, selfArchived: false, archivedAt: null },
       { where: { id: 5 } },
     );
   });

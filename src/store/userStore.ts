@@ -36,6 +36,7 @@ export class UserStore {
   firstname = null;
   lastname = null;
   username = null;
+  usernameChanges = 0; // username_changes
   isAdmin = false;
   avatar = null;
   language = null;
@@ -57,6 +58,8 @@ export class UserStore {
       setLastname: action,
       username: observable,
       setUsername: action,
+      usernameChanges: observable,
+      setUsernameChanges: action,
       language: observable,
       setLanguage: action,
       lastLogin: observable,
@@ -88,6 +91,10 @@ export class UserStore {
 
   setUsername = (username) => {
     this.username = username;
+  };
+
+  setUsernameChanges = (usernameChanges: number) => {
+    this.usernameChanges = usernameChanges;
   };
 
   setLanguage = (language) => {
@@ -179,6 +186,7 @@ export class UserStore {
       userStore.setFirstname(userData.firstname);
       userStore.setLastname(userData.lastname);
       userStore.setUsername(userData.username);
+      userStore.setUsernameChanges(userData.username_changes ?? 0);
       userStore.setLastLogin(userData.last_login);
       userStore.setLanguage(userData.language ?? null);
       // A URL to show (signed by the server for an uploaded avatar)

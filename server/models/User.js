@@ -75,6 +75,21 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  // The user archived their account themselves (from the settings page):
+  // logging in again reactivates it. An account archived by an admin is not
+  // reactivated by a login.
+  selfArchived: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+  // How many times the user changed their username (see
+  // USERNAME_MAX_CHANGES in helpers/usernameRules.js)
+  username_changes: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
   last_login: {
     type: DataTypes.DATE,
     allowNull: true,

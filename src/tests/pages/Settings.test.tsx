@@ -106,10 +106,14 @@ describe("Settings Page", () => {
     expect(
       screen.getByRole("heading", { name: "settings.account.title" }),
     ).toBeInTheDocument();
-    // The sections that need an account (and the account) say so
+    // The sections that need an account (and the account and the danger
+    // zone) say so
     expect(screen.getAllByText("settings.needsAccount")).toHaveLength(
-      SETTINGS_SECTIONS.filter((section) => section.needsAccount).length + 1,
+      SETTINGS_SECTIONS.filter((section) => section.needsAccount).length + 2,
     );
+    expect(
+      screen.getByRole("button", { name: /settings.danger.archiveAccount/ }),
+    ).toBeDisabled();
     expect(
       screen.getByRole("switch", { name: "settings.notifications.moderation" }),
     ).toBeDisabled();

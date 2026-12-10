@@ -3,7 +3,10 @@ import jsonwebtoken from "jsonwebtoken";
 import { User } from "../../models/User.js";
 import { mailService } from "./mailService.js";
 import { checkUsernameforbidden } from "../../helpers/checkUsernameforbidden.js";
-import { usernameProblem } from "../../helpers/usernameRules.js";
+import {
+  USERNAME_MAX_CHANGES,
+  usernameProblem,
+} from "../../helpers/usernameRules.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
 import { favoriteEventService } from "./favoriteEventService.js";
 import { Op } from "sequelize";
@@ -55,9 +58,54 @@ const cleanName = (value) => {
 const isEmail = (value) =>
   typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+// The longest username an admin may give (the size of the column)
+const ADMIN_USERNAME_MAX_LENGTH = 255;
+
+/**
+ * The fields to save for a new username of the user: the username and the
+ * count of changes. Nothing when it is their current username. A user may
+ * change it USERNAME_MAX_CHANGES times, to a username that follows the
+ * rules. An admin may change it any number of times, to any username that
+ * is not empty and not taken.
+ */
+const checkedUsername = async (userId, value) => {
+  const username = String(value ?? "").trim();
+  const user = await User.findByPk(userId, {
+    attributes: ["id", "username", "username_changes", "is_admin"],
+  });
+  if (!user) {
+    throw new AccountError("This account doesn't exist.", 404);
+  }
+  if (username === user.username) return {};
+  const changes = user.username_changes ?? 0;
+  if (user.is_admin) {
+    if (!username || username.length > ADMIN_USERNAME_MAX_LENGTH) {
+      throw new AccountError("This username can't be used.");
+    }
+  } else {
+    if (changes >= USERNAME_MAX_CHANGES) {
+      throw new AccountError(
+        `A username can only be changed ${USERNAME_MAX_CHANGES} times.`,
+        403,
+      );
+    }
+    if (usernameProblem(username)) {
+      throw new AccountError("This username can't be used.");
+    }
+  }
+  const taken = await User.findOne({
+    attributes: ["id"],
+    where: { username, id: { [Op.ne]: userId } },
+  });
+  if (taken || (!user.is_admin && checkUsernameforbidden(username))) {
+    throw new AccountError("This username is already taken.");
+  }
+  return { username, username_changes: changes + 1 };
+};
+
 /**
  * The fields of the logged in user that PATCH /user changes, checked: the
- * names, a username that follows the rules and is free, a known language,
+ * names, a username that is allowed and free (see checkedUsername), a known language,
  * and only the known settings with a valid value.
  */
 const checkedUpdates = async (userId, input) => {
@@ -66,18 +114,7 @@ const checkedUpdates = async (userId, input) => {
     if (field in input) updates[field] = cleanName(input[field]);
   });
   if ("username" in input) {
-    const username = String(input.username ?? "").trim();
-    if (usernameProblem(username)) {
-      throw new AccountError("This username can't be used.");
-    }
-    const taken = await User.findOne({
-      attributes: ["id"],
-      where: { username, id: { [Op.ne]: userId } },
-    });
-    if (taken || checkUsernameforbidden(username)) {
-      throw new AccountError("This username is already taken.");
-    }
-    updates.username = username;
+    Object.assign(updates, await checkedUsername(userId, input.username));
   }
   if ("language" in input) {
     if (!LANGUAGES.includes(input.language)) {
@@ -178,7 +215,9 @@ export const userService = {
     // /profiles/me/avatar), never set to free text. Not the password nor
     // the email: they have their own requests, which ask for the password.
     const updateFields = await checkedUpdates(userId, input);
-    ["gender", "archived", "favorites"].forEach((field) => {
+    // Not "archived": the account is archived with archiveOwnAccount, and
+    // reactivated by a login.
+    ["gender", "favorites"].forEach((field) => {
       if (field in input) {
         updateFields[field] = input[field];
       }
@@ -214,6 +253,32 @@ export const userService = {
       console.error(err);
       throw new Error("Error when updating the user!");
     }
+  },
+
+  /**
+   * Archives the account of the logged in user, from the settings page: it
+   * is hidden from the others, and reactivated when they log in again
+   * (otherwise an admin can delete it after 30 days). An admin account
+   * can't be archived.
+   */
+  async archiveOwnAccount(userId) {
+    const user = await User.findOne({
+      attributes: ["id", "is_admin", "archived"],
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new AccountError("User not found", 404);
+    }
+    if (user.is_admin) {
+      throw new AccountError("An admin account can't be archived.", 403);
+    }
+    // The date is the day it was archived: archiving it again keeps it
+    const changes = { archived: true, selfArchived: true };
+    if (!user.archived) {
+      changes.archivedAt = new Date();
+    }
+    await User.update(changes, { where: { id: userId } });
+    return { archived: true };
   },
 
   /** The user, if `password` is theirs: before changing a credential */
