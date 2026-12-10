@@ -123,6 +123,15 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
           </>
         ) : (
           <>
+            <Link
+              role="menuitem"
+              className="link menu__element"
+              to="/profile"
+              onClick={handleHideMenu}
+            >
+              <UserOutlined className="menu__elementIcon" />
+              <span className="menu__elementTitle">Profile</span>
+            </Link>
             <div
               role="menuitem"
               className="link menu__element"
@@ -143,15 +152,6 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               <AppstoreOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Collections</span>
             </div>
-            <Link
-              role="menuitem"
-              className="link menu__element"
-              to="/profile"
-              onClick={handleHideMenu}
-            >
-              <UserOutlined className="menu__elementIcon" />
-              <span className="menu__elementTitle">Profile</span>
-            </Link>
             <Link
               role="menuitem"
               className="link menu__element"
