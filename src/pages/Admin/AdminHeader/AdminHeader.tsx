@@ -5,6 +5,7 @@ import {
   CloudUploadOutlined,
   CodeOutlined,
   DashboardOutlined,
+  EyeInvisibleOutlined,
   MailOutlined,
   PictureOutlined,
   TagsOutlined,
@@ -21,6 +22,7 @@ export type AdminDisplay =
   | "stats"
   | "upload"
   | "pic"
+  | "adult"
   | "tag"
   | "user"
   | "emails"
@@ -71,6 +73,13 @@ export const ADMIN_TABS: {
     label: "Pictures",
     short: "Pictures",
     icon: <PictureOutlined />,
+  },
+  {
+    key: "adult",
+    page: "18",
+    label: "Pictures that are probably 18+",
+    short: "+18",
+    icon: <EyeInvisibleOutlined />,
   },
   {
     key: "tag",

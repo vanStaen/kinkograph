@@ -198,6 +198,48 @@ router.patch("/bulk", requireAdmin, async (req, res) => {
   }
 });
 
+// GET the tagged pictures not flagged 18+ that probably should be, for the
+// admin "+18" tab, the most likely first, with signed thumbnails
+router.get("/adult-suspects", requireAdmin, async (req, res) => {
+  try {
+    const suspects = await pictureService.getAdultSuspects();
+    const pictures = await Promise.all(
+      suspects.map(async (picture) => {
+        let thumbUrl = null;
+        try {
+          thumbUrl = await getUrlFromS3(picturePath(picture, "_t"), "photos");
+        } catch (err) {
+          console.error(err);
+        }
+        return { ...picture, thumbUrl };
+      }),
+    );
+    res.status(200).json({ pictures, total: pictures.length });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// PATCH { ids }: an admin confirmed these pictures are not 18+, they are no
+// longer suggested in the "+18" tab
+router.patch("/adult-suspects/checked", requireAdmin, async (req, res) => {
+  try {
+    const { ids } = req.body ?? {};
+    if (
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      ids.length > BULK_MAX_PICTURES ||
+      !ids.every((id) => Number.isInteger(id))
+    ) {
+      return sendError(res, "Invalid list of pictures");
+    }
+    const updated = await pictureService.markAdultChecked(ids);
+    res.status(200).json({ updated });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // GET all pictures unfiltered
 router.get("/all/unfiltered/", requireAuth, async (req, res) => {
   try {

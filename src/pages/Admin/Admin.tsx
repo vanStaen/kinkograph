@@ -18,6 +18,7 @@ import {
 import { DevTab } from "./Dev/DevTab";
 import { TagAdmin } from "./TagAdmin/TagAdmin";
 import { PicAdmin } from "./PicAdmin/PicAdmin";
+import { AdultAdmin } from "./AdultAdmin/AdultAdmin";
 import {
   DASHBOARD_VIEWS,
   Dashboard,
@@ -102,6 +103,7 @@ export const Admin = observer(() => {
       {display === "upload" && <Uploader />}
       {display === "tag" && <TagAdmin />}
       {display === "pic" && <PicAdmin />}
+      {display === "adult" && <AdultAdmin />}
       {display === "emails" && <EmailsTab onDirtyChange={setEmailsDirty} />}
       {display === "danger" && (
         <DangerTab

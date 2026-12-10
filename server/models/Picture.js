@@ -36,6 +36,13 @@ export const Picture = sequelize.sequelize.define("picture", {
     type: DataTypes.BOOLEAN,
     allowNull: true,
   },
+  // An admin confirmed in the "+18" tab that the picture is not 18+: it is
+  // no longer suggested there
+  adult_checked: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
   key: {
     type: DataTypes.STRING,
     allowNull: true,

@@ -211,9 +211,9 @@ describe("Admin page in development", () => {
     renderAdmin();
     await screen.findByText("Signups per month");
     expect(tabNames()[0]).toBe("Dev: be another user");
-    expect(tabNames()).toHaveLength(9);
+    expect(tabNames()).toHaveLength(10);
     // Danger stays the last one
-    expect(tabNames()[8]).toBe("Danger");
+    expect(tabNames()[9]).toBe("Danger");
     const devTab = screen.getByRole("tab", { name: "Dev: be another user" });
     expect(devTab).toHaveClass("adminHeader__elementDev");
     fireEvent.click(devTab);

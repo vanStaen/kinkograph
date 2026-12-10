@@ -8,6 +8,8 @@ jest.mock("../service/pictureService.js", () => ({
   pictureService: {
     getManagedPictures: jest.fn(),
     bulkUpdatePictures: jest.fn(),
+    getAdultSuspects: jest.fn(),
+    markAdultChecked: jest.fn(),
     countPendingPicturesOf: jest.fn(),
     addPicture: jest.fn(),
   },
@@ -74,13 +76,67 @@ const call = (method, path, headers, body) =>
 describe.each([
   ["GET", "/pictures/manage", undefined],
   ["PATCH", "/pictures/bulk", { ids: [1], isAdult: true }],
+  ["GET", "/pictures/adult-suspects", undefined],
+  ["PATCH", "/pictures/adult-suspects/checked", { ids: [1] }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out, 403 to a non admin", async () => {
     expect((await call(method, path, {}, body)).status).toBe(401);
     expect((await call(method, path, USER, body)).status).toBe(403);
     expect(pictureService.getManagedPictures).not.toHaveBeenCalled();
     expect(pictureService.bulkUpdatePictures).not.toHaveBeenCalled();
+    expect(pictureService.getAdultSuspects).not.toHaveBeenCalled();
+    expect(pictureService.markAdultChecked).not.toHaveBeenCalled();
   });
+});
+
+describe("GET /pictures/adult-suspects", () => {
+  it("returns the suggested pictures with signed thumbnails", async () => {
+    const reasons = [{ type: "keyword", tag: "Nude", word: "nude" }];
+    pictureService.getAdultSuspects.mockResolvedValue([
+      { id: 4, key: "abc", userId: 7, score: 0.95, reasons },
+    ]);
+    const res = await call("GET", "/pictures/adult-suspects", ADMIN);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      pictures: [
+        {
+          id: 4,
+          key: "abc",
+          userId: 7,
+          score: 0.95,
+          reasons,
+          thumbUrl: "https://s3/7/abc_t",
+        },
+      ],
+      total: 1,
+    });
+  });
+});
+
+describe("PATCH /pictures/adult-suspects/checked", () => {
+  it("marks the pictures as checked (not 18+)", async () => {
+    pictureService.markAdultChecked.mockResolvedValue(2);
+    const res = await call("PATCH", "/pictures/adult-suspects/checked", ADMIN, {
+      ids: [1, 2],
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ updated: 2 });
+    expect(pictureService.markAdultChecked).toHaveBeenCalledWith([1, 2]);
+  });
+
+  it.each([[{}], [{ ids: [] }], [{ ids: ["1"] }]])(
+    "refuses an invalid body %j",
+    async (body) => {
+      const res = await call(
+        "PATCH",
+        "/pictures/adult-suspects/checked",
+        ADMIN,
+        body,
+      );
+      expect(res.status).toBe(400);
+      expect(pictureService.markAdultChecked).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("GET /pictures/manage", () => {
