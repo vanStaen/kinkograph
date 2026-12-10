@@ -15,6 +15,8 @@ import maintenanceGuard, {
   MAINTENANCE_GUARDED_PATHS,
 } from "./middleware/maintenanceGuard.js";
 import { corsOptions } from "./middleware/corsOptions.js";
+import { startDigestSchedule } from "./lib/digest.js";
+import { notificationService } from "./api/service/notificationService.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
 import { router as UserRouter } from "./api/controller/userController.js";
@@ -104,3 +106,17 @@ app.use((err, req, res, next) => {
 
 // Listen on a port
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+
+// The summaries of new pictures (emails): from the production server only
+if (process.env.NODE_ENV === "production") {
+  startDigestSchedule();
+}
+
+// Heroku stops the server with SIGTERM (restart, deploy): the grouped
+// notification emails still waiting are sent first
+process.on("SIGTERM", () => {
+  notificationService
+    .flush()
+    .catch((err) => console.error(err))
+    .finally(() => process.exit(0));
+});

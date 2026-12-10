@@ -12,6 +12,7 @@ import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { pictureStore } from "../../store/pictureStore";
+import { settingsStore } from "../../store/settingsStore";
 import { pageStore } from "../../store/pageStore";
 import { PictureThumb } from "../../component/PictureThumb/PictureThumb";
 import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
@@ -188,6 +189,9 @@ export const Gallery = observer(() => {
     }
   }, [tagInUrl, collectionUuId, authStore.loading]);
 
+  // The thumbnail size chosen in the settings
+  const galleryClassName = `gallery__main gallery__main--${settingsStore.value<string>("density")}`;
+
   if (missingTag) {
     return <NotFound message={t("notFound.tag", { tag: missingTag })} />;
   }
@@ -214,7 +218,7 @@ export const Gallery = observer(() => {
         <Fragment>
           {pictureStore.showOverlay && <GalleryOverlay />}
           {picturesCollection.length ? (
-            <div className="gallery__main" id="gallery-main">
+            <div className={galleryClassName} id="gallery-main">
               {picturesCollection.map((picture, index) => {
                 return (
                   <div className="gallery__picture" key={index}>
@@ -225,7 +229,7 @@ export const Gallery = observer(() => {
             </div>
           ) : (
             <div>
-              <div className="gallery__main" id="gallery-main">
+              <div className={galleryClassName} id="gallery-main">
                 {pictureStore.allPictures.map((picture, index) => {
                   return (
                     <div className="gallery__picture" key={index}>

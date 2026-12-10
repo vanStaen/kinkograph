@@ -17,6 +17,7 @@ import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
+import { settingsStore } from "../../store/settingsStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
@@ -32,6 +33,15 @@ export const PictureThumb = observer((props) => {
   const isFavorite =
     favoriteStore.favoritesId.findIndex((id) => id === props.picture.id) >= 0;
   const { noHalo = false } = props;
+  // Guests can't open the 18+ pictures; a user who chose to blur them
+  // sees them once opened
+  const isAdult = Boolean(props.picture.adult_content);
+  const isLockedAdult = isAdult && authStore.isGuest;
+  const blurClass = isLockedAdult
+    ? "picture__blur"
+    : isAdult && settingsStore.value<string>("adult") === "blur"
+      ? "picture__blur picture__blur--strong"
+      : "";
 
   const loadImage = async () => {
     setIsLoading(true);
@@ -60,7 +70,7 @@ export const PictureThumb = observer((props) => {
   };
 
   const clickHandler = () => {
-    if (props.picture.adult_content && authStore.isGuest) {
+    if (isLockedAdult) {
       console.error("Guest can't see the adult picture in the gallery!");
     } else {
       showContextMenu && showHideContextMenu();
@@ -209,11 +219,7 @@ export const PictureThumb = observer((props) => {
         ) : (
           <div
             id={`pictureContainer${props.picture.id}`}
-            className={`picture__container ${
-              !!props.picture.adult_content && authStore.isGuest
-                ? ""
-                : "pointer"
-            } `}
+            className={`picture__container ${isLockedAdult ? "" : "pointer"} `}
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
@@ -221,7 +227,7 @@ export const PictureThumb = observer((props) => {
           >
             <img
               id={`pic_${props.picture.id}`}
-              className={`picture ${!props.picture.tags ? "picture__gray" : ""} ${props.picture.adult_content && authStore.isGuest ? "picture__blur" : ""} 
+              className={`picture ${!props.picture.tags ? "picture__gray" : ""} ${blurClass} 
           ${isFavorite && !noHalo ? "halo" : ""} `}
               src={s3SignedUrl}
               alt={props.picture.id}
@@ -231,7 +237,7 @@ export const PictureThumb = observer((props) => {
               {!props.picture.tags && "TAGS MISSING"}
             </div>
             <div id={`tag_${props.picture.id}`} className="picture__tagShow">
-              {props.picture.adult_content && authStore.isGuest ? (
+              {isLockedAdult ? (
                 <Tooltip
                   title={
                     <span>

@@ -12,7 +12,10 @@ export interface ProfilSettings {
   [key: string]: unknown;
 }
 
-const parseProfilSettings = (value: unknown): ProfilSettings => {
+/** Which emails the user wants, saved as JSON in `emailSettings` */
+export type EmailSettings = Record<string, unknown>;
+
+const parseSettings = (value: unknown): Record<string, unknown> => {
   if (value && typeof value === "object") {
     return value as ProfilSettings;
   }
@@ -39,6 +42,7 @@ export class UserStore {
   lastLogin = null; // last_login
   numberOfPicAtLastLogin = null; // nb_picture_at_last_login
   profilSettings: ProfilSettings = {};
+  emailSettings: EmailSettings = {};
 
   constructor() {
     makeObservable(this, {
@@ -65,6 +69,8 @@ export class UserStore {
       setIsAdmin: action,
       profilSettings: observable,
       setProfilSettings: action,
+      emailSettings: observable,
+      setEmailSettings: action,
     });
   }
 
@@ -112,14 +118,50 @@ export class UserStore {
     this.profilSettings = profilSettings;
   };
 
+  setEmailSettings = (emailSettings: EmailSettings) => {
+    this.emailSettings = emailSettings;
+  };
+
   /**
    * Saves some settings of the user (merged into the ones already saved).
-   * Rejects when the server could not save them.
+   * Rejects when the server could not save them: the settings are then
+   * put back as they were.
    */
   updateProfilSettings = async (settings: ProfilSettings) => {
-    const profilSettings = { ...this.profilSettings, ...settings };
+    const previous = this.profilSettings;
+    const profilSettings = { ...previous, ...settings };
     this.setProfilSettings(profilSettings);
-    await patchUser({ profilSettings: JSON.stringify(profilSettings) });
+    try {
+      await patchUser({ profilSettings: JSON.stringify(profilSettings) });
+    } catch (err) {
+      this.setProfilSettings(previous);
+      throw err;
+    }
+  };
+
+  /** Like updateProfilSettings, for the emails the user wants */
+  updateEmailSettings = async (settings: EmailSettings) => {
+    const previous = this.emailSettings;
+    const emailSettings = { ...previous, ...settings };
+    this.setEmailSettings(emailSettings);
+    try {
+      await patchUser({ emailSettings: JSON.stringify(emailSettings) });
+    } catch (err) {
+      this.setEmailSettings(previous);
+      throw err;
+    }
+  };
+
+  /** Saves the language of the user (used on every device) */
+  updateLanguage = async (language: string) => {
+    const previous = this.language;
+    this.setLanguage(language);
+    try {
+      await patchUser({ language });
+    } catch (err) {
+      this.setLanguage(previous);
+      throw err;
+    }
   };
 
   fetchUserData = async () => {
@@ -138,10 +180,14 @@ export class UserStore {
       userStore.setLastname(userData.lastname);
       userStore.setUsername(userData.username);
       userStore.setLastLogin(userData.last_login);
+      userStore.setLanguage(userData.language ?? null);
       // A URL to show (signed by the server for an uploaded avatar)
       userStore.setAvatar(userData.avatarUrl ?? null);
-      const profilSettings = parseProfilSettings(userData.profilSettings);
+      const profilSettings: ProfilSettings = parseSettings(
+        userData.profilSettings,
+      );
       userStore.setProfilSettings(profilSettings);
+      userStore.setEmailSettings(parseSettings(userData.emailSettings));
       // The theme follows the user from one device to the other
       themeStore.setThemeMode(profilSettings.theme);
       if (userData.favorites) {

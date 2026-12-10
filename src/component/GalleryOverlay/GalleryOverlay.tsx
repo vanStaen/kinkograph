@@ -28,6 +28,7 @@ import { preloadImage } from "../../helpers/picture/preloadImage";
 const MIN_SWIPE_DISTANCE = 50;
 
 import { DarkScope } from "../DarkScope/DarkScope";
+import { PictureCredit } from "./PictureCredit";
 
 import "./GalleryOverlay.less";
 
@@ -392,6 +393,7 @@ export const GalleryOverlay = observer(() => {
                 )}
               </div>
             )}
+            {selected && <PictureCredit pictureId={selected.id} />}
           </div>
         )}
       </div>

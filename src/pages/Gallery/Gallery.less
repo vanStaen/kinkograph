@@ -55,8 +55,25 @@
   flex: auto;
 }
 
+// The thumbnail size chosen in the settings (medium is the default above)
+.gallery__main--compact img {
+  height: 140px;
+}
+
+.gallery__main--large img {
+  height: 340px;
+}
+
 @media (max-width: 420px) {
   .gallery__main img {
     height: 160px;
+  }
+
+  .gallery__main--compact img {
+    height: 100px;
+  }
+
+  .gallery__main--large img {
+    height: 260px;
   }
 }

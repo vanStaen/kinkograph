@@ -178,15 +178,23 @@ const SocialActions = ({
       friendship = null;
       break;
     default:
-      friendship = (
-        <Button
-          icon={<UserAddOutlined />}
-          disabled={busy}
-          onClick={() => run(() => requestFriendship(user.username))}
-        >
-          {t("profile.addFriend")}
-        </Button>
-      );
+      // The user may not accept requests from the viewer (their settings)
+      friendship =
+        relation.canRequestFriendship === false ? (
+          <Tooltip title={t("profile.noFriendRequests")}>
+            <Button icon={<UserAddOutlined />} disabled>
+              {t("profile.addFriend")}
+            </Button>
+          </Tooltip>
+        ) : (
+          <Button
+            icon={<UserAddOutlined />}
+            disabled={busy}
+            onClick={() => run(() => requestFriendship(user.username))}
+          >
+            {t("profile.addFriend")}
+          </Button>
+        );
   }
 
   return (
@@ -262,21 +270,23 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           )}
         </div>
       </div>
-      <dl className="profile__counts">
-        {(
-          [
-            ["pictures", counts.pictures],
-            ["followers", counts.followers],
-            ["following", counts.following],
-            ["friends", counts.friends],
-          ] as const
-        ).map(([key, value]) => (
-          <div key={key} className="profile__countItem">
-            <dt>{t(`profile.${key}`)}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {counts && (
+        <dl className="profile__counts">
+          {(
+            [
+              ["pictures", counts.pictures],
+              ["followers", counts.followers],
+              ["following", counts.following],
+              ["friends", counts.friends],
+            ] as const
+          ).map(([key, value]) => (
+            <div key={key} className="profile__countItem">
+              <dt>{t(`profile.${key}`)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </header>
   );
 };
