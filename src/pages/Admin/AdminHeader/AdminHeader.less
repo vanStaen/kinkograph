@@ -226,8 +226,10 @@
   }
 }
 
-// Narrow screens: icons only (each tab keeps its name for screen readers)
-@media (max-width: 900px) {
+// Narrow screens (up to 1200px, where the 11 tabs and their names no
+// longer fit on one line): icons only (each tab keeps its name for screen
+// readers)
+@media (max-width: 1200px) {
   .adminHeader__label {
     display: none;
   }

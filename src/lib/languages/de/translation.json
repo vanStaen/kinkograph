@@ -512,6 +512,7 @@
     "email": "Deine E-Mail-Adresse",
     "placeholder": "Nachricht schreiben…",
     "send": "Senden",
-    "sendError": "Die Nachricht konnte nicht gesendet werden"
+    "sendError": "Die Nachricht konnte nicht gesendet werden",
+    "close": "Schließen"
   }
 }

@@ -513,6 +513,7 @@
     "email": "Your email",
     "placeholder": "Write a message…",
     "send": "Send",
-    "sendError": "The message could not be sent"
+    "sendError": "The message could not be sent",
+    "close": "Close"
   }
 }

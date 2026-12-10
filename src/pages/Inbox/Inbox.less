@@ -1,6 +1,7 @@
 // The inbox and contact pages: one conversation with the team, in a column
 // in the colours of the theme, with the gold of the brand for the accents.
 .inbox {
+  position: relative;
   width: 100%;
   min-height: calc(100vh - var(--kg-footer-height));
   min-height: calc(var(--vh, 1vh) * 100 - var(--kg-footer-height));
@@ -15,6 +16,34 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  // Back to where the user came from
+  &__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--kg-text-subtle);
+    font-size: 18px;
+    cursor: pointer;
+    transition:
+      color 0.3s,
+      background-color 0.3s;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--kg-fill);
+      color: var(--kg-accent);
+    }
   }
 
   &__inner {

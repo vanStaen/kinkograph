@@ -102,6 +102,22 @@ describe("Inbox", () => {
   });
 });
 
+describe("close button", () => {
+  it("goes back to the gallery when the inbox was opened directly", async () => {
+    setAuth(true);
+    render(
+      <MemoryRouter initialEntries={["/inbox"]}>
+        <Routes>
+          <Route path="/" element={<div>gallery</div>} />
+          <Route path="/inbox" element={<Inbox />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "inbox.close" }));
+    expect(await screen.findByText("gallery")).toBeInTheDocument();
+  });
+});
+
 describe("Contact", () => {
   it("sends a member to the inbox", async () => {
     setAuth(true);

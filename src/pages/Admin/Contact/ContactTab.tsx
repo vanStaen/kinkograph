@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Empty, Input, Spin, message } from "antd";
+import {
+  Alert,
+  Button,
+  ConfigProvider,
+  Empty,
+  Input,
+  Spin,
+  message,
+} from "antd";
 import { MailOutlined, SendOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
@@ -11,6 +19,7 @@ import {
   replyToContact,
 } from "./contactAdminApi";
 import { formatDate } from "../Dashboard/helpers/format";
+import { GOLD_THEME } from "../../../style/goldTheme";
 
 import "./ContactTab.less";
 
@@ -237,16 +246,19 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     </div>
   );
 
+  // Gold, like the rest of the app, not antd's blue
   return (
-    <div className="contactTab">
-      <header className="contactTab__header">
-        <h2 className="contactTab__title">Contact</h2>
-        <p className="contactTab__intro">
-          Messages written from the &quot;contact&quot; link of the footer.
-          Members are answered here, visitors by email.
-        </p>
-      </header>
-      {body}
-    </div>
+    <ConfigProvider theme={GOLD_THEME}>
+      <div className="contactTab">
+        <header className="contactTab__header">
+          <h2 className="contactTab__title">Contact</h2>
+          <p className="contactTab__intro">
+            Messages written from the &quot;contact&quot; link of the footer.
+            Members are answered here, visitors by email.
+          </p>
+        </header>
+        {body}
+      </div>
+    </ConfigProvider>
   );
 };
