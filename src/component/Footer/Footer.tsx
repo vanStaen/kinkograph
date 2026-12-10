@@ -1,6 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
+
+import { authStore } from "../../store/authStore";
+import { CONTACT_PATH, INBOX_PATH } from "../../pages/Inbox/contactApi";
 
 import "./Footer.less";
 
@@ -11,8 +15,11 @@ const FOOTER_LINKS = [
   { to: "/privacy", label: "footer.privacy" },
 ];
 
-export const Footer = () => {
+export const Footer = observer(() => {
   const { t } = useTranslation();
+  // "Contact" opens the conversation with the team: in the inbox for a
+  // member, on the contact page for visitors and guests (no account)
+  const isMember = authStore.hasAccess && !authStore.isGuest;
 
   return (
     <footer className="footer">
@@ -22,10 +29,16 @@ export const Footer = () => {
             {t(label)}
           </Link>
         ))}
+        <Link
+          className="footer__link"
+          to={isMember ? INBOX_PATH : CONTACT_PATH}
+        >
+          {t("footer.contact")}
+        </Link>
       </nav>
       <div className="footer__copyright">
         © {new Date().getFullYear()} kinkograph
       </div>
     </footer>
   );
-};
+});

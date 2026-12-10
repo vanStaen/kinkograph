@@ -7,6 +7,12 @@ jest.mock("react-i18next", () => ({
 }));
 
 import { Footer } from "../../component/Footer/Footer";
+import { authStore } from "../../store/authStore";
+
+afterEach(() => {
+  authStore.setHasAccess(false);
+  authStore.setIsGuest(false);
+});
 
 describe("Footer", () => {
   it("links to the legal pages", () => {
@@ -23,6 +29,23 @@ describe("Footer", () => {
     for (const [name, href] of Object.entries(links)) {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     }
+  });
+
+  it.each([
+    ["a visitor", false, false, "/contact"],
+    ["a guest", true, true, "/contact"],
+    ["a member", true, false, "/inbox"],
+  ])("links %s to the contact page or the inbox", (_, access, guest, href) => {
+    authStore.setHasAccess(access);
+    authStore.setIsGuest(guest);
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("link", { name: "footer.contact" }),
+    ).toHaveAttribute("href", href);
   });
 
   it("shows the copyright of the current year", () => {

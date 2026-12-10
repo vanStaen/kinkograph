@@ -48,6 +48,14 @@ export const PICTURE_OFFLINE_STATEMENTS = [
   'ALTER TABLE "pictures" ADD COLUMN IF NOT EXISTS "offline" BOOLEAN NOT NULL DEFAULT false',
 ];
 
+/**
+ * The contactmessages."resolved" column: an admin marked the conversation
+ * as resolved (see the admin Contact tab).
+ */
+export const CONTACT_RESOLVED_STATEMENTS = [
+  'ALTER TABLE "contactmessages" ADD COLUMN IF NOT EXISTS "resolved" BOOLEAN NOT NULL DEFAULT false',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
@@ -55,6 +63,7 @@ export const updateSchema = async (sequelize) => {
     ...PICTURE_ADULT_CHECKED_STATEMENTS,
     ...USER_LAST_DIGEST_STATEMENTS,
     ...PICTURE_OFFLINE_STATEMENTS,
+    ...CONTACT_RESOLVED_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }
