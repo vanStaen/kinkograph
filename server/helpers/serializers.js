@@ -30,6 +30,7 @@ export const OWN_USER_FIELDS = [
   "archived",
   "last_login",
   "is_admin",
+  "username_changes",
   "nb_picture_at_last_login",
   "favorites",
 ];

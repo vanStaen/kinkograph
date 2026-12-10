@@ -31,6 +31,7 @@ jest.mock("../../models/User.js", () => {
   });
   User.findAll = jest.fn();
   User.findOne = jest.fn();
+  User.findByPk = jest.fn();
   User.update = jest.fn();
   return { User };
 });
@@ -56,6 +57,12 @@ beforeEach(() => {
   jest.clearAllMocks();
   User.findAll.mockResolvedValue([{ get: () => ({ ...row }) }]);
   User.findOne.mockResolvedValue(null);
+  User.findByPk.mockResolvedValue({
+    id: 3,
+    username: "jane",
+    username_changes: 0,
+    is_admin: false,
+  });
 });
 
 describe("userService.getUser", () => {
@@ -169,6 +176,79 @@ describe("userService.updateUser (account and settings)", () => {
     await expect(
       userService.updateUser(3, { input: { username: "eve" } }),
     ).rejects.toThrow("already taken");
+  });
+
+  it("saves a new username and counts the change", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 3,
+      username: "jane",
+      username_changes: 1,
+      is_admin: false,
+    });
+    await userService.updateUser(3, { input: { username: " janet " } });
+    expect(User.update).toHaveBeenCalledWith(
+      { username: "janet", username_changes: 2 },
+      expect.anything(),
+    );
+  });
+
+  it("does not count the current username as a change", async () => {
+    await userService.updateUser(3, { input: { username: "jane" } });
+    expect(User.update).toHaveBeenCalledWith({}, expect.anything());
+  });
+
+  it("refuses a 4th change of the username", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 3,
+      username: "jane",
+      username_changes: 3,
+      is_admin: false,
+    });
+    await expect(
+      userService.updateUser(3, { input: { username: "janet" } }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(User.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses a forbidden username", async () => {
+    await expect(
+      userService.updateUser(3, { input: { username: "admin" } }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  describe("for an admin", () => {
+    beforeEach(() =>
+      User.findByPk.mockResolvedValue({
+        id: 3,
+        username: "jane",
+        username_changes: 10,
+        is_admin: true,
+      }),
+    );
+
+    it.each([["admin"], ["ab"], ["with space"], ["jane@example.com"]])(
+      "allows the username %p, after any number of changes",
+      async (username) => {
+        await userService.updateUser(3, { input: { username } });
+        expect(User.update).toHaveBeenCalledWith(
+          { username, username_changes: 11 },
+          expect.anything(),
+        );
+      },
+    );
+
+    it("still refuses an empty username", async () => {
+      await expect(
+        userService.updateUser(3, { input: { username: "  " } }),
+      ).rejects.toMatchObject({ status: 400 });
+    });
+
+    it("still refuses a username another account has", async () => {
+      User.findOne.mockResolvedValue({ id: 9 });
+      await expect(
+        userService.updateUser(3, { input: { username: "eve" } }),
+      ).rejects.toThrow("already taken");
+    });
   });
 
   it("refuses an unknown language", async () => {
