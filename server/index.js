@@ -16,6 +16,7 @@ import maintenanceGuard, {
 } from "./middleware/maintenanceGuard.js";
 import { corsOptions } from "./middleware/corsOptions.js";
 import { startDigestSchedule } from "./lib/digest.js";
+import { startFavoritedMailSchedule } from "./lib/favoritedMail.js";
 import { notificationService } from "./api/service/notificationService.js";
 
 import { router as AuthRouter } from "./api/controller/authController.js";
@@ -23,6 +24,7 @@ import { router as UserRouter } from "./api/controller/userController.js";
 import { router as MailRouter } from "./api/controller/mailController.js";
 import { router as TagRouter } from "./api/controller/tagController.js";
 import { router as PictureRouter } from "./api/controller/pictureController.js";
+import { router as NotificationRouter } from "./api/controller/notificationController.js";
 import { router as CollectionRouter } from "./api/controller/collectionController.js";
 import { router as AdminRouter } from "./api/controller/adminController.js";
 import { router as DevRouter } from "./api/controller/devController.js";
@@ -74,6 +76,7 @@ app.use("/tags", TagRouter);
 app.use("/pictures", PictureRouter);
 app.use("/collections", CollectionRouter);
 app.use("/profiles", ProfileRouter);
+app.use("/notifications", NotificationRouter);
 app.use("/admin", AdminRouter);
 // Messages to the team: the footer's "contact" link (/inbox, /contact)
 app.use("/contactmessage", ContactRouter);
@@ -107,9 +110,11 @@ app.use((err, req, res, next) => {
 // Listen on a port
 app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
 
-// The summaries of new pictures (emails): from the production server only
+// The summaries of new pictures and the daily emails about favorites:
+// from the production server only
 if (process.env.NODE_ENV === "production") {
   startDigestSchedule();
+  startFavoritedMailSchedule();
 }
 
 // Heroku stops the server with SIGTERM (restart, deploy): the grouped

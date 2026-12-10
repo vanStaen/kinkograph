@@ -291,6 +291,8 @@ describe("POST /pictures (upload)", () => {
       "7",
       // The default of the uploader's settings
       true,
+      // No duplicate check (not in the settings): computed when saved
+      undefined,
     );
   });
 

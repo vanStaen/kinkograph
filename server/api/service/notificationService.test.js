@@ -6,6 +6,12 @@ jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), findAll: jest.fn() },
 }));
 jest.mock("../../models/Follow.js", () => ({ Follow: { findAll: jest.fn() } }));
+jest.mock("../../models/Picture.js", () => ({
+  Picture: { findAll: jest.fn() },
+}));
+jest.mock("../../models/Notification.js", () => ({
+  Notification: { create: jest.fn(), destroy: jest.fn() },
+}));
 jest.mock("./mailService.js", () => ({
   mailService: { send: jest.fn(async () => true) },
 }));

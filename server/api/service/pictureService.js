@@ -9,8 +9,11 @@ import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
 import { findAdultSuspects } from "../../lib/adultSuspects.js";
 
 // Tags are stored as a JSON array in a string column: '["tag1","tag2"]'.
-const tagFilter = (tags) => ({
-  [Op.and]: tags.map((tag) => ({ [Op.like]: `%"${tag}"%` })),
+// A picture has all the tags (`match` "all"), or at least one ("any").
+const tagFilter = (tags, match = "all") => ({
+  [match === "any" ? Op.or : Op.and]: tags.map((tag) => ({
+    [Op.like]: `%"${tag}"%`,
+  })),
 });
 
 // Tags as a list (the column holds a JSON array), [] when unreadable
@@ -85,13 +88,19 @@ const NOT_ADULT = { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] };
 /**
  * Where clause of the gallery: online pictures (or the moderation queue),
  * never the pictures put offline by their uploader,
- * with all the tags of `filter`. `contentFilter` (see lib/userSettings.js)
- * leaves out the 18+ pictures and the muted tags of the viewer.
+ * with all the tags of `filter` (or any of them, when `tagMatch` is "any").
+ * `contentFilter` (see lib/userSettings.js) leaves out the 18+ pictures, the
+ * muted tags and the pictures of the users blocked by the viewer.
  */
-export const buildWhere = (showMissing, filter, contentFilter = null) => {
+export const buildWhere = (
+  showMissing,
+  filter,
+  contentFilter = null,
+  tagMatch = "all",
+) => {
   const conditions = [];
   if (Array.isArray(filter) && filter.length > 0) {
-    conditions.push(tagFilter(filter));
+    conditions.push(tagFilter(filter, tagMatch));
   }
   (contentFilter?.mutedTags ?? []).forEach((tag) => {
     conditions.push({ [Op.notILike]: `%"${escapeLike(tag)}"%` });
@@ -104,6 +113,12 @@ export const buildWhere = (showMissing, filter, contentFilter = null) => {
   }
   if (contentFilter?.hideAdult) {
     where.adult_content = NOT_ADULT;
+  }
+  const hiddenUserIds = contentFilter?.hiddenUserIds ?? [];
+  if (hiddenUserIds.length > 0) {
+    where.userId = {
+      [Op.or]: [{ [Op.notIn]: hiddenUserIds }, { [Op.is]: null }],
+    };
   }
   return where;
 };
@@ -118,9 +133,11 @@ export const pictureService = {
     imgBuffer,
     userId = null,
     adultContent = null,
+    knownFingerprint = undefined,
   ) {
     try {
-      const fingerprint = await createFingerPrintImage(imgBuffer);
+      const fingerprint =
+        knownFingerprint ?? (await createFingerPrintImage(imgBuffer));
       const picture = new Picture({
         original_name,
         original_type,
@@ -161,6 +178,10 @@ export const pictureService = {
     }
   },
 
+  /**
+   * A page of pictures. `order` is a direction of the ids ("DESC", "ASC"),
+   * or an order of sequelize (see galleryOrder).
+   */
   async getPictures(
     showMissing,
     limit,
@@ -168,12 +189,13 @@ export const pictureService = {
     filter,
     order,
     contentFilter = null,
+    tagMatch = "all",
   ) {
     return await Picture.findAll({
-      where: buildWhere(showMissing, filter, contentFilter),
+      where: buildWhere(showMissing, filter, contentFilter, tagMatch),
       limit: parseInt(limit) === 0 ? null : limit,
       offset,
-      order: [["id", order]],
+      order: Array.isArray(order) ? order : [["id", order]],
     });
   },
 
@@ -259,9 +281,14 @@ export const pictureService = {
     return count;
   },
 
-  async countPictures(showMissing, filter, contentFilter = null) {
+  async countPictures(
+    showMissing,
+    filter,
+    contentFilter = null,
+    tagMatch = "all",
+  ) {
     return await Picture.count({
-      where: buildWhere(showMissing, filter, contentFilter),
+      where: buildWhere(showMissing, filter, contentFilter, tagMatch),
     });
   },
 
@@ -303,6 +330,19 @@ export const pictureService = {
         offline: false,
       },
     });
+  },
+
+  /**
+   * Whether a picture with this fingerprint is already in kinkograph:
+   * online, waiting for moderation or put offline.
+   */
+  async hasPictureWithFingerprint(fingerprint) {
+    if (!fingerprint) return false;
+    const picture = await Picture.findOne({
+      attributes: ["id"],
+      where: { fingerprint },
+    });
+    return Boolean(picture);
   },
 
   async getPicturesByFingerPrint(id, fingerprint) {
@@ -400,10 +440,10 @@ export const pictureService = {
     return updatedPicture[1];
   },
 
-  async getPicturesByTag(showMissing, tags, order) {
+  async getPicturesByTag(showMissing, tags, order, tagMatch = "all") {
     return await Picture.findAll({
       attributes: ["id", "tags"],
-      where: buildWhere(showMissing, tags),
+      where: buildWhere(showMissing, tags, null, tagMatch),
       order: [["id", order]],
     });
   },

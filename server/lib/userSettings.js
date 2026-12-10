@@ -17,14 +17,38 @@ const choice = (options, defaultValue) => ({
 });
 
 export const MAX_MUTED_TAGS = 100;
+
+// The gallery: pictures per page (strings, like every choice), their order,
+// and whether a picture needs all the tags of the search or any of them
+export const PAGE_SIZES = ["12", "24", "48", "96"];
+export const GALLERY_SORTS = ["newest", "oldest", "random"];
+export const TAG_MATCHES = ["all", "any"];
+
+// The kinds of notifications shown in the app, each with its setting
+// (`notify` + the kind: notifyFriendRequest...)
+export const IN_APP_NOTIFICATIONS = [
+  "friendRequest",
+  "newFollower",
+  "moderation",
+  "followingUploads",
+  "favorited",
+  "contactReply",
+];
+export const inAppSettingOf = (kind) =>
+  `notify${kind[0].toUpperCase()}${kind.slice(1)}`;
 const MAX_TAG_LENGTH = 100;
 
 export const PROFIL_SETTINGS = {
   // No default: the browser keeps its own until the user picks one
   theme: choice(["light", "dark", "system"], undefined),
   density: choice(["compact", "comfortable", "large"], "comfortable"),
+  pageSize: choice(PAGE_SIZES, "24"),
+  sort: choice(GALLERY_SORTS, "newest"),
+  galleryMode: choice(["scroll", "pages"], "scroll"),
+  tagMatch: choice(TAG_MATCHES, "all"),
   adult: choice(["show", "blur", "hide"], "show"),
   mutedTags: { type: "tags", defaultValue: [] },
+  hideBlockedPictures: bool(true),
   profileVisibility: choice(["everyone", "members", "friends"], "everyone"),
   activityVisibility: choice(["everyone", "friends", "nobody"], "everyone"),
   activityFriendships: bool(true),
@@ -32,9 +56,18 @@ export const PROFIL_SETTINGS = {
   activityFavorites: bool(true),
   showFollowing: bool(true),
   friendRequests: choice(["everyone", "following", "nobody"], "everyone"),
+  lastOnlineVisibility: choice(["everyone", "friends", "nobody"], "friends"),
+  favoritesVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
+  collectionsVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
+  listed: bool(true),
   defaultAdult: bool(true),
   stripMetadata: bool(true),
   credit: bool(true),
+  warnDuplicates: bool(true),
+  // The notifications shown in the app (the bell), by kind
+  ...Object.fromEntries(
+    IN_APP_NOTIFICATIONS.map((kind) => [inAppSettingOf(kind), bool(true)]),
+  ),
 };
 
 export const EMAIL_SETTINGS = {
@@ -42,6 +75,8 @@ export const EMAIL_SETTINGS = {
   newFollower: bool(false),
   moderation: bool(true),
   followingUploads: bool(false),
+  favorited: choice(["never", "instant", "daily"], "never"),
+  contactReply: bool(true),
   digest: choice(["never", "weekly", "monthly", "quarterly"], "quarterly"),
 };
 
@@ -136,13 +171,15 @@ export const readEmailSettings = (saved) => withDefaults(EMAIL_SETTINGS, saved);
 
 /**
  * What the gallery leaves out for a user: the 18+ pictures when they chose
- * to hide them, and the pictures with one of their muted tags.
+ * to hide them, the pictures with one of their muted tags, and the pictures
+ * of the users they blocked (`blockedUserIds`, when they chose to hide them).
  */
-export const contentFilterOf = (profilSettings) => {
+export const contentFilterOf = (profilSettings, blockedUserIds = []) => {
   const settings = readProfilSettings(profilSettings);
   return {
     hideAdult: settings.adult === "hide",
     mutedTags: settings.mutedTags,
+    hiddenUserIds: settings.hideBlockedPictures ? [...blockedUserIds] : [],
   };
 };
 
@@ -161,6 +198,14 @@ const pictureTags = (picture) => {
 export const passesContentFilter = (picture, filter) => {
   if (!filter) return true;
   if (filter.hideAdult && picture?.adult_content) return false;
+  if (
+    filter.hiddenUserIds?.length &&
+    picture?.userId !== null &&
+    picture?.userId !== undefined &&
+    filter.hiddenUserIds.some((id) => String(id) === String(picture.userId))
+  ) {
+    return false;
+  }
   if (filter.mutedTags?.length) {
     const muted = new Set(filter.mutedTags.map((tag) => tag.toLowerCase()));
     return !pictureTags(picture).some(

@@ -59,10 +59,12 @@ router.get("/count/", async (req, res) => {
 router.post("/filter/", requireAuth, async (req, res) => {
   try {
     const filter = Array.isArray(req.body.filter) ? req.body.filter : [];
+    const tagMatch = req.body.tagMatch === "any" ? "any" : "all";
     const pictures = await pictureService.getPicturesByTag(
       false,
       filter,
       "DESC",
+      tagMatch,
     );
     const occurrences = {};
     pictures.forEach((picture) => {

@@ -73,6 +73,8 @@ describe("defaults", () => {
       newFollower: false,
       moderation: true,
       followingUploads: false,
+      favorited: "never",
+      contactReply: true,
       digest: "quarterly",
     });
   });

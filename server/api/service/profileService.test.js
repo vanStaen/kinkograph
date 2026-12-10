@@ -14,6 +14,8 @@ const model = () => ({
 });
 jest.mock("../../models/User.js", () => ({ User: model() }));
 jest.mock("../../models/Follow.js", () => ({ Follow: model() }));
+jest.mock("../../models/Block.js", () => ({ Block: model() }));
+jest.mock("../../models/Collection.js", () => ({ Collection: model() }));
 jest.mock("../../models/Friendship.js", () => ({
   Friendship: model(),
   FRIENDSHIP_PENDING: "pending",
@@ -187,6 +189,8 @@ describe("profileService.getProfile", () => {
       lastname: "Doe",
       avatarUrl: "https://signed/3/avatar_a.jpg",
       createdAt: JANE.createdAt,
+      // Jane never logged in
+      lastOnline: null,
     });
     expect(profile).not.toHaveProperty("collections");
     expect(profile.isOwn).toBe(false);
@@ -204,6 +208,7 @@ describe("profileService.getProfile", () => {
       isFollowing: true,
       friendship: "incoming",
       canRequestFriendship: true,
+      isBlocked: false,
     });
   });
 
@@ -506,6 +511,8 @@ describe("privacy settings", () => {
       profile: true,
       activity: true,
       following: true,
+      favorites: true,
+      collections: true,
     });
   });
 

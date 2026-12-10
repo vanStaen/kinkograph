@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 
 import { FavoriteEvent } from "../../models/FavoriteEvent.js";
+import { notificationService } from "./notificationService.js";
 
 const toIds = (list) =>
   Array.isArray(list)
@@ -31,6 +32,8 @@ export const favoriteEventService = {
           added.map((pictureId) => ({ userId, pictureId })),
           { ignoreDuplicates: true },
         );
+        // Their uploaders are told (not awaited: never delays the saving)
+        notificationService.picturesFavorited(userId, added);
       }
       if (removed.length > 0) {
         await FavoriteEvent.destroy({

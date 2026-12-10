@@ -56,6 +56,14 @@ export const CONTACT_RESOLVED_STATEMENTS = [
   'ALTER TABLE "contactmessages" ADD COLUMN IF NOT EXISTS "resolved" BOOLEAN NOT NULL DEFAULT false',
 ];
 
+/**
+ * The users."last_favorited_mail_at" column: when the last daily email
+ * about favorited pictures was sent (see lib/favoritedMail.js).
+ */
+export const USER_LAST_FAVORITED_MAIL_STATEMENTS = [
+  'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "last_favorited_mail_at" TIMESTAMP WITH TIME ZONE',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
@@ -64,6 +72,7 @@ export const updateSchema = async (sequelize) => {
     ...USER_LAST_DIGEST_STATEMENTS,
     ...PICTURE_OFFLINE_STATEMENTS,
     ...CONTACT_RESOLVED_STATEMENTS,
+    ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

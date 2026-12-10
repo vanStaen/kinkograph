@@ -89,6 +89,12 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  // When the last daily email about favorited pictures was sent (see
+  // lib/favoritedMail.js)
+  last_favorited_mail_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   nb_picture_at_last_login: {
     type: DataTypes.INTEGER,
     allowNull: true,
