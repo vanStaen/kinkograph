@@ -12,7 +12,8 @@ import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../../../helpers/picture/picturePath";
 import { useInView } from "../../../../helpers/useInView";
 import { parsePictureTags } from "../../../../helpers/upload/saveTags";
-import { TagInput, QuickTags } from "./TagInput";
+import { PictureTagsField, QuickTags } from "./TagInput";
+import { hasOneParticipant } from "../../../../helpers/participants";
 import {
   SimilarBadge,
   SimilarPictures,
@@ -79,7 +80,7 @@ export const ModerationCard = ({
   }, [isVisible, path]);
 
   const save = useCallback(async () => {
-    if (tags.length === 0 || isSaving) {
+    if (!hasOneParticipant(tags) || isSaving) {
       return;
     }
     setIsSaving(true);
@@ -154,7 +155,7 @@ export const ModerationCard = ({
           state={similar}
           onOpen={onOpen}
         />
-        <TagInput
+        <PictureTagsField
           value={tags}
           onChange={setTags}
           tagOptions={tagOptions}
@@ -186,13 +187,19 @@ export const ModerationCard = ({
               disabled={isSaving}
             />
           </Tooltip>
-          <Tooltip title="Save the tags (Ctrl+Enter)">
+          <Tooltip
+            title={
+              hasOneParticipant(tags)
+                ? "Save the tags (Ctrl+Enter)"
+                : "Pick the participants first"
+            }
+          >
             <Button
               size="small"
               type="primary"
               icon={<CheckOutlined />}
               loading={isSaving}
-              disabled={tags.length === 0}
+              disabled={!hasOneParticipant(tags)}
               onClick={save}
             >
               Approve

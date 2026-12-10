@@ -97,6 +97,17 @@
   background-color: var(--kg-text) !important;
 }
 
+/* Their "×" in the colour of their text: antd's icon colour is the one of
+   the chips, which hid it */
+.ant-select-selection-item-remove {
+  color: var(--kg-bg) !important;
+  opacity: 0.6;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
 .ant-select-item-option-selected {
   color: var(--kg-text) !important;
   background-color: var(--kg-hover) !important;

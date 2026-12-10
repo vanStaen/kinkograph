@@ -8,6 +8,7 @@ const { Op } = require("sequelize");
 jest.mock("../../models/Picture.js", () => ({
   Picture: {
     findAll: jest.fn(),
+    findOne: jest.fn(),
     findAndCountAll: jest.fn(),
     update: jest.fn(),
   },
@@ -26,9 +27,9 @@ const {
 beforeEach(() => jest.clearAllMocks());
 
 describe("buildManagedWhere", () => {
-  it("only keeps tagged pictures without filters", () => {
+  it("only keeps tagged pictures still online without filters", () => {
     expect(buildManagedWhere({})).toEqual({
-      [Op.and]: [{ tags_missing: false }],
+      [Op.and]: [{ tags_missing: false, offline: false }],
     });
   });
 
@@ -135,6 +136,7 @@ describe("buildWhere (gallery)", () => {
       mutedTags: ["Wax_1"],
     });
     expect(where.tags_missing).toBe(false);
+    expect(where.offline).toBe(false);
     expect(where.adult_content).toEqual({
       [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }],
     });
@@ -145,6 +147,61 @@ describe("buildWhere (gallery)", () => {
   });
 
   it("filters nothing more without settings", () => {
-    expect(buildWhere(false, [], null)).toEqual({ tags_missing: false });
+    expect(buildWhere(false, [], null)).toEqual({
+      tags_missing: false,
+      offline: false,
+    });
+  });
+});
+
+describe("pictures of their uploader", () => {
+  it("only sets the suggested tags of a pending picture of the user", async () => {
+    Picture.update.mockResolvedValue([1]);
+    expect(
+      await pictureService.updatePendingPictureOfUser(5, 12, {
+        tags: ["Rope"],
+      }),
+    ).toBe(true);
+    expect(Picture.update).toHaveBeenCalledWith(
+      { tags: '["Rope"]' },
+      { where: { id: 12, userId: 5, tags_missing: true, offline: false } },
+    );
+  });
+
+  it("clears the suggested tags", async () => {
+    Picture.update.mockResolvedValue([1]);
+    await pictureService.updatePendingPictureOfUser(5, 12, { tags: [] });
+    expect(Picture.update.mock.calls[0][0]).toEqual({ tags: null });
+  });
+
+  it("sets the 18+ flag suggested by the uploader", async () => {
+    Picture.update.mockResolvedValue([1]);
+    await pictureService.updatePendingPictureOfUser(5, 12, {
+      tags: [],
+      isAdult: true,
+    });
+    expect(Picture.update.mock.calls[0][0]).toEqual({
+      tags: null,
+      adult_content: true,
+    });
+  });
+
+  it("answers false when the user has no such picture", async () => {
+    Picture.update.mockResolvedValue([0]);
+    expect(
+      await pictureService.updatePendingPictureOfUser(5, 12, {
+        tags: ["Rope"],
+      }),
+    ).toBe(false);
+    expect(await pictureService.putPictureOfUserOffline(5, 12)).toBe(false);
+  });
+
+  it("only puts an online picture of the user offline", async () => {
+    Picture.update.mockResolvedValue([1]);
+    expect(await pictureService.putPictureOfUserOffline(5, 12)).toBe(true);
+    expect(Picture.update).toHaveBeenCalledWith(
+      { offline: true },
+      { where: { id: 12, userId: 5, tags_missing: false, offline: false } },
+    );
   });
 });

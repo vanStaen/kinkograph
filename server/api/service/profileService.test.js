@@ -24,6 +24,8 @@ jest.mock("./pictureService.js", () => ({
     getPicturesOfUser: jest.fn(),
     countPicturesOfUser: jest.fn(),
     deletePendingPictureOf: jest.fn(),
+    updatePendingPictureOfUser: jest.fn(),
+    putPictureOfUserOffline: jest.fn(),
     getOnlinePicturesByIds: jest.fn(),
   },
 }));
@@ -32,6 +34,9 @@ jest.mock("./settingsService.js", () => ({
 }));
 jest.mock("./notificationService.js", () => ({
   notificationService: { friendRequest: jest.fn(), newFollower: jest.fn() },
+}));
+jest.mock("./tagService.js", () => ({
+  tagService: { getTags: jest.fn() },
 }));
 jest.mock("./favoriteEventService.js", () => ({
   favoriteEventService: { getLatest: jest.fn() },
@@ -566,4 +571,115 @@ describe("privacy settings", () => {
       }
     },
   );
+});
+
+describe("tags of own pictures", () => {
+  const { tagService } = require("./tagService.js");
+  const { knownTagsOf } = require("./profileService.js");
+
+  beforeEach(() =>
+    tagService.getTags.mockResolvedValue([
+      { id: 1, tag: "Rope" },
+      { id: 2, tag: "Red light" },
+    ]),
+  );
+
+  it("keeps known tags only, spelled as in the list, without duplicates", async () => {
+    expect(await knownTagsOf([" rope ", "ROPE", "", "red light"])).toEqual([
+      "Rope",
+      "Red light",
+    ]);
+  });
+
+  it("always knows the participants tags", async () => {
+    expect(await knownTagsOf(["fff+", "Rope"])).toEqual(["FFF+", "Rope"]);
+  });
+
+  it.each([
+    ["not a list", "rope"],
+    ["not strings", [1]],
+    ["unknown", ["Rope", "Blue"]],
+    ["too many", Array.from({ length: 21 }, (_, i) => `tag${i}`)],
+  ])("refuses tags %s", async (_, tags) => {
+    await expect(knownTagsOf(tags)).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("saves the suggested tags of a pending picture of the user", async () => {
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["mf", "rope"] }),
+    ).resolves.toEqual({ id: 12, tags: ["MF", "Rope"] });
+    expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
+      5,
+      12,
+      { tags: ["MF", "Rope"], isAdult: undefined },
+    );
+  });
+
+  it("saves the 18+ flag of a pending picture", async () => {
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(true);
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, {
+        tags: ["F"],
+        isAdult: true,
+      }),
+    ).resolves.toEqual({ id: 12, tags: ["F"], adult_content: true });
+    expect(pictureService.updatePendingPictureOfUser).toHaveBeenCalledWith(
+      5,
+      12,
+      { tags: ["F"], isAdult: true },
+    );
+  });
+
+  it("refuses an 18+ flag that is not a boolean", async () => {
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, {
+        tags: [],
+        isAdult: "yes",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a picture not waiting for moderation", async () => {
+    pictureService.updatePendingPictureOfUser.mockResolvedValue(false);
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["MF"] }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it.each([
+    ["none", ["Rope"]],
+    ["two", ["MF", "FF", "Rope"]],
+  ])("refuses %s participants tag, saving nothing", async (_, tags) => {
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
+  });
+
+  it("saves nothing with an unknown tag", async () => {
+    await expect(
+      profileService.updateOwnPendingPicture(5, 12, { tags: ["Blue"] }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(pictureService.updatePendingPictureOfUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("putting a picture offline", () => {
+  it("puts an online picture of the user offline", async () => {
+    pictureService.putPictureOfUserOffline.mockResolvedValue(true);
+    await expect(profileService.putOwnPictureOffline(5, 12)).resolves.toEqual({
+      id: 12,
+      offline: true,
+    });
+    expect(pictureService.putPictureOfUserOffline).toHaveBeenCalledWith(5, 12);
+  });
+
+  it("answers 404 when the user has no such picture online", async () => {
+    pictureService.putPictureOfUserOffline.mockResolvedValue(false);
+    await expect(
+      profileService.putOwnPictureOffline(5, 12),
+    ).rejects.toMatchObject({ status: 404 });
+  });
 });

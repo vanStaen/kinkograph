@@ -51,23 +51,32 @@ router.delete(
   ),
 );
 
+// What one suggests for one of one's pictures waiting for moderation:
+// body { tags: string[] (known tags only), isAdult?: boolean }
+router.put(
+  "/me/pictures/:id",
+  requireMember,
+  handle((req) =>
+    profileService.updateOwnPendingPicture(req.userId, Number(req.params.id), {
+      tags: req.body?.tags,
+      isAdult: req.body?.isAdult,
+    }),
+  ),
+);
+
+// Puts one of one's online pictures offline
+router.post(
+  "/me/pictures/:id/offline",
+  requireMember,
+  handle((req) =>
+    profileService.putOwnPictureOffline(req.userId, Number(req.params.id)),
+  ),
+);
+
 router.get(
   "/me/requests",
   requireMember,
   handle((req) => profileService.getFriendRequests(req.userId)),
-);
-
-// Marks a picture waiting for moderation as 18+ or not
-router.patch(
-  "/me/pictures/:id",
-  requireMember,
-  handle((req) =>
-    profileService.setOwnPendingAdult(
-      req.userId,
-      Number(req.params.id),
-      req.body?.adult,
-    ),
-  ),
 );
 
 router.post(

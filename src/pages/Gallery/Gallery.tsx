@@ -18,8 +18,7 @@ import { PictureThumb } from "../../component/PictureThumb/PictureThumb";
 import { GalleryOverlay } from "../../component/GalleryOverlay/GalleryOverlay";
 import { GalleryHeader } from "./GalleryHeader/GalleryHeader";
 import { GalleryFooter } from "./GalleryFooter/GalleryFooter";
-import { FavoritesDrawer } from "../../component/FavoritesDrawer/FavoritesDrawer";
-import { CollectionsDrawer } from "../../component/CollectionsDrawer/CollectionsDrawer";
+import { PersonalDrawer } from "../../component/PersonalSpace/PersonalDrawer";
 import { capitalizeFirstLetter } from "../../helpers/capitalizeFirstLetter";
 import { authStore } from "../../store/authStore";
 import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
@@ -207,8 +206,7 @@ export const Gallery = observer(() => {
         subTitle={collectionName}
         hideFilter={!!collectionName}
       />
-      {pageStore.showFavorite && <FavoritesDrawer />}
-      {pageStore.showCollections && <CollectionsDrawer />}
+      {pageStore.personalSection && <PersonalDrawer />}
       {pictureStore.isGalleryLoading ? (
         <div className="App__flex">
           <LoadingOutlined className="Gallery__spinner" />

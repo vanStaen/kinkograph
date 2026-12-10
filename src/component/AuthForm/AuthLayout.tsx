@@ -7,15 +7,10 @@ import { useTranslation } from "react-i18next";
 import { DarkScope } from "../DarkScope/DarkScope";
 import { LanguageDropDown } from "../LanguageDropDown/LanguageDropDown";
 import backgroundImage from "../../img/preview.png";
+import { GOLD, GOLD_RING, ON_GOLD } from "../../style/goldTheme";
 
 import "./AuthLayout.less";
 import "./AuthForm.less";
-
-// The brand gold of theme.less (--kg-gold): antd needs the value itself to
-// derive its hover and active shades
-const GOLD = "#c6a75e";
-const GOLD_RING = "rgba(198, 167, 94, 0.28)";
-const ON_GOLD = "#0c0c0c";
 
 /** antd inside the authentication pages: dark, with a gold primary colour */
 export const AUTH_THEME: ThemeConfig = {

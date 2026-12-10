@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { Drawer } from "antd";
 import { useTranslation } from "react-i18next";
-import {
-  AppstoreOutlined,
-  CloseOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import { pageStore } from "../../store/pageStore";
 import { collectionStore } from "../../store/collectionStore";
 import { ErrorState } from "../ErrorState/ErrorState";
+import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
 import { CollectionCard, COVER_SIZE } from "./CollectionCard";
 import { CollectionDetail } from "./CollectionDetail";
 import { NewCollection } from "./NewCollection";
@@ -19,7 +15,7 @@ import { useCollectionPictures } from "./useCollectionPictures";
 import "./CollectionsDrawer.less";
 
 /** The collections of the user: all of them as cards, or one opened */
-export const CollectionsDrawer = observer(() => {
+export const CollectionsPanel = observer(() => {
   const { t } = useTranslation();
   const [openedId, setOpenedId] = useState<number | null>(null);
   const { pictures, load, loading, error } = useCollectionPictures();
@@ -40,12 +36,12 @@ export const CollectionsDrawer = observer(() => {
     if (openedId !== null && !opened) setOpenedId(null);
   }, [openedId, opened]);
 
-  const close = () => pageStore.setShowCollections(false);
+  const close = () => pageStore.openPersonal(null);
 
   const renderList = () => {
     if (collectionStore.loading) {
       return (
-        <div className="collectionsDrawer__loading">
+        <div className="personal__loading">
           <LoadingOutlined spin />
         </div>
       );
@@ -62,12 +58,10 @@ export const CollectionsDrawer = observer(() => {
     return (
       <>
         {collections.length === 0 && (
-          <div className="collectionsDrawer__empty">
-            <AppstoreOutlined className="collectionsDrawer__emptyIcon" />
-            <div className="collectionsDrawer__emptyTitle">
-              {t("collections.empty")}
-            </div>
-            <div className="collectionsDrawer__emptyText">
+          <div className="personal__empty">
+            <AppstoreOutlined className="personal__emptyIcon" />
+            <div className="personal__emptyTitle">{t("collections.empty")}</div>
+            <div className="personal__emptyText">
               {t("collections.emptyText")}
             </div>
           </div>
@@ -88,52 +82,30 @@ export const CollectionsDrawer = observer(() => {
   };
 
   return (
-    <Drawer
-      placement="left"
-      closable={false}
-      title={null}
-      onClose={close}
-      open={pageStore.showCollections}
-      width="100%"
-      rootClassName="collectionsDrawer"
-    >
-      <div className="collectionsDrawer__page">
-        <header className="collectionsDrawer__header">
-          <div />
-          <div className="collectionsDrawer__heading">
-            <div className="collectionsDrawer__wordmark">
-              {t("collections.title")}
-            </div>
-            {!collectionStore.loading && !collectionStore.error && (
-              <div className="collectionsDrawer__count">
-                {t("collections.count", { count: collections.length })}
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            className="collectionsDrawer__iconButton"
-            onClick={close}
-            aria-label={t("collections.close")}
-            title={t("collections.close")}
-          >
-            <CloseOutlined />
-          </button>
-        </header>
+    <div className="personalPage">
+      <PersonalHeader
+        section="collections"
+        title={t("collections.title")}
+        subtitle={
+          !collectionStore.loading &&
+          !collectionStore.error &&
+          t("collections.count", { count: collections.length })
+        }
+        onClose={close}
+      />
 
-        {opened ? (
-          <CollectionDetail
-            collection={opened}
-            pictures={pictures}
-            picturesLoading={loading}
-            picturesError={error}
-            loadPictures={load}
-            onBack={() => setOpenedId(null)}
-          />
-        ) : (
-          renderList()
-        )}
-      </div>
-    </Drawer>
+      {opened ? (
+        <CollectionDetail
+          collection={opened}
+          pictures={pictures}
+          picturesLoading={loading}
+          picturesError={error}
+          loadPictures={load}
+          onBack={() => setOpenedId(null)}
+        />
+      ) : (
+        renderList()
+      )}
+    </div>
   );
 });

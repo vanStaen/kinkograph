@@ -408,6 +408,19 @@
     "hintClose": "to close",
     "backToMain": "Back to main page"
   },
+  "personal": {
+    "navigation": "Your space",
+    "profile": "Profile",
+    "favorites": "Favorites",
+    "collections": "Collections",
+    "close": "Back to the gallery"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "remove": "Remove from the favorites",
+    "empty": "No favorite yet",
+    "emptyText": "Right-click a picture in the gallery (long-press on a phone) and tap the heart to keep it here."
+  },
   "collections": {
     "title": "Collections",
     "count_one": "{{count}} collection",
@@ -424,7 +437,6 @@
     "namePlaceholder": "Name of the collection",
     "create": "Create",
     "cancel": "Cancel",
-    "close": "Close",
     "back": "All collections",
     "rename": "Rename",
     "delete": "Delete the collection",
@@ -440,7 +452,6 @@
   },
   "profile": {
     "title": "Profile",
-    "back": "Back to the gallery",
     "memberSince": "Member since {{date}}",
     "pictures": "Pictures",
     "following": "Following",
@@ -496,9 +507,19 @@
     "creditBy": "Uploaded by",
     "private": "This profile is private.",
     "noFriendRequests": "This user doesn't accept friend requests from you",
-    "adultLabel": "18+",
-    "markAdult": "Mark as 18+",
-    "unmarkAdult": "Not 18+",
-    "adultFailed": "The picture could not be changed"
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags of the picture",
+    "tagsSave": "Save",
+    "tagsPlaceholder": "Add tags",
+    "tagsPendingHelp": "Suggest tags for this picture, among the existing ones, and whether it is 18+: the moderator sees them when reviewing it.",
+    "tagsFailed": "The tags could not be saved",
+    "putOffline": "Put offline",
+    "putOfflineText": "It leaves the gallery, and can't be put back online.",
+    "putOfflineOk": "Put offline",
+    "putOfflineFailed": "The picture could not be put offline",
+    "offline": "Offline",
+    "offlineHelp": "Pictures you put offline: only you see them.",
+    "adultFlag": "18+ (adult content)",
+    "participants": "Participants"
   }
 }

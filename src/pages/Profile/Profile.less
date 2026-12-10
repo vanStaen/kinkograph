@@ -11,43 +11,14 @@
 }
 
 .profile__content {
-  width: min(92vw, 920px);
+  max-width: 920px;
   margin: 0 auto;
-  padding: 16px 0 56px 0;
+  padding: 0 0 16px 0;
 }
 
 .profile__spinner {
   display: block;
   margin: 48px auto;
-}
-
-.profile__topbar {
-  display: flex;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.profile__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  color: var(--kg-text-muted);
-  font-size: 16px;
-  border-radius: 50%;
-  border: 1px solid var(--kg-border-subtle);
-  background-color: var(--kg-fill);
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.profile__back:hover {
-  color: var(--kg-text);
-  border-color: var(--kg-border);
-  background-color: var(--kg-hover-soft);
 }
 
 // Header: identity on top, a strip of counts below
@@ -347,6 +318,36 @@
   position: absolute;
   top: 6px;
   right: 6px;
+  display: flex;
+  gap: 4px;
+}
+
+// Tags of one's own picture (modal)
+
+.profile__tagsThumb {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin: 0 auto 8px;
+  border-radius: 8px;
+}
+
+.profile__adultSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--kg-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile__tagsThumb + .profile__help {
+  margin-top: 4px;
+}
+
+.ant-modal .moderation__tagInput {
+  width: 100%;
 }
 
 // Following and friends: rows of people

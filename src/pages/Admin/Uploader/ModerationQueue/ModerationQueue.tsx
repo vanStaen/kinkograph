@@ -37,6 +37,8 @@ import { FullscreenPicture } from "./FullscreenPicture";
 import { ModerationLoader } from "./ModerationLoader";
 import { ModerationCard } from "./ModerationCard";
 import { TagInput, QuickTags } from "./TagInput";
+import { ParticipantsPicker } from "../../../../component/ParticipantsPicker/ParticipantsPicker";
+import { withParticipant } from "../../../../helpers/participants";
 
 import "./ModerationQueue.less";
 
@@ -83,6 +85,8 @@ export const ModerationQueue = ({
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkTags, setBulkTags] = useState<string[]>([]);
+  // The participants of all the selected pictures (needed to approve them)
+  const [bulkParticipant, setBulkParticipant] = useState<string | null>(null);
   const [isBulkRunning, setIsBulkRunning] = useState(false);
   const [openedPicture, setOpenedPicture] = useState<QueuePicture | null>(null);
 
@@ -320,7 +324,7 @@ export const ModerationQueue = ({
   };
 
   const bulkApproveWithTags = async () => {
-    if (bulkTags.length === 0 || selectedPictures.length === 0) {
+    if (!bulkParticipant || selectedPictures.length === 0) {
       return;
     }
     try {
@@ -332,7 +336,10 @@ export const ModerationQueue = ({
     const done = await runOnSelection(
       (picture) =>
         patchPicture(
-          normalizeTags([...parsePictureTags(picture.tags), ...bulkTags]),
+          withParticipant(
+            normalizeTags([...parsePictureTags(picture.tags), ...bulkTags]),
+            bulkParticipant,
+          ),
           picture.id,
         ),
       t("errors.actions.saveTags"),
@@ -340,6 +347,7 @@ export const ModerationQueue = ({
     rememberTags(bulkTags);
     removePictures(done);
     setBulkTags([]);
+    setBulkParticipant(null);
   };
 
   const bulkSetAdult = async (isAdult: boolean) => {
@@ -417,6 +425,12 @@ export const ModerationQueue = ({
             {selected.size} selected
           </span>
           <div className="moderation__bulkTags">
+            <ParticipantsPicker
+              value={bulkParticipant}
+              onChange={setBulkParticipant}
+              disabled={isBulkRunning}
+              ariaLabel="Participants of the selected pictures"
+            />
             <TagInput
               value={bulkTags}
               onChange={setBulkTags}
@@ -437,7 +451,10 @@ export const ModerationQueue = ({
             <Button
               type="primary"
               icon={<CheckOutlined />}
-              disabled={bulkTags.length === 0}
+              disabled={!bulkParticipant}
+              title={
+                bulkParticipant ? undefined : "Pick the participants first"
+              }
               loading={isBulkRunning}
               onClick={bulkApproveWithTags}
             >

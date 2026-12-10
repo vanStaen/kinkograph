@@ -100,7 +100,7 @@ export const CollectionDetail = observer(
         <div className="collectionDetail__top">
           <button
             type="button"
-            className="collectionsDrawer__iconButton"
+            className="personal__iconButton"
             onClick={onBack}
             aria-label={t("collections.back")}
             title={t("collections.back")}
@@ -185,7 +185,7 @@ export const CollectionDetail = observer(
               <Tooltip title={t("collections.copyLink")}>
                 <button
                   type="button"
-                  className="collectionsDrawer__iconButton"
+                  className="personal__iconButton"
                   aria-label={t("collections.copyLink")}
                   onClick={() => copyCollectionLink(collection.uuid)}
                 >
@@ -197,7 +197,7 @@ export const CollectionDetail = observer(
               <Tooltip title={t("collections.openInGallery")}>
                 <Link
                   to={`/collection/${collection.uuid}`}
-                  className="collectionsDrawer__iconButton"
+                  className="personal__iconButton"
                   aria-label={t("collections.openInGallery")}
                   onClick={() => pageStore.setShowCollections(false)}
                 >
@@ -217,7 +217,7 @@ export const CollectionDetail = observer(
             >
               <button
                 type="button"
-                className="collectionsDrawer__iconButton collectionsDrawer__iconButton--danger"
+                className="personal__iconButton personal__iconButton--danger"
                 aria-label={t("collections.delete")}
                 title={t("collections.delete")}
               >
@@ -228,12 +228,12 @@ export const CollectionDetail = observer(
         </div>
 
         {count === 0 ? (
-          <div className="collectionsDrawer__empty">
-            <AppstoreOutlined className="collectionsDrawer__emptyIcon" />
-            <div className="collectionsDrawer__emptyTitle">
+          <div className="personal__empty">
+            <AppstoreOutlined className="personal__emptyIcon" />
+            <div className="personal__emptyTitle">
               {t("collections.emptyCollection")}
             </div>
-            <div className="collectionsDrawer__emptyText">
+            <div className="personal__emptyText">
               {t("collections.emptyCollectionText")}
             </div>
           </div>
@@ -245,21 +245,21 @@ export const CollectionDetail = observer(
           />
         ) : (
           <>
-            <div className="collectionDetail__grid">
+            <div className="personalGrid">
               {shown.map((picture) => (
-                <div className="collectionDetail__item" key={picture.id}>
+                <div className="personalGrid__item" key={picture.id}>
                   <button
                     type="button"
-                    className="collectionDetail__open"
+                    className="personalGrid__open"
                     onClick={() => setFullscreen(picture)}
                     aria-label={`#${picture.id}`}
                   >
                     <CollectionThumb picture={picture} />
-                    <span className="collectionDetail__id">#{picture.id}</span>
+                    <span className="personalGrid__id">#{picture.id}</span>
                   </button>
                   <button
                     type="button"
-                    className="collectionDetail__remove"
+                    className="personalGrid__remove"
                     aria-label={t("collections.removePicture")}
                     title={t("collections.removePicture")}
                     onClick={() =>
@@ -275,7 +275,7 @@ export const CollectionDetail = observer(
               ))}
             </div>
             {waiting && (
-              <div className="collectionsDrawer__loading">
+              <div className="personal__loading">
                 <LoadingOutlined spin />
               </div>
             )}

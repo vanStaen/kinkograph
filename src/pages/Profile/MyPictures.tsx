@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Modal, Space, Spin, Tooltip, notification } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Button, Modal, Spin, Tooltip, notification } from "antd";
+import {
+  DeleteOutlined,
+  EyeInvisibleOutlined,
+  TagsOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
@@ -8,11 +12,13 @@ import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../helpers/confirmAction";
 import { notifyError } from "../../helpers/notifyError";
 import { PictureGrid } from "./PictureGrid";
+import { PictureTagsModal } from "./PictureTagsModal";
 import {
   OwnPictures,
+  ProfilePicture,
   deleteOwnPendingPicture,
   getOwnPictures,
-  setOwnPendingAdult,
+  putPictureOffline,
   uploadPicture,
 } from "./profileApi";
 
@@ -32,6 +38,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   const [error, setError] = useState<unknown>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState<[number, number]>([0, 0]);
+  const [tagging, setTagging] = useState<ProfilePicture | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -86,14 +93,52 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       },
     });
 
-  // 18+ or not, while it waits for moderation (moderators check it)
-  const toggleAdult = async (id: number, adult: boolean) => {
-    try {
-      await setOwnPendingAdult(id, adult);
-      await load();
-    } catch (err) {
-      notifyError(err, t("profile.adultFailed"));
-    }
+  const putOffline = (id: number) =>
+    confirmDialog(modal.confirm, {
+      title: t("profile.putOffline"),
+      content: t("profile.putOfflineText"),
+      okText: t("profile.putOfflineOk"),
+      cancelText: t("confirm.cancel"),
+      onOk: async () => {
+        try {
+          await putPictureOffline(id);
+          await load();
+          onChange?.();
+        } catch (err) {
+          notifyError(err, t("profile.putOfflineFailed"));
+        }
+      },
+    });
+
+  // What was saved in the modal, put on the picture without reloading
+  const onTagsSaved = (id: number, tags: string[], isAdult: boolean) =>
+    setPictures((current) =>
+      current
+        ? {
+            ...current,
+            pending: current.pending.map((picture) =>
+              picture.id === id
+                ? { ...picture, tags, adult_content: isAdult }
+                : picture,
+            ),
+          }
+        : current,
+    );
+
+  const tagButton = (picture: ProfilePicture) => {
+    const tags = picture.tags ?? [];
+    return (
+      <Tooltip title={tags.length > 0 ? tags.join(", ") : t("profile.tagsAdd")}>
+        <Button
+          size="small"
+          shape="circle"
+          type={tags.length > 0 ? "primary" : "default"}
+          icon={<TagsOutlined />}
+          aria-label={t("profile.tagsAdd")}
+          onClick={() => setTagging(picture)}
+        />
+      </Tooltip>
+    );
   };
 
   if (error)
@@ -107,6 +152,11 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   return (
     <div className="profile__myPictures">
       {contextHolder}
+      <PictureTagsModal
+        picture={tagging}
+        onClose={() => setTagging(null)}
+        onSaved={onTagsSaved}
+      />
       <p className="profile__help">{t("profile.uploadIntro")}</p>
       <DropZone
         large={isEmpty}
@@ -129,27 +179,8 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
               pictures={pictures.pending}
               linkToPicture={false}
               action={(picture) => (
-                <Space size={4}>
-                  <Tooltip
-                    title={
-                      picture.adult_content
-                        ? t("profile.unmarkAdult")
-                        : t("profile.markAdult")
-                    }
-                  >
-                    <Button
-                      size="small"
-                      shape="round"
-                      type={picture.adult_content ? "primary" : "default"}
-                      aria-pressed={Boolean(picture.adult_content)}
-                      aria-label={t("profile.adultLabel")}
-                      onClick={() =>
-                        toggleAdult(picture.id, !picture.adult_content)
-                      }
-                    >
-                      18+
-                    </Button>
-                  </Tooltip>
+                <>
+                  {tagButton(picture)}
                   <Tooltip title={t("profile.withdraw")}>
                     <Button
                       size="small"
@@ -159,7 +190,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
                       onClick={() => withdraw(picture.id)}
                     />
                   </Tooltip>
-                </Space>
+                </>
               )}
             />
           )}
@@ -180,7 +211,33 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
                   })}
                 </p>
               )}
-              <PictureGrid pictures={pictures.online} />
+              <PictureGrid
+                pictures={pictures.online}
+                action={(picture) => (
+                  <Tooltip title={t("profile.putOffline")}>
+                    <Button
+                      size="small"
+                      shape="circle"
+                      icon={<EyeInvisibleOutlined />}
+                      aria-label={t("profile.putOffline")}
+                      onClick={() => putOffline(picture.id)}
+                    />
+                  </Tooltip>
+                )}
+              />
+            </>
+          )}
+
+          {(pictures.offline ?? []).length > 0 && (
+            <>
+              <h2 className="profile__sectionTitle">
+                {t("profile.offline")}
+                <span className="profile__count">
+                  {pictures.offline.length}
+                </span>
+              </h2>
+              <p className="profile__help">{t("profile.offlineHelp")}</p>
+              <PictureGrid pictures={pictures.offline} linkToPicture={false} />
             </>
           )}
         </>

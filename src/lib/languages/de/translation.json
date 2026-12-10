@@ -407,6 +407,19 @@
     "hintClose": "schließen",
     "backToMain": "Zurück zur Hauptseite"
   },
+  "personal": {
+    "navigation": "Dein Bereich",
+    "profile": "Profil",
+    "favorites": "Favoriten",
+    "collections": "Sammlungen",
+    "close": "Zurück zur Galerie"
+  },
+  "favorites": {
+    "title": "Favoriten",
+    "remove": "Aus den Favoriten entfernen",
+    "empty": "Noch keine Favoriten",
+    "emptyText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (lange drücken auf dem Handy) und tippe auf das Herz, um es hier zu behalten."
+  },
   "collections": {
     "title": "Sammlungen",
     "count_one": "{{count}} Sammlung",
@@ -423,7 +436,6 @@
     "namePlaceholder": "Name der Sammlung",
     "create": "Erstellen",
     "cancel": "Abbrechen",
-    "close": "Schließen",
     "back": "Alle Sammlungen",
     "rename": "Umbenennen",
     "delete": "Sammlung löschen",
@@ -439,7 +451,6 @@
   },
   "profile": {
     "title": "Profil",
-    "back": "Zurück zur Galerie",
     "memberSince": "Mitglied seit {{date}}",
     "pictures": "Bilder",
     "following": "Folgt",
@@ -495,9 +506,19 @@
     "creditBy": "Hochgeladen von",
     "private": "Dieses Profil ist privat.",
     "noFriendRequests": "Diese Person nimmt keine Freundschaftsanfragen von dir an",
-    "adultLabel": "18+",
-    "markAdult": "Als 18+ markieren",
-    "unmarkAdult": "Nicht 18+",
-    "adultFailed": "Das Bild konnte nicht geändert werden"
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags des Bildes",
+    "tagsSave": "Speichern",
+    "tagsPlaceholder": "Tags hinzufügen",
+    "tagsPendingHelp": "Schlage Tags für dieses Bild vor, aus den vorhandenen, und ob es 18+ ist: Der Moderator sieht sie bei der Prüfung.",
+    "tagsFailed": "Die Tags konnten nicht gespeichert werden",
+    "putOffline": "Offline nehmen",
+    "putOfflineText": "Es verlässt die Galerie und kann nicht wieder online gestellt werden.",
+    "putOfflineOk": "Offline nehmen",
+    "putOfflineFailed": "Das Bild konnte nicht offline genommen werden",
+    "offline": "Offline",
+    "offlineHelp": "Bilder, die du offline genommen hast: Nur du siehst sie.",
+    "adultFlag": "18+ (Inhalt für Erwachsene)",
+    "participants": "Beteiligte"
   }
 }

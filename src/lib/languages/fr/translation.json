@@ -408,6 +408,19 @@
     "hintClose": "pour fermer",
     "backToMain": "Retour à la page principale"
   },
+  "personal": {
+    "navigation": "Votre espace",
+    "profile": "Profil",
+    "favorites": "Favoris",
+    "collections": "Collections",
+    "close": "Retour à la galerie"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "remove": "Retirer des favoris",
+    "empty": "Pas encore de favori",
+    "emptyText": "Faites un clic droit sur une photo de la galerie (appui long sur un téléphone) et touchez le cœur pour la garder ici."
+  },
   "collections": {
     "title": "Collections",
     "count_one": "{{count}} collection",
@@ -424,7 +437,6 @@
     "namePlaceholder": "Nom de la collection",
     "create": "Créer",
     "cancel": "Annuler",
-    "close": "Fermer",
     "back": "Toutes les collections",
     "rename": "Renommer",
     "delete": "Supprimer la collection",
@@ -440,7 +452,6 @@
   },
   "profile": {
     "title": "Profil",
-    "back": "Retour à la galerie",
     "memberSince": "Membre depuis le {{date}}",
     "pictures": "Photos",
     "following": "Abonnements",
@@ -496,9 +507,19 @@
     "creditBy": "Mis en ligne par",
     "private": "Ce profil est privé.",
     "noFriendRequests": "Cette personne n'accepte pas vos demandes d'ami",
-    "adultLabel": "18+",
-    "markAdult": "Marquer comme 18+",
-    "unmarkAdult": "Pas 18+",
-    "adultFailed": "La photo n'a pas pu être modifiée"
+    "tagsAdd": "Tags",
+    "tagsTitle": "Tags de la photo",
+    "tagsSave": "Enregistrer",
+    "tagsPlaceholder": "Ajouter des tags",
+    "tagsPendingHelp": "Suggérez des tags pour cette photo, parmi ceux qui existent, et si elle est 18+ : le modérateur les verra en la vérifiant.",
+    "tagsFailed": "Les tags n'ont pas pu être enregistrés",
+    "putOffline": "Mettre hors ligne",
+    "putOfflineText": "Elle quitte la galerie, et ne pourra pas être remise en ligne.",
+    "putOfflineOk": "Mettre hors ligne",
+    "putOfflineFailed": "La photo n'a pas pu être mise hors ligne",
+    "offline": "Hors ligne",
+    "offlineHelp": "Les photos que vous avez mises hors ligne : vous seul les voyez.",
+    "adultFlag": "18+ (contenu adulte)",
+    "participants": "Participants"
   }
 }
