@@ -8,6 +8,7 @@ jest.mock("../../pages/Admin/Contact/contactAdminApi", () => ({
   fetchAdminContact: jest.fn(),
   markContactThreadRead: jest.fn(),
   replyToContact: jest.fn(),
+  setContactThreadResolved: jest.fn(),
 }));
 
 import { ContactTab } from "../../pages/Admin/Contact/ContactTab";
@@ -16,11 +17,13 @@ import {
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
+  setContactThreadResolved,
 } from "../../pages/Admin/Contact/contactAdminApi";
 
 const mockFetch = fetchAdminContact as jest.Mock;
 const mockRead = markContactThreadRead as jest.Mock;
 const mockReply = replyToContact as jest.Mock;
+const mockResolve = setContactThreadResolved as jest.Mock;
 
 const DATA: AdminContact = {
   unreadCount: 2,
@@ -30,6 +33,7 @@ const DATA: AdminContact = {
       user: { id: 5, username: "jane", archived: false },
       visitor: null,
       unreadCount: 2,
+      resolved: false,
       messages: [
         {
           id: 1,
@@ -45,6 +49,7 @@ const DATA: AdminContact = {
       user: null,
       visitor: { name: "Ann", email: "ann@example.com" },
       unreadCount: 0,
+      resolved: false,
       messages: [
         {
           id: 2,
@@ -70,6 +75,7 @@ beforeEach(() => {
   mockFetch.mockResolvedValue(DATA);
   mockRead.mockResolvedValue(undefined);
   mockReply.mockResolvedValue(undefined);
+  mockResolve.mockResolvedValue(undefined);
 });
 
 describe("ContactTab", () => {
@@ -102,6 +108,43 @@ describe("ContactTab", () => {
       expect.stringContaining("mailto:ann@example.com"),
     );
     expect(mockRead).not.toHaveBeenCalled();
+  });
+
+  it("marks a conversation as resolved, which takes it off the open list", async () => {
+    renderTab();
+    fireEvent.click(await screen.findByText("Ann"));
+    mockFetch.mockResolvedValue({
+      ...DATA,
+      threads: [DATA.threads[0], { ...DATA.threads[1], resolved: true }],
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Mark as resolved/ }));
+    await waitFor(() =>
+      expect(mockResolve).toHaveBeenCalledWith("visitor-ann@example.com", true),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("Ann")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("Open (1)")).toBeInTheDocument();
+    expect(screen.getByText("Resolved (1)")).toBeInTheDocument();
+  });
+
+  it("lists the resolved conversations apart, and reopens one", async () => {
+    mockFetch.mockResolvedValue({
+      ...DATA,
+      threads: [DATA.threads[0], { ...DATA.threads[1], resolved: true }],
+    });
+    renderTab();
+    expect(await screen.findByText("@jane")).toBeInTheDocument();
+    expect(screen.queryByText("Ann")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Resolved (1)"));
+    fireEvent.click(await screen.findByText("Ann"));
+    fireEvent.click(screen.getByRole("button", { name: /Reopen/ }));
+    await waitFor(() =>
+      expect(mockResolve).toHaveBeenCalledWith(
+        "visitor-ann@example.com",
+        false,
+      ),
+    );
   });
 
   it("says when there is no message", async () => {

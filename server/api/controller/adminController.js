@@ -156,6 +156,22 @@ router.post("/contact/read", requireAdmin, async (req, res) => {
   }
 });
 
+// Marks a thread as resolved, or reopens it: { key, resolved }
+router.post("/contact/resolve", requireAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(
+        await contactService.setThreadResolved(
+          req.body?.key,
+          req.body?.resolved,
+        ),
+      );
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // Answers a member, as "kinkograph": { userId, text }
 router.post("/contact/reply", requireAdmin, async (req, res) => {
   try {

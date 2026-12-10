@@ -22,6 +22,8 @@ export interface ContactThread {
   messages: ContactThreadMessage[];
   /** Messages the team has not read */
   unreadCount: number;
+  /** Marked as resolved by an admin (a new message reopens it) */
+  resolved: boolean;
 }
 
 export interface AdminContact {
@@ -35,6 +37,17 @@ export const fetchAdminContact = (): Promise<AdminContact> =>
 
 export const markContactThreadRead = async (key: string): Promise<void> => {
   await apiRequest("/admin/contact/read", { method: "POST", body: { key } });
+};
+
+/** Marks a thread as resolved, or reopens it */
+export const setContactThreadResolved = async (
+  key: string,
+  resolved: boolean,
+): Promise<void> => {
+  await apiRequest("/admin/contact/resolve", {
+    method: "POST",
+    body: { key, resolved },
+  });
 };
 
 /** Answers a member, as "kinkograph": it shows on their inbox page */

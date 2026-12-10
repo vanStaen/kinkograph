@@ -50,6 +50,7 @@ jest.mock("../service/contactService.js", () => {
     contactService: {
       getAdminThreads: jest.fn(),
       markThreadAsRead: jest.fn(),
+      setThreadResolved: jest.fn(),
       reply: jest.fn(),
     },
   };
@@ -130,6 +131,7 @@ describe.each([
   ["DELETE", "/admin/backups", { key: "kinkograph/a.json" }],
   ["GET", "/admin/contact", undefined],
   ["POST", "/admin/contact/read", { key: "user-5" }],
+  ["POST", "/admin/contact/resolve", { key: "user-5", resolved: true }],
   ["POST", "/admin/contact/reply", { userId: 5, text: "Hi" }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
@@ -306,6 +308,22 @@ describe("contact, as an admin", () => {
     });
     expect(res.status).toBe(200);
     expect(contactService.markThreadAsRead).toHaveBeenCalledWith("user-5");
+  });
+
+  it("resolves a thread", async () => {
+    contactService.setThreadResolved.mockResolvedValue({
+      key: "user-5",
+      resolved: true,
+    });
+    const res = await call("POST", "/admin/contact/resolve", ADMIN, {
+      key: "user-5",
+      resolved: true,
+    });
+    expect(res.status).toBe(200);
+    expect(contactService.setThreadResolved).toHaveBeenCalledWith(
+      "user-5",
+      true,
+    );
   });
 
   it("answers a member", async () => {

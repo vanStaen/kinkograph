@@ -138,6 +138,7 @@ describe("getAdminThreads", () => {
       }),
       row({
         id: 4,
+        resolved: true,
         visitorName: "Ann B.",
         visitorEmail: "ann@example.com",
         read: true,
@@ -159,6 +160,9 @@ describe("getAdminThreads", () => {
       email: "ann@example.com",
     });
     expect(threads[0].unreadCount).toBe(1);
+    // Resolved when its last message is
+    expect(threads[0].resolved).toBe(true);
+    expect(threads[1].resolved).toBe(false);
     expect(threads[1].user).toEqual({
       id: 5,
       username: "jane",
@@ -198,6 +202,41 @@ describe("markThreadAsRead", () => {
     await expect(contactService.markThreadAsRead("nope")).rejects.toThrow(
       "Invalid thread",
     );
+  });
+});
+
+describe("setThreadResolved", () => {
+  it("resolves every message of the thread, and reads it", async () => {
+    await expect(
+      contactService.setThreadResolved("user-5", true),
+    ).resolves.toEqual({ key: "user-5", resolved: true });
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { resolved: true },
+      { where: { userId: 5 } },
+    );
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { read: true },
+      { where: { userId: 5, fromAdmin: false, read: false } },
+    );
+  });
+
+  it("reopens a visitor's thread, without touching what was read", async () => {
+    await contactService.setThreadResolved("visitor-ann@example.com", false);
+    expect(Contactmessage.update).toHaveBeenCalledTimes(1);
+    expect(Contactmessage.update).toHaveBeenCalledWith(
+      { resolved: false },
+      { where: { userId: null, visitorEmail: "ann@example.com" } },
+    );
+  });
+
+  it.each([
+    ["user-5", "yes", "'resolved' must be true or false"],
+    ["nope", true, "Invalid thread"],
+  ])("refuses %p, %p", async (key, resolved, error) => {
+    await expect(
+      contactService.setThreadResolved(key, resolved),
+    ).rejects.toThrow(error);
+    expect(Contactmessage.update).not.toHaveBeenCalled();
   });
 });
 

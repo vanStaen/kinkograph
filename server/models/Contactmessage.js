@@ -41,4 +41,11 @@ export const Contactmessage = sequelize.sequelize.define("contactmessage", {
     allowNull: false,
     defaultValue: false,
   },
+  // An admin marked the conversation as resolved. A thread is resolved
+  // when its last message is: a new message (false) reopens it.
+  resolved: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
 });

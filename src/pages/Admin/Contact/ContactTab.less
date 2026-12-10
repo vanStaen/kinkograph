@@ -48,6 +48,18 @@
     align-items: start;
   }
 
+  &__side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__none {
+    margin: 24px 0;
+    color: var(--kg-text-subtle);
+    text-align: center;
+  }
+
   &__threads {
     display: flex;
     flex-direction: column;
@@ -139,7 +151,7 @@
 
   &__viewHeader {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
     margin-bottom: 16px;
   }
@@ -157,6 +169,11 @@
 
   &__email {
     color: var(--kg-text-subtle);
+  }
+
+  // On the right of the header
+  &__resolve {
+    margin-left: auto;
   }
 
   &__messages {

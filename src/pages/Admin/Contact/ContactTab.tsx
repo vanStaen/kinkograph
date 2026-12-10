@@ -5,10 +5,16 @@ import {
   ConfigProvider,
   Empty,
   Input,
+  Segmented,
   Spin,
   message,
 } from "antd";
-import { MailOutlined, SendOutlined } from "@ant-design/icons";
+import {
+  CheckCircleOutlined,
+  MailOutlined,
+  SendOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
 import { Link } from "react-router-dom";
 
 import {
@@ -17,6 +23,7 @@ import {
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
+  setContactThreadResolved,
 } from "./contactAdminApi";
 import { formatDate } from "../Dashboard/helpers/format";
 import { GOLD_THEME } from "../../../style/goldTheme";
@@ -38,6 +45,9 @@ const formatTime = (iso: string) =>
     minute: "2-digit",
   })}`;
 
+/** The conversations listed: still to handle, or resolved */
+type ThreadFilter = "open" | "resolved";
+
 interface ContactTabProps {
   /** Called with the number of unread messages, once loaded */
   onUnreadCount?: (count: number) => void;
@@ -53,6 +63,8 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
+  const [filter, setFilter] = useState<ThreadFilter>("open");
+  const [resolving, setResolving] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -83,6 +95,41 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
   };
 
   const selected = data?.threads.find((t) => t.key === selectedKey) ?? null;
+  const openThreads = data?.threads.filter((t) => !t.resolved) ?? [];
+  const resolvedThreads = data?.threads.filter((t) => t.resolved) ?? [];
+  const threads = filter === "open" ? openThreads : resolvedThreads;
+
+  const changeFilter = (next: ThreadFilter) => {
+    setFilter(next);
+    setSelectedKey(null);
+    setReply("");
+  };
+
+  // Resolving takes the conversation off the open list; reopening brings
+  // it back there, still open on the right
+  const toggleResolved = async () => {
+    if (!selected) return;
+    const resolved = !selected.resolved;
+    setResolving(true);
+    try {
+      await setContactThreadResolved(selected.key, resolved);
+      if (resolved) {
+        setSelectedKey(null);
+        message.success(`${threadName(selected)}: marked as resolved`);
+      } else {
+        setFilter("open");
+      }
+      await load();
+    } catch (e) {
+      message.error(
+        e instanceof Error
+          ? e.message
+          : "The conversation could not be changed",
+      );
+    } finally {
+      setResolving(false);
+    }
+  };
 
   const send = async () => {
     const text = reply.trim();
@@ -121,49 +168,75 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
     <Empty description="No contact message yet" />
   ) : (
     <div className="contactTab__layout">
-      <ul className="contactTab__threads" aria-label="Contact threads">
-        {data.threads.map((thread) => {
-          const last = thread.messages[thread.messages.length - 1];
-          return (
-            <li key={thread.key}>
-              <button
-                type="button"
-                className={[
-                  "contactTab__thread",
-                  thread.key === selectedKey && "contactTab__thread--selected",
-                  thread.unreadCount > 0 && "contactTab__thread--unread",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                aria-current={thread.key === selectedKey ? "true" : undefined}
-                onClick={() => select(thread)}
-              >
-                <span className="contactTab__threadTop">
-                  <span className="contactTab__threadName">
-                    {threadName(thread)}
-                  </span>
-                  {thread.unreadCount > 0 && (
-                    <span className="contactTab__count">
-                      {thread.unreadCount}
+      <div className="contactTab__side">
+        <Segmented<ThreadFilter>
+          className="contactTab__filter"
+          block
+          value={filter}
+          onChange={changeFilter}
+          options={[
+            { value: "open", label: `Open (${openThreads.length})` },
+            {
+              value: "resolved",
+              label: `Resolved (${resolvedThreads.length})`,
+            },
+          ]}
+        />
+        {threads.length === 0 ? (
+          <p className="contactTab__none">
+            {filter === "open"
+              ? "No open conversation: all resolved."
+              : "No resolved conversation yet."}
+          </p>
+        ) : (
+          <ul className="contactTab__threads" aria-label="Contact threads">
+            {threads.map((thread) => {
+              const last = thread.messages[thread.messages.length - 1];
+              return (
+                <li key={thread.key}>
+                  <button
+                    type="button"
+                    className={[
+                      "contactTab__thread",
+                      thread.key === selectedKey &&
+                        "contactTab__thread--selected",
+                      thread.unreadCount > 0 && "contactTab__thread--unread",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    aria-current={
+                      thread.key === selectedKey ? "true" : undefined
+                    }
+                    onClick={() => select(thread)}
+                  >
+                    <span className="contactTab__threadTop">
+                      <span className="contactTab__threadName">
+                        {threadName(thread)}
+                      </span>
+                      {thread.unreadCount > 0 && (
+                        <span className="contactTab__count">
+                          {thread.unreadCount}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                <span className="contactTab__threadMeta">
-                  {thread.visitor
-                    ? `Visitor · ${thread.visitor.email}`
-                    : "Member"}
-                  {" · "}
-                  {formatDate(last.createdAt)}
-                </span>
-                <span className="contactTab__preview">
-                  {last.fromAdmin && "You: "}
-                  {last.text}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                    <span className="contactTab__threadMeta">
+                      {thread.visitor
+                        ? `Visitor · ${thread.visitor.email}`
+                        : "Member"}
+                      {" · "}
+                      {formatDate(last.createdAt)}
+                    </span>
+                    <span className="contactTab__preview">
+                      {last.fromAdmin && "You: "}
+                      {last.text}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       <section className="contactTab__view">
         {!selected ? (
@@ -185,6 +258,16 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                   {selected.visitor.email}
                 </span>
               )}
+              <Button
+                className="contactTab__resolve"
+                icon={
+                  selected.resolved ? <UndoOutlined /> : <CheckCircleOutlined />
+                }
+                onClick={toggleResolved}
+                loading={resolving}
+              >
+                {selected.resolved ? "Reopen" : "Mark as resolved"}
+              </Button>
             </header>
 
             <ul className="contactTab__messages">

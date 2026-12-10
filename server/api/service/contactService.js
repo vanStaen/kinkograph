@@ -219,12 +219,15 @@ export const contactService = {
             : { name: message.visitorName, email: message.visitorEmail },
           messages: [],
           unreadCount: 0,
+          resolved: false,
         });
       }
       const thread = threads.get(key);
       // A visitor may give another name in a later message: the last one
       if (thread.visitor) thread.visitor.name = message.visitorName;
       thread.messages.push(messageSummary(message));
+      // Resolved when its last message is: a new message reopens it
+      thread.resolved = !!message.resolved;
       if (!message.fromAdmin && !message.read) thread.unreadCount += 1;
     }
 
@@ -247,6 +250,20 @@ export const contactService = {
       { where: { ...where, fromAdmin: false, read: false } },
     );
     return true;
+  },
+
+  /**
+   * Marks a thread (see getAdminThreads) as resolved, or reopens it.
+   * Resolving also reads it.
+   */
+  async setThreadResolved(key, resolved) {
+    if (typeof resolved !== "boolean") {
+      throw new ContactError(400, "'resolved' must be true or false");
+    }
+    const where = whereOfThread(key);
+    await Contactmessage.update({ resolved }, { where });
+    if (resolved) await this.markThreadAsRead(key);
+    return { key, resolved };
   },
 
   /** The team answers a member, who is told so by email */
