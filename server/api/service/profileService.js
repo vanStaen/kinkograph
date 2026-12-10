@@ -8,6 +8,12 @@ import {
   FRIENDSHIP_ACCEPTED,
   FRIENDSHIP_PENDING,
 } from "../../models/Friendship.js";
+import { settingsService } from "./settingsService.js";
+import { notificationService } from "./notificationService.js";
+import {
+  passesContentFilter,
+  readProfilSettings,
+} from "../../lib/userSettings.js";
 import { parseTags, pictureService } from "./pictureService.js";
 import { tagService } from "./tagService.js";
 import {
@@ -93,7 +99,12 @@ const findProfileUser = async (username) => {
     throw new ProfileError("User not found", 404);
   }
   const user = await User.findOne({
-    attributes: [...SUMMARY_ATTRIBUTES, "archived", "createdAt"],
+    attributes: [
+      ...SUMMARY_ATTRIBUTES,
+      "archived",
+      "createdAt",
+      "profilSettings",
+    ],
     where: { username },
   });
   if (!user || user.archived) {
@@ -138,6 +149,75 @@ const otherSide = (friendship, userId) =>
   sameId(friendship.requesterId, userId)
     ? friendship.addresseeId
     : friendship.requesterId;
+
+/**
+ * Whether what a user opened to `level` (their privacy settings:
+ * "everyone", "members", "friends" or "nobody") is visible to the viewer.
+ * Members are users with an account: guests are not.
+ */
+export const isVisibleTo = (level, { isMember, isFriend }) =>
+  level === "everyone" ||
+  (level === "members" && isMember) ||
+  (level === "friends" && isMember && isFriend);
+
+/**
+ * What the viewer may see of a user, as their privacy settings say: their
+ * profile (counts, friends), activity and who they follow. Everything on
+ * one's own profile.
+ */
+const accessOf = async (viewer, user) => {
+  const isOwn = Boolean(viewer.isMember) && sameId(user.id, viewer.userId);
+  const settings = readProfilSettings(user.profilSettings);
+  const friendship =
+    viewer.isMember && !isOwn
+      ? await findFriendship(viewer.userId, user.id)
+      : null;
+  const who = {
+    isMember: Boolean(viewer.isMember),
+    isFriend: friendship?.status === FRIENDSHIP_ACCEPTED,
+  };
+  const profile = isOwn || isVisibleTo(settings.profileVisibility, who);
+  return {
+    isOwn,
+    settings,
+    friendship,
+    profile,
+    activity:
+      isOwn || (profile && isVisibleTo(settings.activityVisibility, who)),
+    following: isOwn || (profile && settings.showFollowing),
+  };
+};
+
+const PRIVATE = {
+  profile: "This profile is private",
+  activity: "This activity is private",
+  following: "Who this user follows is private",
+};
+
+const requireAccess = (access, part) => {
+  if (!access[part]) {
+    throw new ProfileError(PRIVATE[part], 403);
+  }
+};
+
+/**
+ * Whether the viewer may ask the user to be friends, as the user's
+ * settings say: from everyone, from the people they follow, or nobody.
+ */
+const acceptsRequestFrom = async (settings, userId, viewerId) => {
+  switch (settings.friendRequests) {
+    case "everyone":
+      return true;
+    case "following":
+      return Boolean(
+        await Follow.findOne({
+          where: { followerId: userId, followingId: viewerId },
+        }),
+      );
+    default:
+      return false;
+  }
+};
 
 const signThumbnail = async (picture) => {
   try {
@@ -202,11 +282,14 @@ const dayOf = (date) => new Date(date).toISOString().slice(0, 10);
  * The pictures of these favorite events that are online (no 18+ for a
  * guest), dated by when they were favorited, newest first.
  */
-const favoritedPictures = async (events, viewer) => {
-  const pictures = await pictureService.getOnlinePicturesByIds(
-    events.map((event) => event.pictureId),
-    { includeAdult: viewer.isMember },
-  );
+const favoritedPictures = async (events, viewer, contentFilter = null) => {
+  if (events.length === 0) return [];
+  const pictures = (
+    await pictureService.getOnlinePicturesByIds(
+      events.map((event) => event.pictureId),
+      { includeAdult: viewer.isMember },
+    )
+  ).filter((picture) => passesContentFilter(picture, contentFilter));
   const byId = new Map(
     pictures.map((picture) => [String(picture.id), picture]),
   );
@@ -273,56 +356,94 @@ export const profileService = {
    */
   async getProfile(viewer, username) {
     const user = await findProfileUser(username);
-    const isOwn = viewer.isMember && sameId(user.id, viewer.userId);
-    const [following, followers, friends, pictures] = await Promise.all([
-      Follow.count({ where: { followerId: user.id } }),
-      Follow.count({ where: { followingId: user.id } }),
-      Friendship.count({ where: friendsWhere(user.id) }),
-      pictureService.countPicturesOfUser(user.id, {
-        online: true,
-        includeAdult: viewer.isMember,
-      }),
-    ]);
+    const access = await accessOf(viewer, user);
+    const { isOwn } = access;
+
+    let counts = null;
+    if (access.profile) {
+      const [following, followers, friends, pictures] = await Promise.all([
+        Follow.count({ where: { followerId: user.id } }),
+        Follow.count({ where: { followingId: user.id } }),
+        Friendship.count({ where: friendsWhere(user.id) }),
+        pictureService.countPicturesOfUser(user.id, {
+          online: true,
+          includeAdult: viewer.isMember,
+        }),
+      ]);
+      counts = { following, followers, friends, pictures };
+    }
 
     let relation = null;
     if (viewer.isMember && !isOwn) {
-      const [follow, friendship] = await Promise.all([
-        Follow.findOne({
-          where: { followerId: viewer.userId, followingId: user.id },
-        }),
-        findFriendship(viewer.userId, user.id),
-      ]);
+      const follow = await Follow.findOne({
+        where: { followerId: viewer.userId, followingId: user.id },
+      });
+      const friendship = relationOf(access.friendship, viewer.userId);
       relation = {
         isFollowing: Boolean(follow),
-        friendship: relationOf(friendship, viewer.userId),
+        friendship,
+        // A new request (answering theirs is always possible)
+        canRequestFriendship:
+          friendship !== RELATION.NONE ||
+          (await acceptsRequestFrom(access.settings, user.id, viewer.userId)),
       };
     }
 
     return {
       user: { ...(await summarizeUser(user)), createdAt: user.createdAt },
       isOwn,
-      counts: { following, followers, friends, pictures },
+      // Null when the profile is private for the viewer
+      counts,
       relation,
+      // What the viewer may open (the privacy settings of the user)
+      visibility: {
+        profile: access.profile,
+        activity: access.activity,
+        following: access.following,
+      },
     };
   },
 
   /** The activity of a user (see buildActivity). No 18+ picture for guests */
+  // What the user chose to show of their activity, without the pictures
+  // the settings of the viewer leave out (muted tags, 18+ hidden)
   async getActivity(viewer, username) {
     const user = await findProfileUser(username);
-    const [friendships, pictures, favoriteEvents] = await Promise.all([
-      Friendship.findAll({
-        where: friendsWhere(user.id),
-        order: [["acceptedAt", "DESC"]],
-        limit: ACTIVITY_LENGTH,
-      }),
-      pictureService.getPicturesOfUser(user.id, {
-        online: true,
-        includeAdult: viewer.isMember,
-        limit: ACTIVITY_PICTURES,
-      }),
-      favoriteEventService.getLatest(user.id, ACTIVITY_PICTURES),
-    ]);
-    const favorites = await favoritedPictures(favoriteEvents, viewer);
+    const access = await accessOf(viewer, user);
+    requireAccess(access, "activity");
+    const shows = (setting) => access.isOwn || access.settings[setting];
+    const none = Promise.resolve([]);
+    const [friendships, allPictures, favoriteEvents, contentFilter] =
+      await Promise.all([
+        shows("activityFriendships")
+          ? Friendship.findAll({
+              where: friendsWhere(user.id),
+              order: [["acceptedAt", "DESC"]],
+              limit: ACTIVITY_LENGTH,
+            })
+          : none,
+        shows("activityUploads")
+          ? pictureService.getPicturesOfUser(user.id, {
+              online: true,
+              includeAdult: viewer.isMember,
+              limit: ACTIVITY_PICTURES,
+            })
+          : none,
+        shows("activityFavorites")
+          ? favoriteEventService.getLatest(user.id, ACTIVITY_PICTURES)
+          : none,
+        viewer.isMember
+          ? settingsService.contentFilterOf(viewer.userId)
+          : Promise.resolve(null),
+      ]);
+    const pictures = allPictures.filter((picture) =>
+      passesContentFilter(picture, contentFilter),
+    );
+    const favorites = await favoritedPictures(
+      favoriteEvents,
+      viewer,
+      contentFilter,
+    );
     const friends = await summarizeUsers(
       friendships.map((friendship) => otherSide(friendship, user.id)),
     );
@@ -340,9 +461,10 @@ export const profileService = {
     });
   },
 
-  /** Who a user follows, the latest first */
-  async getFollowing(username) {
+  /** Who a user follows, the latest first (if they show it) */
+  async getFollowing(viewer, username) {
     const user = await findProfileUser(username);
+    requireAccess(await accessOf(viewer, user), "following");
     const follows = await Follow.findAll({
       where: { followerId: user.id },
       order: [["createdAt", "DESC"]],
@@ -350,9 +472,10 @@ export const profileService = {
     return summarizeUsers(follows.map((follow) => follow.followingId));
   },
 
-  /** The friends of a user, the latest first */
-  async getFriends(username) {
+  /** The friends of a user, the latest first (if their profile is open) */
+  async getFriends(viewer, username) {
     const user = await findProfileUser(username);
+    requireAccess(await accessOf(viewer, user), "profile");
     const friendships = await Friendship.findAll({
       where: friendsWhere(user.id),
       order: [["acceptedAt", "DESC"]],
@@ -463,9 +586,13 @@ export const profileService = {
 
   async follow(viewerId, username) {
     const user = await findOtherUser(viewerId, username);
-    await Follow.findOrCreate({
+    const result = await Follow.findOrCreate({
       where: { followerId: viewerId, followingId: user.id },
     });
+    if (Array.isArray(result) && result[1]) {
+      // Not awaited: the email never delays (nor fails) the follow
+      notificationService.newFollower(user.id, viewerId);
+    }
     return { isFollowing: true };
   },
 
@@ -485,11 +612,19 @@ export const profileService = {
     const user = await findOtherUser(viewerId, username);
     const friendship = await findFriendship(viewerId, user.id);
     if (!friendship) {
+      const settings = readProfilSettings(user.profilSettings);
+      if (!(await acceptsRequestFrom(settings, user.id, viewerId))) {
+        throw new ProfileError(
+          `${user.username} doesn't accept friend requests`,
+          403,
+        );
+      }
       const created = await Friendship.create({
         requesterId: viewerId,
         addresseeId: user.id,
         status: FRIENDSHIP_PENDING,
       });
+      notificationService.friendRequest(user.id, viewerId);
       return { friendship: relationOf(created, viewerId) };
     }
     if (

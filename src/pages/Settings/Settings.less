@@ -26,21 +26,6 @@
   background-size: cover;
 }
 
-.settings__paragraph {
-  z-index: 2;
-  width: 90vw;
-  font-size: 10px;
-  color: var(--kg-text-soft);
-  margin: 0 0 2em 0;
-  font-weight: 300;
-  letter-spacing: 2px;
-  text-align: justify;
-}
-
-.settings__paragraph span {
-  background-color: var(--kg-veil);
-}
-
 .settings__returnLink {
   z-index: 2;
   color: var(--kg-text-muted);
@@ -66,11 +51,6 @@
   letter-spacing: 10px;
 }
 
-.settings__bold {
-  color: var(--kg-text);
-  font-weight: 600;
-}
-
 .settings__section {
   z-index: 2;
   width: min(90vw, 560px);
@@ -84,7 +64,7 @@
 }
 
 .settings__sectionTitle {
-  margin: 0 0 16px 0;
+  margin: 0 0 8px 0;
   color: var(--kg-text-muted);
   font-size: 13px;
   font-weight: 400;
@@ -114,23 +94,6 @@
   line-height: 1.5;
 }
 
-.settings__sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 8px 0;
-
-  .settings__sectionTitle {
-    margin: 0;
-  }
-}
-
-.settings__soon {
-  margin: 0;
-  letter-spacing: 1px;
-}
-
 .settings__intro {
   margin: 0 0 8px 0;
   color: var(--kg-text-subtle);
@@ -156,23 +119,24 @@
   flex: 1 1 240px;
 }
 
-.settings__legal {
-  z-index: 2;
-  width: 90vw;
-  margin: 1em 0 0 0;
-}
-
-.settings__legalSummary {
-  cursor: pointer;
-  margin: 0 0 1.5em 0;
-  color: var(--kg-text-muted);
-  font-size: 12px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  text-align: center;
-}
-
 .settings__needsAccount {
   margin-left: 0.4em;
   color: var(--kg-text-muted);
+}
+
+.settings__subTitle {
+  margin: 24px 0 4px 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.settings__linkButton {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--kg-accent);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
 }

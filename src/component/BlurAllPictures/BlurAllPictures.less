@@ -1,0 +1,5 @@
+// "Blur all pictures": sharp only under the mouse (or once tapped). The
+// avatars stay sharp. !important: the gallery sets its hover filters inline.
+.kg-blurAll .App__main :not(:hover):not(.ant-avatar) > img:not(:hover) {
+  filter: blur(18px) !important;
+}

@@ -77,12 +77,33 @@ const userPicturesWhere = (userId, online, offline, includeAdult) => {
   return where;
 };
 
-// The gallery (tagged pictures) or the moderation queue, never the
-// pictures put offline by their uploader
-const buildWhere = (showMissing, filter) => {
-  const where = { tags_missing: showMissing, offline: false };
+// For LIKE patterns: a tag is matched as written, % and _ included
+const escapeLike = (value) => String(value).replace(/[\\%_]/g, "\\$&");
+
+const NOT_ADULT = { [Op.or]: [{ [Op.eq]: false }, { [Op.is]: null }] };
+
+/**
+ * Where clause of the gallery: online pictures (or the moderation queue),
+ * never the pictures put offline by their uploader,
+ * with all the tags of `filter`. `contentFilter` (see lib/userSettings.js)
+ * leaves out the 18+ pictures and the muted tags of the viewer.
+ */
+export const buildWhere = (showMissing, filter, contentFilter = null) => {
+  const conditions = [];
   if (Array.isArray(filter) && filter.length > 0) {
-    where.tags = tagFilter(filter);
+    conditions.push(tagFilter(filter));
+  }
+  (contentFilter?.mutedTags ?? []).forEach((tag) => {
+    conditions.push({ [Op.notILike]: `%"${escapeLike(tag)}"%` });
+  });
+  const where = { tags_missing: showMissing, offline: false };
+  if (conditions.length === 1) {
+    where.tags = conditions[0];
+  } else if (conditions.length > 1) {
+    where.tags = { [Op.and]: conditions };
+  }
+  if (contentFilter?.hideAdult) {
+    where.adult_content = NOT_ADULT;
   }
   return where;
 };
@@ -96,6 +117,7 @@ export const pictureService = {
     maxHeight,
     imgBuffer,
     userId = null,
+    adultContent = null,
   ) {
     try {
       const fingerprint = await createFingerPrintImage(imgBuffer);
@@ -107,6 +129,7 @@ export const pictureService = {
         maxWidth,
         maxHeight,
         userId,
+        adult_content: adultContent,
       });
       return await picture.save();
     } catch (err) {
@@ -138,9 +161,16 @@ export const pictureService = {
     }
   },
 
-  async getPictures(showMissing, limit, offset, filter, order) {
+  async getPictures(
+    showMissing,
+    limit,
+    offset,
+    filter,
+    order,
+    contentFilter = null,
+  ) {
     return await Picture.findAll({
-      where: buildWhere(showMissing, filter),
+      where: buildWhere(showMissing, filter, contentFilter),
       limit: parseInt(limit) === 0 ? null : limit,
       offset,
       order: [["id", order]],
@@ -229,9 +259,9 @@ export const pictureService = {
     return count;
   },
 
-  async countPictures(showMissing, filter) {
+  async countPictures(showMissing, filter, contentFilter = null) {
     return await Picture.count({
-      where: buildWhere(showMissing, filter),
+      where: buildWhere(showMissing, filter, contentFilter),
     });
   },
 
@@ -429,7 +459,7 @@ export const pictureService = {
       };
     }
     return await Picture.findAll({
-      attributes: ["id", "key", "adult_content", "userId", "createdAt"],
+      attributes: ["id", "key", "tags", "adult_content", "userId", "createdAt"],
       where,
     });
   },

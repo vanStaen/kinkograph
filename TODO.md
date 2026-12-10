@@ -12,7 +12,7 @@
   - [x] Store information in User Db
   - [x] Store information in userStore
   - [x] Pop up on connect
-  - [ ] 1 mail every 3 month since last connection
+  - [x] 1 mail every 3 month since last connection (settings: summary of new pictures)
 - [ ] GalleryOverlaySimple : Add disclaimer if pic tag as Adult
 - [ ] Detect duplicate images based on fingerprints
   - [x] Add fingerprints to picture table and model

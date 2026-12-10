@@ -1,6 +1,57 @@
 import { Router } from "express";
 import { userService } from "../service/userService.js";
+import { requireMember } from "../../middleware/guards.js";
 const router = Router();
+
+// Answers the error of a user's own change with its status (400 otherwise)
+const sendAccountError = (res, err) => {
+  const status = err.status ?? 400;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: `${err.message ?? err}` });
+};
+
+// Change the password of the logged in user, who gives the current one
+router.post("/password", requireMember, async (req, res) => {
+  try {
+    await userService.changeOwnPassword(
+      req.userId,
+      req.body?.currentPassword,
+      req.body?.newPassword,
+    );
+    res.status(200).json({ changed: true });
+  } catch (err) {
+    sendAccountError(res, err);
+  }
+});
+
+// Change the email of the logged in user: a link to confirm it is sent to
+// the new address
+router.post("/email/change", requireMember, async (req, res) => {
+  try {
+    await userService.requestEmailChange(
+      req.userId,
+      req.body?.password,
+      req.body?.email,
+    );
+    res.status(200).json({ sent: true });
+  } catch (err) {
+    sendAccountError(res, err);
+  }
+});
+
+// Everything kept about the logged in user, as a file to download
+router.get("/export", requireMember, async (req, res) => {
+  try {
+    const data = await userService.exportData(req.userId);
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="kinkograph-data.json"',
+    );
+    res.status(200).json(data);
+  } catch (err) {
+    sendAccountError(res, err);
+  }
+});
 
 // Get all user
 router.get("/", async (req, res) => {
@@ -151,18 +202,13 @@ router.post("/emailverified", async (req, res) => {
   }
 });
 
-// POST store Favorites
-router.patch("/", async (req, res) => {
-  if (!req.isAuth) {
-    res.status(401).json({
-      error: "Unauthorized",
-    });
-    return;
-  }
+// PATCH the logged in user: names, username, language, settings, favorites
+router.patch("/", requireMember, async (req, res) => {
   try {
     await userService.updateUser(req.userId, { input: req.body.input });
     res.status(201).json({ message: "Success! The updates have been saved." });
   } catch (err) {
+    if (err.status) return sendAccountError(res, err);
     res.status(400).json({
       error: `${err}`,
     });

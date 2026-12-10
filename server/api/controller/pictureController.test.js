@@ -12,8 +12,25 @@ jest.mock("../service/pictureService.js", () => ({
     markAdultChecked: jest.fn(),
     countPendingPicturesOf: jest.fn(),
     addPicture: jest.fn(),
+    getPictureById: jest.fn(),
+    getPictureByKey: jest.fn(),
+    patchPictureById: jest.fn(),
+    deletePicture: jest.fn(),
   },
 }));
+jest.mock("../service/settingsService.js", () => ({
+  settingsService: {
+    contentFilterOf: jest.fn(async () => null),
+    profilSettingsOf: jest.fn(async () => ({
+      stripMetadata: true,
+      defaultAdult: true,
+    })),
+  },
+}));
+jest.mock("../service/notificationService.js", () => ({
+  notificationService: { pictureReviewed: jest.fn() },
+}));
+jest.mock("../../models/User.js", () => ({ User: { findOne: jest.fn() } }));
 jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
   uploadFileToS3: jest.fn(),
 }));
@@ -272,6 +289,8 @@ describe("POST /pictures (upload)", () => {
       3,
       expect.any(Buffer),
       "7",
+      // The default of the uploader's settings
+      true,
     );
   });
 
@@ -288,5 +307,67 @@ describe("POST /pictures (upload)", () => {
     const res = await upload(ADMIN);
     expect(res.status).toBe(200);
     expect(pictureService.countPendingPicturesOf).not.toHaveBeenCalled();
+  });
+});
+
+describe("moderation emails", () => {
+  const { notificationService } = require("../service/notificationService.js");
+
+  it("tells the uploader when their picture goes online", async () => {
+    pictureService.getPictureById.mockResolvedValue({
+      id: 4,
+      userId: 7,
+      tags_missing: true,
+      adult_content: false,
+    });
+    const res = await call("PATCH", "/pictures/4", ADMIN, { tags: '["Rope"]' });
+    expect(res.status).toBe(201);
+    expect(notificationService.pictureReviewed).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 4, userId: 7, tags: '["Rope"]' }),
+      true,
+    );
+  });
+
+  it("does not tell anything when the tags of an online picture change", async () => {
+    pictureService.getPictureById.mockResolvedValue({
+      id: 4,
+      userId: 7,
+      tags_missing: false,
+    });
+    await call("PATCH", "/pictures/4", ADMIN, { tags: '["Rope"]' });
+    expect(notificationService.pictureReviewed).not.toHaveBeenCalled();
+  });
+
+  it("tells the uploader when their waiting picture is refused", async () => {
+    pictureService.getPictureByKey.mockResolvedValue({
+      id: 4,
+      userId: 7,
+      tags_missing: true,
+    });
+    const res = await call("DELETE", "/pictures/abc", ADMIN);
+    expect(res.status).toBe(200);
+    expect(notificationService.pictureReviewed).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 4 }),
+      false,
+    );
+  });
+});
+
+describe("GET /pictures/credit/:id", () => {
+  const { User } = require("../../models/User.js");
+
+  it.each([
+    ['{"credit":true}', "jane"],
+    ["{}", "jane"],
+    ['{"credit":false}', null],
+  ])("with the settings %s credits %p", async (profilSettings, expected) => {
+    pictureService.getPictureById.mockResolvedValue({
+      id: 4,
+      userId: 7,
+      tags_missing: false,
+    });
+    User.findOne.mockResolvedValue({ id: 7, username: "jane", profilSettings });
+    const res = await call("GET", "/pictures/credit/4", USER);
+    expect(await res.json()).toEqual({ username: expected });
   });
 });
