@@ -18,31 +18,41 @@
     justify-content: center;
   }
 
-  // Back to where the user came from
+  // Back to where the user came from: the round close button of the
+  // other pages (see AdminHeader.less)
   &__close {
     position: absolute;
-    top: 16px;
-    right: 16px;
+    top: 14px;
+    right: 20px;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    border: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--kg-border-subtle);
     border-radius: 50%;
-    background: none;
-    color: var(--kg-text-subtle);
-    font-size: 18px;
+    background-color: var(--kg-fill);
+    color: var(--kg-text-muted);
+    font-size: 16px;
     cursor: pointer;
     transition:
-      color 0.3s,
-      background-color 0.3s;
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s,
+      transform 0.2s;
 
     &:hover,
     &:focus-visible {
-      background-color: var(--kg-fill);
-      color: var(--kg-accent);
+      color: var(--kg-text);
+      border-color: var(--kg-border-strong);
+      background-color: var(--kg-hover-soft);
+      outline: none;
+    }
+
+    &:active {
+      transform: scale(0.94);
     }
   }
 
