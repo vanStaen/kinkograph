@@ -35,12 +35,20 @@ const DEFAULT_MESSAGES: Record<ErrorKind, string> = {
 export class ApiError extends Error {
   kind: ErrorKind;
   status?: number;
+  /** The message the backend sent with the error, if any */
+  serverMessage?: string;
 
-  constructor(kind: ErrorKind, message?: string, status?: number) {
+  constructor(
+    kind: ErrorKind,
+    message?: string,
+    status?: number,
+    serverMessage?: string,
+  ) {
     super(message ?? DEFAULT_MESSAGES[kind]);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -66,6 +74,7 @@ export const apiErrorFromStatus = (
     kind,
     message || `${DEFAULT_MESSAGES[kind]} (${status})`,
     status,
+    message || undefined,
   );
 };
 
