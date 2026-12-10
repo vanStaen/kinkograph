@@ -137,7 +137,9 @@
       "density": "Thumbnail size",
       "density_compact": "Small",
       "density_comfortable": "Medium",
-      "density_large": "Large"
+      "density_large": "Large",
+      "blurUntilHover": "Blur all pictures",
+      "blurUntilHoverHelp": "Pictures are sharp only under the mouse, or when you tap them. Saved in this browser only."
     },
     "content": {
       "title": "Content",
@@ -150,20 +152,6 @@
       "mutedTags": "Muted tags",
       "mutedTagsPlaceholder": "Tags you never want to see",
       "mutedTagsHelp": "Pictures with one of these tags are left out of the gallery, the activity of other users and the emails."
-    },
-    "discretion": {
-      "title": "Discretion",
-      "intro": "For when someone could look over your shoulder. Saved in this browser only.",
-      "blurUntilHover": "Blur all pictures",
-      "blurUntilHoverHelp": "Pictures are sharp only under the mouse, or when you tap them.",
-      "panicKey": "Panic key",
-      "panicKeyHelp": "Press Esc twice to leave Kinkograph at once for a neutral page.",
-      "autoLock": "Lock after",
-      "autoLock_never": "Never",
-      "autoLock_5min": "5 minutes",
-      "autoLock_15min": "15 minutes",
-      "autoLock_1h": "1 hour",
-      "autoLockHelp": "Hides the gallery after this time without activity, until you enter a PIN."
     },
     "privacy": {
       "title": "Profile & privacy",
@@ -246,17 +234,7 @@
       "passwordFailed": "Your password could not be changed",
       "exportFailed": "Your data could not be downloaded"
     },
-    "saveFailed": "This setting could not be saved",
-    "lock": {
-      "locked": "Kinkograph is locked.",
-      "enterPin": "Enter your PIN",
-      "forgotPin": "Forgot your PIN? Log out",
-      "choosePin": "Choose a PIN",
-      "choosePinHelp": "6 characters, asked to unlock Kinkograph in this browser.",
-      "confirmPin": "Enter the same PIN again",
-      "pinMismatch": "The two PINs were different: choose one again.",
-      "changePin": "Change the PIN"
-    }
+    "saveFailed": "This setting could not be saved"
   },
   "confirm": {
     "cancel": "Cancel",

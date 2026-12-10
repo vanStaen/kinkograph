@@ -63,6 +63,13 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         defaultValue: "comfortable",
         storage: "profilSettings",
       },
+      {
+        key: "blurUntilHover",
+        type: "switch",
+        defaultValue: false,
+        storage: "browser",
+        help: true,
+      },
     ],
   },
   {
@@ -82,34 +89,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         type: "tags",
         defaultValue: [],
         storage: "profilSettings",
-        help: true,
-      },
-    ],
-  },
-  {
-    key: "discretion",
-    needsAccount: false,
-    settings: [
-      {
-        key: "blurUntilHover",
-        type: "switch",
-        defaultValue: false,
-        storage: "browser",
-        help: true,
-      },
-      {
-        key: "panicKey",
-        type: "switch",
-        defaultValue: false,
-        storage: "browser",
-        help: true,
-      },
-      {
-        key: "autoLock",
-        type: "select",
-        options: ["never", "5min", "15min", "1h"],
-        defaultValue: "never",
-        storage: "browser",
         help: true,
       },
     ],

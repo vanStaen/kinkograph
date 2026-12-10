@@ -24,7 +24,7 @@ import { NotFound } from "./pages/NotFound/NotFound";
 import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { MaintenanceBanner } from "./component/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./component/Footer/Footer";
-import { Discretion } from "./component/Discretion/Discretion";
+import { BlurAllPictures } from "./component/BlurAllPictures/BlurAllPictures";
 import {
   MAINTENANCE_CHECK_INTERVAL_IN_MS,
   maintenanceStore,
@@ -108,7 +108,7 @@ const App = observer(() => {
 
   return (
     <ConfigProvider theme={isDark ? DARK_ANTD_THEME : undefined}>
-      <Discretion />
+      <BlurAllPictures />
       <Router>
         {/* Nothing until the server told whether the app is offline, so
           the app never shows for a moment before the maintenance page */}

@@ -136,7 +136,9 @@
       "density": "Größe der Vorschaubilder",
       "density_compact": "Klein",
       "density_comfortable": "Mittel",
-      "density_large": "Groß"
+      "density_large": "Groß",
+      "blurUntilHover": "Alle Bilder verschwimmen",
+      "blurUntilHoverHelp": "Bilder sind nur unter der Maus scharf, oder wenn du sie antippst. Nur in diesem Browser gespeichert."
     },
     "content": {
       "title": "Inhalte",
@@ -149,20 +151,6 @@
       "mutedTags": "Stummgeschaltete Tags",
       "mutedTagsPlaceholder": "Tags, die du nie sehen willst",
       "mutedTagsHelp": "Bilder mit einem dieser Tags erscheinen nicht in der Galerie, in den Aktivitäten anderer und in den E-Mails."
-    },
-    "discretion": {
-      "title": "Diskretion",
-      "intro": "Für den Fall, dass jemand über deine Schulter schaut. Nur in diesem Browser gespeichert.",
-      "blurUntilHover": "Alle Bilder verschwimmen",
-      "blurUntilHoverHelp": "Bilder sind nur unter der Maus scharf, oder wenn du sie antippst.",
-      "panicKey": "Notfalltaste",
-      "panicKeyHelp": "Drücke zweimal Esc, um Kinkograph sofort für eine neutrale Seite zu verlassen.",
-      "autoLock": "Sperren nach",
-      "autoLock_never": "Nie",
-      "autoLock_5min": "5 Minuten",
-      "autoLock_15min": "15 Minuten",
-      "autoLock_1h": "1 Stunde",
-      "autoLockHelp": "Verbirgt die Galerie nach dieser Zeit ohne Aktivität, bis du eine PIN eingibst."
     },
     "privacy": {
       "title": "Profil & Privatsphäre",
@@ -245,17 +233,7 @@
       "passwordFailed": "Dein Passwort konnte nicht geändert werden",
       "exportFailed": "Deine Daten konnten nicht heruntergeladen werden"
     },
-    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden",
-    "lock": {
-      "locked": "Kinkograph ist gesperrt.",
-      "enterPin": "Gib deine PIN ein",
-      "forgotPin": "PIN vergessen? Abmelden",
-      "choosePin": "Wähle eine PIN",
-      "choosePinHelp": "6 Zeichen, zum Entsperren von Kinkograph in diesem Browser.",
-      "confirmPin": "Gib dieselbe PIN noch einmal ein",
-      "pinMismatch": "Die beiden PINs waren verschieden: wähle noch einmal eine.",
-      "changePin": "PIN ändern"
-    }
+    "saveFailed": "Diese Einstellung konnte nicht gespeichert werden"
   },
   "confirm": {
     "cancel": "Abbrechen",

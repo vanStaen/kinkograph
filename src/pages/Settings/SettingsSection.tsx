@@ -5,7 +5,6 @@ import { observer } from "mobx-react";
 
 import { settingsStore } from "../../store/settingsStore";
 import { pictureStore } from "../../store/pictureStore";
-import { discretionStore } from "../../store/discretionStore";
 import { getTags } from "../../store/calls/getTags";
 import { notifyError } from "../../helpers/notifyError";
 
@@ -14,7 +13,6 @@ import {
   SettingValue,
   SettingsSectionDefinition,
 } from "./settingsDefinitions";
-import { PinModal } from "./PinModal";
 
 // Changing these changes the pictures of the gallery
 const GALLERY_CONTENT_SETTINGS = ["adult", "mutedTags"];
@@ -134,22 +132,11 @@ export const SettingsSection = observer(
   ({ section }: { section: SettingsSectionDefinition }) => {
     const { t } = useTranslation();
     const save = useSaveSetting();
-    const [pinFor, setPinFor] = useState<string | null>(null);
     const titleId = `settings-${section.key}`;
     const disabled = section.needsAccount && !settingsStore.hasAccount;
 
-    const change = (setting: Setting, value: SettingValue) => {
-      // A lock needs a PIN: it is chosen first
-      if (setting.key === "autoLock") {
-        if (value === "never") {
-          discretionStore.removePin();
-        } else if (!discretionStore.hasPin) {
-          setPinFor(value as string);
-          return;
-        }
-      }
+    const change = (setting: Setting, value: SettingValue) =>
       save(setting.key, value);
-    };
 
     return (
       <section className="settings__section" aria-labelledby={titleId}>
@@ -183,29 +170,9 @@ export const SettingsSection = observer(
                   {t(`settings.${section.key}.${setting.key}Help`)}
                 </p>
               )}
-              {setting.key === "autoLock" &&
-                discretionStore.hasPin &&
-                settingsStore.value("autoLock") !== "never" && (
-                  <button
-                    type="button"
-                    className="settings__linkButton"
-                    onClick={() => setPinFor("change")}
-                  >
-                    {t("settings.lock.changePin")}
-                  </button>
-                )}
             </div>
           );
         })}
-        {pinFor && (
-          <PinModal
-            onCancel={() => setPinFor(null)}
-            onSaved={() => {
-              if (pinFor !== "change") save("autoLock", pinFor);
-              setPinFor(null);
-            }}
-          />
-        )}
       </section>
     );
   },

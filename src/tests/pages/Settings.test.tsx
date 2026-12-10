@@ -115,7 +115,7 @@ describe("Settings Page", () => {
     ).toBeDisabled();
     expect(
       screen.getByRole("switch", {
-        name: "settings.discretion.blurUntilHover",
+        name: "settings.gallery.blurUntilHover",
       }),
     ).toBeEnabled();
     expect(
@@ -123,13 +123,15 @@ describe("Settings Page", () => {
     ).toBeDisabled();
   });
 
-  it("keeps a discretion setting in this browser", () => {
+  it("keeps the blur of all pictures in this browser", () => {
     renderSettings();
     fireEvent.click(
-      screen.getByRole("switch", { name: "settings.discretion.panicKey" }),
+      screen.getByRole("switch", {
+        name: "settings.gallery.blurUntilHover",
+      }),
     );
-    expect(settingsStore.value("panicKey")).toBe(true);
-    expect(localStorage.getItem("kg.setting.panicKey")).toBe("true");
+    expect(settingsStore.value("blurUntilHover")).toBe(true);
+    expect(localStorage.getItem("kg.setting.blurUntilHover")).toBe("true");
     expect(userStore.updateProfilSettings).not.toHaveBeenCalled();
   });
 
@@ -201,11 +203,6 @@ describe("Settings Page", () => {
       "account.changePassword",
       "account.exportData",
       "account.exportDataHelp",
-      "lock.locked",
-      "lock.enterPin",
-      "lock.forgotPin",
-      "lock.choosePin",
-      "lock.confirmPin",
     ];
     ["en", "de", "fr"].forEach((code) => keys.push(`account.language_${code}`));
     SETTINGS_SECTIONS.forEach((section) => {
