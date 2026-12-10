@@ -38,9 +38,30 @@ jest.mock("../service/backupService.js", () => ({
   },
 }));
 
+jest.mock("../service/contactService.js", () => {
+  class ContactError extends Error {
+    constructor(status, message) {
+      super(message);
+      this.status = status;
+    }
+  }
+  return {
+    ContactError,
+    contactService: {
+      getAdminThreads: jest.fn(),
+      markThreadAsRead: jest.fn(),
+      reply: jest.fn(),
+    },
+  };
+});
+
 const { adminService, AdminError } = require("../service/adminService.js");
 const { maintenanceService } = require("../service/maintenanceService.js");
 const { backupService } = require("../service/backupService.js");
+const {
+  contactService,
+  ContactError,
+} = require("../service/contactService.js");
 const { router } = require("./adminController.js");
 
 // The request is authenticated as told by the x-test-* headers (in place of
@@ -72,7 +93,12 @@ beforeAll(async () => {
 
 afterAll(() => new Promise((resolve) => server.close(resolve)));
 
-const services = () => [adminService, maintenanceService, backupService];
+const services = () => [
+  adminService,
+  maintenanceService,
+  backupService,
+  contactService,
+];
 
 beforeEach(() => {
   services().forEach((service) =>
@@ -102,6 +128,9 @@ describe.each([
   ["POST", "/admin/backups", undefined],
   ["POST", "/admin/backups/restore", { key: "kinkograph/a.json" }],
   ["DELETE", "/admin/backups", { key: "kinkograph/a.json" }],
+  ["GET", "/admin/contact", undefined],
+  ["POST", "/admin/contact/read", { key: "user-5" }],
+  ["POST", "/admin/contact/reply", { userId: 5, text: "Hi" }],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -257,6 +286,48 @@ describe("as an admin", () => {
     expect(res.status).toBe(500);
     await expect(res.json()).resolves.toEqual({ error: "Internal error" });
     console.error.mockRestore();
+  });
+});
+
+describe("contact, as an admin", () => {
+  it("lists the threads", async () => {
+    contactService.getAdminThreads.mockResolvedValue({
+      threads: [],
+      unreadCount: 0,
+    });
+    const res = await call("GET", "/admin/contact", ADMIN);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toEqual({ threads: [], unreadCount: 0 });
+  });
+
+  it("marks a thread as read", async () => {
+    const res = await call("POST", "/admin/contact/read", ADMIN, {
+      key: "user-5",
+    });
+    expect(res.status).toBe(200);
+    expect(contactService.markThreadAsRead).toHaveBeenCalledWith("user-5");
+  });
+
+  it("answers a member", async () => {
+    contactService.reply.mockResolvedValue({ message: { id: 1 } });
+    const res = await call("POST", "/admin/contact/reply", ADMIN, {
+      userId: 5,
+      text: "Hi",
+    });
+    expect(res.status).toBe(201);
+    expect(contactService.reply).toHaveBeenCalledWith(5, "Hi");
+  });
+
+  it("answers the status of a contact error", async () => {
+    contactService.reply.mockRejectedValue(
+      new ContactError(404, "User not found"),
+    );
+    const res = await call("POST", "/admin/contact/reply", ADMIN, {
+      userId: 9,
+      text: "Hi",
+    });
+    expect(res.status).toBe(404);
+    await expect(res.json()).resolves.toEqual({ error: "User not found" });
   });
 });
 

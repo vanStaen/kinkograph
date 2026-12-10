@@ -4,6 +4,7 @@ import { requireAdmin } from "../../middleware/guards.js";
 import { adminService, AdminError } from "../service/adminService.js";
 import { maintenanceService } from "../service/maintenanceService.js";
 import { backupService } from "../service/backupService.js";
+import { contactService, ContactError } from "../service/contactService.js";
 import { router as emailsRouter } from "./adminEmailsController.js";
 
 const router = Router();
@@ -12,6 +13,7 @@ const router = Router();
 // 404, 409, a refusal of S3...), with their own status
 const isClientError = (err) =>
   err instanceof AdminError ||
+  err instanceof ContactError ||
   (Number.isInteger(err?.status) &&
     err.status >= 400 &&
     (err.status < 500 || err.expose === true));
@@ -130,6 +132,36 @@ router.post("/backups/restore", requireAdmin, async (req, res) => {
 router.delete("/backups", requireAdmin, async (req, res) => {
   try {
     res.status(200).json(await backupService.remove(req.body?.key));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Contact tab: the messages written to the team, by thread
+router.get("/contact", requireAdmin, async (req, res) => {
+  try {
+    res.status(200).json(await contactService.getAdminThreads());
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Marks the messages of a thread as read by the team: { key }
+router.post("/contact/read", requireAdmin, async (req, res) => {
+  try {
+    await contactService.markThreadAsRead(req.body?.key);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Answers a member, as "kinkograph": { userId, text }
+router.post("/contact/reply", requireAdmin, async (req, res) => {
+  try {
+    res
+      .status(201)
+      .json(await contactService.reply(req.body?.userId, req.body?.text));
   } catch (err) {
     sendError(res, err);
   }

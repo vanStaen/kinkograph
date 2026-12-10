@@ -1,0 +1,209 @@
+// The Contact tab of the admin page: the threads on the left, the open one
+// on the right. Gold for the selection, the unread counts and our answers.
+.contactTab {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 48px 48px;
+  color: var(--kg-text);
+  text-align: left;
+  letter-spacing: normal;
+
+  .ant-btn,
+  .ant-input {
+    letter-spacing: normal;
+  }
+
+  &__header {
+    margin-bottom: 20px;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__intro {
+    margin: 4px 0 0;
+    color: var(--kg-text-subtle);
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 80px 0;
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  &__threads {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--kg-border-subtle);
+    list-style: none;
+  }
+
+  &__thread {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--kg-border-subtle);
+    border-left: 2px solid transparent;
+    background: none;
+    color: var(--kg-text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--kg-fill);
+    }
+
+    &--selected {
+      border-left-color: var(--kg-accent);
+      background-color: var(--kg-fill);
+      color: var(--kg-text);
+    }
+
+    &--unread .contactTab__threadName {
+      color: var(--kg-text);
+      font-weight: 600;
+    }
+  }
+
+  &__threadTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background-color: var(--kg-accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  &__threadMeta {
+    color: var(--kg-text-subtle);
+    font-size: 12px;
+  }
+
+  &__preview {
+    overflow: hidden;
+    color: var(--kg-text-subtle);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__view {
+    min-height: 240px;
+    padding: 16px 20px;
+    border: 1px solid var(--kg-border-subtle);
+    border-radius: 8px;
+  }
+
+  &__placeholder {
+    margin: 80px 0;
+    color: var(--kg-text-subtle);
+    text-align: center;
+  }
+
+  &__viewHeader {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  &__viewTitle {
+    margin: 0;
+    color: var(--kg-text);
+    font-size: 18px;
+    font-weight: 400;
+
+    a {
+      color: inherit;
+    }
+  }
+
+  &__email {
+    color: var(--kg-text-subtle);
+  }
+
+  &__messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 80%;
+
+    &--mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+  }
+
+  &__bubble {
+    padding: 8px 12px;
+    border-radius: 14px;
+    background-color: var(--kg-fill);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__message--mine &__bubble {
+    background-color: var(--kg-accent);
+    color: #000;
+  }
+
+  &__date {
+    margin-top: 2px;
+    color: var(--kg-text-faint);
+    font-size: 11px;
+  }
+
+  &__reply {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 800px) {
+  .contactTab {
+    padding: 16px;
+
+    &__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+}

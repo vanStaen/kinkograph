@@ -7,6 +7,7 @@ import {
   DashboardOutlined,
   EyeInvisibleOutlined,
   MailOutlined,
+  MessageOutlined,
   PictureOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -25,6 +26,7 @@ export type AdminDisplay =
   | "adult"
   | "tag"
   | "user"
+  | "contact"
   | "emails"
   | "danger";
 
@@ -96,6 +98,13 @@ export const ADMIN_TABS: {
     icon: <TeamOutlined />,
   },
   {
+    key: "contact",
+    page: "contact",
+    label: "Contact messages",
+    short: "Contact",
+    icon: <MessageOutlined />,
+  },
+  {
     key: "emails",
     page: "emails",
     label: "Emails",
@@ -129,6 +138,8 @@ interface AdminHeaderProps {
   tabs?: AdminDisplay[];
   /** Leaves the admin section (the X on the right, when given) */
   onClose?: () => void;
+  /** A number shown on a tab (unread contact messages...), when above 0 */
+  counts?: Partial<Record<AdminDisplay, number>>;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
@@ -136,6 +147,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   setDisplay,
   tabs,
   onClose,
+  counts,
 }) => {
   const visible = ADMIN_TABS.filter((tab) => !tabs || tabs.includes(tab.key));
   return (
@@ -181,6 +193,14 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
                 {tab.icon}
               </span>
               <span className="adminHeader__label">{tab.short}</span>
+              {!!counts?.[tab.key] && (
+                <span
+                  className="adminHeader__count"
+                  aria-label={`${counts[tab.key]} unread`}
+                >
+                  {counts[tab.key]}
+                </span>
+              )}
             </button>
           </Tooltip>
         ))}

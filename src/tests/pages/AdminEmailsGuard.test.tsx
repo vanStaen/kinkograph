@@ -2,6 +2,13 @@ import React, { useEffect as mockUseEffect } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
+jest.mock("../../pages/Admin/Contact/contactAdminApi", () => ({
+  fetchAdminContact: jest
+    .fn()
+    .mockResolvedValue({ threads: [], unreadCount: 0 }),
+  markContactThreadRead: jest.fn(),
+  replyToContact: jest.fn(),
+}));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

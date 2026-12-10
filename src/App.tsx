@@ -13,6 +13,8 @@ import { Privacy } from "./pages/Privacy/Privacy";
 import { Settings } from "./pages/Settings/Settings";
 import { Admin } from "./pages/Admin/Admin";
 import { Profile } from "./pages/Profile/Profile";
+import { Inbox } from "./pages/Inbox/Inbox";
+import { Contact } from "./pages/Contact/Contact";
 import { authStore } from "./store/authStore";
 import { userStore } from "./store/userStore";
 import { themeStore } from "./store/themeStore";
@@ -126,6 +128,8 @@ const App = observer(() => {
                 <Route path="/info" element={<Info />} />
                 <Route path="/service" element={<Service />} />
                 <Route path="/privacy" element={<Privacy />} />
+                <Route path="/inbox" element={<Inbox />} />
+                <Route path="/contact" element={<Contact />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/:username" element={<Profile />} />
