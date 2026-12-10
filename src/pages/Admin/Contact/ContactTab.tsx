@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Alert,
+  Avatar,
   Button,
   ConfigProvider,
   Empty,
@@ -38,6 +39,14 @@ const threadName = (thread: ContactThread): string =>
       ? `@${thread.user.username}`
       : `Deleted account (#${thread.user.id})`
     : (thread.visitor?.name ?? "Visitor");
+
+/** The letters shown in place of a picture: the username's, or the visitor's */
+const threadInitials = (thread: ContactThread): string => {
+  const name = thread.user
+    ? thread.user.username
+    : thread.visitor?.name?.trim();
+  return (name?.slice(0, 2) || "?").toUpperCase();
+};
 
 const formatTime = (iso: string) =>
   `${formatDate(iso)}, ${new Date(iso).toLocaleTimeString([], {
@@ -209,26 +218,36 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
                     }
                     onClick={() => select(thread)}
                   >
-                    <span className="contactTab__threadTop">
-                      <span className="contactTab__threadName">
-                        {threadName(thread)}
-                      </span>
-                      {thread.unreadCount > 0 && (
-                        <span className="contactTab__count">
-                          {thread.unreadCount}
+                    <Avatar
+                      className="contactTab__avatar"
+                      size={36}
+                      src={thread.user?.avatarUrl ?? undefined}
+                      alt={threadName(thread)}
+                    >
+                      {threadInitials(thread)}
+                    </Avatar>
+                    <span className="contactTab__threadBody">
+                      <span className="contactTab__threadTop">
+                        <span className="contactTab__threadName">
+                          {threadName(thread)}
                         </span>
-                      )}
-                    </span>
-                    <span className="contactTab__threadMeta">
-                      {thread.visitor
-                        ? `Visitor · ${thread.visitor.email}`
-                        : "Member"}
-                      {" · "}
-                      {formatDate(last.createdAt)}
-                    </span>
-                    <span className="contactTab__preview">
-                      {last.fromAdmin && "You: "}
-                      {last.text}
+                        {thread.unreadCount > 0 && (
+                          <span className="contactTab__count">
+                            {thread.unreadCount}
+                          </span>
+                        )}
+                      </span>
+                      <span className="contactTab__threadMeta">
+                        {thread.visitor
+                          ? `Visitor · ${thread.visitor.email}`
+                          : "Member"}
+                        {" · "}
+                        {formatDate(last.createdAt)}
+                      </span>
+                      <span className="contactTab__preview">
+                        {last.fromAdmin && "You: "}
+                        {last.text}
+                      </span>
                     </span>
                   </button>
                 </li>

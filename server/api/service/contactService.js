@@ -1,5 +1,6 @@
 import { Contactmessage } from "../../models/Contactmessage.js";
 import { User } from "../../models/User.js";
+import { avatarUrlOf } from "../../helpers/avatar.js";
 import { MAIN_DOMAIN } from "../../lib/emailTemplates.js";
 import { mailService } from "./mailService.js";
 
@@ -30,10 +31,11 @@ const messageSummary = (message) => ({
   createdAt: message.createdAt,
 });
 
-const userSummary = (user) => ({
+const userSummary = (user, avatarUrl = null) => ({
   id: Number(user.id),
   username: user.username,
   archived: !!user.archived,
+  avatarUrl,
 });
 
 const toUserId = (value) => {
@@ -193,10 +195,16 @@ export const contactService = {
     const users = userIds.length
       ? await User.findAll({
           where: { id: userIds },
-          attributes: ["id", "username", "archived"],
+          attributes: ["id", "username", "archived", "avatar"],
         })
       : [];
     const usersById = new Map(users.map((u) => [Number(u.id), u]));
+    // The avatar shown on each member's thread (null: the initials show)
+    const avatarUrls = new Map(
+      await Promise.all(
+        users.map(async (u) => [Number(u.id), await avatarUrlOf(u)]),
+      ),
+    );
 
     const threads = new Map();
     for (const message of messages) {
@@ -211,8 +219,13 @@ export const contactService = {
           key,
           user: message.userId
             ? user
-              ? userSummary(user)
-              : { id: Number(message.userId), username: null, archived: false }
+              ? userSummary(user, avatarUrls.get(Number(user.id)) ?? null)
+              : {
+                  id: Number(message.userId),
+                  username: null,
+                  archived: false,
+                  avatarUrl: null,
+                }
             : null,
           visitor: message.userId
             ? null
