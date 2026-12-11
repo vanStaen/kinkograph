@@ -472,6 +472,10 @@
     "settings": "Einstellungen",
     "close": "Zurück zur Galerie"
   },
+  "overlay": {
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild"
+  },
   "favorites": {
     "title": "Favoriten",
     "remove": "Aus den Favoriten entfernen",

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 jest.mock("react-i18next", () => ({
@@ -57,5 +57,51 @@ describe("GalleryOverlaySimple", () => {
       "data-error-kind",
       "server",
     );
+  });
+
+  it("browses a list with the arrows, the keys and a swipe", async () => {
+    (getSinglePicture as jest.Mock).mockResolvedValue({ id: 7, key: "k7" });
+    const onPrevious = jest.fn();
+    const onNext = jest.fn();
+    const close = jest.fn();
+    render(
+      <MemoryRouter>
+        <GalleryOverlaySimple
+          picKey="k7"
+          setShowSingleGallery={close}
+          onPrevious={onPrevious}
+          onNext={onNext}
+        />
+      </MemoryRouter>,
+    );
+    await screen.findByAltText("7");
+    fireEvent.click(screen.getByRole("button", { name: "overlay.next" }));
+    fireEvent.click(screen.getByRole("button", { name: "overlay.previous" }));
+    fireEvent.keyDown(document, { key: "ArrowRight" });
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    const overlay = document.querySelector(".overlay__overlay");
+    fireEvent.touchStart(overlay, { targetTouches: [{ clientX: 200 }] });
+    fireEvent.touchMove(overlay, { targetTouches: [{ clientX: 100 }] });
+    fireEvent.touchEnd(overlay);
+    expect(onNext).toHaveBeenCalledTimes(3);
+    expect(onPrevious).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(close).toHaveBeenCalledWith(false);
+  });
+
+  it("shows no arrow at the end of the list", async () => {
+    (getSinglePicture as jest.Mock).mockResolvedValue({ id: 7, key: "k7" });
+    render(
+      <MemoryRouter>
+        <GalleryOverlaySimple picKey="k7" setShowSingleGallery={jest.fn()} />
+      </MemoryRouter>,
+    );
+    await screen.findByAltText("7");
+    expect(
+      screen.queryByRole("button", { name: "overlay.next" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "overlay.previous" }),
+    ).not.toBeInTheDocument();
   });
 });
