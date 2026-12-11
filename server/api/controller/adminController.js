@@ -183,6 +183,27 @@ router.post("/contact/reply", requireAdmin, async (req, res) => {
   }
 });
 
+// Edits the text of an answer of the team: { text }
+router.patch("/contact/messages/:id", requireAdmin, async (req, res) => {
+  try {
+    res
+      .status(200)
+      .json(await contactService.editMessage(req.params.id, req.body?.text));
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
+// Deletes an answer of the team
+router.delete("/contact/messages/:id", requireAdmin, async (req, res) => {
+  try {
+    await contactService.deleteMessage(req.params.id);
+    res.status(200).json({ success: true });
+  } catch (err) {
+    sendError(res, err);
+  }
+});
+
 // The emails Kinkograph sends (Emails tab), see adminEmailsController.js
 router.use("/emails", emailsRouter);
 

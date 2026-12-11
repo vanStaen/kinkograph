@@ -48,6 +48,29 @@ const toUserId = (value) => {
   return id;
 };
 
+const toMessageId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ContactError(400, "Invalid message id");
+  }
+  return id;
+};
+
+/**
+ * A message written by the team, or an error: the messages of members and
+ * visitors can't be changed or deleted
+ */
+const findTeamAnswer = async (id) => {
+  const message = await Contactmessage.findOne({ where: { id } });
+  if (!message) {
+    throw new ContactError(404, "Message not found");
+  }
+  if (!message.fromAdmin) {
+    throw new ContactError(403, "Only the answers of the team can be changed");
+  }
+  return message;
+};
+
 /** The text of a message, trimmed, or an error if empty or too long */
 const checkText = (text) => {
   const content = typeof text === "string" ? text.trim() : "";
@@ -313,5 +336,24 @@ export const contactService = {
       });
     }
     return { message: messageSummary(message) };
+  },
+  /** The team corrects the text of one of its answers (admin) */
+  async editMessage(messageId, text) {
+    const id = toMessageId(messageId);
+    const content = checkText(text);
+    const message = await findTeamAnswer(id);
+    await Contactmessage.update(
+      { text: content },
+      { where: { id, fromAdmin: true } },
+    );
+    return { message: { ...messageSummary(message), text: content } };
+  },
+
+  /** The team deletes one of its answers (admin) */
+  async deleteMessage(messageId) {
+    const id = toMessageId(messageId);
+    await findTeamAnswer(id);
+    await Contactmessage.destroy({ where: { id, fromAdmin: true } });
+    return true;
   },
 };
