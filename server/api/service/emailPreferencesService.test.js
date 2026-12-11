@@ -16,7 +16,7 @@ const ENV = { ...process.env };
 let token;
 
 beforeEach(() => {
-  process.env.EMAIL_PREFERENCES_SECRET = "preferences-secret";
+  process.env.AUTH_SECRET_KEY = "preferences-secret";
   token = makePreferencesToken("jane@example.com");
   User.findOne.mockReset().mockResolvedValue({
     id: 7,

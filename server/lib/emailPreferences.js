@@ -3,21 +3,21 @@
 // without logging in.
 //
 // The link carries a token made for that address only: the address and an
-// HMAC-SHA256 of it, signed with a server secret. Nobody can make the token
-// of another address without the secret, so only who received an email at
-// an address can change the email settings of its account. The token does
-// not expire (an unsubscribe link must keep working), and stops working
+// HMAC-SHA256 of it, signed with the server secret AUTH_SECRET_KEY. Nobody
+// can make the token of another address without the secret, so only who
+// received an email at an address can change the email settings of its
+// account. The token does not expire (an unsubscribe link must keep working), and stops working
 // once the account changes its email address.
 import crypto from "crypto";
 
 import { EMAIL_SETTINGS } from "./userSettings.js";
 import { MAIN_DOMAIN } from "./emailTemplates.js";
 
-// Never used for anything else: the signature can't be reused elsewhere
+// Signed with AUTH_SECRET_KEY, with a purpose of its own: the signature
+// can't be mistaken for (or reused as) any other token of the app
 const PURPOSE = "kinkograph-email-preferences";
 
-const secret = () =>
-  process.env.EMAIL_PREFERENCES_SECRET || process.env.AUTH_SECRET_KEY || "";
+const secret = () => process.env.AUTH_SECRET_KEY || "";
 
 const signatureOf = (email) =>
   crypto

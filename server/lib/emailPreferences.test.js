@@ -12,7 +12,7 @@ const {
 const ENV = { ...process.env };
 
 beforeEach(() => {
-  process.env.EMAIL_PREFERENCES_SECRET = "preferences-secret";
+  process.env.AUTH_SECRET_KEY = "preferences-secret";
 });
 
 afterEach(() => {
@@ -35,7 +35,7 @@ describe("email preferences tokens", () => {
 
   it("refuses a token signed with another secret", () => {
     const token = makePreferencesToken("jane@example.com");
-    process.env.EMAIL_PREFERENCES_SECRET = "another-secret";
+    process.env.AUTH_SECRET_KEY = "another-secret";
     expect(readPreferencesToken(token)).toBeNull();
   });
 
@@ -45,10 +45,7 @@ describe("email preferences tokens", () => {
     );
   });
 
-  it("falls back to AUTH_SECRET_KEY, and makes no token without a secret", () => {
-    delete process.env.EMAIL_PREFERENCES_SECRET;
-    process.env.AUTH_SECRET_KEY = "auth-secret";
-    expect(makePreferencesToken("jane@example.com")).not.toBeNull();
+  it("makes no token without AUTH_SECRET_KEY", () => {
     delete process.env.AUTH_SECRET_KEY;
     expect(makePreferencesToken("jane@example.com")).toBeNull();
     expect(preferencesLink("jane@example.com")).toBeNull();

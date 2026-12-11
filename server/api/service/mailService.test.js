@@ -162,7 +162,7 @@ describe("mailService", () => {
 
 describe("unsubscribe footer", () => {
   beforeEach(() => {
-    process.env.EMAIL_PREFERENCES_SECRET = "preferences-secret";
+    process.env.AUTH_SECRET_KEY = "preferences-secret";
   });
 
   it("ends every email with the link to the preferences of its address", async () => {
