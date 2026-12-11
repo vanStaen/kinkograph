@@ -147,30 +147,6 @@
   border: 1px solid var(--kg-fill) !important;
 }
 
-/* Toast messages (antd message) open at the bottom of the page. antd 6
-   always places them at the top (no placement option), so the rules of its
-   "bottom" placement are copied onto the "top" one. `body` makes them win
-   over antd's own rules, injected after this file. */
-body .ant-message.ant-message-top {
-  top: auto;
-  bottom: 0;
-  flex-direction: column-reverse;
-
-  .ant-message-notice {
-    top: auto;
-    bottom: var(--notification-y, 0);
-    transform-origin: center top;
-  }
-
-  .ant-message-notice.ant-message-fade-appear-prepare,
-  .ant-message-notice.ant-message-fade-enter-prepare,
-  .ant-message-notice.ant-message-fade-appear-start,
-  .ant-message-notice.ant-message-fade-enter-start,
-  .ant-message-notice.ant-message-fade-leave-active {
-    transform: translate3d(-50%, 64px, 0) scale(var(--notification-scale, 1));
-  }
-}
-
 /* Tooltip custom */
 .ant-tooltip {
   color: var(--kg-text-muted) !important;
@@ -180,14 +156,16 @@ body .ant-message.ant-message-top {
    (.ant-tooltip-container and .ant-tooltip-arrow) with the same token, so
    the arrow always matches the bubble. */
 
-/* Notifications follow the theme (they are rendered outside of the app).
-   The card is .ant-notification-notice (which also gets the className of
-   the notification); the wrapper inside it only lays out the icon and the
-   text, without a border or a background of its own. */
+/* Notifications and toasts follow the theme (they are rendered outside of
+   the app). The card is .ant-notification-notice (which also gets the
+   className of the notification); the wrapper inside it only lays out the
+   icon and the text, without a border or a background of its own. */
 .ant-notification-notice,
 .app__blackNotification {
   background: var(--kg-surface-solid) !important;
   border: 1px solid var(--kg-border-subtle);
+  border-radius: 2px !important;
+  box-shadow: 0 6px 24px var(--kg-shadow) !important;
 }
 
 .ant-notification-notice-wrapper {
@@ -203,6 +181,71 @@ body .ant-message.ant-message-top {
 
 .ant-notification-notice-description {
   color: var(--kg-text-muted) !important;
+}
+
+// The icons in the colours of the app: gold, red for what went wrong
+.ant-notification-notice-icon-success,
+.ant-notification-notice-icon-info,
+.ant-notification-notice-icon-warning,
+.app__toastIcon--success {
+  color: var(--kg-accent) !important;
+}
+
+.ant-notification-notice-icon-error,
+.app__toastIcon--error {
+  color: var(--kg-danger-text) !important;
+}
+
+/* Toasts (helpers/toast): one line, as wide as their text, with a gold
+   edge (red when something went wrong) */
+.ant-notification-notice.app__toast {
+  width: max-content;
+  padding: 10px 16px !important;
+  border-left: 2px solid var(--kg-accent);
+
+  &.app__toast--error {
+    border-left-color: var(--kg-danger-text);
+  }
+
+  .ant-notification-notice-title {
+    margin: 0 !important;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .ant-notification-notice-icon {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+/* On small screens, the notifications are centered at the bottom, and come
+   up from there. `body` makes these rules win over antd's own, injected
+   after this file. */
+@media (max-width: 600px) {
+  body .ant-notification.ant-notification-bottomRight {
+    left: 0;
+    right: 0;
+    width: 100%;
+
+    .ant-notification-notice {
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+    }
+
+    .ant-notification-notice.ant-notification-fade-appear-prepare,
+    .ant-notification-notice.ant-notification-fade-enter-prepare,
+    .ant-notification-notice.ant-notification-fade-appear-start,
+    .ant-notification-notice.ant-notification-fade-enter-start,
+    .ant-notification-notice.ant-notification-fade-leave-active {
+      transform: translate3d(0, 64px, 0) scale(var(--notification-scale, 1));
+    }
+  }
 }
 
 /* dropdown custom */

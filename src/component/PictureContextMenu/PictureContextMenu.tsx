@@ -6,12 +6,13 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
-import { Dropdown, message } from "antd";
+import { Dropdown } from "antd";
 import type { MenuProps } from "antd";
 
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
 import { collectionStore } from "../../store/collectionStore";
+import { toast } from "../../helpers/toast";
 
 import "./PictureContextMenu.less";
 
@@ -26,20 +27,21 @@ export const usePictureMenuItems = (
 ): NonNullable<MenuProps["items"]> => {
   const isFavorite = favoriteStore.favoritesId.includes(pictureId);
 
-  const toggleCollection = (inCollection: boolean, collectionId: number) => {
+  const toggleCollection = (
+    inCollection: boolean,
+    collectionId: number,
+    title: string,
+  ) => {
     onAction();
+    const name = <strong>{title}</strong>;
     if (inCollection) {
       collectionStore.deleteFromCollection(collectionId, pictureId);
-      message.success({
-        content: "Photo removed from collection",
+      toast.success(<>Photo removed from {name}</>, {
         icon: <MinusOutlined />,
       });
     } else {
       collectionStore.addToCollection(collectionId, pictureId);
-      message.success({
-        content: "Photo added to collection",
-        icon: <PlusOutlined />,
-      });
+      toast.success(<>Photo added to {name}</>, { icon: <PlusOutlined /> });
     }
   };
 
@@ -47,16 +49,10 @@ export const usePictureMenuItems = (
     onAction();
     if (isFavorite) {
       favoriteStore.deleteFromFavoritesId(pictureId);
-      message.error({
-        content: "Photo removed from favorites",
-        icon: <DeleteOutlined />,
-      });
+      toast.error("Photo removed from favorites", { icon: <DeleteOutlined /> });
     } else {
       favoriteStore.addToFavoritesId(pictureId);
-      message.success({
-        content: "Photo added to favorites",
-        icon: <HeartOutlined />,
-      });
+      toast.success("Photo added to favorites", { icon: <HeartOutlined /> });
     }
   };
 
@@ -90,7 +86,8 @@ export const usePictureMenuItems = (
       key: String(index),
       label: collection.title,
       // On the item, not its label: the whole row is clickable
-      onClick: () => toggleCollection(inCollection, collection.id),
+      onClick: () =>
+        toggleCollection(inCollection, collection.id, collection.title),
       icon: inCollection ? <MinusOutlined /> : <PlusOutlined />,
     });
   });

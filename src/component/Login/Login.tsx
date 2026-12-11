@@ -8,11 +8,12 @@ import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { userStore } from "../../store/userStore";
 import { authStore } from "../../store/authStore";
 import { ApiError } from "../../helpers/errors";
-import { ERROR_PLACEMENT, notifyError } from "../../helpers/notifyError";
+import { notifyError } from "../../helpers/notifyError";
 import { PinInput } from "../PinInput/PinInput";
 import { LoginForm, LOGIN_NOTIFICATION_KEY } from "./LoginForm";
 import { SignUpForm } from "../SignUpForm/SignUpForm";
 import type { AuthMode } from "./AuthSwitch";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 import "../AuthForm/AuthForm.less";
 
@@ -55,7 +56,7 @@ export const Login: React.FC<LoginProps> = ({ mode, setMode }) => {
           title: t("login.wrongCode"),
           description: t("login.wrongCodeHint"),
           key: LOGIN_NOTIFICATION_KEY,
-          placement: ERROR_PLACEMENT,
+          placement: NOTIFICATION_PLACEMENT,
           className: "app__blackNotification",
         });
       } else {

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { postEmailExist } from "../../store/calls/postEmailExist";
 import { postSendRecoverLink } from "./postSendRecoverLink";
 import { notifyError } from "../../helpers/notifyError";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 import "../AuthForm/AuthForm.less";
 
@@ -45,7 +46,7 @@ export const PasswordRecover: React.FC<PasswordRecoverProps> = ({
       await postSendRecoverLink(address, language);
       notification.success({
         title: t("login.recoverEmailSent"),
-        placement: "topLeft",
+        placement: NOTIFICATION_PLACEMENT,
         className: "app__blackNotification",
       });
       onBack(address);
