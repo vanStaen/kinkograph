@@ -11,6 +11,8 @@ import { Follow } from "./Follow.js";
 import { Friendship } from "./Friendship.js";
 import { FavoriteEvent } from "./FavoriteEvent.js";
 import { Contactmessage } from "./Contactmessage.js";
+import { Block } from "./Block.js";
+import { Notification } from "./Notification.js";
 
 const db = {
   User,
@@ -23,6 +25,8 @@ const db = {
   Friendship,
   FavoriteEvent,
   Contactmessage,
+  Block,
+  Notification,
   sequelize: sequelize.sequelize,
   Sequelize,
 };

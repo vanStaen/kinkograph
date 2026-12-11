@@ -2,18 +2,26 @@ import { Op } from "sequelize";
 
 import { User } from "../../models/User.js";
 import { Follow } from "../../models/Follow.js";
+import { Picture } from "../../models/Picture.js";
+import { Notification } from "../../models/Notification.js";
 import { MAIN_DOMAIN } from "../../lib/emailTemplates.js";
 import {
   passesContentFilter,
   contentFilterOf,
+  inAppSettingOf,
   readEmailSettings,
+  readProfilSettings,
 } from "../../lib/userSettings.js";
 import { mailService } from "./mailService.js";
 
-// The emails a user asked for in their settings (see lib/userSettings.js).
-// They are only sent to an account with a verified email that is not
-// archived. A failure is logged, never thrown: a notification must not fail
-// what triggered it (a follow, a moderation...).
+// The emails a user asked for in their settings (see lib/userSettings.js),
+// and the notifications shown in the app (the bell), each kind with its own
+// setting. Emails are only sent to an account with a verified email that is
+// not archived. A failure is logged, never thrown: a notification must not
+// fail what triggered it (a follow, a moderation...).
+
+// How long a notification of the app is kept
+export const NOTIFICATION_MAX_AGE_DAYS = 90;
 
 // The moderation of many pictures in a row makes one email, not one per
 // picture: what happens to a user is gathered for this long, then sent.
@@ -56,12 +64,52 @@ const recipientFor = async (userId, setting) => {
     where: { id: userId },
   });
   if (!canReceive(user)) return null;
-  return readEmailSettings(user.emailSettings)[setting] ? user : null;
+  // A switch, or a choice of when ("never" is no)
+  const wanted = readEmailSettings(user.emailSettings)[setting];
+  return wanted && wanted !== "never" ? user : null;
+};
+
+/**
+ * Shows a notification in the app of a user, if they want this kind
+ * (`notify<Kind>` in their settings). `data` says who or how many.
+ */
+const notifyInApp = async (userId, kind, data = {}) => {
+  try {
+    const user = await User.findOne({
+      attributes: ["id", "archived", "profilSettings"],
+      where: { id: userId },
+    });
+    if (!user || user.archived) return false;
+    if (!readProfilSettings(user.profilSettings)[inAppSettingOf(kind)]) {
+      return false;
+    }
+    await Notification.create({ userId, kind, data: JSON.stringify(data) });
+    // The old ones go
+    await Notification.destroy({
+      where: {
+        userId,
+        createdAt: {
+          [Op.lt]: new Date(
+            Date.now() - NOTIFICATION_MAX_AGE_DAYS * 24 * 60 * 60 * 1000,
+          ),
+        },
+      },
+    });
+    return true;
+  } catch (err) {
+    console.error(
+      `Could not save the ${kind} notification:`,
+      err?.message ?? err,
+    );
+    return false;
+  }
 };
 
 // What is waiting to be sent, by user id
 const moderationBatches = new Map();
 const uploadBatches = new Map();
+// How many of their pictures were added to favorites, by uploader id
+const favoritedBatches = new Map();
 let timer = null;
 
 const scheduleFlush = () => {
@@ -75,13 +123,19 @@ const scheduleFlush = () => {
 };
 
 export const notificationService = {
+  /** Shows a notification in the app (see notifyInApp) */
+  notifyInApp,
+
   /** `requesterId` asked `addresseeId` to be friends */
   async friendRequest(addresseeId, requesterId) {
     try {
-      const user = await recipientFor(addresseeId, "friendRequest");
-      if (!user) return false;
       const requester = await senderOf(requesterId);
       if (!requester) return false;
+      await notifyInApp(addresseeId, "friendRequest", {
+        username: requester.username,
+      });
+      const user = await recipientFor(addresseeId, "friendRequest");
+      if (!user) return false;
       return await mailService.send(user.email, "friendRequest", {
         username: user.username,
         from: displayName(requester),
@@ -96,10 +150,13 @@ export const notificationService = {
   /** `followerId` started following `followedId` */
   async newFollower(followedId, followerId) {
     try {
-      const user = await recipientFor(followedId, "newFollower");
-      if (!user) return false;
       const follower = await senderOf(followerId);
       if (!follower) return false;
+      await notifyInApp(followedId, "newFollower", {
+        username: follower.username,
+      });
+      const user = await recipientFor(followedId, "newFollower");
+      if (!user) return false;
       return await mailService.send(user.email, "newFollower", {
         username: user.username,
         from: displayName(follower),
@@ -136,6 +193,41 @@ export const notificationService = {
     scheduleFlush();
   },
 
+  /**
+   * `userId` added these pictures to their favorites: their uploaders are
+   * told in the next grouped email (when they want it at once) and in the
+   * app. One's own pictures don't count.
+   */
+  async picturesFavorited(userId, pictureIds) {
+    if (!Array.isArray(pictureIds) || pictureIds.length === 0) return;
+    try {
+      const pictures = await Picture.findAll({
+        attributes: ["id", "userId"],
+        where: {
+          id: { [Op.in]: pictureIds },
+          userId: { [Op.ne]: null },
+          tags_missing: false,
+        },
+      });
+      pictures
+        .filter((picture) => String(picture.userId) !== String(userId))
+        .forEach((picture) => {
+          favoritedBatches.set(
+            picture.userId,
+            (favoritedBatches.get(picture.userId) ?? 0) + 1,
+          );
+        });
+      if (favoritedBatches.size > 0) scheduleFlush();
+    } catch (err) {
+      logError("favorites")(err);
+    }
+  },
+
+  /** The team answered the member `userId` (their inbox) */
+  async contactReply(userId) {
+    await notifyInApp(userId, "contactReply");
+  },
+
   /** Sends the grouped emails now (see BATCH_DELAY_MS) */
   async flush() {
     if (timer) {
@@ -144,18 +236,48 @@ export const notificationService = {
     }
     const moderation = [...moderationBatches.entries()];
     const uploads = [...uploadBatches.entries()];
+    const favorited = [...favoritedBatches.entries()];
     moderationBatches.clear();
     uploadBatches.clear();
+    favoritedBatches.clear();
     await Promise.all(
       moderation.map(([userId, batch]) =>
         sendModeration(userId, batch).catch(logError("moderation")),
       ),
     );
     await sendFollowingUploads(uploads).catch(logError("new pictures"));
+    await Promise.all(
+      favorited.map(([userId, count]) =>
+        sendFavorited(userId, count).catch(logError("favorites")),
+      ),
+    );
   },
 };
 
+const favoritedSummary = (count) =>
+  count > 1
+    ? `${count} of your pictures were added to favorites.`
+    : "One of your pictures was added to favorites.";
+
+/** Pictures of the user were added to favorites: in the app, and by email */
+const sendFavorited = async (userId, count) => {
+  await notifyInApp(userId, "favorited", { count });
+  const user = await recipientFor(userId, "favorited");
+  if (!user) return false;
+  if (readEmailSettings(user.emailSettings).favorited !== "instant") {
+    return false;
+  }
+  return mailService.send(user.email, "picturesFavorited", {
+    username: user.username,
+    summary: favoritedSummary(count),
+    link: `https://${MAIN_DOMAIN}/profile?tab=pictures`,
+  });
+};
+
+export { favoritedSummary };
+
 const sendModeration = async (userId, { online, refused }) => {
+  await notifyInApp(userId, "moderation", { online, refused });
   const user = await recipientFor(userId, "moderation");
   if (!user) return false;
   const summary = [
@@ -198,8 +320,11 @@ const sendFollowingUploads = async (uploads) => {
 
   await Promise.all(
     [...followedBy.entries()].map(async ([followerId, followedIds]) => {
-      const user = await recipientFor(followerId, "followingUploads");
-      if (!user) return;
+      const user = await User.findOne({
+        attributes: RECIPIENT_ATTRIBUTES,
+        where: { id: followerId },
+      });
+      if (!user || user.archived) return;
       const filter = contentFilterOf(user.profilSettings);
       const parts = followedIds
         .map((id) => {
@@ -214,6 +339,15 @@ const sendFollowingUploads = async (uploads) => {
         })
         .filter(Boolean);
       if (parts.length === 0) return;
+      await notifyInApp(user.id, "followingUploads", {
+        summary: parts.join(", "),
+      });
+      if (
+        !canReceive(user) ||
+        !readEmailSettings(user.emailSettings).followingUploads
+      ) {
+        return;
+      }
       await mailService
         .send(user.email, "followingUploads", {
           username: user.username,

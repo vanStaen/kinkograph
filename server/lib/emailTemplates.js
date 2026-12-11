@@ -288,6 +288,51 @@ ${SETTINGS_FOOTER}`,
 <a href="{{link}}">{{link}}</a><br/>
 ${SETTINGS_FOOTER}`,
   },
+  {
+    key: "picturesFavorited",
+    name: "Pictures added to favorites",
+    description:
+      "Sent when other users add pictures of the user to their favorites: at once (several are grouped in one email) or once a day, as the user chose.",
+    variables: [
+      usernameVariable,
+      {
+        name: "summary",
+        description: "How many pictures were added to favorites",
+        sample: "3 of your pictures were added to favorites.",
+      },
+      {
+        name: "link",
+        description: "Link to the pictures of the user",
+        sample: `https://${MAIN_DOMAIN}/profile?tab=pictures`,
+      },
+    ],
+    subject: "Kinkograph | Your pictures were added to favorites",
+    html: `Hello {{username}},<br/>
+<br/>
+{{summary}}<br/>
+<a href="{{link}}">{{link}}</a><br/>
+${SETTINGS_FOOTER}`,
+  },
+  {
+    key: "contactReply",
+    name: "Answer of the team",
+    description:
+      "Sent to a member when the team answers their message (the inbox), unless they turned it off.",
+    variables: [
+      usernameVariable,
+      {
+        name: "link",
+        description: "Link to the inbox of the member",
+        sample: `https://${MAIN_DOMAIN}/inbox`,
+      },
+    ],
+    subject: "Kinkograph | kinkograph answered your message",
+    html: `Hello {{username}},<br/>
+<br/>
+kinkograph answered your message.<br/>
+<a href="{{link}}">Read the answer</a><br/>
+${SETTINGS_FOOTER}`,
+  },
 );
 
 export const findDefaultTemplate = (key) =>

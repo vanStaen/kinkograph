@@ -11,6 +11,7 @@ import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
 import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../helpers/confirmAction";
 import { notifyError } from "../../helpers/notifyError";
+import { toApiError } from "../../helpers/errors";
 import { PictureGrid } from "./PictureGrid";
 import { PictureTagsModal } from "./PictureTagsModal";
 import {
@@ -49,6 +50,24 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
     load();
   }, [load]);
 
+  // A picture already in kinkograph (see the setting "warnDuplicates"):
+  // resolves whether to upload it anyway
+  const askDuplicate = useCallback(
+    (name: string) =>
+      new Promise<boolean>((resolve) =>
+        confirmDialog(modal.confirm, {
+          title: t("profile.duplicateTitle", { name }),
+          content: t("profile.duplicateText"),
+          okText: t("profile.duplicateUpload"),
+          cancelText: t("profile.duplicateSkip"),
+          danger: false,
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        }),
+      ),
+    [modal, t],
+  );
+
   const upload = useCallback(
     async (files: File[]) => {
       setIsUploading(true);
@@ -56,7 +75,13 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       for (let i = 0; i < files.length; i++) {
         setProgress([i + 1, files.length]);
         try {
-          await uploadPicture(files[i]);
+          try {
+            await uploadPicture(files[i]);
+          } catch (err) {
+            if (toApiError(err).status !== 409) throw err;
+            if (!(await askDuplicate(files[i].name))) continue;
+            await uploadPicture(files[i], { allowDuplicate: true });
+          }
           uploaded += 1;
         } catch (err) {
           notifyError(err, t("profile.uploadFailed", { name: files[i].name }));
@@ -73,7 +98,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
         onChange?.();
       }
     },
-    [load, onChange, t],
+    [askDuplicate, load, onChange, t],
   );
 
   const withdraw = (id: number) =>

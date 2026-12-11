@@ -6,7 +6,11 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
-      options?.name ? `${key}:${options.name}` : key,
+      options?.name
+        ? `${key}:${options.name}`
+        : options?.when
+          ? `${key}:${options.when}`
+          : key,
     i18n: { language: "en" },
   }),
 }));
@@ -33,6 +37,11 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   unfollow: jest.fn(),
   requestFriendship: jest.fn().mockResolvedValue({ friendship: "requested" }),
   removeFriendship: jest.fn(),
+  getFavorites: jest.fn().mockResolvedValue([]),
+  getSharedCollections: jest.fn().mockResolvedValue([]),
+  block: jest.fn().mockResolvedValue({ isBlocked: true }),
+  unblock: jest.fn().mockResolvedValue({ isBlocked: false }),
+  uploadPicture: jest.fn(),
 }));
 
 jest.mock("../../store/calls/getTags", () => ({
@@ -306,6 +315,148 @@ describe("Profile page", () => {
       renderAt("/profile/jane");
       expect(await screen.findByText("profile.offline")).toBeInTheDocument();
       expect(screen.getByText("profile.offlineHelp")).toBeInTheDocument();
+    });
+
+    const drop = async (container: HTMLElement) => {
+      await screen.findByText("profile.pending");
+      const input = container.querySelector(
+        'input[type="file"].dropZone__input',
+      ) as HTMLInputElement;
+      fireEvent.change(input, {
+        target: {
+          files: [new File(["x"], "photo.jpg", { type: "image/jpeg" })],
+        },
+      });
+    };
+
+    it("asks before uploading a picture already in kinkograph", async () => {
+      mocked.uploadPicture
+        .mockRejectedValueOnce(new ApiError("unknown", "Duplicate", 409))
+        .mockResolvedValueOnce({});
+      const { container } = renderAt("/profile/jane");
+      await drop(container);
+      expect(
+        await screen.findByText("profile.duplicateText"),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByText("profile.duplicateUpload"));
+      await waitFor(() =>
+        expect(mocked.uploadPicture).toHaveBeenLastCalledWith(
+          expect.any(File),
+          { allowDuplicate: true },
+        ),
+      );
+    });
+
+    it("skips a duplicate the user doesn't want", async () => {
+      mocked.uploadPicture.mockRejectedValueOnce(
+        new ApiError("unknown", "Duplicate", 409),
+      );
+      const { container } = renderAt("/profile/jane");
+      await drop(container);
+      fireEvent.click(await screen.findByText("profile.duplicateSkip"));
+      await waitFor(() =>
+        expect(
+          screen.queryByText("profile.duplicateText"),
+        ).not.toBeInTheDocument(),
+      );
+      expect(mocked.uploadPicture).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("privacy and blocking", () => {
+    const getComputedStyle = window.getComputedStyle;
+    beforeAll(() => {
+      window.getComputedStyle = (element) => getComputedStyle(element);
+    });
+    afterAll(() => {
+      window.getComputedStyle = getComputedStyle;
+    });
+
+    it("shows the favorites and the shared collections the user opens", async () => {
+      mocked.getProfile.mockResolvedValue(
+        profile({
+          visibility: {
+            profile: true,
+            activity: true,
+            following: true,
+            favorites: true,
+            collections: true,
+          },
+        }),
+      );
+      mocked.getSharedCollections.mockResolvedValue([
+        { uuid: "u1", title: "Ropes", desc: null, count: 2 },
+      ]);
+      renderAt("/profile/jane");
+      expect(
+        await screen.findByText("profile.tabFavorites"),
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByText("profile.tabCollections"));
+      const link = await screen.findByRole("link", { name: /Ropes/ });
+      expect(link).toHaveAttribute("href", "/collection/u1");
+    });
+
+    it("hides the favorites and the collections by default", async () => {
+      mocked.getProfile.mockResolvedValue(profile());
+      renderAt("/profile/jane");
+      await screen.findByText("profile.tabActivity");
+      expect(
+        screen.queryByText("profile.tabFavorites"),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("profile.tabCollections"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows when the user was last online", async () => {
+      const today = new Date();
+      const day = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+      ].join("-");
+      mocked.getProfile.mockResolvedValue(
+        profile({ user: { ...profile().user, lastOnline: day } }),
+      );
+      renderAt("/profile/jane");
+      expect(
+        await screen.findByText("profile.lastOnline:profile.lastOnlineToday"),
+      ).toBeInTheDocument();
+    });
+
+    it("blocks a user, after confirming", async () => {
+      mocked.getProfile.mockResolvedValue(profile());
+      renderAt("/profile/jane");
+      fireEvent.click(
+        await screen.findByRole("button", { name: "profile.block" }),
+      );
+      fireEvent.click(await screen.findByText("profile.blockText"));
+      const dialog = screen.getByRole("dialog");
+      fireEvent.click(
+        Array.from(dialog.querySelectorAll("button")).find(
+          (button) => button.textContent === "profile.block",
+        )!,
+      );
+      await waitFor(() => expect(mocked.block).toHaveBeenCalledWith("jane"));
+    });
+
+    it("only offers to unblock a blocked user", async () => {
+      mocked.getProfile.mockResolvedValue(
+        profile({
+          counts: null,
+          visibility: { profile: false, activity: false, following: false },
+          relation: {
+            isFollowing: false,
+            friendship: "none",
+            canRequestFriendship: false,
+            isBlocked: true,
+          },
+        }),
+      );
+      renderAt("/profile/jane");
+      fireEvent.click(await screen.findByText("profile.unblock"));
+      await waitFor(() => expect(mocked.unblock).toHaveBeenCalledWith("jane"));
+      expect(screen.queryByText("profile.follow")).not.toBeInTheDocument();
     });
   });
 

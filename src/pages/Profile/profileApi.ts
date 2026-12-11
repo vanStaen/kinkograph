@@ -13,7 +13,11 @@ export interface UserSummary {
 export type FriendshipRelation = "none" | "friends" | "requested" | "incoming";
 
 export interface ProfileData {
-  user: UserSummary & { createdAt: string };
+  user: UserSummary & {
+    createdAt: string;
+    /** The day of their last visit (YYYY-MM-DD), if they show it */
+    lastOnline?: string | null;
+  };
   isOwn: boolean;
   /** null when the profile is private for the viewer */
   counts: {
@@ -28,9 +32,25 @@ export interface ProfileData {
     friendship: FriendshipRelation;
     /** Whether the user accepts a friend request from the viewer */
     canRequestFriendship?: boolean;
+    /** The viewer blocked this user */
+    isBlocked?: boolean;
   } | null;
   /** What the viewer may see (the privacy settings of the user) */
-  visibility?: { profile: boolean; activity: boolean; following: boolean };
+  visibility?: {
+    profile: boolean;
+    activity: boolean;
+    following: boolean;
+    favorites?: boolean;
+    collections?: boolean;
+  };
+}
+
+/** A collection a user shared, as shown on their profile */
+export interface SharedCollection {
+  uuid: string;
+  title: string;
+  desc: string | null;
+  count: number;
 }
 
 export interface ProfilePicture {
@@ -70,6 +90,26 @@ export const getFollowing = (username: string) =>
 
 export const getFriends = (username: string) =>
   apiRequest<UserSummary[]>(`${user(username)}/friends`);
+
+export const getFavorites = (username: string) =>
+  apiRequest<ProfilePicture[]>(`${user(username)}/favorites`);
+
+export const getSharedCollections = (username: string) =>
+  apiRequest<SharedCollection[]>(`${user(username)}/collections`);
+
+export const block = (username: string) =>
+  apiRequest<{ isBlocked: boolean }>(`${user(username)}/block`, {
+    method: "POST",
+  });
+
+export const unblock = (username: string) =>
+  apiRequest<{ isBlocked: boolean }>(`${user(username)}/block`, {
+    method: "DELETE",
+  });
+
+/** The users one blocked */
+export const getBlocked = () =>
+  apiRequest<UserSummary[]>("/profiles/me/blocked");
 
 export const follow = (username: string) =>
   apiRequest<{ isFollowing: boolean }>(`${user(username)}/follow`, {
@@ -136,9 +176,14 @@ export const uploadAvatar = (file: File) => {
 export const removeAvatar = () =>
   apiRequest<{ avatarUrl: null }>("/profiles/me/avatar", { method: "DELETE" });
 
-/** Uploads a picture: it waits for moderation */
-export const uploadPicture = (file: File) => {
+/**
+ * Uploads a picture: it waits for moderation. A picture already in
+ * kinkograph is refused (409) when the settings ask for a warning, unless
+ * `allowDuplicate`.
+ */
+export const uploadPicture = (file: File, { allowDuplicate = false } = {}) => {
   const body = new FormData();
+  if (allowDuplicate) body.append("allowDuplicate", "true");
   body.append("file", file);
   return apiRequest("/pictures", { method: "POST", body });
 };

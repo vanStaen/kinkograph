@@ -17,7 +17,13 @@ import { stripMetadata } from "../../helpers/stripMetadata.js";
 import { settingsService } from "../service/settingsService.js";
 import { notificationService } from "../service/notificationService.js";
 import { User } from "../../models/User.js";
-import { readProfilSettings } from "../../lib/userSettings.js";
+import {
+  GALLERY_SORTS,
+  TAG_MATCHES,
+  readProfilSettings,
+} from "../../lib/userSettings.js";
+import { galleryOrder } from "../../lib/galleryOrder.js";
+import { createFingerPrintImage } from "../../helpers/createFingerPrintImage.js";
 
 const router = Router();
 
@@ -88,6 +94,19 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
     if (settings.stripMetadata) {
       req.file.buffer = stripMetadata(req.file.buffer);
     }
+    // A picture already in kinkograph (the same fingerprint) is refused
+    // with a 409, when the uploader wants to be warned: they can send it
+    // again with `allowDuplicate`
+    let fingerprint;
+    if (settings.warnDuplicates && req.body?.allowDuplicate !== "true") {
+      fingerprint = await createFingerPrintImage(req.file.buffer);
+      if (await pictureService.hasPictureWithFingerprint(fingerprint)) {
+        return res.status(409).json({
+          error: "This picture is already in kinkograph",
+          duplicate: true,
+        });
+      }
+    }
     const key = uuid();
     const thumbnail = await createThumbnail(req.file.buffer);
 
@@ -112,6 +131,7 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
       req.file.buffer,
       req.userId,
       settings.defaultAdult,
+      fingerprint,
     );
 
     return res.status(200).json({
@@ -277,11 +297,26 @@ router.get("/all/unfiltered/", requireAuth, async (req, res) => {
   }
 });
 
-// POST all pictures, with pagination and filter. Without the pictures the
-// settings of the viewer leave out (18+ hidden, muted tags).
+// The most pictures a page of the gallery can have
+export const MAX_GALLERY_PAGE_SIZE = 100;
+
+// What the viewer asks of the gallery: whether a picture needs all the tags
+// of the search or any of them
+const tagMatchOf = (body) =>
+  TAG_MATCHES.includes(body?.tagMatch) ? body.tagMatch : "all";
+
+// POST all pictures, with pagination, filter and order (`sort`: newest,
+// oldest or random, with the `seed` of the shuffle). Without the pictures
+// the settings of the viewer leave out (18+ hidden, muted tags, blocked
+// users).
 router.post("/page/", requireAuth, async (req, res) => {
   try {
-    const { pageNumber, pageSize, filter } = req.body;
+    const { filter, sort, seed } = req.body ?? {};
+    const pageNumber = Math.max(1, parseInt(req.body?.pageNumber, 10) || 1);
+    const pageSize = Math.min(
+      MAX_GALLERY_PAGE_SIZE,
+      Math.max(1, parseInt(req.body?.pageSize, 10) || 24),
+    );
     const offSet = pageSize * (pageNumber - 1);
     const contentFilter = await settingsService.contentFilterOf(req.userId);
     const pictures = await pictureService.getPictures(
@@ -289,8 +324,9 @@ router.post("/page/", requireAuth, async (req, res) => {
       pageSize,
       offSet,
       filter,
-      "DESC",
+      galleryOrder(GALLERY_SORTS.includes(sort) ? sort : "newest", seed),
       contentFilter,
+      tagMatchOf(req.body),
     );
     res.status(201).json(pictures);
   } catch (err) {
@@ -306,8 +342,9 @@ router.post("/total/", async (req, res) => {
       : null;
     const count = await pictureService.countPictures(
       false,
-      req.body.filter,
+      req.body?.filter,
       contentFilter,
+      tagMatchOf(req.body),
     );
     res.status(201).json(count);
   } catch (err) {

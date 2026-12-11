@@ -3,6 +3,8 @@ import { v4 as uuid } from "uuid";
 
 import { User } from "../../models/User.js";
 import { Follow } from "../../models/Follow.js";
+import { Block } from "../../models/Block.js";
+import { Collection } from "../../models/Collection.js";
 import {
   Friendship,
   FRIENDSHIP_ACCEPTED,
@@ -52,6 +54,8 @@ const SUMMARY_ATTRIBUTES = [
 export const ACTIVITY_LENGTH = 30;
 const ACTIVITY_PICTURES = 90;
 export const OWN_ONLINE_PICTURES = 120;
+// The latest favorites a profile shows
+export const PROFILE_FAVORITES = 120;
 
 // How many tags a user may suggest for one of their pictures
 export const MAX_TAGS_PER_PICTURE = 20;
@@ -77,18 +81,51 @@ export const summarizeUser = async (user) => ({
   avatarUrl: await avatarUrlOf(user),
 });
 
-/** The users of these ids (but the archived ones), in the order of the ids */
-const summarizeUsers = async (ids) => {
+/**
+ * The ids of the users who blocked this user, or were blocked by them: they
+ * never see each other in a list
+ */
+const blockedPairsOf = async (userId) => {
+  const blocks = await Block.findAll({
+    where: { [Op.or]: [{ blockerId: userId }, { blockedId: userId }] },
+  });
+  return new Set(
+    (blocks ?? []).map((block) =>
+      String(
+        sameId(block.blockerId, userId) ? block.blockedId : block.blockerId,
+      ),
+    ),
+  );
+};
+
+/**
+ * The users of these ids (but the archived ones), in the order of the ids.
+ * With `list` (the viewer, and the user whose list it is), only the users
+ * the viewer may see in a list of someone else: not the ones who chose not
+ * to be listed (see the setting "listed"), nor the ones blocked either way.
+ * One sees oneself, and one's own lists in full but the blocked users.
+ */
+const summarizeUsers = async (ids, list = null) => {
   if (ids.length === 0) return [];
   const users = await User.findAll({
-    attributes: SUMMARY_ATTRIBUTES,
+    attributes: [...SUMMARY_ATTRIBUTES, "profilSettings"],
     where: { id: { [Op.in]: ids }, archived: { [Op.not]: true } },
   });
+  const viewerId = list?.viewer?.isMember ? list.viewer.userId : null;
+  const blocked =
+    list && viewerId !== null ? await blockedPairsOf(viewerId) : new Set();
+  const isOwnList = list && viewerId !== null && sameId(list.ownerId, viewerId);
+  const shown = (user) => {
+    if (!list) return true;
+    if (viewerId !== null && sameId(user.id, viewerId)) return true;
+    if (blocked.has(String(user.id))) return false;
+    return isOwnList || readProfilSettings(user.profilSettings).listed;
+  };
   const byId = new Map(users.map((user) => [String(user.id), user]));
   return Promise.all(
     ids
       .map((id) => byId.get(String(id)))
-      .filter(Boolean)
+      .filter((user) => user && shown(user))
       .map(summarizeUser),
   );
 };
@@ -103,6 +140,7 @@ const findProfileUser = async (username) => {
       ...SUMMARY_ATTRIBUTES,
       "archived",
       "createdAt",
+      "last_login",
       "profilSettings",
     ],
     where: { username },
@@ -118,6 +156,49 @@ const findOtherUser = async (viewerId, username) => {
   const user = await findProfileUser(username);
   if (sameId(user.id, viewerId)) {
     throw new ProfileError("You can't do this with your own profile", 400);
+  }
+  return user;
+};
+
+/**
+ * Whether the viewer blocked the user (`blocked`), and whether the user
+ * blocked the viewer (`blockedBy`). Nobody blocks a guest, nor themselves.
+ */
+const blockStateOf = async (viewer, user) => {
+  if (!viewer.isMember || sameId(viewer.userId, user.id)) {
+    return { blocked: false, blockedBy: false };
+  }
+  const blocks =
+    (await Block.findAll({
+      where: {
+        [Op.or]: [
+          { blockerId: viewer.userId, blockedId: user.id },
+          { blockerId: user.id, blockedId: viewer.userId },
+        ],
+      },
+    })) ?? [];
+  return {
+    blocked: blocks.some((block) => sameId(block.blockerId, viewer.userId)),
+    blockedBy: blocks.some((block) => sameId(block.blockerId, user.id)),
+  };
+};
+
+// A user who blocked the viewer has no profile for them
+const NOT_FOUND = () => new ProfileError("User not found", 404);
+
+/**
+ * The user one follows or asks to be friends with: never a user one
+ * blocked, nor one who blocked oneself
+ */
+const findUserToReach = async (viewerId, username) => {
+  const user = await findOtherUser(viewerId, username);
+  const { blocked, blockedBy } = await blockStateOf(
+    { userId: viewerId, isMember: true },
+    user,
+  );
+  if (blockedBy) throw NOT_FOUND();
+  if (blocked) {
+    throw new ProfileError(`You blocked ${user.username}`, 403);
   }
   return user;
 };
@@ -162,11 +243,15 @@ export const isVisibleTo = (level, { isMember, isFriend }) =>
 
 /**
  * What the viewer may see of a user, as their privacy settings say: their
- * profile (counts, friends), activity and who they follow. Everything on
- * one's own profile.
+ * profile (counts, friends), activity, who they follow, their favorites,
+ * their shared collections and when they were last online. Everything on
+ * one's own profile. Nothing of a user the viewer blocked, and a user who
+ * blocked the viewer is not found.
  */
 const accessOf = async (viewer, user) => {
   const isOwn = Boolean(viewer.isMember) && sameId(user.id, viewer.userId);
+  const block = await blockStateOf(viewer, user);
+  if (block.blockedBy) throw NOT_FOUND();
   const settings = readProfilSettings(user.profilSettings);
   const friendship =
     viewer.isMember && !isOwn
@@ -176,15 +261,20 @@ const accessOf = async (viewer, user) => {
     isMember: Boolean(viewer.isMember),
     isFriend: friendship?.status === FRIENDSHIP_ACCEPTED,
   };
-  const profile = isOwn || isVisibleTo(settings.profileVisibility, who);
+  const profile =
+    isOwn || (!block.blocked && isVisibleTo(settings.profileVisibility, who));
+  const opens = (level) => isOwn || (profile && isVisibleTo(level, who));
   return {
     isOwn,
     settings,
     friendship,
+    blocked: block.blocked,
     profile,
-    activity:
-      isOwn || (profile && isVisibleTo(settings.activityVisibility, who)),
+    activity: opens(settings.activityVisibility),
     following: isOwn || (profile && settings.showFollowing),
+    favorites: opens(settings.favoritesVisibility),
+    collections: opens(settings.collectionsVisibility),
+    lastOnline: opens(settings.lastOnlineVisibility),
   };
 };
 
@@ -192,6 +282,8 @@ const PRIVATE = {
   profile: "This profile is private",
   activity: "This activity is private",
   following: "Who this user follows is private",
+  favorites: "The favorites of this user are private",
+  collections: "The collections of this user are private",
 };
 
 const requireAccess = (access, part) => {
@@ -384,13 +476,26 @@ export const profileService = {
         friendship,
         // A new request (answering theirs is always possible)
         canRequestFriendship:
-          friendship !== RELATION.NONE ||
-          (await acceptsRequestFrom(access.settings, user.id, viewer.userId)),
+          !access.blocked &&
+          (friendship !== RELATION.NONE ||
+            (await acceptsRequestFrom(
+              access.settings,
+              user.id,
+              viewer.userId,
+            ))),
+        // The viewer blocked this user
+        isBlocked: access.blocked,
       };
     }
 
     return {
-      user: { ...(await summarizeUser(user)), createdAt: user.createdAt },
+      user: {
+        ...(await summarizeUser(user)),
+        createdAt: user.createdAt,
+        // The day of their last visit, when they show it to the viewer
+        lastOnline:
+          access.lastOnline && user.last_login ? dayOf(user.last_login) : null,
+      },
       isOwn,
       // Null when the profile is private for the viewer
       counts,
@@ -400,6 +505,8 @@ export const profileService = {
         profile: access.profile,
         activity: access.activity,
         following: access.following,
+        favorites: access.favorites,
+        collections: access.collections,
       },
     };
   },
@@ -446,6 +553,7 @@ export const profileService = {
     );
     const friends = await summarizeUsers(
       friendships.map((friendship) => otherSide(friendship, user.id)),
+      { viewer, ownerId: user.id },
     );
     const friendById = new Map(friends.map((f) => [String(f.id), f]));
     const friendshipItems = friendships
@@ -469,7 +577,10 @@ export const profileService = {
       where: { followerId: user.id },
       order: [["createdAt", "DESC"]],
     });
-    return summarizeUsers(follows.map((follow) => follow.followingId));
+    return summarizeUsers(
+      follows.map((follow) => follow.followingId),
+      { viewer, ownerId: user.id },
+    );
   },
 
   /** The friends of a user, the latest first (if their profile is open) */
@@ -482,7 +593,111 @@ export const profileService = {
     });
     return summarizeUsers(
       friendships.map((friendship) => otherSide(friendship, user.id)),
+      { viewer, ownerId: user.id },
     );
+  },
+
+  /**
+   * The favorites of a user, the latest first (if they show them), without
+   * the pictures the settings of the viewer leave out. No 18+ for guests.
+   */
+  async getFavorites(viewer, username) {
+    const user = await findProfileUser(username);
+    requireAccess(await accessOf(viewer, user), "favorites");
+    const owner = await User.findOne({
+      attributes: ["id", "favorites"],
+      where: { id: user.id },
+    });
+    const ids = [...(owner?.favorites ?? [])]
+      .reverse()
+      .slice(0, PROFILE_FAVORITES);
+    if (ids.length === 0) return [];
+    const [pictures, contentFilter] = await Promise.all([
+      pictureService.getOnlinePicturesByIds(ids, {
+        includeAdult: viewer.isMember,
+      }),
+      viewer.isMember
+        ? settingsService.contentFilterOf(viewer.userId)
+        : Promise.resolve(null),
+    ]);
+    const byId = new Map(
+      pictures
+        .filter((picture) => passesContentFilter(picture, contentFilter))
+        .map((picture) => [String(picture.id), picture]),
+    );
+    return Promise.all(
+      ids
+        .map((id) => byId.get(String(id)))
+        .filter(Boolean)
+        .map(withThumbnail),
+    );
+  },
+
+  /**
+   * The collections a user shared (anyone with their link can open them),
+   * the latest first, if they show them on their profile. Never the
+   * private ones.
+   */
+  async getCollections(viewer, username) {
+    const user = await findProfileUser(username);
+    requireAccess(await accessOf(viewer, user), "collections");
+    const collections = await Collection.findAll({
+      attributes: ["id", "uuid", "title", "desc", "pictures"],
+      where: {
+        userId: user.id,
+        private: { [Op.not]: true },
+        archived: { [Op.not]: true },
+        uuid: { [Op.not]: null },
+      },
+      order: [["id", "DESC"]],
+    });
+    return collections.map((collection) => ({
+      uuid: collection.uuid,
+      title: collection.title,
+      desc: collection.desc ?? null,
+      count: (collection.pictures ?? []).length,
+    }));
+  },
+
+  /** The users this user blocked, the latest first */
+  async getBlocked(userId) {
+    const blocks = await Block.findAll({
+      where: { blockerId: userId },
+      order: [["createdAt", "DESC"]],
+    });
+    return summarizeUsers(blocks.map((block) => block.blockedId));
+  },
+
+  /**
+   * Blocks a user: they no longer see the profile of the viewer, and can't
+   * follow them or ask them to be friends. Their follows and friendship,
+   * both ways, end.
+   */
+  async block(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    await Block.findOrCreate({
+      where: { blockerId: viewerId, blockedId: user.id },
+    });
+    await Promise.all([
+      Follow.destroy({
+        where: {
+          [Op.or]: [
+            { followerId: viewerId, followingId: user.id },
+            { followerId: user.id, followingId: viewerId },
+          ],
+        },
+      }),
+      Friendship.destroy({ where: pairWhere(viewerId, user.id) }),
+    ]);
+    return { isBlocked: true };
+  },
+
+  async unblock(viewerId, username) {
+    const user = await findOtherUser(viewerId, username);
+    await Block.destroy({
+      where: { blockerId: viewerId, blockedId: user.id },
+    });
+    return { isBlocked: false };
   },
 
   /** The friendship requests a user has not answered yet, the latest first */
@@ -585,7 +800,7 @@ export const profileService = {
   },
 
   async follow(viewerId, username) {
-    const user = await findOtherUser(viewerId, username);
+    const user = await findUserToReach(viewerId, username);
     const result = await Follow.findOrCreate({
       where: { followerId: viewerId, followingId: user.id },
     });
@@ -609,7 +824,7 @@ export const profileService = {
    * again changes nothing. Returns the relation afterwards.
    */
   async requestFriendship(viewerId, username) {
-    const user = await findOtherUser(viewerId, username);
+    const user = await findUserToReach(viewerId, username);
     const friendship = await findFriendship(viewerId, user.id);
     if (!friendship) {
       const settings = readProfilSettings(user.profilSettings);
