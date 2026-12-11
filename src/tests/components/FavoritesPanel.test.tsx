@@ -44,7 +44,7 @@ const renderPanel = () =>
     <MemoryRouter initialEntries={["/favorites"]}>
       <Routes>
         <Route path="/favorites" element={<FavoritesPanel />} />
-        <Route path="/my-collections" element={<div>collections page</div>} />
+        <Route path="/collections" element={<div>collections page</div>} />
         <Route path="/" element={<div>gallery page</div>} />
       </Routes>
     </MemoryRouter>,

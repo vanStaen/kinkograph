@@ -71,6 +71,7 @@ describe("email preferences tokens", () => {
       followingUploads: false,
       favorited: "never",
       contactReply: false,
+      collectionInvite: false,
       digest: "never",
     });
   });

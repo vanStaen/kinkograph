@@ -183,6 +183,37 @@ Accept or decline it on their profile:<br/>
 <a href="{{link}}">{{link}}</a><br/>`,
   },
   {
+    key: "collectionInvite",
+    name: "Invitation to a collection",
+    description:
+      "Sent when someone invites the user to a collection, to add pictures to it with them (if the user wants this email, see the settings). The user accepts or declines it in their collections.",
+    variables: [
+      usernameVariable,
+      {
+        name: "from",
+        description: "Name of who sent the invitation",
+        sample: "John Smith",
+      },
+      {
+        name: "title",
+        description: "Title of the collection",
+        sample: "Rope",
+      },
+      {
+        name: "link",
+        description: "Link to the collections of the user",
+        sample: `https://${MAIN_DOMAIN}/collections`,
+      },
+    ],
+    subject: "Kinkograph | {{from}} invites you to the collection {{title}}",
+    html: `Hello {{username}},<br/>
+<br/>
+<b>{{from}}</b> invites you to the collection <b>{{title}}</b> on Kinkograph:
+once you accept, you can add pictures to it and remove them.<br/>
+Accept or decline the invitation in your collections:<br/>
+<a href="{{link}}">{{link}}</a><br/>`,
+  },
+  {
     key: "newFollower",
     name: "New follower",
     description:

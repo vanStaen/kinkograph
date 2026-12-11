@@ -80,6 +80,14 @@ export const USER_USERNAME_CHANGES_STATEMENTS = [
   'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "username_changes" INTEGER NOT NULL DEFAULT 0',
 ];
 
+/**
+ * The collections."pendingWith" column: the users invited to a collection
+ * who have not accepted yet (see collectionService.shareWith).
+ */
+export const COLLECTION_PENDING_WITH_STATEMENTS = [
+  `ALTER TABLE "collections" ADD COLUMN IF NOT EXISTS "pendingWith" INTEGER[] DEFAULT '{}'`,
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
@@ -91,6 +99,7 @@ export const updateSchema = async (sequelize) => {
     ...CONTACT_RESOLVED_STATEMENTS,
     ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
     ...USER_USERNAME_CHANGES_STATEMENTS,
+    ...COLLECTION_PENDING_WITH_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

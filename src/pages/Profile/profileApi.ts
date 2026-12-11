@@ -41,16 +41,7 @@ export interface ProfileData {
     activity: boolean;
     following: boolean;
     favorites?: boolean;
-    collections?: boolean;
   };
-}
-
-/** A collection a user shared, as shown on their profile */
-export interface SharedCollection {
-  uuid: string;
-  title: string;
-  desc: string | null;
-  count: number;
 }
 
 export interface ProfilePicture {
@@ -93,9 +84,6 @@ export const getFriends = (username: string) =>
 
 export const getFavorites = (username: string) =>
   apiRequest<ProfilePicture[]>(`${user(username)}/favorites`);
-
-export const getSharedCollections = (username: string) =>
-  apiRequest<SharedCollection[]>(`${user(username)}/collections`);
 
 export const block = (username: string) =>
   apiRequest<{ isBlocked: boolean }>(`${user(username)}/block`, {

@@ -149,14 +149,6 @@ router.get(
   ),
 );
 
-router.get(
-  "/:username/collections",
-  requireAuth,
-  handle((req) =>
-    profileService.getCollections(viewerOf(req), req.params.username),
-  ),
-);
-
 // Blocking a user needs an account
 router.post(
   "/:username/block",

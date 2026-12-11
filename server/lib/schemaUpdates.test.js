@@ -11,6 +11,7 @@ import {
   CONTACT_RESOLVED_STATEMENTS,
   USER_LAST_FAVORITED_MAIL_STATEMENTS,
   USER_USERNAME_CHANGES_STATEMENTS,
+  COLLECTION_PENDING_WITH_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -28,6 +29,7 @@ describe("updateSchema", () => {
       ...CONTACT_RESOLVED_STATEMENTS,
       ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
       ...USER_USERNAME_CHANGES_STATEMENTS,
+      ...COLLECTION_PENDING_WITH_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change

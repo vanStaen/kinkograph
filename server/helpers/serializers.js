@@ -69,7 +69,7 @@ export const serializeUserForAdmin = (row) => {
   };
 };
 
-/** What anyone with the link (uuid) of a shared collection sees. */
+/** What someone outside a collection sees of it (an invited user). */
 export const SHARED_COLLECTION_FIELDS = [
   "id",
   "uuid",
@@ -87,15 +87,36 @@ export const isCollectionOwner = (collection, userId) =>
 export const isSharedWith = (collection, userId) =>
   (collection?.sharedWith ?? []).some((id) => sameId(id, userId));
 
+/** Whether the user is invited to the collection, and has not accepted */
+export const isPendingWith = (collection, userId) =>
+  (collection?.pendingWith ?? []).some((id) => sameId(id, userId));
+
+/**
+ * What the friends a collection is shared with see: also who owns it, who
+ * else it is shared with, and whether it is private.
+ */
+export const COLLABORATOR_COLLECTION_FIELDS = [
+  ...SHARED_COLLECTION_FIELDS,
+  "userId",
+  "sharedWith",
+  "private",
+  "createdAt",
+  "updatedAt",
+];
+
 /**
  * A collection as the viewer may see it: in full for its owner (and admins),
- * otherwise without who owns it, who it is shared with, and its settings.
+ * as a collaborator for the friends it is shared with, otherwise without
+ * who owns it, who it is shared with, and its settings.
  */
 export const serializeCollection = (row, viewer = {}) => {
   const collection = plain(row);
   if (!collection) return collection;
   if (viewer.isAdmin || isCollectionOwner(collection, viewer.userId)) {
     return collection;
+  }
+  if (isSharedWith(collection, viewer.userId)) {
+    return pick(collection, COLLABORATOR_COLLECTION_FIELDS);
   }
   return pick(collection, SHARED_COLLECTION_FIELDS);
 };

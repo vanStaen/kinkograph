@@ -516,7 +516,6 @@ describe("privacy settings", () => {
       activity: true,
       following: true,
       favorites: true,
-      collections: true,
     });
   });
 
@@ -710,6 +709,10 @@ describe("blocking", () => {
     });
     expect(Follow.destroy.mock.calls[0][0].where).toBeDefined();
     expect(Friendship.destroy).toHaveBeenCalled();
+    // Their collections are no longer shared with each other
+    expect(
+      Collection.update.mock.calls.map(([, options]) => options.where.userId),
+    ).toEqual([5, 3]);
   });
 
   it("can't block oneself", async () => {
@@ -814,7 +817,7 @@ describe("lists of other profiles", () => {
   });
 });
 
-describe("last online, favorites and collections", () => {
+describe("last online and favorites", () => {
   const janeWith = (settings, extra = {}) => ({
     ...JANE,
     profilSettings: JSON.stringify(settings),
@@ -846,12 +849,8 @@ describe("last online, favorites and collections", () => {
     User.findOne.mockResolvedValue(janeWith({}));
     const profile = await profileService.getProfile(MEMBER, "jane");
     expect(profile.visibility.favorites).toBe(false);
-    expect(profile.visibility.collections).toBe(false);
     await expect(
       profileService.getFavorites(MEMBER, "jane"),
-    ).rejects.toMatchObject({ status: 403 });
-    await expect(
-      profileService.getCollections(MEMBER, "jane"),
     ).rejects.toMatchObject({ status: 403 });
   });
 
@@ -875,22 +874,5 @@ describe("last online, favorites and collections", () => {
       { includeAdult: true },
     );
     expect(pictures.map((picture) => picture.id)).toEqual([12, 10]);
-  });
-
-  it("lists the shared collections only", async () => {
-    User.findOne.mockResolvedValue(
-      janeWith({ collectionsVisibility: "everyone" }),
-    );
-    Collection.findAll.mockResolvedValue([
-      { uuid: "u1", title: "Ropes", desc: null, pictures: [1, 2] },
-    ]);
-    const collections = await profileService.getCollections(GUEST, "jane");
-    expect(collections).toEqual([
-      { uuid: "u1", title: "Ropes", desc: null, count: 2 },
-    ]);
-    const { where } = Collection.findAll.mock.calls[0][0];
-    expect(where.userId).toBe(3);
-    expect(where.private).toBeDefined();
-    expect(where.archived).toBeDefined();
   });
 });

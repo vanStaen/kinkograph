@@ -10,6 +10,7 @@ export interface AppNotification {
   /** Who or how many, depending on the kind */
   data: {
     username?: string;
+    title?: string;
     count?: number;
     online?: number;
     refused?: number;
