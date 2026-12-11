@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import { AppstoreOutlined, LoadingOutlined } from "@ant-design/icons";
+import { LoadingOutlined } from "@ant-design/icons";
 
 import { useNavigate } from "react-router-dom";
 import { collectionStore } from "../../store/collectionStore";
@@ -64,15 +64,7 @@ export const CollectionsPanel = observer(() => {
     return (
       <>
         <CollectionInvitations pictures={pictures} onAccepted={setOpenedId} />
-        {collections.length === 0 && (
-          <div className="personal__empty">
-            <AppstoreOutlined className="personal__emptyIcon" />
-            <div className="personal__emptyTitle">{t("collections.empty")}</div>
-            <div className="personal__emptyText">
-              {t("collections.emptyText")}
-            </div>
-          </div>
-        )}
+        {/* No empty state: with no collection, the "new" tile alone says it */}
         <div className="collectionsDrawer__grid">
           <NewCollection onCreated={setOpenedId} />
           {collections.map((collection) => (

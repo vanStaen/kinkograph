@@ -8,7 +8,6 @@ import {
   Input,
   Segmented,
   Spin,
-  message,
 } from "antd";
 import {
   CheckCircleOutlined,
@@ -34,6 +33,7 @@ import {
 } from "./contactAdminApi";
 import { formatDate } from "../Dashboard/helpers/format";
 import { GOLD_THEME } from "../../../style/goldTheme";
+import { toast } from "../../../helpers/toast";
 
 import "./ContactTab.less";
 
@@ -145,7 +145,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
       cancelEdit();
       await load();
     } catch (e) {
-      message.error(
+      toast.error(
         e instanceof Error ? e.message : "The answer could not be edited",
       );
     } finally {
@@ -159,9 +159,9 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
       await deleteContactMessage(id);
       if (editingId === id) cancelEdit();
       await load();
-      message.success("Answer deleted");
+      toast.success("Answer deleted");
     } catch (e) {
-      message.error(
+      toast.error(
         e instanceof Error ? e.message : "The answer could not be deleted",
       );
     }
@@ -177,13 +177,13 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
       await setContactThreadResolved(selected.key, resolved);
       if (resolved) {
         setSelectedKey(null);
-        message.success(`${threadName(selected)}: marked as resolved`);
+        toast.success(`${threadName(selected)}: marked as resolved`);
       } else {
         setFilter("open");
       }
       await load();
     } catch (e) {
-      message.error(
+      toast.error(
         e instanceof Error
           ? e.message
           : "The conversation could not be changed",
@@ -202,7 +202,7 @@ export const ContactTab: React.FC<ContactTabProps> = ({ onUnreadCount }) => {
       setReply("");
       await load();
     } catch (e) {
-      message.error(
+      toast.error(
         e instanceof Error ? e.message : "The answer could not be sent",
       );
     } finally {

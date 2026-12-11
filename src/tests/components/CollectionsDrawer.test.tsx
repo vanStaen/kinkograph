@@ -112,10 +112,11 @@ describe("CollectionsDrawer", () => {
     expect(getPicturesFromId).toHaveBeenCalledTimes(1);
   });
 
-  it("says when there is no collection", () => {
+  it("shows only the tile to create one when there is no collection", () => {
     collectionStore.setCollections([]);
     renderDrawer();
-    expect(screen.getByText("collections.empty")).toBeInTheDocument();
+    expect(screen.getByText("collections.new")).toBeInTheDocument();
+    expect(screen.queryByText("collections.empty")).not.toBeInTheDocument();
   });
 
   it("creates a collection and opens it", async () => {
@@ -326,8 +327,10 @@ describe("CollectionsDrawer", () => {
       isPending: false,
     });
     renderDrawer();
-    // Not among the collections, which can be opened: there are none yet
-    expect(screen.getByText("collections.empty")).toBeInTheDocument();
+    // Not among the collections, which can be opened
+    expect(
+      screen.queryByRole("button", { name: "Invited" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Invited" }),
     ).not.toBeInTheDocument();

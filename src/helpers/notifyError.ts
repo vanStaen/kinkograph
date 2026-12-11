@@ -2,9 +2,7 @@ import { notification } from "antd";
 import i18n from "i18next";
 
 import { errorTranslationKeys, toApiError } from "./errors";
-
-/** Where every error notification of the app is shown */
-export const ERROR_PLACEMENT = "bottomLeft" as const;
+import { NOTIFICATION_PLACEMENT } from "./toast";
 
 type NotificationApi = Pick<typeof notification, "error">;
 
@@ -48,6 +46,6 @@ export const notifyError = (
     title: context ?? title,
     description:
       context && !showsServerMessage ? `${title}: ${description}` : description,
-    placement: ERROR_PLACEMENT,
+    placement: NOTIFICATION_PLACEMENT,
   });
 };

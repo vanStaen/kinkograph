@@ -9,9 +9,10 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { AuthLayout } from "../../component/AuthForm/AuthLayout";
-import { ERROR_PLACEMENT, notifyError } from "../../helpers/notifyError";
+import { notifyError } from "../../helpers/notifyError";
 import { postTokenVerify } from "./postTokenVerify";
 import { postChangePassword } from "./postChangePassword";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 interface NewPasswordValues {
   password: string;
@@ -53,14 +54,14 @@ export const NewPassword: React.FC = () => {
       if (changed === true) {
         notification.success({
           title: t("login.passwordReseted"),
-          placement: "topLeft",
+          placement: NOTIFICATION_PLACEMENT,
           className: "app__blackNotification",
         });
         setTimeout(() => navigate("/"), REDIRECT_DELAY_MS);
       } else {
         notification.warning({
           title: t("login.passwordNotChanged"),
-          placement: ERROR_PLACEMENT,
+          placement: NOTIFICATION_PLACEMENT,
           className: "app__blackNotification",
         });
         setIsLoading(false);

@@ -22,6 +22,7 @@ import {
   putPictureOffline,
   uploadPicture,
 } from "./profileApi";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 interface MyPicturesProps {
   /** Called once pictures were uploaded or withdrawn */
@@ -92,7 +93,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
       if (uploaded > 0) {
         notification.success({
           title: t("profile.uploadDone", { count: uploaded }),
-          placement: "bottomLeft",
+          placement: NOTIFICATION_PLACEMENT,
         });
         await load();
         onChange?.();
