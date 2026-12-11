@@ -186,10 +186,12 @@
 
 // One collection ----------------------------------------------------------
 
+// The back button, the title, and the actions of the collection: one line
 .collectionDetail__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
+  margin-bottom: 24px;
 }
 
 .collectionDetail__heading {
@@ -250,20 +252,10 @@
   color: var(--kg-text-subtle);
 }
 
-.collectionDetail__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 22px 0 24px;
-  padding-left: 60px;
-}
-
 .collectionDetail__actions {
   display: flex;
+  flex: 0 0 auto;
   gap: 10px;
-  margin-left: auto;
 }
 
 @media (max-width: 600px) {
@@ -272,8 +264,7 @@
     gap: 20px 12px;
   }
 
-  .collectionDetail__toolbar {
-    padding-left: 0;
+  .collectionDetail__top {
     gap: 10px;
   }
 

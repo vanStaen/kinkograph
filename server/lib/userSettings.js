@@ -59,7 +59,6 @@ export const PROFIL_SETTINGS = {
   friendRequests: choice(["everyone", "following", "nobody"], "everyone"),
   lastOnlineVisibility: choice(["everyone", "friends", "nobody"], "friends"),
   favoritesVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
-  collectionsVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
   listed: bool(true),
   defaultAdult: bool(true),
   stripMetadata: bool(true),

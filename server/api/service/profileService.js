@@ -4,7 +4,6 @@ import { v4 as uuid } from "uuid";
 import { User } from "../../models/User.js";
 import { Follow } from "../../models/Follow.js";
 import { Block } from "../../models/Block.js";
-import { Collection } from "../../models/Collection.js";
 import {
   Friendship,
   FRIENDSHIP_ACCEPTED,
@@ -274,7 +273,6 @@ const accessOf = async (viewer, user) => {
     activity: opens(settings.activityVisibility),
     following: isOwn || (profile && settings.showFollowing),
     favorites: opens(settings.favoritesVisibility),
-    collections: opens(settings.collectionsVisibility),
     lastOnline: opens(settings.lastOnlineVisibility),
   };
 };
@@ -284,7 +282,6 @@ const PRIVATE = {
   activity: "This activity is private",
   following: "Who this user follows is private",
   favorites: "The favorites of this user are private",
-  collections: "The collections of this user are private",
 };
 
 const requireAccess = (access, part) => {
@@ -507,7 +504,6 @@ export const profileService = {
         activity: access.activity,
         following: access.following,
         favorites: access.favorites,
-        collections: access.collections,
       },
     };
   },
@@ -632,32 +628,6 @@ export const profileService = {
         .filter(Boolean)
         .map(withThumbnail),
     );
-  },
-
-  /**
-   * The collections a user shared (anyone with their link can open them),
-   * the latest first, if they show them on their profile. Never the
-   * private ones.
-   */
-  async getCollections(viewer, username) {
-    const user = await findProfileUser(username);
-    requireAccess(await accessOf(viewer, user), "collections");
-    const collections = await Collection.findAll({
-      attributes: ["id", "uuid", "title", "desc", "pictures"],
-      where: {
-        userId: user.id,
-        private: { [Op.not]: true },
-        archived: { [Op.not]: true },
-        uuid: { [Op.not]: null },
-      },
-      order: [["id", "DESC"]],
-    });
-    return collections.map((collection) => ({
-      uuid: collection.uuid,
-      title: collection.title,
-      desc: collection.desc ?? null,
-      count: (collection.pictures ?? []).length,
-    }));
   },
 
   /** The users this user blocked, the latest first */

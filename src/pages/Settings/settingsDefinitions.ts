@@ -226,14 +226,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         help: true,
       },
       {
-        key: "collectionsVisibility",
-        type: "segmented",
-        options: ["everyone", "friends", "nobody"],
-        defaultValue: "nobody",
-        storage: "profilSettings",
-        help: true,
-      },
-      {
         key: "listed",
         type: "switch",
         defaultValue: true,

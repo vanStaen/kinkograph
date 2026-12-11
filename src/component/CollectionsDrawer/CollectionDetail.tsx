@@ -158,9 +158,6 @@ export const CollectionDetail = observer(
               {t("collections.pictures", { count })}
             </div>
           </div>
-        </div>
-
-        <div className="collectionDetail__toolbar">
           <div className="collectionDetail__actions">
             {isOwner && (
               <Tooltip
