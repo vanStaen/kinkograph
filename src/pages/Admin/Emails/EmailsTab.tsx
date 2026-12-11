@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Input,
-  Modal,
-  Spin,
-  Tooltip,
-  message,
-  notification,
-} from "antd";
+import { Button, Input, Modal, Spin, Tooltip, notification } from "antd";
 import type { InputRef } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import {
@@ -20,7 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../../helpers/confirmAction";
-import { ERROR_PLACEMENT, notifyError } from "../../../helpers/notifyError";
+import { notifyError } from "../../../helpers/notifyError";
 import { ApiError } from "../../../helpers/errors";
 import {
   EmailDraft,
@@ -31,6 +23,7 @@ import {
   saveEmailTemplate,
   sendTestEmail,
 } from "./emailsApi";
+import { NOTIFICATION_PLACEMENT, toast } from "../../../helpers/toast";
 
 import "./EmailsTab.less";
 
@@ -55,7 +48,6 @@ const sameDraft = (a: EmailDraft, b: EmailDraft) =>
 export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
   const { t } = useTranslation();
   const [modal, modalHolder] = Modal.useModal();
-  const [messageApi, messageHolder] = message.useMessage();
 
   const [templates, setTemplates] = useState<EmailTemplate[] | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -199,7 +191,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
     setBusy("save");
     try {
       replaceTemplate(await saveEmailTemplate(selected.key, draft));
-      messageApi.success(t("adminEmails.saved"));
+      toast.success(t("adminEmails.saved"));
     } catch (error) {
       notifyError(error, t("adminEmails.saveFailed"));
     } finally {
@@ -218,7 +210,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
         setBusy("reset");
         try {
           replaceTemplate(await resetEmailTemplate(selected.key));
-          messageApi.success(t("adminEmails.resetDone"));
+          toast.success(t("adminEmails.resetDone"));
         } catch (error) {
           notifyError(error, t("adminEmails.resetFailed"));
         } finally {
@@ -233,7 +225,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
     setBusy("test");
     try {
       const { to } = await sendTestEmail(selected.key, draft);
-      messageApi.success(t("adminEmails.testSent", { email: to }));
+      toast.success(t("adminEmails.testSent", { email: to }));
     } catch (error) {
       // 502 / 503: the server says why the mail service refused the email
       if (
@@ -244,7 +236,7 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
         notification.error({
           title: t("adminEmails.testFailed"),
           description: error.message,
-          placement: ERROR_PLACEMENT,
+          placement: NOTIFICATION_PLACEMENT,
           duration: 0,
         });
       } else {
@@ -269,7 +261,6 @@ export const EmailsTab: React.FC<EmailsTabProps> = ({ onDirtyChange }) => {
   return (
     <div className="emailsTab">
       {modalHolder}
-      {messageHolder}
       <header className="emailsTab__header">
         <h1 className="emailsTab__title">{t("adminEmails.title")}</h1>
         <p className="emailsTab__intro">{t("adminEmails.intro")}</p>

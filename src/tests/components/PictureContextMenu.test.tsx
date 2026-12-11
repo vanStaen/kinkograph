@@ -6,6 +6,11 @@ import { PictureContextMenu } from "../../component/PictureContextMenu/PictureCo
 import { authStore } from "../../store/authStore";
 import { collectionStore } from "../../store/collectionStore";
 import { favoriteStore } from "../../store/favoriteStore";
+import { toast } from "../../helpers/toast";
+
+jest.mock("../../helpers/toast", () => ({
+  toast: { success: jest.fn(), error: jest.fn() },
+}));
 
 jest.mock("../../store/calls/patchCollection", () => ({
   patchCollection: jest.fn().mockResolvedValue({}),
@@ -31,6 +36,7 @@ const backdrop = () => document.querySelector(".pictureContextMenu__backdrop");
 
 describe("PictureContextMenu", () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     authStore.setIsGuest(false);
     favoriteStore.setFavoritesId([]);
     collectionStore.setCollections([
@@ -79,6 +85,15 @@ describe("PictureContextMenu", () => {
     fireEvent.click(row);
     expect(collectionStore.collections[0].pictures).toEqual([7]);
     expect(backdrop()).toBeNull();
+  });
+
+  test("the toast names the collection the picture was added to", () => {
+    const success = toast.success as jest.Mock;
+    renderMenu();
+    fireEvent.contextMenu(screen.getByText("picture 7"));
+    fireEvent.click(screen.getByText("Outdoor").closest("li") as Element);
+    const { container } = render(<>{success.mock.calls[0][0]}</>);
+    expect(container.textContent).toBe("Photo added to Outdoor");
   });
 
   test("guests get no menu", () => {

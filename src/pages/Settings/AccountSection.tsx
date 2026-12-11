@@ -18,13 +18,14 @@ import {
   requestEmailChange,
   saveNames,
 } from "./accountApi";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 export const LANGUAGES = ["en", "de", "fr"];
 export const PASSWORD_MIN_LENGTH = 8;
 const NAME_MAX_LENGTH = 50;
 
 const success = (title: string) =>
-  notification.success({ title, placement: "bottomLeft" });
+  notification.success({ title, placement: NOTIFICATION_PLACEMENT });
 
 /** Names, username and email of the account */
 const EditProfileModal = ({ onClose }: { onClose: () => void }) => {

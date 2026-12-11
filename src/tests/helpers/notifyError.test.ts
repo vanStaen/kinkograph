@@ -29,11 +29,11 @@ describe("notifyError", () => {
     );
   });
 
-  it("shows the notification at the bottom left", () => {
+  it("shows the notification at the bottom right", () => {
     const api = { error: jest.fn() };
     notifyError(new ApiError("server"), undefined, api);
     expect(api.error).toHaveBeenCalledWith(
-      expect.objectContaining({ placement: "bottomLeft" }),
+      expect.objectContaining({ placement: "bottomRight" }),
     );
   });
 

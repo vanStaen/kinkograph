@@ -25,6 +25,7 @@ import {
   unfollow,
   uploadAvatar,
 } from "./profileApi";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -61,7 +62,7 @@ const AvatarEditor = ({
       userStore.setAvatar(avatarUrl);
       notification.success({
         title: t("profile.avatarSaved"),
-        placement: "bottomLeft",
+        placement: NOTIFICATION_PLACEMENT,
       });
       await onChange();
     } catch (err) {

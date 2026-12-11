@@ -36,6 +36,7 @@ import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { MaintenanceBanner } from "./component/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./component/Footer/Footer";
 import { BlurAllPictures } from "./component/BlurAllPictures/BlurAllPictures";
+import { configureNotifications } from "./helpers/toast";
 import {
   MAINTENANCE_CHECK_INTERVAL_IN_MS,
   maintenanceStore,
@@ -44,6 +45,9 @@ import {
 import "../src/lib/i18n";
 import "./style/theme.less";
 import "./App.less";
+
+// Every notification and toast at the bottom right, above the footer
+configureNotifications();
 
 const defineVariableHeight = () => {
   const vh = window.innerHeight * 0.01;

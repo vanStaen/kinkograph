@@ -9,6 +9,7 @@ import { userStore } from "../../store/userStore";
 import { notifyError } from "../../helpers/notifyError";
 
 import { archiveAccount } from "./accountApi";
+import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 
 // How long the "Are you sure?" button stays, in seconds
 export const CONFIRM_SECONDS = 5;
@@ -58,7 +59,7 @@ export const DangerZone = observer(() => {
       notification.error({
         title: t("settings.danger.archived"),
         description: t("settings.danger.loginToReactivate"),
-        placement: "bottomRight",
+        placement: NOTIFICATION_PLACEMENT,
       });
       setTimeout(() => {
         window.location.href = window.location.origin;

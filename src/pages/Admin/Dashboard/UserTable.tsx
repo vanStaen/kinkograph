@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Button, Input, Modal, Table, Tag, message } from "antd";
+import { Button, Input, Modal, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
   CheckCircleOutlined,
@@ -18,6 +18,7 @@ import { UserAvatar } from "./UserAvatar";
 import { UserFavorites } from "./UserFavorites";
 import { formatDate, formatNumber, formatRelative } from "./helpers/format";
 import { fullName, languageLabel } from "./helpers/labels";
+import { toast } from "../../../helpers/toast";
 
 const byDate = (a: string | null, b: string | null) =>
   (a ? new Date(a).getTime() : 0) - (b ? new Date(b).getTime() : 0);
@@ -75,7 +76,7 @@ export const UserTable: React.FC<UserTableProps> = ({
     setPending({ id: user.id, action });
     try {
       await task();
-      message.success(done);
+      toast.success(done);
     } catch (err) {
       notifyError(err, failed);
     } finally {
