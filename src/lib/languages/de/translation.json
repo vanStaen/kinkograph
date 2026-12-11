@@ -627,7 +627,9 @@
     "favorited_one": "Eines deiner Bilder wurde favorisiert",
     "favorited_other": "{{count}} deiner Bilder wurden favorisiert",
     "contactReply": "kinkograph hat auf deine Nachricht geantwortet",
-    "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden"
+    "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
+    "new": "Neu",
+    "earlier": "Früher"
   },
   "gallery": {
     "pagination": "Seiten der Galerie"

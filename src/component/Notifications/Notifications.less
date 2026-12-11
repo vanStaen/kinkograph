@@ -20,22 +20,36 @@
   background-color: var(--kg-accent);
 }
 
-.notifications__chevron {
-  font-size: 10px;
+// The drawer
+.notifications__drawer .ant-drawer-body {
+  padding: 8px 12px 24px;
+}
+
+.notifications__section {
+  margin: 14px 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
   color: var(--kg-text-subtle);
 }
 
-.notifications__panel {
-  max-height: 40vh;
-  margin: 2px 4px 4px;
-  padding: 0 8px;
-  overflow-y: auto;
-  font-size: 13px;
+.notifications__emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 0;
+}
+
+.notifications__emptyIcon {
+  font-size: 32px;
+  color: var(--kg-text-faint);
 }
 
 .notifications__empty {
   margin: 0;
-  padding: 6px 0;
+  padding: 6px 8px;
   color: var(--kg-text-subtle);
 }
 
@@ -47,19 +61,42 @@
 
 .notifications__item a {
   display: flex;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--kg-border-subtle);
+  padding: 10px 8px;
+  border-radius: 10px;
   color: var(--kg-text-soft);
-}
-
-.notifications__item:last-child a {
-  border-bottom: none;
+  transition: background-color 0.15s;
 }
 
 .notifications__item a:hover {
   color: var(--kg-text);
+  background-color: var(--kg-hover-soft);
+}
+
+.notifications__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 15px;
+  color: var(--kg-text-subtle);
+  background-color: var(--kg-fill);
+}
+
+.notifications__item--new .notifications__icon {
+  color: var(--kg-accent);
+}
+
+.notifications__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .notifications__item--new .notifications__text {
@@ -68,7 +105,15 @@
 }
 
 .notifications__date {
+  font-size: 12px;
   color: var(--kg-text-subtle);
-  white-space: nowrap;
-  font-size: 0.85em;
+}
+
+.notifications__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background-color: var(--kg-accent);
 }

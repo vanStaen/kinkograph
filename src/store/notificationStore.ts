@@ -24,12 +24,17 @@ export class NotificationStore {
   notifications: AppNotification[] = [];
   unread = 0;
   loadError: unknown = null;
+  /** The notification drawer is shown */
+  drawerOpen = false;
 
   constructor() {
     makeObservable(this, {
       notifications: observable,
       unread: observable,
       loadError: observable,
+      drawerOpen: observable,
+      openDrawer: action,
+      closeDrawer: action,
       load: action,
       markAllRead: action,
     });
@@ -51,6 +56,14 @@ export class NotificationStore {
         this.loadError = err;
       });
     }
+  };
+
+  openDrawer = () => {
+    this.drawerOpen = true;
+  };
+
+  closeDrawer = () => {
+    this.drawerOpen = false;
   };
 
   /** Marks them all as read (they stay in the list) */

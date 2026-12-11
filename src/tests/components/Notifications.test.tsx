@@ -14,6 +14,7 @@ jest.mock("react-i18next", () => ({
 jest.mock("../../helpers/api", () => ({ apiRequest: jest.fn() }));
 
 import {
+  NotificationDrawer,
   NotificationsMenuItem,
   describeNotification,
   useNotificationsPolling,
@@ -66,13 +67,18 @@ describe("describeNotification", () => {
 
 const PolledMenuItem = () => {
   useNotificationsPolling(true);
-  return <NotificationsMenuItem />;
+  return (
+    <>
+      <NotificationsMenuItem />
+      <NotificationDrawer />
+    </>
+  );
 };
 
-describe("NotificationsMenuItem", () => {
+describe("NotificationsMenuItem and NotificationDrawer", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("counts the new notifications, and marks them read once opened", async () => {
+  it("counts the new notifications, and opens the drawer which marks them read", async () => {
     (apiRequest as jest.Mock).mockImplementation(async (path: string) =>
       path === "/notifications"
         ? {
@@ -98,10 +104,37 @@ describe("NotificationsMenuItem", () => {
         'notificationsBell.newFollower:{"username":"bob"}',
       ),
     ).toBeInTheDocument();
+    // The new one under "New", the read one under "Earlier"
+    expect(screen.getByText("notificationsBell.new")).toBeInTheDocument();
+    expect(screen.getByText("notificationsBell.earlier")).toBeInTheDocument();
+    expect(
+      screen.getByText("notificationsBell.contactReply"),
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(apiRequest).toHaveBeenCalledWith("/notifications/read", {
         method: "POST",
       }),
     );
+  });
+});
+
+describe("NotificationDrawer", () => {
+  it("says when there is nothing", async () => {
+    (apiRequest as jest.Mock).mockResolvedValue({
+      notifications: [],
+      unread: 0,
+    });
+    render(
+      <MemoryRouter>
+        <PolledMenuItem />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(apiRequest).toHaveBeenCalled());
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /notificationsBell.title/ }),
+    );
+    expect(
+      await screen.findByText("notificationsBell.empty"),
+    ).toBeInTheDocument();
   });
 });

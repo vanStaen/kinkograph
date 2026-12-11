@@ -130,7 +130,7 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               <span className="menu__elementTitle">Profile</span>
             </Link>
             {settingsStore.hasAccount && (
-              <NotificationsMenuItem onNavigate={handleHideMenu} />
+              <NotificationsMenuItem onOpen={handleHideMenu} />
             )}
             <Link
               role="menuitem"

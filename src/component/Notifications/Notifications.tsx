@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BellOutlined, DownOutlined, UpOutlined } from "@ant-design/icons";
+import { Drawer } from "antd";
+import {
+  BellOutlined,
+  EyeOutlined,
+  HeartOutlined,
+  MailOutlined,
+  PictureOutlined,
+  SafetyCertificateOutlined,
+  UserAddOutlined,
+} from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -79,104 +88,147 @@ export const useNotificationsPolling = (enabled: boolean) => {
   }, [enabled]);
 };
 
+const ICONS: Record<string, React.ReactNode> = {
+  friendRequest: <UserAddOutlined />,
+  newFollower: <EyeOutlined />,
+  moderation: <SafetyCertificateOutlined />,
+  followingUploads: <PictureOutlined />,
+  favorited: <HeartOutlined />,
+  contactReply: <MailOutlined />,
+};
+
 /**
  * The notifications entry of the avatar menu, for users with an account:
- * the new ones counted, and the latest ones (see the settings
- * "Notifications") listed under it once opened. Opening it marks them as
- * read.
+ * the new ones counted. It opens the notification drawer.
  */
 export const NotificationsMenuItem = observer(
-  ({ onNavigate }: { onNavigate?: () => void }) => {
-    const { t, i18n } = useTranslation();
-    const [open, setOpen] = useState(false);
-    // The ones that were new when the list was opened stay highlighted
-    const [newIds, setNewIds] = useState<Set<number>>(new Set());
-
-    const toggle = () => {
-      const opening = !open;
-      setOpen(opening);
-      if (opening) {
-        setNewIds(
-          new Set(
-            notificationStore.notifications
-              .filter((notification) => !notification.read)
-              .map((notification) => notification.id),
-          ),
-        );
-        notificationStore.markAllRead();
-      }
-    };
-
+  ({ onOpen }: { onOpen?: () => void }) => {
+    const { t } = useTranslation();
     return (
-      <>
-        <button
-          type="button"
-          role="menuitem"
-          aria-expanded={open}
-          className="link menu__element notifications__menuItem"
-          onClick={toggle}
-        >
-          <BellOutlined className="menu__elementIcon" />
-          <span className="menu__elementTitle">
-            {t("notificationsBell.title")}
+      <button
+        type="button"
+        role="menuitem"
+        className="link menu__element notifications__menuItem"
+        onClick={() => {
+          onOpen?.();
+          notificationStore.openDrawer();
+        }}
+      >
+        <BellOutlined className="menu__elementIcon" />
+        <span className="menu__elementTitle">
+          {t("notificationsBell.title")}
+        </span>
+        {notificationStore.unread > 0 && (
+          <span className="notifications__count">
+            {notificationStore.unread}
           </span>
-          {notificationStore.unread > 0 && (
-            <span
-              className="notifications__count"
-              aria-label={`${notificationStore.unread}`}
-            >
-              {notificationStore.unread}
-            </span>
-          )}
-          {open ? (
-            <UpOutlined className="notifications__chevron" />
-          ) : (
-            <DownOutlined className="notifications__chevron" />
-          )}
-        </button>
-        {open && (
-          <div className="notifications__panel">
-            {notificationStore.loadError && (
-              <p className="notifications__empty">
-                {t("notificationsBell.loadFailed")}
-              </p>
-            )}
-            {!notificationStore.loadError &&
-              notificationStore.notifications.length === 0 && (
-                <p className="notifications__empty">
-                  {t("notificationsBell.empty")}
-                </p>
-              )}
-            {notificationStore.notifications.length > 0 && (
-              <ul className="notifications__list">
-                {notificationStore.notifications.map((notification) => {
-                  const { text, link } = describeNotification(notification, t);
-                  return (
-                    <li
-                      key={notification.id}
-                      className={`notifications__item${
-                        newIds.has(notification.id)
-                          ? " notifications__item--new"
-                          : ""
-                      }`}
-                    >
-                      <Link to={link} onClick={onNavigate}>
-                        <span className="notifications__text">{text}</span>
-                        <span className="notifications__date">
-                          {new Date(notification.createdAt).toLocaleDateString(
-                            i18n.language,
-                            { day: "numeric", month: "short" },
-                          )}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
         )}
-      </>
+      </button>
     );
   },
 );
+
+/**
+ * The notification drawer, from the right: the latest notifications (see
+ * the settings "Notifications"), the new ones first. Opening it marks them
+ * as read; the ones that were new stay highlighted while it is open.
+ */
+export const NotificationDrawer = observer(() => {
+  const { t, i18n } = useTranslation();
+  const [newIds, setNewIds] = useState<Set<number>>(new Set());
+  const { drawerOpen, notifications, loadError } = notificationStore;
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    setNewIds(
+      new Set(
+        notificationStore.notifications
+          .filter((notification) => !notification.read)
+          .map((notification) => notification.id),
+      ),
+    );
+    notificationStore.markAllRead();
+  }, [drawerOpen]);
+
+  const fresh = notifications.filter((n) => newIds.has(n.id));
+  const earlier = notifications.filter((n) => !newIds.has(n.id));
+
+  const renderList = (items: AppNotification[]) => (
+    <ul className="notifications__list">
+      {items.map((notification) => {
+        const { text, link } = describeNotification(notification, t);
+        const isNew = newIds.has(notification.id);
+        return (
+          <li
+            key={notification.id}
+            className={`notifications__item${
+              isNew ? " notifications__item--new" : ""
+            }`}
+          >
+            <Link to={link} onClick={notificationStore.closeDrawer}>
+              <span className="notifications__icon">
+                {ICONS[notification.kind] ?? <BellOutlined />}
+              </span>
+              <span className="notifications__body">
+                <span className="notifications__text">{text}</span>
+                <span className="notifications__date">
+                  {new Date(notification.createdAt).toLocaleString(
+                    i18n.language,
+                    {
+                      day: "numeric",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    },
+                  )}
+                </span>
+              </span>
+              {isNew && <span className="notifications__dot" />}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <Drawer
+      title={t("notificationsBell.title")}
+      placement="right"
+      size="min(400px, 100vw)"
+      open={drawerOpen}
+      onClose={notificationStore.closeDrawer}
+      rootClassName="notifications__drawer"
+    >
+      {loadError && (
+        <p className="notifications__empty">
+          {t("notificationsBell.loadFailed")}
+        </p>
+      )}
+      {!loadError && notifications.length === 0 && (
+        <div className="notifications__emptyState">
+          <BellOutlined className="notifications__emptyIcon" />
+          <p className="notifications__empty">{t("notificationsBell.empty")}</p>
+        </div>
+      )}
+      {fresh.length > 0 && (
+        <section>
+          <h3 className="notifications__section">
+            {t("notificationsBell.new")}
+          </h3>
+          {renderList(fresh)}
+        </section>
+      )}
+      {earlier.length > 0 && (
+        <section>
+          {fresh.length > 0 && (
+            <h3 className="notifications__section">
+              {t("notificationsBell.earlier")}
+            </h3>
+          )}
+          {renderList(earlier)}
+        </section>
+      )}
+    </Drawer>
+  );
+});

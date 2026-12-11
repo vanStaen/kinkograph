@@ -628,7 +628,9 @@
     "favorited_one": "One of your pictures was added to favorites",
     "favorited_other": "{{count}} of your pictures were added to favorites",
     "contactReply": "kinkograph answered your message",
-    "loadFailed": "The notifications could not be loaded"
+    "loadFailed": "The notifications could not be loaded",
+    "new": "New",
+    "earlier": "Earlier"
   },
   "gallery": {
     "pagination": "Pages of the gallery"

@@ -8,7 +8,10 @@ import { authStore } from "../../../store/authStore";
 import { pageStore } from "../../../store/pageStore";
 import { Menu } from "./Menu/Menu";
 import { Filter } from "./Filter/Filter";
-import { useNotificationsPolling } from "../../../component/Notifications/Notifications";
+import {
+  NotificationDrawer,
+  useNotificationsPolling,
+} from "../../../component/Notifications/Notifications";
 import { notificationStore } from "../../../store/notificationStore";
 import { settingsStore } from "../../../store/settingsStore";
 
@@ -78,6 +81,7 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
           <Menu isGuest={authStore.isGuest} avatar={avatarSrc} />
         )}
       </div>
+      {settingsStore.hasAccount && <NotificationDrawer />}
     </header>
   );
 });
