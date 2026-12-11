@@ -6,9 +6,31 @@ import { CameraOutlined } from "@ant-design/icons";
 import { getFilteredTags } from "./calls/getTags";
 import { getPicturesPerPage, getTotalPictures } from "./calls/getPictures";
 import { userStore } from "./userStore";
+import { settingsStore } from "./settingsStore";
+
+// The last search of the gallery, when the user wants it remembered (see the
+// setting "rememberFilter"): { filter, page }
+export const LAST_VIEW_KEY = "kg.gallery.lastView";
+
+// The shuffle of the random order: the same for the whole visit, so that the
+// pages follow each other without repeating a picture
+const newRandomSeed = () => Math.floor(Math.random() * 2 ** 31);
+
+const readLastView = (): { filter: string[]; page: number } | null => {
+  try {
+    const stored = JSON.parse(localStorage.getItem(LAST_VIEW_KEY) ?? "null");
+    if (!stored || !Array.isArray(stored.filter)) return null;
+    return {
+      filter: stored.filter.filter((tag) => typeof tag === "string"),
+      page: Number.isInteger(stored.page) && stored.page > 0 ? stored.page : 1,
+    };
+  } catch {
+    return null;
+  }
+};
 
 export class PictureStore {
-  PAGE_SIZE = 10;
+  randomSeed = newRandomSeed();
   pageNumber = 1;
   totalPictures = 0;
   selected = null;
@@ -55,6 +77,9 @@ export class PictureStore {
       fetchNewAndAddPictures: action,
       nextPageHandler: action,
       goToPageHandler: action,
+      randomSeed: observable,
+      reload: action,
+      restoreLastView: action,
       tags: observable,
       setTags: action,
       isTagInputActive: observable,
@@ -62,20 +87,78 @@ export class PictureStore {
     });
   }
 
+  /** The pictures per page, as chosen in the settings */
+  get PAGE_SIZE(): number {
+    return Number(settingsStore.value<string>("pageSize")) || 24;
+  }
+
+  /** Whether the gallery goes from page to page (not an endless scroll) */
+  get isPagedMode(): boolean {
+    return settingsStore.value<string>("galleryMode") === "pages";
+  }
+
+  /** The order and the tag matching chosen in the settings */
+  get galleryQuery() {
+    return {
+      sort: settingsStore.value<string>("sort"),
+      seed: this.randomSeed,
+      tagMatch: settingsStore.value<string>("tagMatch"),
+    };
+  }
+
+  /** Keeps the search and the page, if the user wants them remembered */
+  rememberView = () => {
+    try {
+      if (settingsStore.value<boolean>("rememberFilter")) {
+        localStorage.setItem(
+          LAST_VIEW_KEY,
+          JSON.stringify({ filter: this.filter, page: this.pageNumber }),
+        );
+      } else {
+        localStorage.removeItem(LAST_VIEW_KEY);
+      }
+    } catch {
+      // Private mode or storage disabled: nothing is remembered
+    }
+  };
+
+  /**
+   * Starts from the last search (and its page, when going from page to
+   * page), if the user wants it remembered. Says whether there was one.
+   */
+  restoreLastView = (): boolean => {
+    if (!settingsStore.value<boolean>("rememberFilter")) return false;
+    const lastView = readLastView();
+    if (!lastView) return false;
+    this.filter = lastView.filter;
+    this.pageNumber = this.isPagedMode ? lastView.page : 1;
+    return true;
+  };
+
+  /** Loads the gallery again from its first page (after a setting changed) */
+  reload = () => {
+    this.randomSeed = newRandomSeed();
+    this.setPageNumber(1);
+    this.setIsGalleryLoading(true);
+    return this.fetchPictures();
+  };
+
   fetchPictures = async () => {
     try {
+      const { tagMatch } = this.galleryQuery;
       const pictures = await getPicturesPerPage(
         this.pageNumber,
         this.PAGE_SIZE,
         this.filter,
+        this.galleryQuery,
       );
-      const totalPictures = await getTotalPictures(this.filter);
+      const totalPictures = await getTotalPictures(this.filter, tagMatch);
       if (pictures.length < this.PAGE_SIZE) {
         pictureStore.setLastPageReached(true);
       } else {
         pictureStore.setLastPageReached(false);
       }
-      const tags = await getFilteredTags(this.filter);
+      const tags = await getFilteredTags(this.filter, tagMatch);
       pictureStore.setTags(tags);
       this.setAllPictures(pictures);
       this.setTotalPictures(totalPictures);
@@ -116,6 +199,7 @@ export class PictureStore {
         nextPage,
         this.PAGE_SIZE,
         this.filter,
+        this.galleryQuery,
       );
       // The gallery was reloaded meanwhile (other filter or page): drop it
       if (this.filter !== filter || this.pageNumber !== nextPage - 1) {
@@ -154,6 +238,8 @@ export class PictureStore {
   };
 
   nextPageLazyLoader = async () => {
+    // Page by page: the pagination of the footer loads the next one
+    if (this.isPagedMode) return;
     if (!this.isGalleryLazyMode) {
       this.isGalleryLazyMode = true;
     }
@@ -167,6 +253,7 @@ export class PictureStore {
   goToPageHandler = async (page) => {
     pictureStore.setIsGalleryLoading(true);
     this.pageNumber = parseInt(page);
+    this.rememberView();
     await this.fetchPictures();
   };
 
@@ -223,6 +310,7 @@ export class PictureStore {
     this.filter = filter;
     pictureStore.setIsGalleryLoading(true);
     this.setPageNumber(1);
+    this.rememberView();
     pictureStore.fetchPictures();
   };
 

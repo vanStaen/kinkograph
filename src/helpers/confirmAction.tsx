@@ -18,6 +18,8 @@ export interface ConfirmDialogOptions {
    */
   danger?: boolean;
   onOk: () => unknown;
+  /** When the dialog is closed without the action */
+  onCancel?: () => unknown;
 }
 
 /**
@@ -39,6 +41,7 @@ export const confirmDialog = (
     cancelText,
     danger = true,
     onOk,
+    onCancel,
   }: ConfirmDialogOptions,
 ): void => {
   confirm({
@@ -53,5 +56,6 @@ export const confirmDialog = (
     centered: true,
     width: 440,
     onOk,
+    onCancel,
   });
 };

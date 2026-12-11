@@ -1,0 +1,101 @@
+import "../mocks/matchMedia";
+import React from "react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+
+jest.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key}:${JSON.stringify(options)}` : key,
+    i18n: { language: "en" },
+  }),
+}));
+
+jest.mock("../../helpers/api", () => ({ apiRequest: jest.fn() }));
+
+import {
+  NotificationBell,
+  describeNotification,
+} from "../../component/NotificationBell/NotificationBell";
+import { AppNotification } from "../../store/notificationStore";
+import { apiRequest } from "../../helpers/api";
+
+const t = ((key: string, options?: Record<string, unknown>) =>
+  options ? `${key}:${JSON.stringify(options)}` : key) as never;
+
+const notification = (
+  kind: AppNotification["kind"],
+  data: AppNotification["data"] = {},
+  read = false,
+): AppNotification => ({
+  id: Math.floor(Math.random() * 1e6),
+  kind,
+  data,
+  read,
+  createdAt: "2026-12-10T10:00:00.000Z",
+});
+
+describe("describeNotification", () => {
+  it.each([
+    [
+      notification("friendRequest", { username: "bob" }),
+      'notificationsBell.friendRequest:{"username":"bob"}',
+      "/profile/bob",
+    ],
+    [
+      notification("newFollower", { username: "eve" }),
+      'notificationsBell.newFollower:{"username":"eve"}',
+      "/profile/eve",
+    ],
+    [
+      notification("moderation", { online: 2, refused: 1 }),
+      'notificationsBell.moderationOnline:{"count":2}. notificationsBell.moderationRefused:{"count":1}',
+      "/profile?tab=pictures",
+    ],
+    [
+      notification("favorited", { count: 3 }),
+      'notificationsBell.favorited:{"count":3}',
+      "/profile?tab=pictures",
+    ],
+    [notification("contactReply"), "notificationsBell.contactReply", "/inbox"],
+  ])("%#: says what happened and leads there", (item, text, link) => {
+    expect(describeNotification(item, t)).toEqual({ text, link });
+  });
+});
+
+describe("NotificationBell", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it("counts the new notifications, and marks them read once opened", async () => {
+    (apiRequest as jest.Mock).mockImplementation(async (path: string) =>
+      path === "/notifications"
+        ? {
+            notifications: [
+              notification("newFollower", { username: "bob" }),
+              notification("contactReply", {}, true),
+            ],
+            unread: 1,
+          }
+        : { unread: 0 },
+    );
+    render(
+      <MemoryRouter>
+        <NotificationBell />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("1")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "notificationsBell.title" }),
+    );
+    expect(
+      await screen.findByText(
+        'notificationsBell.newFollower:{"username":"bob"}',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(apiRequest).toHaveBeenCalledWith("/notifications/read", {
+        method: "POST",
+      }),
+    );
+  });
+});

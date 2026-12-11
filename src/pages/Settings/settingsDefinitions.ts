@@ -51,6 +51,24 @@ export interface SettingsSectionDefinition {
   settings: Setting[];
 }
 
+/**
+ * The kinds of notifications shown in the app (the bell), each with its
+ * setting `notify<Kind>`: as on the server (IN_APP_NOTIFICATIONS)
+ */
+export const IN_APP_NOTIFICATIONS = [
+  "friendRequest",
+  "newFollower",
+  "moderation",
+  "followingUploads",
+  "favorited",
+  "contactReply",
+] as const;
+
+export type InAppNotificationKind = (typeof IN_APP_NOTIFICATIONS)[number];
+
+export const inAppSettingOf = (kind: string) =>
+  `notify${kind[0].toUpperCase()}${kind.slice(1)}`;
+
 export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
   {
     key: "gallery",
@@ -62,6 +80,44 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         options: ["compact", "comfortable", "large"],
         defaultValue: "comfortable",
         storage: "profilSettings",
+      },
+      {
+        key: "pageSize",
+        type: "segmented",
+        options: ["12", "24", "48", "96"],
+        defaultValue: "24",
+        storage: "profilSettings",
+      },
+      {
+        key: "sort",
+        type: "segmented",
+        options: ["newest", "oldest", "random"],
+        defaultValue: "newest",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "galleryMode",
+        type: "segmented",
+        options: ["scroll", "pages"],
+        defaultValue: "scroll",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "tagMatch",
+        type: "segmented",
+        options: ["all", "any"],
+        defaultValue: "all",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "rememberFilter",
+        type: "switch",
+        defaultValue: false,
+        storage: "browser",
+        help: true,
       },
       {
         key: "blurUntilHover",
@@ -88,6 +144,13 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         key: "mutedTags",
         type: "tags",
         defaultValue: [],
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "hideBlockedPictures",
+        type: "switch",
+        defaultValue: true,
         storage: "profilSettings",
         help: true,
       },
@@ -145,6 +208,37 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         storage: "profilSettings",
         help: true,
       },
+      {
+        key: "lastOnlineVisibility",
+        type: "segmented",
+        options: ["everyone", "friends", "nobody"],
+        defaultValue: "friends",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "favoritesVisibility",
+        type: "segmented",
+        options: ["everyone", "friends", "nobody"],
+        defaultValue: "nobody",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "collectionsVisibility",
+        type: "segmented",
+        options: ["everyone", "friends", "nobody"],
+        defaultValue: "nobody",
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "listed",
+        type: "switch",
+        defaultValue: true,
+        storage: "profilSettings",
+        help: true,
+      },
     ],
   },
   {
@@ -177,6 +271,21 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         storage: "emailSettings",
       },
       {
+        key: "favorited",
+        type: "select",
+        options: ["never", "instant", "daily"],
+        defaultValue: "never",
+        storage: "emailSettings",
+        help: true,
+      },
+      {
+        key: "contactReply",
+        type: "switch",
+        defaultValue: true,
+        storage: "emailSettings",
+        help: true,
+      },
+      {
         key: "digest",
         type: "select",
         options: ["never", "weekly", "monthly", "quarterly"],
@@ -185,6 +294,16 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         help: true,
       },
     ],
+  },
+  {
+    key: "inApp",
+    needsAccount: true,
+    settings: IN_APP_NOTIFICATIONS.map((kind) => ({
+      key: inAppSettingOf(kind),
+      type: "switch" as const,
+      defaultValue: true,
+      storage: "profilSettings" as const,
+    })),
   },
   {
     key: "uploads",
@@ -206,6 +325,13 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
       },
       {
         key: "credit",
+        type: "switch",
+        defaultValue: true,
+        storage: "profilSettings",
+        help: true,
+      },
+      {
+        key: "warnDuplicates",
         type: "switch",
         defaultValue: true,
         storage: "profilSettings",

@@ -44,6 +44,8 @@ describe("emailPreferencesService", () => {
         newFollower: true,
         moderation: true,
         followingUploads: false,
+        favorited: "never",
+        contactReply: true,
         digest: "weekly",
       },
     });
@@ -87,6 +89,8 @@ describe("emailPreferencesService", () => {
       newFollower: false,
       moderation: false,
       followingUploads: false,
+      favorited: "never",
+      contactReply: false,
       digest: "never",
     });
     expect(result.settings.friendRequest).toBe(false);

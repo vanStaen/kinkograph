@@ -3,6 +3,8 @@ import { User } from "../../models/User.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
 import { MAIN_DOMAIN } from "../../lib/emailTemplates.js";
 import { mailService } from "./mailService.js";
+import { notificationService } from "./notificationService.js";
+import { readEmailSettings } from "../../lib/userSettings.js";
 
 // The contact conversation with "kinkograph": members and visitors write to
 // the team, who answer from the admin page (Contact tab). Members read the
@@ -279,13 +281,16 @@ export const contactService = {
     return { key, resolved };
   },
 
-  /** The team answers a member, who is told so by email */
+  /**
+   * The team answers a member, who is told so in the app and by email
+   * (unless they turned these off in their settings)
+   */
   async reply(userId, text) {
     const id = toUserId(userId);
     const content = checkText(text);
     const user = await User.findOne({
       where: { id },
-      attributes: ["id", "email"],
+      attributes: ["id", "email", "username", "emailSettings"],
     });
     if (!user) {
       throw new ContactError(404, "User not found");
@@ -300,12 +305,12 @@ export const contactService = {
       { read: true },
       { where: { userId: id, fromAdmin: false, read: false } },
     );
-    if (user.email) {
-      await mailService.mail(
-        user.email,
-        "Kinkograph | kinkograph answered your message",
-        `<p>kinkograph answered your message.</p><p><a href="https://${MAIN_DOMAIN}/inbox">Read the answer</a></p>`,
-      );
+    await notificationService.contactReply(id);
+    if (user.email && readEmailSettings(user.emailSettings).contactReply) {
+      await mailService.send(user.email, "contactReply", {
+        username: user.username,
+        link: `https://${MAIN_DOMAIN}/inbox`,
+      });
     }
     return { message: messageSummary(message) };
   },

@@ -69,6 +69,8 @@ describe("email preferences tokens", () => {
       newFollower: false,
       moderation: false,
       followingUploads: false,
+      favorited: "never",
+      contactReply: false,
       digest: "never",
     });
   });

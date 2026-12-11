@@ -1,0 +1,33 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Spin } from "antd";
+import { useTranslation } from "react-i18next";
+
+import { ErrorState } from "../../component/ErrorState/ErrorState";
+import { PictureGrid } from "./PictureGrid";
+import { ProfilePicture, getFavorites } from "./profileApi";
+
+/** The favorites of a user, if they show them (see their settings) */
+export const ProfileFavorites: React.FC<{ username: string }> = ({
+  username,
+}) => {
+  const { t } = useTranslation();
+  const [pictures, setPictures] = useState<ProfilePicture[] | null>(null);
+  const [error, setError] = useState<unknown>(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    return getFavorites(username).then(setPictures).catch(setError);
+  }, [username]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (error)
+    return <ErrorState error={error} onRetry={load} fullPage={false} />;
+  if (!pictures) return <Spin className="profile__spinner" />;
+  if (pictures.length === 0) {
+    return <p className="profile__empty">{t("profile.noFavorites")}</p>;
+  }
+  return <PictureGrid pictures={pictures} />;
+};

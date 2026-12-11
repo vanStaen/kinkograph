@@ -29,6 +29,8 @@ const SETTINGS = {
   newFollower: false,
   moderation: true,
   followingUploads: false,
+  favorited: "never",
+  contactReply: true,
   digest: "quarterly",
 };
 
@@ -103,6 +105,8 @@ describe("EmailPreferences Page", () => {
         newFollower: false,
         moderation: false,
         followingUploads: false,
+        favorited: "never",
+        contactReply: false,
         digest: "never",
       }),
     );

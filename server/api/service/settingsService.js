@@ -1,4 +1,5 @@
 import { User } from "../../models/User.js";
+import { Block } from "../../models/Block.js";
 import { GUEST_USER_ID } from "../../helpers/authSession.js";
 import {
   contentFilterOf,
@@ -21,9 +22,20 @@ export const settingsService = {
     return readProfilSettings(user?.profilSettings);
   },
 
+  /** The ids of the users this user blocked */
+  async blockedIdsOf(userId) {
+    if (!isAccount(userId)) return [];
+    const blocks = await Block.findAll({
+      attributes: ["blockedId"],
+      where: { blockerId: userId },
+    });
+    return blocks.map((block) => block.blockedId);
+  },
+
   /**
-   * What the gallery leaves out for this viewer (their 18+ choice and their
-   * muted tags), null for a guest: guests have no settings.
+   * What the gallery leaves out for this viewer (their 18+ choice, their
+   * muted tags and the users they blocked), null for a guest: guests have
+   * no settings.
    */
   async contentFilterOf(userId) {
     if (!isAccount(userId)) return null;
@@ -32,7 +44,9 @@ export const settingsService = {
         attributes: ["id", "profilSettings"],
         where: { id: userId },
       });
-      return user ? contentFilterOf(user.profilSettings) : null;
+      if (!user) return null;
+      const blockedIds = await settingsService.blockedIdsOf(userId);
+      return contentFilterOf(user.profilSettings, blockedIds);
     } catch (err) {
       // The pictures show unfiltered rather than not at all
       console.error("Could not read the settings:", err?.message ?? err);

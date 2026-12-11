@@ -15,6 +15,7 @@ import { GOLD_THEME } from "../../style/goldTheme";
 import { SETTINGS_SECTIONS } from "./settingsDefinitions";
 import { SettingsSection } from "./SettingsSection";
 import { AccountSection } from "./AccountSection";
+import { BlockedUsers } from "./BlockedUsers";
 import { DangerZone } from "./DangerZone";
 
 import "./Settings.less";
@@ -89,7 +90,9 @@ export const Settings = observer(() => {
           <div className="settings__content">
             <ThemeSetting />
             {SETTINGS_SECTIONS.map((section) => (
-              <SettingsSection key={section.key} section={section} />
+              <SettingsSection key={section.key} section={section}>
+                {section.key === "privacy" && <BlockedUsers />}
+              </SettingsSection>
             ))}
             <AccountSection />
             <DangerZone />

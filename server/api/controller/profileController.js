@@ -79,6 +79,13 @@ router.get(
   handle((req) => profileService.getFriendRequests(req.userId)),
 );
 
+// The users one blocked
+router.get(
+  "/me/blocked",
+  requireMember,
+  handle((req) => profileService.getBlocked(req.userId)),
+);
+
 router.post(
   "/me/avatar",
   requireMember,
@@ -132,6 +139,35 @@ router.get(
   handle((req) =>
     profileService.getFriends(viewerOf(req), req.params.username),
   ),
+);
+
+router.get(
+  "/:username/favorites",
+  requireAuth,
+  handle((req) =>
+    profileService.getFavorites(viewerOf(req), req.params.username),
+  ),
+);
+
+router.get(
+  "/:username/collections",
+  requireAuth,
+  handle((req) =>
+    profileService.getCollections(viewerOf(req), req.params.username),
+  ),
+);
+
+// Blocking a user needs an account
+router.post(
+  "/:username/block",
+  requireMember,
+  handle((req) => profileService.block(req.userId, req.params.username)),
+);
+
+router.delete(
+  "/:username/block",
+  requireMember,
+  handle((req) => profileService.unblock(req.userId, req.params.username)),
 );
 
 // Following and friendships need an account

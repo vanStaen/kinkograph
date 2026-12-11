@@ -4,6 +4,7 @@ import {
   CameraOutlined,
   CheckOutlined,
   DeleteOutlined,
+  StopOutlined,
   UserAddOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -14,14 +15,26 @@ import { userStore } from "../../store/userStore";
 import { ProfileAvatar } from "./ProfileAvatar";
 import {
   ProfileData,
+  block,
   displayName,
   follow,
   removeAvatar,
   removeFriendship,
   requestFriendship,
+  unblock,
   unfollow,
   uploadAvatar,
 } from "./profileApi";
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+/** How many days ago a day (YYYY-MM-DD) was, in the time zone of the viewer */
+export const daysAgo = (day: string, now = new Date()): number => {
+  const [year, month, date] = day.split("-").map(Number);
+  const then = Date.UTC(year, month - 1, date);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((today - then) / DAY_IN_MS));
+};
 
 interface ProfileHeaderProps {
   profile: ProfileData;
@@ -128,6 +141,31 @@ const SocialActions = ({
     }
   };
 
+  const blockUser = () =>
+    confirmDialog(modal.confirm, {
+      title: t("profile.blockConfirm", { name }),
+      content: t("profile.blockText"),
+      okText: t("profile.block"),
+      cancelText: t("confirm.cancel"),
+      onOk: () => run(() => block(user.username)),
+    });
+
+  // A user the viewer blocked: they can only unblock them
+  if (relation.isBlocked) {
+    return (
+      <div className="profile__actions">
+        <p className="profile__help">{t("profile.isBlocked")}</p>
+        <Button
+          icon={<StopOutlined />}
+          disabled={busy}
+          onClick={() => run(() => unblock(user.username))}
+        >
+          {t("profile.unblock")}
+        </Button>
+      </div>
+    );
+  }
+
   const unfriend = () =>
     confirmDialog(modal.confirm, {
       title: t("profile.unfriendConfirm", { name }),
@@ -203,6 +241,14 @@ const SocialActions = ({
       <Space wrap>
         {followButton}
         {friendship}
+        <Tooltip title={t("profile.block")}>
+          <Button
+            icon={<StopOutlined />}
+            disabled={busy}
+            aria-label={t("profile.block")}
+            onClick={blockUser}
+          />
+        </Tooltip>
       </Space>
       {relation.friendship === "requested" && (
         <p className="profile__help">{t("profile.requestSent")}</p>
@@ -242,6 +288,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   const { user, counts } = profile;
   const name = displayName(user);
 
+  const lastOnlineText = (day: string) => {
+    const days = daysAgo(day);
+    if (days === 0) return t("profile.lastOnlineToday");
+    if (days === 1) return t("profile.lastOnlineYesterday");
+    return t("profile.lastOnlineDaysAgo", { count: days });
+  };
+
   return (
     <header className="profile__header">
       <div className="profile__identity">
@@ -264,6 +317,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 ),
               })}
             </span>
+            {user.lastOnline && (
+              <span className="profile__lastOnline">
+                {t("profile.lastOnline", {
+                  when: lastOnlineText(user.lastOnline),
+                })}
+              </span>
+            )}
           </div>
           {canInteract && !profile.isOwn && (
             <SocialActions profile={profile} onChange={onChange} />

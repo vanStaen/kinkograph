@@ -18,12 +18,19 @@ jest.mock("../../helpers/avatar.js", () => ({
   ),
 }));
 jest.mock("./mailService.js", () => ({
-  mailService: { mail: jest.fn().mockResolvedValue(true) },
+  mailService: {
+    mail: jest.fn().mockResolvedValue(true),
+    send: jest.fn().mockResolvedValue(true),
+  },
+}));
+jest.mock("./notificationService.js", () => ({
+  notificationService: { contactReply: jest.fn() },
 }));
 
 const { Contactmessage } = require("../../models/Contactmessage.js");
 const { User } = require("../../models/User.js");
 const { mailService } = require("./mailService.js");
+const { notificationService } = require("./notificationService.js");
 const {
   contactService,
   ContactError,
@@ -259,11 +266,23 @@ describe("reply", () => {
       { read: true },
       { where: { userId: 5, fromAdmin: false, read: false } },
     );
-    expect(mailService.mail).toHaveBeenCalledWith(
+    expect(notificationService.contactReply).toHaveBeenCalledWith(5);
+    expect(mailService.send).toHaveBeenCalledWith(
       "j@x.io",
-      expect.any(String),
-      expect.stringContaining("/inbox"),
+      "contactReply",
+      expect.objectContaining({ link: expect.stringContaining("/inbox") }),
     );
+  });
+
+  it("doesn't mail a member who turned the answers off", async () => {
+    User.findOne.mockResolvedValue({
+      id: 5,
+      email: "j@x.io",
+      emailSettings: { contactReply: false },
+    });
+    await contactService.reply(5, "Thanks!");
+    expect(notificationService.contactReply).toHaveBeenCalledWith(5);
+    expect(mailService.send).not.toHaveBeenCalled();
   });
 
   it("answers 404 for an unknown member", async () => {

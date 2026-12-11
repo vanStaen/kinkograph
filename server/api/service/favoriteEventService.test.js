@@ -10,6 +10,9 @@ jest.mock("../../models/FavoriteEvent.js", () => ({
     findAll: jest.fn(),
   },
 }));
+jest.mock("./notificationService.js", () => ({
+  notificationService: { picturesFavorited: jest.fn() },
+}));
 
 const { Op } = require("sequelize");
 const { FavoriteEvent } = require("../../models/FavoriteEvent.js");

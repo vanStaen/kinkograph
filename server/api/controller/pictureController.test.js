@@ -16,7 +16,11 @@ jest.mock("../service/pictureService.js", () => ({
     getPictureByKey: jest.fn(),
     patchPictureById: jest.fn(),
     deletePicture: jest.fn(),
+    hasPictureWithFingerprint: jest.fn(),
   },
+}));
+jest.mock("../../helpers/createFingerPrintImage.js", () => ({
+  createFingerPrintImage: jest.fn(async () => "fingerprint"),
 }));
 jest.mock("../service/settingsService.js", () => ({
   settingsService: {
@@ -46,6 +50,7 @@ jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
 }));
 
 const { pictureService } = require("../service/pictureService.js");
+const { settingsService } = require("../service/settingsService.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { getUrlFromS3 } = require("../../helpers/S3/getUrlFromS3.js");
 const {
@@ -291,7 +296,61 @@ describe("POST /pictures (upload)", () => {
       "7",
       // The default of the uploader's settings
       true,
+      // No duplicate check (not in the settings): computed when saved
+      undefined,
     );
+  });
+
+  describe("with the duplicates warning on (settings)", () => {
+    const uploadWith = (fields = {}) => {
+      const body = new FormData();
+      Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+      body.append(
+        "file",
+        new Blob([Buffer.from("img")], { type: "image/jpeg" }),
+        "photo.jpg",
+      );
+      return fetch(`${baseUrl}/pictures`, {
+        method: "POST",
+        headers: { "x-test-auth": "true", "x-test-user": "7" },
+        body,
+      });
+    };
+
+    beforeEach(() => {
+      pictureService.countPendingPicturesOf.mockResolvedValue(0);
+      settingsService.profilSettingsOf.mockResolvedValueOnce({
+        stripMetadata: true,
+        defaultAdult: true,
+        warnDuplicates: true,
+      });
+    });
+
+    it("refuses a picture already in kinkograph with a 409", async () => {
+      pictureService.hasPictureWithFingerprint.mockResolvedValue(true);
+      const res = await uploadWith();
+      expect(res.status).toBe(409);
+      expect(await res.json()).toMatchObject({ duplicate: true });
+      expect(pictureService.hasPictureWithFingerprint).toHaveBeenCalledWith(
+        "fingerprint",
+      );
+      expect(uploadFileToS3).not.toHaveBeenCalled();
+      expect(pictureService.addPicture).not.toHaveBeenCalled();
+    });
+
+    it("saves a new picture with the fingerprint it computed", async () => {
+      pictureService.hasPictureWithFingerprint.mockResolvedValue(false);
+      const res = await uploadWith();
+      expect(res.status).toBe(200);
+      expect(pictureService.addPicture.mock.calls[0][8]).toBe("fingerprint");
+    });
+
+    it("uploads a duplicate the uploader wants anyway", async () => {
+      const res = await uploadWith({ allowDuplicate: "true" });
+      expect(res.status).toBe(200);
+      expect(pictureService.hasPictureWithFingerprint).not.toHaveBeenCalled();
+      expect(pictureService.addPicture).toHaveBeenCalled();
+    });
   });
 
   it("refuses more pictures from a user with too many waiting", async () => {
