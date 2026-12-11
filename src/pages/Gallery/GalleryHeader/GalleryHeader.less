@@ -122,11 +122,22 @@
   height: 44px;
 }
 
-// The notifications, left of the avatar
-.galleryHeader__bell {
+// The menu stays usable beside the notification drawer (antd: 1000)
+.galleryHeader__profile--aboveDrawer {
+  z-index: 1001;
+}
+
+// Tells there are new notifications (listed in the menu)
+.galleryHeader__notificationDot {
   position: absolute;
-  top: 6px;
-  right: 52px;
+  top: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--kg-bg);
+  border-radius: 50%;
+  background-color: var(--kg-accent);
+  pointer-events: none;
 }
 
 .galleryHeader__avatarButton {

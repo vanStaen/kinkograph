@@ -8,7 +8,11 @@ import { authStore } from "../../../store/authStore";
 import { pageStore } from "../../../store/pageStore";
 import { Menu } from "./Menu/Menu";
 import { Filter } from "./Filter/Filter";
-import { NotificationBell } from "../../../component/NotificationBell/NotificationBell";
+import {
+  NotificationDrawer,
+  useNotificationsPolling,
+} from "../../../component/Notifications/Notifications";
+import { notificationStore } from "../../../store/notificationStore";
 import { settingsStore } from "../../../store/settingsStore";
 
 import diaboliAvatar from "../../../img/diaboliAvatar.png";
@@ -29,6 +33,10 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
     }
   }, [subTitle]);
 
+  useNotificationsPolling(settingsStore.hasAccount);
+  const hasNewNotifications =
+    settingsStore.hasAccount && notificationStore.unread > 0;
+
   const isLoadingUser = !authStore.isGuest && userStore.isLoading;
   const avatarSrc = authStore.isGuest
     ? diaboliAvatar
@@ -48,15 +56,16 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
         {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
       </div>
 
-      <div className="galleryHeader__profile">
-        {settingsStore.hasAccount && (
-          <div className="galleryHeader__bell">
-            <NotificationBell />
-          </div>
-        )}
+      <div
+        className={`galleryHeader__profile${
+          notificationStore.drawerOpen && pageStore.showMenu
+            ? " galleryHeader__profile--aboveDrawer"
+            : ""
+        }`}
+      >
         <button
           type="button"
-          aria-label="Menu"
+          aria-label={hasNewNotifications ? "Menu, new notifications" : "Menu"}
           aria-haspopup="menu"
           aria-expanded={pageStore.showMenu}
           onClick={() => pageStore.setShowMenu(!pageStore.showMenu)}
@@ -70,11 +79,15 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
             className="galleryHeader__avatar"
             size={44}
           />
+          {hasNewNotifications && (
+            <span className="galleryHeader__notificationDot" />
+          )}
         </button>
         {pageStore.showMenu && (
           <Menu isGuest={authStore.isGuest} avatar={avatarSrc} />
         )}
       </div>
+      {settingsStore.hasAccount && <NotificationDrawer />}
     </header>
   );
 });
