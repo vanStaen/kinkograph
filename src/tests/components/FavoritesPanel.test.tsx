@@ -64,7 +64,9 @@ describe("FavoritesPanel", () => {
   it("shows the favorites, the latest first", async () => {
     favoriteStore.setFavoritesId([1, 2, 3]);
     renderPanel();
-    expect(screen.getByText("collections.pictures:3")).toBeInTheDocument();
+    expect(
+      screen.queryByText("collections.pictures:3"),
+    ).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: /^#/ })).toHaveLength(3),
     );

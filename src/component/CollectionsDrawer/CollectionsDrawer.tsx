@@ -93,11 +93,6 @@ export const CollectionsPanel = observer(() => {
       <PersonalHeader
         section="collections"
         title={t("collections.title")}
-        subtitle={
-          !collectionStore.loading &&
-          !collectionStore.error &&
-          t("collections.count", { count: collections.length })
-        }
         onClose={close}
       />
 

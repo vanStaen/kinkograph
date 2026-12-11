@@ -102,7 +102,7 @@ describe("CollectionsDrawer", () => {
 
   it("lists the collections, with their covers in one request", async () => {
     renderDrawer();
-    expect(screen.getByText("collections.count:2")).toBeInTheDocument();
+    expect(screen.queryByText("collections.count:2")).not.toBeInTheDocument();
     expect(screen.getByText("Rope")).toBeInTheDocument();
     expect(screen.getByText("Latex")).toBeInTheDocument();
     expect(screen.getByText("collections.pictures:5")).toBeInTheDocument();

@@ -118,7 +118,6 @@ export const FavoritesPanel = observer(() => {
       <PersonalHeader
         section="favorites"
         title={t("favorites.title")}
-        subtitle={t("collections.pictures", { count })}
         onClose={() => navigate("/")}
       />
       {renderContent()}
