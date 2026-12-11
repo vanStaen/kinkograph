@@ -39,6 +39,27 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn().mockResolvedValue("https://s3/thumb.jpg"),
 }));
 
+jest.mock("../../component/GalleryOverlay/GalleryOverlaySimple", () => ({
+  GalleryOverlaySimple: ({
+    picKey,
+    setShowSingleGallery,
+    onPrevious,
+    onNext,
+  }: {
+    picKey: string;
+    setShowSingleGallery: (show: boolean) => void;
+    onPrevious?: () => void;
+    onNext?: () => void;
+  }) => (
+    <div>
+      overlay {picKey}
+      <button onClick={() => setShowSingleGallery(false)}>close overlay</button>
+      {onPrevious && <button onClick={onPrevious}>previous picture</button>}
+      {onNext && <button onClick={onNext}>next picture</button>}
+    </div>
+  ),
+}));
+
 import { CollectionsPanel } from "../../component/CollectionsDrawer/CollectionsDrawer";
 import { collectionStore } from "../../store/collectionStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
@@ -130,6 +151,21 @@ describe("CollectionsDrawer", () => {
     expect(deleteCollectionPicture).toHaveBeenCalledWith(1, 10);
     expect(screen.queryByLabelText("#10")).not.toBeInTheDocument();
     expect(screen.getByText("collections.pictures:4")).toBeInTheDocument();
+  });
+
+  it("opens a picture in the gallery overlay, and browses the collection", async () => {
+    renderDrawer();
+    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
+    fireEvent.click(await screen.findByLabelText("#13"));
+    expect(screen.getByText("overlay key13")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("next picture"));
+    expect(screen.getByText("overlay key14")).toBeInTheDocument();
+    // The last one: no next
+    expect(screen.queryByText("next picture")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("previous picture"));
+    expect(screen.getByText("overlay key13")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("close overlay"));
+    expect(screen.queryByText("overlay key13")).not.toBeInTheDocument();
   });
 
   it("makes a collection private", async () => {

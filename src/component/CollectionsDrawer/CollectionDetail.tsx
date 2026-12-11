@@ -21,7 +21,7 @@ import { collectionStore, ownsCollection } from "../../store/collectionStore";
 import type { CollectionData } from "../../store/collectionStore";
 import { Confirm } from "../Confirm/Confirm";
 import { ErrorState } from "../ErrorState/ErrorState";
-import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
+import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 import { CollectionThumb } from "./CollectionThumb";
 import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
@@ -54,9 +54,8 @@ export const CollectionDetail = observer(
     const { t } = useTranslation();
     const [renaming, setRenaming] = useState(false);
     const [title, setTitle] = useState(collection.title);
-    const [fullscreen, setFullscreen] = useState<CollectionPicture | null>(
-      null,
-    );
+    // The id of the picture open in the overlay
+    const [fullscreen, setFullscreen] = useState<number | null>(null);
     const titleInput = useRef<HTMLInputElement>(null);
     const isOwner = ownsCollection(collection);
     const [sharing, setSharing] = useState(false);
@@ -112,6 +111,13 @@ export const CollectionDetail = observer(
     const waiting =
       picturesLoading && shown.length < collection.pictures.length;
     const count = collection.pictures.length;
+
+    // The picture open, and its neighbours in the collection: browsed from
+    // the overlay. Removed from the collection meanwhile, the overlay closes.
+    const openIndex = shown.findIndex((picture) => picture.id === fullscreen);
+    const opened = openIndex >= 0 ? shown[openIndex] : null;
+    const previous = openIndex > 0 ? shown[openIndex - 1] : null;
+    const next = openIndex >= 0 ? shown[openIndex + 1] : null;
 
     return (
       <div className="collectionDetail">
@@ -333,7 +339,7 @@ export const CollectionDetail = observer(
                     <button
                       type="button"
                       className="personalGrid__open"
-                      onClick={() => setFullscreen(picture)}
+                      onClick={() => setFullscreen(picture.id)}
                       aria-label={`#${picture.id}`}
                     >
                       <CollectionThumb picture={picture} />
@@ -365,10 +371,12 @@ export const CollectionDetail = observer(
           </>
         )}
 
-        {fullscreen && (
-          <FullscreenPicture
-            picture={fullscreen}
-            onClose={() => setFullscreen(null)}
+        {opened && (
+          <GalleryOverlaySimple
+            picKey={opened.key}
+            setShowSingleGallery={() => setFullscreen(null)}
+            onPrevious={previous ? () => setFullscreen(previous.id) : undefined}
+            onNext={next ? () => setFullscreen(next.id) : undefined}
           />
         )}
       </div>
