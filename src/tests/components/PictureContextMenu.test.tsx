@@ -7,6 +7,10 @@ import { authStore } from "../../store/authStore";
 import { collectionStore } from "../../store/collectionStore";
 import { favoriteStore } from "../../store/favoriteStore";
 
+jest.mock("../../store/calls/patchCollection", () => ({
+  patchCollection: jest.fn().mockResolvedValue({}),
+}));
+
 // antd's dropdown measures its popup
 global.ResizeObserver = class {
   observe() {}
@@ -66,6 +70,15 @@ describe("PictureContextMenu", () => {
     fireEvent.click(screen.getByText("picture 7"));
     expect(backdrop()).toBeNull();
     expect(onClick).toHaveBeenCalled();
+  });
+
+  test("a click anywhere on a collection's row adds the picture", () => {
+    renderMenu();
+    fireEvent.contextMenu(screen.getByText("picture 7"));
+    const row = screen.getByText("Outdoor").closest("li") as Element;
+    fireEvent.click(row);
+    expect(collectionStore.collections[0].pictures).toEqual([7]);
+    expect(backdrop()).toBeNull();
   });
 
   test("guests get no menu", () => {

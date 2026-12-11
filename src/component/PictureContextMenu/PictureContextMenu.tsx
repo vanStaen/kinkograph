@@ -87,11 +87,9 @@ export const usePictureMenuItems = (
     const inCollection = collection.pictures.includes(pictureId);
     items.push({
       key: String(index),
-      label: (
-        <div onClick={() => toggleCollection(inCollection, collection.id)}>
-          {collection.title}
-        </div>
-      ),
+      label: collection.title,
+      // On the item, not its label: the whole row is clickable
+      onClick: () => toggleCollection(inCollection, collection.id),
       icon: inCollection ? <MinusOutlined /> : <PlusOutlined />,
     });
   });
