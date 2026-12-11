@@ -162,7 +162,7 @@ export const notificationService = {
         username: user.username,
         from: displayName(owner),
         title,
-        link: `https://${MAIN_DOMAIN}/my-collections`,
+        link: `https://${MAIN_DOMAIN}/collections`,
       });
     } catch (err) {
       logError("collection invitation")(err);

@@ -153,7 +153,7 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
             <Link
               role="menuitem"
               className="link menu__element"
-              to="/my-collections"
+              to="/collections"
               onClick={handleHideMenu}
             >
               <AppstoreOutlined className="menu__elementIcon" />

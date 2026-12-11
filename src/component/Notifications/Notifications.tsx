@@ -76,7 +76,7 @@ export const describeNotification = (
           username: data.username ?? "",
           title: data.title ?? "",
         }),
-        link: "/my-collections",
+        link: "/collections",
       };
     default:
       return { text: "", link: "/" };

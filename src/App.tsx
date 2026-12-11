@@ -1,5 +1,10 @@
 import React, { useLayoutEffect, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 import { ConfigProvider, theme } from "antd";
@@ -151,12 +156,17 @@ const App = observer(() => {
                   }
                 />
                 <Route
-                  path="/my-collections"
+                  path="/collections"
                   element={
                     <PersonalPage>
                       <CollectionsPanel />
                     </PersonalPage>
                   }
+                />
+                {/* The previous address of the collections */}
+                <Route
+                  path="/my-collections"
+                  element={<Navigate to="/collections" replace />}
                 />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/:username" element={<Profile />} />

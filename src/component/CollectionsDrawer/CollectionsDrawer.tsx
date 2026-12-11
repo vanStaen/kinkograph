@@ -15,7 +15,7 @@ import { useCollectionPictures } from "./useCollectionPictures";
 
 import "./CollectionsDrawer.less";
 
-/** /my-collections: all the collections of the user as cards, or one opened */
+/** /collections: all the collections of the user as cards, or one opened */
 export const CollectionsPanel = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();

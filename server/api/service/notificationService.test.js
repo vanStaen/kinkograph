@@ -81,7 +81,7 @@ describe("friend requests and followers", () => {
         from: "Bob",
         username: "jane",
         title: "Rope",
-        link: expect.stringContaining("/my-collections"),
+        link: expect.stringMatching(/\/collections$/),
       }),
     );
   });

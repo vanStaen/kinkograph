@@ -202,7 +202,7 @@ Accept or decline it on their profile:<br/>
       {
         name: "link",
         description: "Link to the collections of the user",
-        sample: `https://${MAIN_DOMAIN}/my-collections`,
+        sample: `https://${MAIN_DOMAIN}/collections`,
       },
     ],
     subject: "Kinkograph | {{from}} invites you to the collection {{title}}",

@@ -1,4 +1,6 @@
-import { getSpaStatus } from "./spaStatus.js";
+import accepts from "accepts";
+
+import { getSpaStatus, wantsAppPage } from "./spaStatus.js";
 
 describe("getSpaStatus", () => {
   it.each([
@@ -26,5 +28,35 @@ describe("getSpaStatus", () => {
     "/profile/jane/x",
   ])("is 404 for %s", (path) => {
     expect(getSpaStatus(path)).toBe(404);
+  });
+});
+
+describe("wantsAppPage", () => {
+  // What express gives: the method, the path, and req.accepts (made by
+  // the "accepts" package, as express does, from the Accept header)
+  const request = (method, path, accept) => {
+    const req = { method, path, headers: accept ? { accept } : {} };
+    req.accepts = (types) => accepts(req).types(types);
+    return req;
+  };
+  const BROWSER =
+    "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+
+  it.each(["/collections", "/collections/"])(
+    "gives the app to a browser loading %s",
+    (path) => {
+      expect(wantsAppPage(request("GET", path, BROWSER))).toBe(true);
+    },
+  );
+
+  it.each([
+    ["GET", "/collections", undefined],
+    ["GET", "/collections/", "*/*"],
+    ["GET", "/collections", "application/json"],
+    ["POST", "/collections", "text/html"],
+    ["GET", "/collections/single/id/9", "text/html"],
+    ["GET", "/tags", "text/html"],
+  ])("leaves %s %s (Accept %s) to the API", (method, path, accept) => {
+    expect(wantsAppPage(request(method, path, accept))).toBe(false);
   });
 });
