@@ -83,7 +83,8 @@ export const usePictureMenuItems = (
     },
   ];
 
-  collectionStore.collections?.forEach((collection, index) => {
+  // Not the collections the user is only invited to
+  collectionStore.joinedCollections.forEach((collection, index) => {
     const inCollection = collection.pictures.includes(pictureId);
     items.push({
       key: String(index),

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import { Button, Modal, Select, Spin } from "antd";
+import { Button, Modal, Select, Spin, Tag } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
 
 import { collectionStore } from "../../store/collectionStore";
@@ -23,7 +23,8 @@ interface ShareCollectionModalProps {
 
 /**
  * Who a collection is shared with, for its owner: they look for any user
- * by their username or name and share it with them, or stop sharing it.
+ * by their username or name and invite them (pending until they accept),
+ * stop sharing it, or cancel an invitation.
  */
 export const ShareCollectionModal = observer(
   ({ collection, open, onClose }: ShareCollectionModalProps) => {
@@ -33,6 +34,12 @@ export const ShareCollectionModal = observer(
     const [searching, setSearching] = useState(false);
     const [saving, setSaving] = useState(false);
     const collaborators = collection.collaborators ?? [];
+    const pending = collection.pending ?? [];
+    // The ones it is shared with, then the ones invited
+    const people = [
+      ...collaborators.map((user) => ({ user, isPending: false })),
+      ...pending.map((user) => ({ user, isPending: true })),
+    ];
 
     // Searched once the user stops typing; an older answer is dropped
     useEffect(() => {
@@ -64,7 +71,7 @@ export const ShareCollectionModal = observer(
       setSaving(false);
     };
 
-    const shared = new Set(collaborators.map((user) => user.id));
+    const shared = new Set(people.map(({ user }) => user.id));
     const candidates = results.filter((user) => !shared.has(user.id));
     const tooShort = search.trim().length < USER_SEARCH_MIN_LENGTH;
 
@@ -119,13 +126,13 @@ export const ShareCollectionModal = observer(
         <div className="collectionShare__listTitle">
           {t("collections.collaborators")}
         </div>
-        {collaborators.length === 0 ? (
+        {people.length === 0 ? (
           <div className="collectionShare__empty">
             {t("collections.noCollaborators")}
           </div>
         ) : (
           <ul className="collectionShare__list">
-            {collaborators.map((user) => (
+            {people.map(({ user, isPending }) => (
               <li className="collectionShare__person" key={user.id}>
                 <ProfileAvatar user={user} size={28} />
                 <span className="collectionShare__name">
@@ -134,15 +141,26 @@ export const ShareCollectionModal = observer(
                     @{user.username}
                   </span>
                 </span>
+                {isPending && (
+                  <Tag className="collectionShare__pending">
+                    {t("collections.pending")}
+                  </Tag>
+                )}
                 <button
                   type="button"
                   className="collectionShare__remove"
-                  aria-label={t("collections.removeCollaborator", {
-                    name: displayName(user),
-                  })}
-                  title={t("collections.removeCollaborator", {
-                    name: displayName(user),
-                  })}
+                  aria-label={t(
+                    isPending
+                      ? "collections.cancelInvitation"
+                      : "collections.removeCollaborator",
+                    { name: displayName(user) },
+                  )}
+                  title={t(
+                    isPending
+                      ? "collections.cancelInvitation"
+                      : "collections.removeCollaborator",
+                    { name: displayName(user) },
+                  )}
                   onClick={() =>
                     collectionStore.unshare(collection.id, user.id)
                   }

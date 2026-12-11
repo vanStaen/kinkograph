@@ -13,7 +13,7 @@ jest.mock("../../models/Block.js", () => ({
   Block: { findAll: jest.fn() },
 }));
 jest.mock("./notificationService.js", () => ({
-  notificationService: { notifyInApp: jest.fn() },
+  notificationService: { collectionInvite: jest.fn() },
 }));
 jest.mock("../../helpers/avatar.js", () => ({
   avatarUrlOf: jest.fn(async (user) => (user.avatar ? "avatar-url" : null)),
@@ -156,19 +156,41 @@ describe("shareWith", () => {
     User.findOne.mockImplementation(async ({ where }) => USERS[where.id]);
   });
 
-  it("shares with any user, and tells them", async () => {
+  it("invites any user (pending), and tells them", async () => {
     Collection.findOne
       .mockResolvedValueOnce(collection({ sharedWith: [] }))
-      .mockResolvedValueOnce(collection({ sharedWith: [6] }));
+      .mockResolvedValueOnce(collection({ sharedWith: [], pendingWith: [6] }));
+    User.findAll.mockResolvedValue([USERS[3], USERS[6]]);
     const result = await collectionService.shareWith(3, 9, 6);
     expect(Collection.update).toHaveBeenCalledTimes(1);
-    expect(Collection.update.mock.calls[0][1].where.id).toBe(9);
-    expect(notificationService.notifyInApp).toHaveBeenCalledWith(
+    const [changes, { where }] = Collection.update.mock.calls[0];
+    expect(Object.keys(changes)).toEqual(["pendingWith"]);
+    expect(where.id).toBe(9);
+    expect(notificationService.collectionInvite).toHaveBeenCalledWith(
       6,
-      "collectionShared",
-      { username: "owner", title: "Mine" },
+      3,
+      "Mine",
     );
-    expect(result.isOwner).toBe(true);
+    expect(result).toMatchObject({
+      isOwner: true,
+      collaborators: [],
+      pending: [{ id: 6, username: "other" }],
+    });
+  });
+
+  it("counts the invited people in the limit", async () => {
+    Collection.findOne.mockResolvedValue(
+      collection({
+        sharedWith: [100],
+        pendingWith: Array.from(
+          { length: MAX_COLLABORATORS - 1 },
+          (_, i) => 200 + i,
+        ),
+      }),
+    );
+    await expect(collectionService.shareWith(3, 9, 6)).rejects.toMatchObject({
+      status: 400,
+    });
   });
 
   it("never with a user blocked either way, nor an unknown one", async () => {
@@ -210,11 +232,88 @@ describe("shareWith", () => {
     expect(Collection.update).not.toHaveBeenCalled();
   });
 
-  it("changes nothing when already shared", async () => {
-    Collection.findOne.mockResolvedValue(collection());
+  it("changes nothing when already shared or invited", async () => {
+    Collection.findOne.mockResolvedValue(collection({ pendingWith: [6] }));
     await collectionService.shareWith(3, 9, 5);
+    await collectionService.shareWith(3, 9, 6);
     expect(Collection.update).not.toHaveBeenCalled();
-    expect(notificationService.notifyInApp).not.toHaveBeenCalled();
+    expect(notificationService.collectionInvite).not.toHaveBeenCalled();
+  });
+});
+
+describe("invitations", () => {
+  it("are listed to the invited user, without who else is invited", async () => {
+    Collection.findAll.mockResolvedValue([
+      collection({ sharedWith: [], pendingWith: [5, 6] }),
+    ]);
+    User.findAll.mockResolvedValue([USERS[3]]);
+    const [invitation] = await collectionService.getCollections(5);
+    expect(invitation).toMatchObject({
+      id: 9,
+      title: "Mine",
+      isOwner: false,
+      isPending: true,
+      owner: { username: "owner" },
+    });
+    expect(invitation).not.toHaveProperty("pending");
+    expect(invitation).not.toHaveProperty("pendingWith");
+  });
+
+  it("are accepted: the user joins the people it is shared with", async () => {
+    Collection.findOne
+      .mockResolvedValueOnce(collection({ sharedWith: [], pendingWith: [5] }))
+      .mockResolvedValueOnce(collection({ sharedWith: [5], pendingWith: [] }));
+    const joined = await collectionService.acceptInvitation(5, 9);
+    const [changes, { where }] = Collection.update.mock.calls[0];
+    expect(Object.keys(changes).sort()).toEqual(["pendingWith", "sharedWith"]);
+    expect(where.id).toBe(9);
+    expect(joined).toMatchObject({ isOwner: false, isPending: false });
+  });
+
+  it("can't be accepted once cancelled", async () => {
+    Collection.findOne.mockResolvedValue(collection({ pendingWith: [5] }));
+    // The owner cancelled it between the read and the update
+    Collection.update.mockResolvedValue([0]);
+    await expect(
+      collectionService.acceptInvitation(5, 9),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("can only be accepted or declined by the invited user", async () => {
+    Collection.findOne.mockResolvedValue(collection({ pendingWith: [5] }));
+    await expect(
+      collectionService.acceptInvitation(6, 9),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      collectionService.declineInvitation(6, 9),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(Collection.update).not.toHaveBeenCalled();
+  });
+
+  it("are declined", async () => {
+    Collection.findOne.mockResolvedValue(collection({ pendingWith: [5] }));
+    await expect(collectionService.declineInvitation(5, 9)).resolves.toBeNull();
+    expect(Object.keys(Collection.update.mock.calls[0][0])).toEqual([
+      "pendingWith",
+    ]);
+  });
+
+  it("don't let the invited user change the pictures yet", async () => {
+    Collection.findOne.mockResolvedValue(
+      collection({ sharedWith: [], pendingWith: [5] }),
+    );
+    await expect(collectionService.addPicture(5, 9, 7)).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it("are cancelled by the owner", async () => {
+    Collection.findOne.mockResolvedValue(collection({ pendingWith: [6] }));
+    await collectionService.unshare(3, 9, 6);
+    expect(Object.keys(Collection.update.mock.calls[0][0]).sort()).toEqual([
+      "pendingWith",
+      "sharedWith",
+    ]);
   });
 });
 

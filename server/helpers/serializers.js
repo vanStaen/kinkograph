@@ -87,6 +87,10 @@ export const isCollectionOwner = (collection, userId) =>
 export const isSharedWith = (collection, userId) =>
   (collection?.sharedWith ?? []).some((id) => sameId(id, userId));
 
+/** Whether the user is invited to the collection, and has not accepted */
+export const isPendingWith = (collection, userId) =>
+  (collection?.pendingWith ?? []).some((id) => sameId(id, userId));
+
 /**
  * What the friends a collection is shared with see: also who owns it, who
  * else it is shared with, and whether it is private.

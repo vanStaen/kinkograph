@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Tooltip } from "antd";
+import { Badge, Tooltip } from "antd";
 import {
   AppstoreOutlined,
   ArrowLeftOutlined,
@@ -22,7 +22,6 @@ import type { CollectionData } from "../../store/collectionStore";
 import { Confirm } from "../Confirm/Confirm";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
-import { CollectionSharing } from "./CollectionSharing";
 import { CollectionThumb } from "./CollectionThumb";
 import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
@@ -61,6 +60,10 @@ export const CollectionDetail = observer(
     const titleInput = useRef<HTMLInputElement>(null);
     const isOwner = ownsCollection(collection);
     const [sharing, setSharing] = useState(false);
+    // Who it is shared with, and who is invited
+    const sharedCount =
+      (collection.collaborators?.length ?? 0) +
+      (collection.pending?.length ?? 0);
 
     // Only the pictures not fetched yet are asked for
     const pictureIds = collection.pictures.join(",");
@@ -226,15 +229,30 @@ export const CollectionDetail = observer(
               </Tooltip>
             )}
             {isOwner && (
-              <Tooltip title={t("collections.share")}>
-                <button
-                  type="button"
-                  className="personal__iconButton"
-                  aria-label={t("collections.share")}
-                  onClick={() => setSharing(true)}
+              <Tooltip
+                title={
+                  sharedCount > 0
+                    ? t("collections.collaboratorsCount", {
+                        count: sharedCount,
+                      })
+                    : t("collections.share")
+                }
+              >
+                <Badge
+                  count={sharedCount}
+                  size="small"
+                  offset={[-4, 4]}
+                  className="collectionDetail__shareBadge"
                 >
-                  <UserAddOutlined />
-                </button>
+                  <button
+                    type="button"
+                    className="personal__iconButton"
+                    aria-label={t("collections.share")}
+                    onClick={() => setSharing(true)}
+                  >
+                    <UserAddOutlined />
+                  </button>
+                </Badge>
               </Tooltip>
             )}
             {!isOwner && (
@@ -282,11 +300,6 @@ export const CollectionDetail = observer(
           </div>
         </div>
 
-        <CollectionSharing
-          collection={collection}
-          isOwner={isOwner}
-          onManage={() => setSharing(true)}
-        />
         {isOwner && (
           <ShareCollectionModal
             collection={collection}

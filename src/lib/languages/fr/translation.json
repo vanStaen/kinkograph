@@ -242,7 +242,9 @@
       "favorited_daily": "Une fois par jour",
       "favoritedHelp": "Quand d'autres utilisateurs ajoutent à leurs favoris des images que vous avez envoyées. Tout de suite regroupe celles de quelques minutes en un email.",
       "contactReply": "Kinkograph répond à mon message",
-      "contactReplyHelp": "Quand l'équipe répond à un message envoyé depuis la page de contact."
+      "contactReplyHelp": "Quand l'équipe répond à un message envoyé depuis la page de contact.",
+      "collectionInvite": "Je suis invité à une collection",
+      "collectionInviteHelp": "Quand quelqu'un vous invite à ajouter des photos à sa collection."
     },
     "uploads": {
       "title": "Envois",
@@ -312,7 +314,7 @@
       "notifyFollowingUploads": "Les personnes que je suis mettent des images en ligne",
       "notifyFavorited": "Mes images sont ajoutées aux favoris",
       "notifyContactReply": "Kinkograph répond à mon message",
-      "notifyCollectionShared": "Quelqu'un partage une collection avec moi"
+      "notifyCollectionInvite": "Je suis invité à une collection"
     }
   },
   "confirm": {
@@ -524,12 +526,17 @@
     "leave": "Quitter la collection",
     "share": "Partager",
     "shareTitle": "Partager « {{title}} »",
-    "shareHelp": "Les personnes avec qui vous la partagez la voient dans leurs collections, et peuvent y ajouter des photos et en retirer.",
+    "shareHelp": "Les personnes que vous invitez reçoivent un e-mail. Une fois l'invitation acceptée, elles la voient dans leurs collections et peuvent y ajouter des photos et en retirer.",
     "searchUser": "Chercher par nom d'utilisateur ou nom",
     "searchUserHint": "Tapez au moins 2 lettres",
     "noUserFound": "Personne trouvé",
-    "manageSharing": "Gérer",
-    "done": "Terminé"
+    "done": "Terminé",
+    "invitations": "Invitations",
+    "invitedBy": "{{name}} vous invite à y ajouter des photos",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "pending": "En attente",
+    "cancelInvitation": "Annuler l'invitation de {{name}}"
   },
   "profile": {
     "title": "Profil",
@@ -654,7 +661,7 @@
     "loadFailed": "Les notifications n'ont pas pu être chargées",
     "new": "Nouvelles",
     "earlier": "Plus anciennes",
-    "collectionShared": "{{username}} a partagé la collection « {{title}} » avec vous"
+    "collectionInvite": "{{username}} vous invite à la collection « {{title}} »"
   },
   "gallery": {
     "pagination": "Pages de la galerie"

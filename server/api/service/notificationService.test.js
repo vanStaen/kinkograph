@@ -55,6 +55,46 @@ describe("friend requests and followers", () => {
     );
   });
 
+  it("tells about an invitation to a collection, in the app and by email", async () => {
+    users[3] = account(3, "jane");
+    users[5] = account(5, "bob", {}, { firstname: "Bob" });
+    await expect(
+      notificationService.collectionInvite(3, 5, "Rope"),
+    ).resolves.toBe(true);
+    expect(
+      Notification.create.mock.calls.map(([row]) => ({
+        userId: row.userId,
+        kind: row.kind,
+        data: JSON.parse(row.data),
+      })),
+    ).toEqual([
+      {
+        userId: 3,
+        kind: "collectionInvite",
+        data: { username: "bob", title: "Rope" },
+      },
+    ]);
+    expect(mailService.send).toHaveBeenCalledWith(
+      "jane@example.com",
+      "collectionInvite",
+      expect.objectContaining({
+        from: "Bob",
+        username: "jane",
+        title: "Rope",
+        link: expect.stringContaining("/my-collections"),
+      }),
+    );
+  });
+
+  it("emails no invitation to a collection when turned off", async () => {
+    users[3] = account(3, "jane", { collectionInvite: false });
+    users[5] = account(5, "bob");
+    await expect(
+      notificationService.collectionInvite(3, 5, "Rope"),
+    ).resolves.toBe(false);
+    expect(mailService.send).not.toHaveBeenCalled();
+  });
+
   it("emails no new follower unless asked (off by default)", async () => {
     users[3] = account(3, "jane");
     users[5] = account(5, "bob");

@@ -24,6 +24,8 @@ jest.mock("../../store/calls/deleteCollection", () => ({
 jest.mock("../../store/calls/collectionSharing", () => ({
   postCollaborator: jest.fn(),
   searchUsersToShareWith: jest.fn(),
+  postInvitation: jest.fn(),
+  deleteInvitation: jest.fn().mockResolvedValue(null),
   deleteCollaborator: jest.fn().mockResolvedValue(null),
   postCollectionPicture: jest.fn(),
   deleteCollectionPicture: jest.fn().mockResolvedValue({
@@ -45,7 +47,9 @@ import { patchCollection } from "../../store/calls/patchCollection";
 import {
   deleteCollaborator,
   deleteCollectionPicture,
+  deleteInvitation,
   postCollaborator,
+  postInvitation,
   searchUsersToShareWith,
 } from "../../store/calls/collectionSharing";
 
@@ -192,7 +196,7 @@ describe("CollectionsDrawer", () => {
     await waitFor(() => expect(collectionStore.collections).toHaveLength(0));
   });
 
-  it("shows the owner who it is shared with, and shares it in a modal", async () => {
+  it("counts who it is shared with on the share button, and invites in a modal", async () => {
     const jane = {
       id: 6,
       username: "jane",
@@ -226,12 +230,16 @@ describe("CollectionsDrawer", () => {
       pictures: [],
       private: false,
       isOwner: true,
-      collaborators: [jane, max],
+      collaborators: [jane],
+      pending: [max],
     });
-    renderDrawer();
+    const { container } = renderDrawer();
     fireEvent.click(screen.getByRole("button", { name: "Rope" }));
-    // Who it is shared with, on the page
-    expect(screen.getByText("Jane")).toBeInTheDocument();
+    // Not who it is shared with on the page: how many, on the share button
+    expect(screen.queryByText("Jane")).not.toBeInTheDocument();
+    const counter = () =>
+      container.querySelector(".collectionDetail__shareBadge .ant-badge-count");
+    expect(counter()).toHaveAttribute("title", "1");
     expect(
       screen.queryByLabelText("collections.searchUser"),
     ).not.toBeInTheDocument();
@@ -246,14 +254,69 @@ describe("CollectionsDrawer", () => {
     fireEvent.click(await screen.findByText("@max"));
     expect(screen.queryAllByText("@jane")).toHaveLength(1);
     await waitFor(() => expect(postCollaborator).toHaveBeenCalledWith(1, 8));
-    await waitFor(() =>
-      expect(collectionStore.getCollection(1)?.collaborators).toHaveLength(2),
-    );
+    // Max is invited: pending until they accept, and counted
+    expect(await screen.findByText("collections.pending")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("collections.cancelInvitation"),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(counter()).toHaveAttribute("title", "2"));
 
     fireEvent.click(
       screen.getAllByLabelText("collections.removeCollaborator")[0],
     );
     expect(deleteCollaborator).toHaveBeenCalledWith(1, 6);
+  });
+
+  it("lists the invitations apart, to accept or decline them", async () => {
+    const owner = {
+      id: 5,
+      username: "olga",
+      firstname: "Olga",
+      lastname: null,
+      avatarUrl: null,
+    };
+    const invitation = (id: number, title: string) => ({
+      id,
+      uuid: `uuid-${id}`,
+      title,
+      pictures: [],
+      private: false,
+      isOwner: false,
+      isPending: true,
+      owner,
+      collaborators: [],
+    });
+    collectionStore.setCollections([
+      invitation(7, "Invited"),
+      invitation(8, "Not for me"),
+    ]);
+    (postInvitation as jest.Mock).mockResolvedValue({
+      ...invitation(7, "Invited"),
+      isPending: false,
+    });
+    renderDrawer();
+    // Not among the collections, which can be opened
+    expect(screen.getByText("collections.count:0")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Invited" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("collections.invitations")).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByText("collections.decline")[1]);
+    await waitFor(() => expect(deleteInvitation).toHaveBeenCalledWith(8));
+    await waitFor(() =>
+      expect(screen.queryByText("Not for me")).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(screen.getByText("collections.accept"));
+    await waitFor(() => expect(postInvitation).toHaveBeenCalledWith(7));
+    // Accepted: it opens, and pictures can be added to it
+    expect(
+      await screen.findByLabelText("collections.leave"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("collections.invitations"),
+    ).not.toBeInTheDocument();
   });
 
   it("offers no share button to someone it is shared with", async () => {

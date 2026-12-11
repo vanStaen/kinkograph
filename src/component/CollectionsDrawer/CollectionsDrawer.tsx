@@ -9,6 +9,7 @@ import { ErrorState } from "../ErrorState/ErrorState";
 import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
 import { CollectionCard, COVER_SIZE } from "./CollectionCard";
 import { CollectionDetail } from "./CollectionDetail";
+import { CollectionInvitations } from "./CollectionInvitations";
 import { NewCollection } from "./NewCollection";
 import { useCollectionPictures } from "./useCollectionPictures";
 
@@ -20,12 +21,16 @@ export const CollectionsPanel = observer(() => {
   const navigate = useNavigate();
   const [openedId, setOpenedId] = useState<number | null>(null);
   const { pictures, load, loading, error } = useCollectionPictures();
-  const { collections } = collectionStore;
+  // The invitations, not accepted yet, are listed apart and can't be opened
+  const collections = collectionStore.joinedCollections;
   const opened =
-    openedId === null ? undefined : collectionStore.getCollection(openedId);
+    openedId === null
+      ? undefined
+      : collections.find((collection) => collection.id === openedId);
 
-  // The covers: the first pictures of every collection, in one request
-  const coverIds = collections
+  // The covers: the first pictures of every collection (and invitation),
+  // in one request
+  const coverIds = collectionStore.collections
     .flatMap((collection) => collection.pictures.slice(0, COVER_SIZE))
     .join(",");
   useEffect(() => {
@@ -58,6 +63,7 @@ export const CollectionsPanel = observer(() => {
     }
     return (
       <>
+        <CollectionInvitations pictures={pictures} onAccepted={setOpenedId} />
         {collections.length === 0 && (
           <div className="personal__empty">
             <AppstoreOutlined className="personal__emptyIcon" />

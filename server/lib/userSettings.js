@@ -33,7 +33,7 @@ export const IN_APP_NOTIFICATIONS = [
   "followingUploads",
   "favorited",
   "contactReply",
-  "collectionShared",
+  "collectionInvite",
 ];
 export const inAppSettingOf = (kind) =>
   `notify${kind[0].toUpperCase()}${kind.slice(1)}`;
@@ -78,6 +78,7 @@ export const EMAIL_SETTINGS = {
   followingUploads: bool(false),
   favorited: choice(["never", "instant", "daily"], "never"),
   contactReply: bool(true),
+  collectionInvite: bool(true),
   digest: choice(["never", "weekly", "monthly", "quarterly"], "quarterly"),
 };
 

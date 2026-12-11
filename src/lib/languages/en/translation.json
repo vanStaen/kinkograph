@@ -242,7 +242,9 @@
       "favorited_daily": "Once a day",
       "favoritedHelp": "When other users add pictures you uploaded to their favorites. At once groups the ones of a few minutes in one email.",
       "contactReply": "Kinkograph answers my message",
-      "contactReplyHelp": "When the team answers a message you wrote from the contact page."
+      "contactReplyHelp": "When the team answers a message you wrote from the contact page.",
+      "collectionInvite": "I'm invited to a collection",
+      "collectionInviteHelp": "When someone invites you to add pictures to their collection."
     },
     "uploads": {
       "title": "Uploads",
@@ -312,7 +314,7 @@
       "notifyFollowingUploads": "People I follow put pictures online",
       "notifyFavorited": "My pictures are added to favorites",
       "notifyContactReply": "Kinkograph answers my message",
-      "notifyCollectionShared": "Someone shares a collection with me"
+      "notifyCollectionInvite": "I'm invited to a collection"
     }
   },
   "confirm": {
@@ -524,12 +526,17 @@
     "leave": "Leave the collection",
     "share": "Share with people",
     "shareTitle": "Share “{{title}}”",
-    "shareHelp": "The people you share it with see it in their collections, and can add pictures to it and remove them.",
+    "shareHelp": "The people you invite get an email. Once they accept, they see it in their collections and can add pictures to it and remove them.",
     "searchUser": "Search by username or name",
     "searchUserHint": "Type at least 2 letters",
     "noUserFound": "Nobody found",
-    "manageSharing": "Manage",
-    "done": "Done"
+    "done": "Done",
+    "invitations": "Invitations",
+    "invitedBy": "{{name}} invites you to add pictures to it",
+    "accept": "Accept",
+    "decline": "Decline",
+    "pending": "Pending",
+    "cancelInvitation": "Cancel the invitation of {{name}}"
   },
   "profile": {
     "title": "Profile",
@@ -654,7 +661,7 @@
     "loadFailed": "The notifications could not be loaded",
     "new": "New",
     "earlier": "Earlier",
-    "collectionShared": "{{username}} shared the collection “{{title}}” with you"
+    "collectionInvite": "{{username}} invites you to the collection “{{title}}”"
   },
   "gallery": {
     "pagination": "Pages of the gallery"

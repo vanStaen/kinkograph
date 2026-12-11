@@ -169,7 +169,24 @@ router.get(
   handle((req) => collectionService.searchUsers(req.userId, req.query.search)),
 );
 
-// Shares a collection with another user (its owner only): body { userId }
+// Accepts or declines the invitation to a collection
+router.post(
+  "/single/:id/invitation",
+  requireMember,
+  handle((req) =>
+    collectionService.acceptInvitation(req.userId, req.params.id),
+  ),
+);
+
+router.delete(
+  "/single/:id/invitation",
+  requireMember,
+  handle((req) =>
+    collectionService.declineInvitation(req.userId, req.params.id),
+  ),
+);
+
+// Invites another user to a collection (its owner only): body { userId }
 router.post(
   "/single/:id/collaborators",
   requireMember,
@@ -178,8 +195,8 @@ router.post(
   ),
 );
 
-// Stops sharing a collection with someone: its owner removes them, or they
-// leave it themselves ("me")
+// Stops sharing a collection with someone, or cancels their invitation: its
+// owner removes them, or they leave it themselves ("me")
 router.delete(
   "/single/:id/collaborators/:userId",
   requireMember,

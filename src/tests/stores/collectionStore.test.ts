@@ -15,6 +15,8 @@ jest.mock("../../store/calls/collectionSharing", () => ({
   deleteCollaborator: jest.fn(),
   postCollectionPicture: jest.fn(),
   deleteCollectionPicture: jest.fn(),
+  postInvitation: jest.fn(),
+  deleteInvitation: jest.fn(),
 }));
 jest.mock("../../helpers/notifyError", () => ({ notifyError: jest.fn() }));
 
@@ -28,6 +30,8 @@ import {
   deleteCollectionPicture,
   postCollaborator,
   postCollectionPicture,
+  postInvitation,
+  deleteInvitation,
 } from "../../store/calls/collectionSharing";
 
 const collection = (id: number, pictures: number[] = []) => ({
@@ -146,5 +150,26 @@ describe("collectionStore", () => {
     expect(await collectionStore.leaveCollection(2)).toBe(true);
     expect(deleteCollaborator).toHaveBeenCalledWith(2, "me");
     expect(collectionStore.collections.map((c) => c.id)).toEqual([1]);
+  });
+
+  it("keeps the invitations apart, until accepted or declined", async () => {
+    collectionStore.setCollections([
+      collection(1),
+      { ...collection(2), isOwner: false, isPending: true },
+      { ...collection(3), isOwner: false, isPending: true },
+    ]);
+    expect(collectionStore.joinedCollections.map((c) => c.id)).toEqual([1]);
+    expect(collectionStore.invitations.map((c) => c.id)).toEqual([2, 3]);
+
+    (postInvitation as jest.Mock).mockResolvedValue({
+      ...collection(2),
+      isOwner: false,
+    });
+    expect(await collectionStore.acceptInvitation(2)).toBe(true);
+    expect(collectionStore.joinedCollections.map((c) => c.id)).toEqual([1, 2]);
+
+    (deleteInvitation as jest.Mock).mockResolvedValue(null);
+    expect(await collectionStore.declineInvitation(3)).toBe(true);
+    expect(collectionStore.collections.map((c) => c.id)).toEqual([1, 2]);
   });
 });

@@ -1,4 +1,4 @@
-import { action, makeObservable, observable } from "mobx";
+import { action, computed, makeObservable, observable } from "mobx";
 
 import { getCollections } from "./calls/getCollections";
 import { patchCollection } from "./calls/patchCollection";
@@ -7,8 +7,10 @@ import { deleteCollection } from "./calls/deleteCollection";
 import {
   deleteCollaborator,
   deleteCollectionPicture,
+  deleteInvitation,
   postCollaborator,
   postCollectionPicture,
+  postInvitation,
 } from "./calls/collectionSharing";
 import type { UserSummary } from "../pages/Profile/profileApi";
 import { notifyError } from "../helpers/notifyError";
@@ -27,9 +29,13 @@ export interface CollectionData {
   private: boolean;
   /** False for a collection someone else shares with the user */
   isOwner?: boolean;
+  /** The user is invited to it, and has not accepted yet */
+  isPending?: boolean;
   /** Who owns it, and the people it is shared with */
   owner?: UserSummary | null;
   collaborators?: UserSummary[];
+  /** Who is invited and has not accepted yet (for its owner only) */
+  pending?: UserSummary[];
   archived?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -58,6 +64,8 @@ export class CollectionStore {
       error: observable,
       setError: action,
       collections: observable,
+      joinedCollections: computed,
+      invitations: computed,
       setCollections: action,
       selectedCollection: observable,
       setSelectedCollection: action,
@@ -85,6 +93,16 @@ export class CollectionStore {
   setSelectedCollection = (selectedCollection) => {
     this.selectedCollection = selectedCollection;
   };
+
+  /** The collections of the user and the ones they joined */
+  get joinedCollections() {
+    return this.collections.filter((collection) => !collection.isPending);
+  }
+
+  /** The collections the user is invited to, not accepted yet */
+  get invitations() {
+    return this.collections.filter((collection) => collection.isPending);
+  }
 
   getCollection = (collectionId: number) =>
     this.collections.find((collection) => collection.id === collectionId);
@@ -219,7 +237,7 @@ export class CollectionStore {
   deleteFromCollection = (collectionId: number, pictureId: number) =>
     this.changePicture(collectionId, pictureId, false);
 
-  /** Shares a collection with someone; resolves with whether it was shared */
+  /** Invites someone to a collection; resolves with whether it was sent */
   shareWith = async (collectionId: number, userId: number) => {
     try {
       const updated: CollectionData = await postCollaborator(
@@ -242,6 +260,30 @@ export class CollectionStore {
         userId,
       );
       if (updated) this.replaceCollection(updated);
+      return true;
+    } catch (err) {
+      notifyCollectionError(err);
+      return false;
+    }
+  };
+
+  /** Accepts the invitation to a collection: it joins the others */
+  acceptInvitation = async (collectionId: number) => {
+    try {
+      const joined: CollectionData = await postInvitation(collectionId);
+      this.replaceCollection({ ...joined, isPending: false });
+      return true;
+    } catch (err) {
+      notifyCollectionError(err);
+      return false;
+    }
+  };
+
+  /** Declines the invitation to a collection: it leaves the list */
+  declineInvitation = async (collectionId: number) => {
+    try {
+      await deleteInvitation(collectionId);
+      this.removeCollection(collectionId);
       return true;
     } catch (err) {
       notifyCollectionError(err);

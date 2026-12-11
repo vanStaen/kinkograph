@@ -241,7 +241,9 @@
       "favorited_daily": "Einmal am Tag",
       "favoritedHelp": "Wenn andere Nutzer deine hochgeladenen Bilder zu ihren Favoriten hinzufügen. „Sofort“ fasst die von ein paar Minuten in einer E-Mail zusammen.",
       "contactReply": "Kinkograph beantwortet meine Nachricht",
-      "contactReplyHelp": "Wenn das Team auf eine Nachricht antwortet, die du über die Kontaktseite geschrieben hast."
+      "contactReplyHelp": "Wenn das Team auf eine Nachricht antwortet, die du über die Kontaktseite geschrieben hast.",
+      "collectionInvite": "Ich werde zu einer Sammlung eingeladen",
+      "collectionInviteHelp": "Wenn dich jemand einlädt, Bilder zu seiner Sammlung hinzuzufügen."
     },
     "uploads": {
       "title": "Uploads",
@@ -311,7 +313,7 @@
       "notifyFollowingUploads": "Leute, denen ich folge, stellen Bilder online",
       "notifyFavorited": "Meine Bilder werden favorisiert",
       "notifyContactReply": "Kinkograph beantwortet meine Nachricht",
-      "notifyCollectionShared": "Jemand teilt eine Sammlung mit mir"
+      "notifyCollectionInvite": "Ich werde zu einer Sammlung eingeladen"
     }
   },
   "confirm": {
@@ -523,12 +525,17 @@
     "leave": "Sammlung verlassen",
     "share": "Teilen",
     "shareTitle": "„{{title}}“ teilen",
-    "shareHelp": "Die Personen, mit denen du sie teilst, sehen sie in ihren Sammlungen und können Bilder hinzufügen und entfernen.",
+    "shareHelp": "Die Personen, die du einlädst, bekommen eine E-Mail. Sobald sie annehmen, sehen sie die Sammlung in ihren Sammlungen und können Bilder hinzufügen und entfernen.",
     "searchUser": "Nach Benutzername oder Name suchen",
     "searchUserHint": "Mindestens 2 Buchstaben eingeben",
     "noUserFound": "Niemand gefunden",
-    "manageSharing": "Verwalten",
-    "done": "Fertig"
+    "done": "Fertig",
+    "invitations": "Einladungen",
+    "invitedBy": "{{name}} lädt dich ein, Bilder hinzuzufügen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "pending": "Ausstehend",
+    "cancelInvitation": "Einladung von {{name}} zurückziehen"
   },
   "profile": {
     "title": "Profil",
@@ -653,7 +660,7 @@
     "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
     "new": "Neu",
     "earlier": "Früher",
-    "collectionShared": "{{username}} hat die Sammlung „{{title}}“ mit dir geteilt"
+    "collectionInvite": "{{username}} lädt dich zur Sammlung „{{title}}“ ein"
   },
   "gallery": {
     "pagination": "Seiten der Galerie"

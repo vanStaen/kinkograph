@@ -1,14 +1,14 @@
 import { apiRequest } from "../../helpers/api";
 import type { UserSummary } from "../../pages/Profile/profileApi";
 
-/** Shares a collection with someone (its owner only) */
+/** Invites someone to a collection (its owner only) */
 export const postCollaborator = (collectionId: number, userId: number) =>
   apiRequest(`/collections/single/${collectionId}/collaborators`, {
     method: "POST",
     body: { userId },
   });
 
-/** Stops sharing a collection with someone, or leaves it ("me") */
+/** Stops sharing a collection with someone (or cancels their invitation), or leaves it ("me") */
 export const deleteCollaborator = (
   collectionId: number,
   userId: number | "me",
@@ -40,3 +40,15 @@ export const searchUsersToShareWith = (search: string) =>
   apiRequest<UserSummary[]>(
     `/collections/users?search=${encodeURIComponent(search)}`,
   );
+
+/** Accepts the invitation to a collection; resolves with the collection */
+export const postInvitation = (collectionId: number) =>
+  apiRequest(`/collections/single/${collectionId}/invitation`, {
+    method: "POST",
+  });
+
+/** Declines the invitation to a collection */
+export const deleteInvitation = (collectionId: number) =>
+  apiRequest(`/collections/single/${collectionId}/invitation`, {
+    method: "DELETE",
+  });

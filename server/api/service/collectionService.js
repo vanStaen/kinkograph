@@ -9,6 +9,7 @@ import { notificationService } from "./notificationService.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
 import {
   isCollectionOwner,
+  isPendingWith,
   isSharedWith,
   serializeCollection,
 } from "../../helpers/serializers.js";
@@ -29,6 +30,12 @@ export class CollectionError extends Error {
 }
 
 const sameId = (a, b) => String(a) === String(b);
+
+// SET "column" = array_remove("column", id)
+const removing = (column, id) =>
+  Sequelize.fn("array_remove", Sequelize.col(column), id);
+const appending = (column, id) =>
+  Sequelize.fn("array_append", Sequelize.col(column), id);
 
 // Where the array `column` does not hold `id` yet (or is still null)
 const notHolding = (column, id) => ({
@@ -110,8 +117,9 @@ const summarize = async (user) => ({
 
 /**
  * The collections as the user sees them in their list, with their owner and
- * the people they are shared with (archived accounts left out), and
- * whether the user owns them.
+ * the people they are shared with (archived accounts left out), whether
+ * the user owns them, and whether they are invited to them (`isPending`,
+ * not accepted yet). Only the owner sees who is invited (`pending`).
  */
 const withPeople = async (rows, userId) => {
   const collections = rows.map((row) => serializeCollection(row, { userId }));
@@ -119,6 +127,9 @@ const withPeople = async (rows, userId) => {
   rows.forEach((row) => {
     ids.add(String(row.userId));
     (row.sharedWith ?? []).forEach((id) => ids.add(String(id)));
+    if (isCollectionOwner(row, userId)) {
+      (row.pendingWith ?? []).forEach((id) => ids.add(String(id)));
+    }
   });
   const users =
     ids.size === 0
@@ -140,13 +151,16 @@ const withPeople = async (rows, userId) => {
   );
   return collections.map((collection, index) => {
     const row = rows[index];
+    const isOwner = isCollectionOwner(row, userId);
+    const people = (ids) =>
+      (ids ?? []).map((id) => byId.get(String(id))).filter(Boolean);
     return {
       ...collection,
-      isOwner: isCollectionOwner(row, userId),
+      isOwner,
+      isPending: !isOwner && isPendingWith(row, userId),
       owner: byId.get(String(row.userId)) ?? null,
-      collaborators: (row.sharedWith ?? [])
-        .map((id) => byId.get(String(id)))
-        .filter(Boolean),
+      collaborators: people(row.sharedWith),
+      ...(isOwner ? { pending: people(row.pendingWith) } : {}),
     };
   });
 };
@@ -199,14 +213,18 @@ export const collectionService = {
   },
 
   /**
-   * The collections of a user, and the ones others share with them,
-   * the newest first
+   * The collections of a user, the ones others share with them, and the
+   * ones they are invited to, the newest first
    */
   async getCollections(userId) {
     const id = idOf(userId, "user");
     const rows = await Collection.findAll({
       where: {
-        [Op.or]: [{ userId: id }, { sharedWith: { [Op.contains]: [id] } }],
+        [Op.or]: [
+          { userId: id },
+          { sharedWith: { [Op.contains]: [id] } },
+          { pendingWith: { [Op.contains]: [id] } },
+        ],
       },
       order: [["id", "DESC"]],
     });
@@ -331,8 +349,9 @@ export const collectionService = {
   },
 
   /**
-   * Shares a collection of the owner with another user: they see it in
-   * their collections, and can add and remove pictures.
+   * Invites another user to a collection of the owner: they get a
+   * notification and an email, and see the invitation in their
+   * collections. Once they accept, they can add and remove pictures.
    */
   async shareWith(ownerId, collectionId, userId) {
     const collection = await findOwnCollection(ownerId, collectionId);
@@ -340,10 +359,13 @@ export const collectionService = {
     if (sameId(id, ownerId)) {
       throw new CollectionError("You already own this collection", 400);
     }
-    if (isSharedWith(collection, id)) {
+    if (isSharedWith(collection, id) || isPendingWith(collection, id)) {
       return withPeopleOne(collection, ownerId);
     }
-    if ((collection.sharedWith ?? []).length >= MAX_COLLABORATORS) {
+    const people =
+      (collection.sharedWith ?? []).length +
+      (collection.pendingWith ?? []).length;
+    if (people >= MAX_COLLABORATORS) {
       throw new CollectionError(
         `A collection can be shared with ${MAX_COLLABORATORS} people at most`,
         400,
@@ -362,36 +384,68 @@ export const collectionService = {
       throw new CollectionError("User not found", 404);
     }
     await Collection.update(
-      {
-        sharedWith: Sequelize.fn(
-          "array_append",
-          Sequelize.col("sharedWith"),
-          id,
-        ),
-      },
+      { pendingWith: appending("pendingWith", id) },
       {
         where: {
           id: collection.id,
-          ...notHolding("sharedWith", id),
+          ...notHolding("pendingWith", id),
         },
       },
     );
     const updated = await findCollection(collection.id);
-    const owner = await User.findOne({
-      attributes: ["id", "username"],
-      where: { id: ownerId },
-    });
-    await notificationService.notifyInApp(id, "collectionShared", {
-      username: owner?.username ?? "",
-      title: updated.title,
-    });
+    await notificationService.collectionInvite(id, ownerId, updated.title);
     return withPeopleOne(updated, ownerId);
   },
 
   /**
-   * Stops sharing a collection with a user: its owner removes them, or
-   * they leave it themselves. Answers the collection as the owner now sees
-   * it, or null when the user left.
+   * Accepts the invitation to a collection: the user joins the people it is
+   * shared with. Answers the collection as they now see it.
+   */
+  async acceptInvitation(userId, collectionId) {
+    const collection = await findCollection(collectionId);
+    const id = idOf(userId, "user");
+    if (!isPendingWith(collection, id)) {
+      throw new CollectionError("Invitation not found", 404);
+    }
+    // In one statement, and only while still invited (the owner may have
+    // cancelled it meanwhile)
+    const [updated] = await Collection.update(
+      {
+        pendingWith: removing("pendingWith", id),
+        sharedWith: appending("sharedWith", id),
+      },
+      {
+        where: {
+          id: collection.id,
+          pendingWith: { [Op.contains]: [id] },
+          ...notHolding("sharedWith", id),
+        },
+      },
+    );
+    if (!updated) {
+      throw new CollectionError("Invitation not found", 404);
+    }
+    return withPeopleOne(await findCollection(collection.id), id);
+  },
+
+  /** Declines the invitation to a collection */
+  async declineInvitation(userId, collectionId) {
+    const collection = await findCollection(collectionId);
+    const id = idOf(userId, "user");
+    if (!isPendingWith(collection, id)) {
+      throw new CollectionError("Invitation not found", 404);
+    }
+    await Collection.update(
+      { pendingWith: removing("pendingWith", id) },
+      { where: { id: collection.id } },
+    );
+    return null;
+  },
+
+  /**
+   * Stops sharing a collection with a user, or cancels their invitation:
+   * its owner removes them, or they leave it themselves. Answers the
+   * collection as the owner now sees it, or null when the user left.
    */
   async unshare(userId, collectionId, collaboratorId) {
     const collection = await findCollection(collectionId);
@@ -402,11 +456,8 @@ export const collectionService = {
     }
     await Collection.update(
       {
-        sharedWith: Sequelize.fn(
-          "array_remove",
-          Sequelize.col("sharedWith"),
-          id,
-        ),
+        sharedWith: removing("sharedWith", id),
+        pendingWith: removing("pendingWith", id),
       },
       { where: { id: collection.id } },
     );
@@ -415,31 +466,32 @@ export const collectionService = {
   },
 
   /**
-   * Stops sharing the collections of each of these two users with the other
-   * (when one blocked the other)
+   * Stops sharing the collections of each of these two users with the
+   * other, and cancels their invitations (when one blocked the other)
    */
   async unshareBetween(a, b) {
     await Promise.all(
       [
         [a, b],
         [b, a],
-      ].map(([ownerId, otherId]) =>
-        Collection.update(
+      ].map(([ownerId, otherId]) => {
+        const id = Number(otherId);
+        return Collection.update(
           {
-            sharedWith: Sequelize.fn(
-              "array_remove",
-              Sequelize.col("sharedWith"),
-              Number(otherId),
-            ),
+            sharedWith: removing("sharedWith", id),
+            pendingWith: removing("pendingWith", id),
           },
           {
             where: {
               userId: ownerId,
-              sharedWith: { [Op.contains]: [Number(otherId)] },
+              [Op.or]: [
+                { sharedWith: { [Op.contains]: [id] } },
+                { pendingWith: { [Op.contains]: [id] } },
+              ],
             },
           },
-        ),
-      ),
+        );
+      }),
     );
   },
 
@@ -452,7 +504,7 @@ export const collectionService = {
     const collection = await findEditableCollection(userId, collectionId);
     const id = idOf(pictureId, "picture");
     await Collection.update(
-      { pictures: Sequelize.fn("array_append", Sequelize.col("pictures"), id) },
+      { pictures: appending("pictures", id) },
       {
         where: {
           id: collection.id,
@@ -469,7 +521,7 @@ export const collectionService = {
     const collection = await findEditableCollection(userId, collectionId);
     const id = idOf(pictureId, "picture");
     await Collection.update(
-      { pictures: Sequelize.fn("array_remove", Sequelize.col("pictures"), id) },
+      { pictures: removing("pictures", id) },
       { where: { id: collection.id } },
     );
     const updated = await findCollection(collection.id);
