@@ -69,7 +69,7 @@ export const serializeUserForAdmin = (row) => {
   };
 };
 
-/** What anyone with the link (uuid) of a shared collection sees. */
+/** What someone outside a collection sees of it (an invited user). */
 export const SHARED_COLLECTION_FIELDS = [
   "id",
   "uuid",

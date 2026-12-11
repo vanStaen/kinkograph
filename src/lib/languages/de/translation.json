@@ -378,7 +378,6 @@
     "text": "Diese Seite existiert nicht.",
     "picture": "Dieses Bild existiert nicht oder wurde entfernt.",
     "tag": "Kein Bild hat den Tag „{{tag}}“.",
-    "collection": "Diese Sammlung existiert nicht oder wurde gelöscht.",
     "title": "Seite nicht gefunden"
   },
   "maintenance": {
@@ -502,10 +501,6 @@
     "back": "Alle Sammlungen",
     "rename": "Umbenennen",
     "delete": "Sammlung löschen",
-    "copyLink": "Link zum Teilen kopieren",
-    "linkCopied": "Link kopiert",
-    "linkCopyFailed": "Der Link konnte nicht kopiert werden",
-    "openInGallery": "In der Galerie öffnen",
     "removePicture": "Aus der Sammlung entfernen",
     "empty": "Noch keine Sammlung",
     "emptyText": "Erstelle eine und klicke dann in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hinzuzufügen.",

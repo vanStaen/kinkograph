@@ -190,20 +190,6 @@ export const collectionService = {
     return serializeCollection(collection, viewer);
   },
 
-  // By uuid: this is the share link of a collection, open to anyone who has
-  // it (every collection can be shared; "private" is no longer used).
-  async getCollectionByUuid(viewer, collectionUuid) {
-    const collection = await Collection.findOne({
-      where: {
-        uuid: collectionUuid,
-      },
-    });
-    if (!collection) {
-      return null;
-    }
-    return serializeCollection(collection, viewer);
-  },
-
   /**
    * The collections of a user, the ones others share with them, and the
    * ones they are invited to, the newest first

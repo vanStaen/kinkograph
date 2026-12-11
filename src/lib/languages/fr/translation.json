@@ -379,7 +379,6 @@
     "text": "Cette page n'existe pas.",
     "picture": "Cette photo n'existe pas, ou elle a été supprimée.",
     "tag": "Aucune photo n'a le tag « {{tag}} ».",
-    "collection": "Cette collection n'existe pas, ou elle a été supprimée.",
     "title": "Page introuvable"
   },
   "maintenance": {
@@ -503,10 +502,6 @@
     "back": "Toutes les collections",
     "rename": "Renommer",
     "delete": "Supprimer la collection",
-    "copyLink": "Copier le lien de partage",
-    "linkCopied": "Lien copié",
-    "linkCopyFailed": "Le lien n'a pas pu être copié",
-    "openInGallery": "Ouvrir dans la galerie",
     "removePicture": "Retirer de la collection",
     "empty": "Aucune collection pour l'instant",
     "emptyText": "Créez-en une, puis faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'y ajouter.",

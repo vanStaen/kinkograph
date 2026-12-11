@@ -66,7 +66,7 @@ const CLOSED = [
   ["GET", "/pictures/total/30"],
   ["GET", "/pictures/abc.jpg"],
   ["GET", "/collections/"],
-  ["GET", "/collections/single/Uuid/xyz/"],
+  ["GET", "/collections/single/id/9/"],
   ["GET", "/profiles/jane"],
   ["POST", "/profiles/jane/follow"],
 ];
@@ -84,7 +84,7 @@ const OPEN = [
   // The pages of the app (the app shows the maintenance page itself)
   ["GET", "/"],
   ["GET", "/tag/rope"],
-  ["GET", "/collection/xyz"],
+  ["GET", "/profile/jane"],
 ];
 
 describe("while the app is online", () => {

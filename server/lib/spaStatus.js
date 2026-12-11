@@ -4,7 +4,6 @@ const PAGES_WITH_A_PARAMETER = [
   "recoverpwd",
   "emailverify",
   "tag",
-  "collection",
   "profile",
   "email-preferences",
 ];

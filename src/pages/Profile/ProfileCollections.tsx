@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 
@@ -7,8 +6,8 @@ import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { SharedCollection, getSharedCollections } from "./profileApi";
 
 /**
- * The collections a user shared, if they show them (see their settings).
- * Each opens in the gallery, like its share link.
+ * The collections a user shows on their profile (see their settings): their
+ * titles, and how many pictures they hold.
  */
 export const ProfileCollections: React.FC<{ username: string }> = ({
   username,
@@ -38,12 +37,10 @@ export const ProfileCollections: React.FC<{ username: string }> = ({
     <ul className="profile__collectionList">
       {collections.map((collection) => (
         <li key={collection.uuid} className="profile__collectionItem">
-          <Link to={`/collection/${encodeURIComponent(collection.uuid)}`}>
-            <span>{collection.title}</span>
-            <span className="profile__collectionCount">
-              {t("profile.collectionCount", { count: collection.count })}
-            </span>
-          </Link>
+          <span>{collection.title}</span>
+          <span className="profile__collectionCount">
+            {t("profile.collectionCount", { count: collection.count })}
+          </span>
         </li>
       ))}
     </ul>

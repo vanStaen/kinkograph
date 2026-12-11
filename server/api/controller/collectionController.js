@@ -36,27 +36,6 @@ router.get("/single/id/:id/", async (req, res) => {
   }
 });
 
-// GET collection by Uuid (userId, collectionUuid)
-router.get("/single/Uuid/:id/", async (req, res) => {
-  try {
-    const viewer = { userId: req.userId, isAdmin: req.isAdmin === true };
-    const collectionUuid = req.params.id;
-    const result = await collectionService.getCollectionByUuid(
-      viewer,
-      collectionUuid,
-    );
-    if (!result) {
-      res.status(404).json({ error: "Collection not found" });
-      return;
-    }
-    res.status(201).json(result);
-  } catch (err) {
-    res.status(400).json({
-      error: `${err})`,
-    });
-  }
-});
-
 // GET collections (userId)
 router.get("/", async (req, res) => {
   if (!req.isAuth) {

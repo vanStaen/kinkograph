@@ -8,7 +8,6 @@ describe("getSpaStatus", () => {
     "/settings",
     "/some-picture-key",
     "/tag/rope",
-    "/collection/7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "/recoverpwd/abc",
     "/emailverify/abc/",
     "/profile",
@@ -21,6 +20,7 @@ describe("getSpaStatus", () => {
   it.each([
     "/foo/bar",
     "/tag/rope/extra",
+    "/collection/7c9e6679-7425-40de-944b-e07fc1f90ae7",
     "/admin/users",
     "/a/b/c",
     "/profile/jane/x",

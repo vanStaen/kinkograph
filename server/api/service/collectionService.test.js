@@ -62,33 +62,6 @@ const USERS = {
   6: { id: 6, username: "other", firstname: null, lastname: null },
 };
 
-describe("getCollectionByUuid (share link)", () => {
-  it("is open to anyone with the link, without the owner's data", async () => {
-    Collection.findOne.mockResolvedValue(collection());
-    const result = await collectionService.getCollectionByUuid(GUEST, "c0ffee");
-    expect(result).toEqual({
-      id: 9,
-      uuid: "c0ffee",
-      title: "Mine",
-      desc: null,
-      pictures: [1, 2],
-    });
-  });
-
-  it("opens every collection, even one made private before", async () => {
-    Collection.findOne.mockResolvedValue(collection({ private: true }));
-    await expect(
-      collectionService.getCollectionByUuid(STRANGER, "c0ffee"),
-    ).resolves.toMatchObject({ id: 9 });
-    await expect(
-      collectionService.getCollectionByUuid(SHARED, "c0ffee"),
-    ).resolves.toMatchObject({ id: 9 });
-    await expect(
-      collectionService.getCollectionByUuid(OWNER, "c0ffee"),
-    ).resolves.toMatchObject({ sharedWith: [5] });
-  });
-});
-
 describe("getCollectionById", () => {
   it("is only for the owner, the users it is shared with and admins", async () => {
     Collection.findOne.mockResolvedValue(collection());

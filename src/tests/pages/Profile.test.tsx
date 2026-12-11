@@ -392,8 +392,11 @@ describe("Profile page", () => {
         await screen.findByText("profile.tabFavorites"),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByText("profile.tabCollections"));
-      const link = await screen.findByRole("link", { name: /Ropes/ });
-      expect(link).toHaveAttribute("href", "/collection/u1");
+      expect(await screen.findByText("Ropes")).toBeInTheDocument();
+      // The collection page is gone: no link
+      expect(
+        screen.queryByRole("link", { name: /Ropes/ }),
+      ).not.toBeInTheDocument();
     });
 
     it("hides the favorites and the collections by default", async () => {

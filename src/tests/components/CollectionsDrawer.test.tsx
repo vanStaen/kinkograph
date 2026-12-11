@@ -167,12 +167,11 @@ describe("CollectionsDrawer", () => {
     expect(screen.queryByText("overlay key13")).not.toBeInTheDocument();
   });
 
-  it("shares every collection by its link, with no private choice", async () => {
+  it("has no private choice, nor a link to a collection page", async () => {
     renderDrawer();
-    // "Latex" was made private before: it can be shared too
-    fireEvent.click(screen.getByRole("button", { name: "Latex" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("collections.copyLink")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("goes back to the list", async () => {

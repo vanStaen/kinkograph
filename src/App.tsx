@@ -162,10 +162,6 @@ const App = observer(() => {
                 <Route path="/profile/:username" element={<Profile />} />
                 <Route path="/signup" element={<Welcome signup={true} />} />
                 <Route path="/tag/:tagInUrl" element={<Gallery />} />
-                <Route
-                  path="/collection/:collectionUuId"
-                  element={<Gallery />}
-                />
                 {/* A picture: shows the 404 page when there is none */}
                 <Route path="/:key" element={<GalleryOverlaySimple />} />
                 <Route

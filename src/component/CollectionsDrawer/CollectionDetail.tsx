@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Badge, Tooltip } from "antd";
 import {
@@ -9,8 +8,6 @@ import {
   CloseOutlined,
   DeleteOutlined,
   EditOutlined,
-  ExpandOutlined,
-  LinkOutlined,
   LoadingOutlined,
   LogoutOutlined,
   UserAddOutlined,
@@ -24,7 +21,6 @@ import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 import { CollectionThumb } from "./CollectionThumb";
 import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
-import { copyCollectionLink } from "./copyCollectionLink";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
 import type { CollectionPicture } from "./useCollectionPictures";
 
@@ -166,29 +162,6 @@ export const CollectionDetail = observer(
 
         <div className="collectionDetail__toolbar">
           <div className="collectionDetail__actions">
-            {collection.uuid && (
-              <Tooltip title={t("collections.copyLink")}>
-                <button
-                  type="button"
-                  className="personal__iconButton"
-                  aria-label={t("collections.copyLink")}
-                  onClick={() => copyCollectionLink(collection.uuid)}
-                >
-                  <LinkOutlined />
-                </button>
-              </Tooltip>
-            )}
-            {collection.uuid && count > 0 && (
-              <Tooltip title={t("collections.openInGallery")}>
-                <Link
-                  to={`/collection/${collection.uuid}`}
-                  className="personal__iconButton"
-                  aria-label={t("collections.openInGallery")}
-                >
-                  <ExpandOutlined />
-                </Link>
-              </Tooltip>
-            )}
             {isOwner && (
               <Tooltip
                 title={
