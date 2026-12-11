@@ -13,7 +13,7 @@ import { ErrorState } from "../ErrorState/ErrorState";
 import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
 import { CollectionThumb } from "../CollectionsDrawer/CollectionThumb";
 import type { CollectionPicture } from "../CollectionsDrawer/useCollectionPictures";
-import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
+import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 
 /** /favorites: the favorite pictures of the user, the latest first */
 export const FavoritesPanel = observer(() => {
@@ -112,9 +112,9 @@ export const FavoritesPanel = observer(() => {
       />
       {renderContent()}
       {fullscreen && (
-        <FullscreenPicture
-          picture={fullscreen}
-          onClose={() => setFullscreen(null)}
+        <GalleryOverlaySimple
+          picKey={fullscreen.key}
+          setShowSingleGallery={() => setFullscreen(null)}
         />
       )}
     </div>

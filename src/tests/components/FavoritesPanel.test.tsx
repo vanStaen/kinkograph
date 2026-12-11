@@ -18,6 +18,15 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
   getPictureUrl: jest.fn().mockResolvedValue("https://s3/thumb.jpg"),
 }));
 
+jest.mock("../../component/GalleryOverlay/GalleryOverlaySimple", () => ({
+  GalleryOverlaySimple: ({ picKey, setShowSingleGallery }) => (
+    <div>
+      overlay {picKey}
+      <button onClick={() => setShowSingleGallery(false)}>close overlay</button>
+    </div>
+  ),
+}));
+
 import { FavoritesPanel } from "../../component/Favorites/FavoritesPanel";
 import { favoriteStore } from "../../store/favoriteStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
@@ -56,6 +65,18 @@ describe("FavoritesPanel", () => {
       screen.getAllByRole("button", { name: /^#/ }).map((b) => b.textContent),
     ).toEqual(["#3", "#2", "#1"]);
     expect(getPicturesFromId).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a favorite in the gallery overlay, and closes it", async () => {
+    favoriteStore.setFavoritesId([1, 2]);
+    renderPanel();
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /^#/ })).toHaveLength(2),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "#1" }));
+    expect(screen.getByText("overlay key1")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("close overlay"));
+    expect(screen.queryByText("overlay key1")).not.toBeInTheDocument();
   });
 
   it("says when there is no favorite", () => {
