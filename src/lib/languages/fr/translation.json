@@ -311,7 +311,8 @@
       "notifyModeration": "Mes images sont examinées",
       "notifyFollowingUploads": "Les personnes que je suis mettent des images en ligne",
       "notifyFavorited": "Mes images sont ajoutées aux favoris",
-      "notifyContactReply": "Kinkograph répond à mon message"
+      "notifyContactReply": "Kinkograph répond à mon message",
+      "notifyCollectionShared": "Un ami partage une collection avec moi"
     }
   },
   "confirm": {
@@ -322,7 +323,10 @@
     "deleteTag": "Supprimer le tag « {{tag}} » ?",
     "deleteTagText": "Il est retiré de la liste des tags. Cette action est définitive.",
     "deleteCollection": "Supprimer la collection « {{title}} » ?",
-    "deleteCollectionText": "Seule la collection est supprimée : ses photos restent dans la galerie."
+    "deleteCollectionText": "Seule la collection est supprimée : ses photos restent dans la galerie.",
+    "leave": "Quitter",
+    "leaveCollection": "Quitter la collection « {{title}} » ?",
+    "leaveCollectionText": "Elle ne sera plus partagée avec vous. Son propriétaire pourra la partager à nouveau avec vous."
   },
   "errors": {
     "tryAgain": "Réessayer",
@@ -510,7 +514,16 @@
     "empty": "Aucune collection pour l'instant",
     "emptyText": "Créez-en une, puis faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'y ajouter.",
     "emptyCollection": "Cette collection est vide",
-    "emptyCollectionText": "Faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'ajouter ici."
+    "emptyCollectionText": "Faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'ajouter ici.",
+    "collaborators": "Partagée avec des amis",
+    "collaboratorsCount_one": "Partagée avec {{count}} ami",
+    "collaboratorsCount_other": "Partagée avec {{count}} amis",
+    "noCollaborators": "Partagez-la avec des amis : ils pourront y ajouter des photos et en retirer.",
+    "shareWithFriend": "Partager avec un ami",
+    "noFriendToShare": "Aucun autre ami avec qui la partager",
+    "removeCollaborator": "Ne plus partager avec {{name}}",
+    "sharedBy": "Partagée par {{name}}",
+    "leave": "Quitter la collection"
   },
   "profile": {
     "title": "Profil",
@@ -634,7 +647,8 @@
     "contactReply": "kinkograph a répondu à votre message",
     "loadFailed": "Les notifications n'ont pas pu être chargées",
     "new": "Nouvelles",
-    "earlier": "Plus anciennes"
+    "earlier": "Plus anciennes",
+    "collectionShared": "{{username}} a partagé la collection « {{title}} » avec vous"
   },
   "gallery": {
     "pagination": "Pages de la galerie"

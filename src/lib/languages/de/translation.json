@@ -310,7 +310,8 @@
       "notifyModeration": "Meine Bilder wurden geprüft",
       "notifyFollowingUploads": "Leute, denen ich folge, stellen Bilder online",
       "notifyFavorited": "Meine Bilder werden favorisiert",
-      "notifyContactReply": "Kinkograph beantwortet meine Nachricht"
+      "notifyContactReply": "Kinkograph beantwortet meine Nachricht",
+      "notifyCollectionShared": "Ein Freund teilt eine Sammlung mit mir"
     }
   },
   "confirm": {
@@ -321,7 +322,10 @@
     "deleteTag": "Den Tag „{{tag}}“ löschen?",
     "deleteTagText": "Er wird aus der Liste der Tags entfernt. Das kann nicht rückgängig gemacht werden.",
     "deleteCollection": "Die Sammlung „{{title}}“ löschen?",
-    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie."
+    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie.",
+    "leave": "Verlassen",
+    "leaveCollection": "Die Sammlung „{{title}}“ verlassen?",
+    "leaveCollectionText": "Sie wird nicht mehr mit dir geteilt. Ihr Besitzer kann sie wieder mit dir teilen."
   },
   "errors": {
     "tryAgain": "Erneut versuchen",
@@ -509,7 +513,16 @@
     "empty": "Noch keine Sammlung",
     "emptyText": "Erstelle eine und klicke dann in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hinzuzufügen.",
     "emptyCollection": "Diese Sammlung ist leer",
-    "emptyCollectionText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hier hinzuzufügen."
+    "emptyCollectionText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hier hinzuzufügen.",
+    "collaborators": "Mit Freunden geteilt",
+    "collaboratorsCount_one": "Mit {{count}} Freund geteilt",
+    "collaboratorsCount_other": "Mit {{count}} Freunden geteilt",
+    "noCollaborators": "Teile sie mit Freunden: Sie können Bilder hinzufügen und entfernen.",
+    "shareWithFriend": "Mit einem Freund teilen",
+    "noFriendToShare": "Kein weiterer Freund zum Teilen",
+    "removeCollaborator": "Nicht mehr mit {{name}} teilen",
+    "sharedBy": "Geteilt von {{name}}",
+    "leave": "Sammlung verlassen"
   },
   "profile": {
     "title": "Profil",
@@ -633,7 +646,8 @@
     "contactReply": "kinkograph hat auf deine Nachricht geantwortet",
     "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
     "new": "Neu",
-    "earlier": "Früher"
+    "earlier": "Früher",
+    "collectionShared": "{{username}} hat die Sammlung „{{title}}“ mit dir geteilt"
   },
   "gallery": {
     "pagination": "Seiten der Galerie"

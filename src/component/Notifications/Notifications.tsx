@@ -6,6 +6,7 @@ import {
   EyeOutlined,
   HeartOutlined,
   MailOutlined,
+  TeamOutlined,
   PictureOutlined,
   SafetyCertificateOutlined,
   UserAddOutlined,
@@ -69,6 +70,14 @@ export const describeNotification = (
       };
     case "contactReply":
       return { text: t("notificationsBell.contactReply"), link: "/inbox" };
+    case "collectionShared":
+      return {
+        text: t("notificationsBell.collectionShared", {
+          username: data.username ?? "",
+          title: data.title ?? "",
+        }),
+        link: "/my-collections",
+      };
     default:
       return { text: "", link: "/" };
   }
@@ -96,6 +105,7 @@ const ICONS: Record<string, React.ReactNode> = {
   followingUploads: <PictureOutlined />,
   favorited: <HeartOutlined />,
   contactReply: <MailOutlined />,
+  collectionShared: <TeamOutlined />,
 };
 
 /**

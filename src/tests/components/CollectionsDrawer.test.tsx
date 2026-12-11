@@ -1,3 +1,4 @@
+import "../mocks/matchMedia";
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -20,6 +21,18 @@ jest.mock("../../store/calls/postCollection", () => ({
 jest.mock("../../store/calls/deleteCollection", () => ({
   deleteCollection: jest.fn().mockResolvedValue(true),
 }));
+jest.mock("../../store/calls/collectionSharing", () => ({
+  postCollaborator: jest.fn(),
+  deleteCollaborator: jest.fn().mockResolvedValue(null),
+  postCollectionPicture: jest.fn(),
+  deleteCollectionPicture: jest.fn().mockResolvedValue({
+    pictures: [11, 12, 13, 14],
+  }),
+}));
+jest.mock("../../pages/Profile/profileApi", () => ({
+  ...jest.requireActual("../../pages/Profile/profileApi"),
+  getFriends: jest.fn().mockResolvedValue([]),
+}));
 jest.mock("../../store/calls/getPicturesFromId", () => ({
   getPicturesFromId: jest.fn(),
 }));
@@ -32,6 +45,10 @@ import { collectionStore } from "../../store/collectionStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { postCollection } from "../../store/calls/postCollection";
 import { patchCollection } from "../../store/calls/patchCollection";
+import {
+  deleteCollaborator,
+  deleteCollectionPicture,
+} from "../../store/calls/collectionSharing";
 
 const renderDrawer = () =>
   render(
@@ -107,9 +124,7 @@ describe("CollectionsDrawer", () => {
     expect(getPicturesFromId).toHaveBeenLastCalledWith([14]);
 
     fireEvent.click(screen.getAllByLabelText("collections.removePicture")[0]);
-    expect(patchCollection).toHaveBeenCalledWith(1, {
-      pictures: [11, 12, 13, 14],
-    });
+    expect(deleteCollectionPicture).toHaveBeenCalledWith(1, 10);
     expect(screen.queryByLabelText("#10")).not.toBeInTheDocument();
     expect(screen.getByText("collections.pictures:4")).toBeInTheDocument();
   });
@@ -130,5 +145,78 @@ describe("CollectionsDrawer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Latex" }));
     fireEvent.click(screen.getByLabelText("collections.back"));
     expect(screen.getByText("collections.new")).toBeInTheDocument();
+  });
+
+  it("lets a friend it is shared with add and remove pictures, and leave", async () => {
+    const owner = {
+      id: 5,
+      username: "olga",
+      firstname: "Olga",
+      lastname: null,
+      avatarUrl: null,
+    };
+    collectionStore.setCollections([
+      {
+        id: 7,
+        uuid: "uuid-7",
+        title: "Shared rope",
+        pictures: [10],
+        private: true,
+        isOwner: false,
+        owner,
+        collaborators: [],
+      },
+    ]);
+    renderDrawer();
+    expect(screen.getByText("collections.sharedBy")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Shared rope" }));
+    expect(await screen.findByLabelText("#10")).toBeInTheDocument();
+    // Neither rename, nor change who can see it, nor delete it
+    expect(screen.queryByTitle("collections.rename")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("collections.delete"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("collections.shareWithFriend"),
+    ).not.toBeInTheDocument();
+    // But remove a picture
+    expect(
+      screen.getByLabelText("collections.removePicture"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("collections.leave"));
+    fireEvent.click(await screen.findByText("confirm.leave"));
+    await waitFor(() =>
+      expect(deleteCollaborator).toHaveBeenCalledWith(7, "me"),
+    );
+    await waitFor(() => expect(collectionStore.collections).toHaveLength(0));
+  });
+
+  it("shows the owner who it is shared with", async () => {
+    collectionStore.setCollections([
+      {
+        id: 1,
+        uuid: "uuid-1",
+        title: "Rope",
+        pictures: [],
+        private: false,
+        isOwner: true,
+        collaborators: [
+          {
+            id: 6,
+            username: "jane",
+            firstname: "Jane",
+            lastname: null,
+            avatarUrl: null,
+          },
+        ],
+      },
+    ]);
+    renderDrawer();
+    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
+    expect(screen.getByText("Jane")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("collections.removeCollaborator"));
+    expect(deleteCollaborator).toHaveBeenCalledWith(1, 6);
   });
 });

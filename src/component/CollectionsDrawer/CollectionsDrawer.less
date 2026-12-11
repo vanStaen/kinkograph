@@ -344,3 +344,87 @@
     font-size: 18px;
   }
 }
+
+.collectionCard__owner {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionCard__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.collectionSharing {
+  margin: -8px 0 24px;
+  padding-left: 60px;
+}
+
+.collectionSharing__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle);
+}
+
+.collectionSharing__hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionSharing__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collectionSharing__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid var(--kg-border);
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.collectionSharing__personLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+}
+
+.collectionSharing__remove {
+  display: inline-flex;
+  padding: 2px;
+  border: none;
+  background: none;
+  color: var(--kg-text-subtle);
+  cursor: pointer;
+}
+
+.collectionSharing__remove:hover {
+  color: var(--kg-accent);
+}
+
+.collectionSharing__picker {
+  min-width: 240px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .collectionSharing {
+    padding-left: 0;
+  }
+}

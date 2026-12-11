@@ -4,6 +4,13 @@ import { getCollections } from "./calls/getCollections";
 import { patchCollection } from "./calls/patchCollection";
 import { postCollection } from "./calls/postCollection";
 import { deleteCollection } from "./calls/deleteCollection";
+import {
+  deleteCollaborator,
+  deleteCollectionPicture,
+  postCollaborator,
+  postCollectionPicture,
+} from "./calls/collectionSharing";
+import type { UserSummary } from "../pages/Profile/profileApi";
 import { notifyError } from "../helpers/notifyError";
 import i18n from "i18next";
 
@@ -18,10 +25,19 @@ export interface CollectionData {
   pictures: number[];
   sharedWith?: number[];
   private: boolean;
+  /** False for a collection a friend shares with the user */
+  isOwner?: boolean;
+  /** Who owns it, and the friends it is shared with */
+  owner?: UserSummary | null;
+  collaborators?: UserSummary[];
   archived?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
+
+/** Whether the user owns this collection (not shared with them by a friend) */
+export const ownsCollection = (collection: CollectionData) =>
+  collection.isOwner !== false;
 
 /** What the owner can change on a collection */
 export type CollectionUpdate = Partial<
@@ -50,6 +66,7 @@ export class CollectionStore {
       deleteFromCollection: action,
       replaceCollection: action,
       removeCollection: action,
+      setPictures: action,
     });
   }
 
@@ -98,6 +115,11 @@ export class CollectionStore {
     }
   };
 
+  setPictures = (collectionId: number, pictures: number[]) => {
+    const collection = this.getCollection(collectionId);
+    if (collection) collection.pictures = pictures;
+  };
+
   removeCollection = (collectionId: number) => {
     this.collections = this.collections.filter(
       (collection) => collection.id !== collectionId,
@@ -108,7 +130,12 @@ export class CollectionStore {
   createCollection = async (title: string): Promise<CollectionData | null> => {
     try {
       const created: CollectionData = await postCollection(title);
-      this.replaceCollection({ ...created, pictures: created.pictures ?? [] });
+      this.replaceCollection({
+        ...created,
+        pictures: created.pictures ?? [],
+        isOwner: true,
+        collaborators: [],
+      });
       return created;
     } catch (err) {
       notifyCollectionError(err);
@@ -152,24 +179,86 @@ export class CollectionStore {
     }
   };
 
-  addToCollection = (collectionId: number, pictureId: number) => {
+  /**
+   * Adds a picture to a collection, or removes it, at once; then takes its
+   * pictures as the server has them (a friend may have changed them too),
+   * or puts them back as they were when the server refuses.
+   */
+  private changePicture = async (
+    collectionId: number,
+    pictureId: number,
+    adding: boolean,
+  ) => {
     const collection = this.getCollection(collectionId);
-    if (!collection || collection.pictures.includes(pictureId)) {
+    if (!collection || collection.pictures.includes(pictureId) === adding) {
       return;
     }
-    this.updateCollection(collectionId, {
-      pictures: [...collection.pictures, pictureId],
-    });
+    const previous = [...collection.pictures];
+    this.setPictures(
+      collectionId,
+      adding
+        ? [...previous, pictureId]
+        : previous.filter((id) => id !== pictureId),
+    );
+    try {
+      const saved = await (
+        adding ? postCollectionPicture : deleteCollectionPicture
+      )(collectionId, pictureId);
+      if (Array.isArray(saved?.pictures)) {
+        this.setPictures(collectionId, saved.pictures);
+      }
+    } catch (err) {
+      this.setPictures(collectionId, previous);
+      notifyCollectionError(err);
+    }
   };
 
-  deleteFromCollection = (collectionId: number, pictureId: number) => {
-    const collection = this.getCollection(collectionId);
-    if (!collection || !collection.pictures.includes(pictureId)) {
-      return;
+  addToCollection = (collectionId: number, pictureId: number) =>
+    this.changePicture(collectionId, pictureId, true);
+
+  deleteFromCollection = (collectionId: number, pictureId: number) =>
+    this.changePicture(collectionId, pictureId, false);
+
+  /** Shares a collection with a friend; resolves with whether it was shared */
+  shareWith = async (collectionId: number, userId: number) => {
+    try {
+      const updated: CollectionData = await postCollaborator(
+        collectionId,
+        userId,
+      );
+      this.replaceCollection(updated);
+      return true;
+    } catch (err) {
+      notifyCollectionError(err);
+      return false;
     }
-    this.updateCollection(collectionId, {
-      pictures: collection.pictures.filter((id) => id !== pictureId),
-    });
+  };
+
+  /** Stops sharing a collection with a friend */
+  unshare = async (collectionId: number, userId: number) => {
+    try {
+      const updated: CollectionData = await deleteCollaborator(
+        collectionId,
+        userId,
+      );
+      if (updated) this.replaceCollection(updated);
+      return true;
+    } catch (err) {
+      notifyCollectionError(err);
+      return false;
+    }
+  };
+
+  /** Leaves a collection a friend shared: it is no longer in the list */
+  leaveCollection = async (collectionId: number) => {
+    try {
+      await deleteCollaborator(collectionId, "me");
+      this.removeCollection(collectionId);
+      return true;
+    } catch (err) {
+      notifyCollectionError(err);
+      return false;
+    }
   };
 }
 

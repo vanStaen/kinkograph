@@ -62,6 +62,7 @@ export const IN_APP_NOTIFICATIONS = [
   "followingUploads",
   "favorited",
   "contactReply",
+  "collectionShared",
 ] as const;
 
 export type InAppNotificationKind = (typeof IN_APP_NOTIFICATIONS)[number];

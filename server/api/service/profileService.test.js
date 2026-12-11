@@ -421,6 +421,10 @@ describe("friendships", () => {
     await profileService.removeFriendship(5, "jane");
     const { where } = Friendship.destroy.mock.calls[0][0];
     expect(Object.getOwnPropertySymbols(where)).toHaveLength(1);
+    // Their collections are no longer shared with each other
+    expect(
+      Collection.update.mock.calls.map(([, options]) => options.where.userId),
+    ).toEqual([5, 3]);
   });
 });
 

@@ -13,13 +13,15 @@ import {
   LinkOutlined,
   LoadingOutlined,
   LockOutlined,
+  LogoutOutlined,
 } from "@ant-design/icons";
 
-import { collectionStore } from "../../store/collectionStore";
+import { collectionStore, ownsCollection } from "../../store/collectionStore";
 import type { CollectionData } from "../../store/collectionStore";
 import { Confirm } from "../Confirm/Confirm";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
+import { CollectionSharing } from "./CollectionSharing";
 import { CollectionThumb } from "./CollectionThumb";
 import { copyCollectionLink } from "./copyCollectionLink";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
@@ -34,7 +36,10 @@ interface CollectionDetailProps {
   onBack: () => void;
 }
 
-/** One collection, opened: its pictures, and what its owner can do */
+/**
+ * One collection, opened: its pictures, and what its owner can do. A friend
+ * it is shared with can add and remove pictures, and leave it.
+ */
 export const CollectionDetail = observer(
   ({
     collection,
@@ -51,6 +56,7 @@ export const CollectionDetail = observer(
       null,
     );
     const titleInput = useRef<HTMLInputElement>(null);
+    const isOwner = ownsCollection(collection);
 
     // Only the pictures not fetched yet are asked for
     const pictureIds = collection.pictures.join(",");
@@ -80,6 +86,12 @@ export const CollectionDetail = observer(
         private: !collection.private,
       });
 
+    const leaveCollection = async () => {
+      if (await collectionStore.leaveCollection(collection.id)) {
+        onBack();
+      }
+    };
+
     const deleteCollection = async () => {
       if (await collectionStore.deleteCollection(collection.id)) {
         onBack();
@@ -107,7 +119,9 @@ export const CollectionDetail = observer(
             <ArrowLeftOutlined />
           </button>
           <div className="collectionDetail__heading">
-            {renaming ? (
+            {!isOwner ? (
+              <h2 className="collectionDetail__title">{collection.title}</h2>
+            ) : renaming ? (
               <input
                 ref={titleInput}
                 className="collectionsDrawer__input collectionDetail__titleInput"
@@ -144,40 +158,44 @@ export const CollectionDetail = observer(
         </div>
 
         <div className="collectionDetail__toolbar">
-          <div
-            className="collectionDetail__visibility"
-            role="radiogroup"
-            aria-label={t("collections.visibility")}
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={collection.private}
-              className={`collectionDetail__visibilityOption ${
-                collection.private
-                  ? "collectionDetail__visibilityOption--active"
-                  : ""
-              }`}
-              onClick={() => !collection.private && togglePrivate()}
-              title={t("collections.privateHint")}
+          {isOwner ? (
+            <div
+              className="collectionDetail__visibility"
+              role="radiogroup"
+              aria-label={t("collections.visibility")}
             >
-              <LockOutlined /> {t("collections.private")}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={!collection.private}
-              className={`collectionDetail__visibilityOption ${
-                collection.private
-                  ? ""
-                  : "collectionDetail__visibilityOption--active"
-              }`}
-              onClick={() => collection.private && togglePrivate()}
-              title={t("collections.sharedHint")}
-            >
-              <LinkOutlined /> {t("collections.shared")}
-            </button>
-          </div>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={collection.private}
+                className={`collectionDetail__visibilityOption ${
+                  collection.private
+                    ? "collectionDetail__visibilityOption--active"
+                    : ""
+                }`}
+                onClick={() => !collection.private && togglePrivate()}
+                title={t("collections.privateHint")}
+              >
+                <LockOutlined /> {t("collections.private")}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!collection.private}
+                className={`collectionDetail__visibilityOption ${
+                  collection.private
+                    ? ""
+                    : "collectionDetail__visibilityOption--active"
+                }`}
+                onClick={() => collection.private && togglePrivate()}
+                title={t("collections.sharedHint")}
+              >
+                <LinkOutlined /> {t("collections.shared")}
+              </button>
+            </div>
+          ) : (
+            <span />
+          )}
 
           <div className="collectionDetail__actions">
             {!collection.private && collection.uuid && (
@@ -203,27 +221,52 @@ export const CollectionDetail = observer(
                 </Link>
               </Tooltip>
             )}
-            <Confirm
-              icon={<DeleteOutlined />}
-              title={t("confirm.deleteCollection", {
-                title: collection.title,
-              })}
-              description={t("confirm.deleteCollectionText")}
-              okText={t("confirm.delete")}
-              cancelText={t("confirm.cancel")}
-              onConfirm={deleteCollection}
-            >
-              <button
-                type="button"
-                className="personal__iconButton personal__iconButton--danger"
-                aria-label={t("collections.delete")}
-                title={t("collections.delete")}
+            {!isOwner && (
+              <Confirm
+                icon={<LogoutOutlined />}
+                title={t("confirm.leaveCollection", {
+                  title: collection.title,
+                })}
+                description={t("confirm.leaveCollectionText")}
+                okText={t("confirm.leave")}
+                cancelText={t("confirm.cancel")}
+                onConfirm={leaveCollection}
               >
-                <DeleteOutlined />
-              </button>
-            </Confirm>
+                <button
+                  type="button"
+                  className="personal__iconButton personal__iconButton--danger"
+                  aria-label={t("collections.leave")}
+                  title={t("collections.leave")}
+                >
+                  <LogoutOutlined />
+                </button>
+              </Confirm>
+            )}
+            {isOwner && (
+              <Confirm
+                icon={<DeleteOutlined />}
+                title={t("confirm.deleteCollection", {
+                  title: collection.title,
+                })}
+                description={t("confirm.deleteCollectionText")}
+                okText={t("confirm.delete")}
+                cancelText={t("confirm.cancel")}
+                onConfirm={deleteCollection}
+              >
+                <button
+                  type="button"
+                  className="personal__iconButton personal__iconButton--danger"
+                  aria-label={t("collections.delete")}
+                  title={t("collections.delete")}
+                >
+                  <DeleteOutlined />
+                </button>
+              </Confirm>
+            )}
           </div>
         </div>
+
+        <CollectionSharing collection={collection} isOwner={isOwner} />
 
         {count === 0 ? (
           <div className="personal__empty">

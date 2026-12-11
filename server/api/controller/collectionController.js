@@ -1,7 +1,19 @@
 import { Router } from "express";
 import { collectionService } from "../service/collectionService.js";
+import { requireMember } from "../../middleware/guards.js";
 
 const router = Router();
+
+// Answers the result of the action, or its error (404, 403...) as JSON
+const handle = (action) => async (req, res) => {
+  try {
+    res.status(200).json(await action(req));
+  } catch (err) {
+    const status = err.status ?? 400;
+    if (status >= 500 || !err.status) console.error(err);
+    res.status(status).json({ error: `${err.message ?? err}` });
+  }
+};
 
 // GET collection by Id (userId, collectionId)
 router.get("/single/id/:id/", async (req, res) => {
@@ -149,5 +161,54 @@ router.delete("/single/:id/", async (req, res) => {
     });
   }
 });
+
+// Shares a collection with a friend (its owner only): body { userId }
+router.post(
+  "/single/:id/collaborators",
+  requireMember,
+  handle((req) =>
+    collectionService.shareWith(req.userId, req.params.id, req.body?.userId),
+  ),
+);
+
+// Stops sharing a collection with a friend: its owner removes them, or they
+// leave it themselves ("me")
+router.delete(
+  "/single/:id/collaborators/:userId",
+  requireMember,
+  handle((req) =>
+    collectionService.unshare(
+      req.userId,
+      req.params.id,
+      req.params.userId === "me" ? req.userId : req.params.userId,
+    ),
+  ),
+);
+
+// Adds a picture to a collection, or removes it: its owner, or a friend it
+// is shared with
+router.post(
+  "/single/:id/pictures/:pictureId",
+  requireMember,
+  handle((req) =>
+    collectionService.addPicture(
+      req.userId,
+      req.params.id,
+      req.params.pictureId,
+    ),
+  ),
+);
+
+router.delete(
+  "/single/:id/pictures/:pictureId",
+  requireMember,
+  handle((req) =>
+    collectionService.removePicture(
+      req.userId,
+      req.params.id,
+      req.params.pictureId,
+    ),
+  ),
+);
 
 export { router };

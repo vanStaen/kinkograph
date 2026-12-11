@@ -33,6 +33,7 @@ export const IN_APP_NOTIFICATIONS = [
   "followingUploads",
   "favorited",
   "contactReply",
+  "collectionShared",
 ];
 export const inAppSettingOf = (kind) =>
   `notify${kind[0].toUpperCase()}${kind.slice(1)}`;

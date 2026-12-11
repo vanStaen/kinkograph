@@ -1,10 +1,146 @@
-import { Collection } from "../../models/Collection.js";
+import Sequelize, { Op } from "sequelize";
 import { v4 as uuid } from "uuid";
+
+import { Collection } from "../../models/Collection.js";
+import { User } from "../../models/User.js";
+import { Friendship, FRIENDSHIP_ACCEPTED } from "../../models/Friendship.js";
+import { notificationService } from "./notificationService.js";
+import { avatarUrlOf } from "../../helpers/avatar.js";
 import {
   isCollectionOwner,
   isSharedWith,
   serializeCollection,
 } from "../../helpers/serializers.js";
+
+// How many friends a collection can be shared with
+export const MAX_COLLABORATORS = 20;
+
+export class CollectionError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.name = "CollectionError";
+    this.status = status;
+  }
+}
+
+const sameId = (a, b) => String(a) === String(b);
+
+// Where the array `column` does not hold `id` yet (or is still null)
+const notHolding = (column, id) => ({
+  [Op.or]: [
+    { [column]: null },
+    { [Op.not]: { [column]: { [Op.contains]: [id] } } },
+  ],
+});
+
+/** A positive integer id, or a 400 */
+const idOf = (value, what) => {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new CollectionError(`Invalid ${what}`, 400);
+  }
+  return id;
+};
+
+/** The collection, or a 404 */
+const findCollection = async (collectionId) => {
+  const collection = await Collection.findOne({
+    where: { id: idOf(collectionId, "collection") },
+  });
+  if (!collection) {
+    throw new CollectionError("Collection not found", 404);
+  }
+  return collection;
+};
+
+/** The collection, if the user is its owner (403 otherwise) */
+const findOwnCollection = async (userId, collectionId) => {
+  const collection = await findCollection(collectionId);
+  if (!isCollectionOwner(collection, userId)) {
+    throw new CollectionError("Only the owner can do this", 403);
+  }
+  return collection;
+};
+
+/**
+ * The collection, if the user may change its pictures: its owner, and the
+ * friends it is shared with (403 otherwise)
+ */
+const findEditableCollection = async (userId, collectionId) => {
+  const collection = await findCollection(collectionId);
+  if (
+    !isCollectionOwner(collection, userId) &&
+    !isSharedWith(collection, userId)
+  ) {
+    throw new CollectionError("Collection not found", 404);
+  }
+  return collection;
+};
+
+const areFriends = async (a, b) =>
+  (await Friendship.count({
+    where: {
+      status: FRIENDSHIP_ACCEPTED,
+      [Op.or]: [
+        { requesterId: a, addresseeId: b },
+        { requesterId: b, addresseeId: a },
+      ],
+    },
+  })) > 0;
+
+const summarize = async (user) => ({
+  id: user.id,
+  username: user.username,
+  firstname: user.firstname ?? null,
+  lastname: user.lastname ?? null,
+  avatarUrl: await avatarUrlOf(user),
+});
+
+/**
+ * The collections as the user sees them in their list, with their owner and
+ * the friends they are shared with (archived accounts left out), and
+ * whether the user owns them.
+ */
+const withPeople = async (rows, userId) => {
+  const collections = rows.map((row) => serializeCollection(row, { userId }));
+  const ids = new Set();
+  rows.forEach((row) => {
+    ids.add(String(row.userId));
+    (row.sharedWith ?? []).forEach((id) => ids.add(String(id)));
+  });
+  const users =
+    ids.size === 0
+      ? []
+      : await User.findAll({
+          attributes: ["id", "username", "firstname", "lastname", "avatar"],
+          where: {
+            id: { [Op.in]: [...ids].map(Number) },
+            archived: { [Op.not]: true },
+          },
+        });
+  const byId = new Map(
+    await Promise.all(
+      (users ?? []).map(async (user) => [
+        String(user.id),
+        await summarize(user),
+      ]),
+    ),
+  );
+  return collections.map((collection, index) => {
+    const row = rows[index];
+    return {
+      ...collection,
+      isOwner: isCollectionOwner(row, userId),
+      owner: byId.get(String(row.userId)) ?? null,
+      collaborators: (row.sharedWith ?? [])
+        .map((id) => byId.get(String(id)))
+        .filter(Boolean),
+    };
+  });
+};
+
+const withPeopleOne = async (row, userId) =>
+  (await withPeople([row], userId))[0];
 
 export const collectionService = {
   // By id (ids are sequential, so they can be guessed): only for the owner,
@@ -50,13 +186,19 @@ export const collectionService = {
     return serializeCollection(collection, viewer);
   },
 
+  /**
+   * The collections of a user, and the ones their friends share with them,
+   * the newest first
+   */
   async getCollections(userId) {
-    return await Collection.findAll({
+    const id = idOf(userId, "user");
+    const rows = await Collection.findAll({
       where: {
-        userId,
+        [Op.or]: [{ userId: id }, { sharedWith: { [Op.contains]: [id] } }],
       },
       order: [["id", "DESC"]],
     });
+    return withPeople(rows ?? [], id);
   },
 
   async getAllCollectionsAsAdmin() {
@@ -79,13 +221,14 @@ export const collectionService = {
     }
   },
 
+  // Only its owner can change a collection this way. Who it is shared with
+  // changes with shareWith / unshare (friends only).
   async updateCollection(userId, collectionId, data) {
     const updateFields = {};
     const updatableFields = [
       "title",
       "desc",
       "pictures",
-      "sharedWith",
       "private",
       "archived",
     ];
@@ -126,5 +269,149 @@ export const collectionService = {
       console.log(err);
       throw new Error(`Error when deleting the collection in the database!`);
     }
+  },
+
+  /**
+   * Shares a collection of the owner with one of their friends: they see
+   * it in their collections, and can add and remove pictures.
+   */
+  async shareWith(ownerId, collectionId, friendId) {
+    const collection = await findOwnCollection(ownerId, collectionId);
+    const id = idOf(friendId, "user");
+    if (sameId(id, ownerId)) {
+      throw new CollectionError("You already own this collection", 400);
+    }
+    if (isSharedWith(collection, id)) {
+      return withPeopleOne(collection, ownerId);
+    }
+    if ((collection.sharedWith ?? []).length >= MAX_COLLABORATORS) {
+      throw new CollectionError(
+        `A collection can be shared with ${MAX_COLLABORATORS} friends at most`,
+        400,
+      );
+    }
+    const friend = await User.findOne({
+      attributes: ["id", "archived"],
+      where: { id },
+    });
+    if (!friend || friend.archived || !(await areFriends(ownerId, id))) {
+      throw new CollectionError(
+        "A collection can only be shared with a friend",
+        403,
+      );
+    }
+    await Collection.update(
+      {
+        sharedWith: Sequelize.fn(
+          "array_append",
+          Sequelize.col("sharedWith"),
+          id,
+        ),
+      },
+      {
+        where: {
+          id: collection.id,
+          ...notHolding("sharedWith", id),
+        },
+      },
+    );
+    const updated = await findCollection(collection.id);
+    const owner = await User.findOne({
+      attributes: ["id", "username"],
+      where: { id: ownerId },
+    });
+    await notificationService.notifyInApp(id, "collectionShared", {
+      username: owner?.username ?? "",
+      title: updated.title,
+    });
+    return withPeopleOne(updated, ownerId);
+  },
+
+  /**
+   * Stops sharing a collection with a user: its owner removes them, or
+   * they leave it themselves. Answers the collection as the owner now sees
+   * it, or null when the user left.
+   */
+  async unshare(userId, collectionId, collaboratorId) {
+    const collection = await findCollection(collectionId);
+    const id = idOf(collaboratorId, "user");
+    const leaving = sameId(id, userId) && isSharedWith(collection, userId);
+    if (!leaving && !isCollectionOwner(collection, userId)) {
+      throw new CollectionError("Only the owner can do this", 403);
+    }
+    await Collection.update(
+      {
+        sharedWith: Sequelize.fn(
+          "array_remove",
+          Sequelize.col("sharedWith"),
+          id,
+        ),
+      },
+      { where: { id: collection.id } },
+    );
+    if (leaving) return null;
+    return withPeopleOne(await findCollection(collection.id), userId);
+  },
+
+  /**
+   * Stops sharing the collections of each of these two users with the other
+   * (when they are no longer friends, or one blocked the other)
+   */
+  async unshareBetween(a, b) {
+    await Promise.all(
+      [
+        [a, b],
+        [b, a],
+      ].map(([ownerId, otherId]) =>
+        Collection.update(
+          {
+            sharedWith: Sequelize.fn(
+              "array_remove",
+              Sequelize.col("sharedWith"),
+              Number(otherId),
+            ),
+          },
+          {
+            where: {
+              userId: ownerId,
+              sharedWith: { [Op.contains]: [Number(otherId)] },
+            },
+          },
+        ),
+      ),
+    );
+  },
+
+  /**
+   * Adds a picture to a collection (its owner or a friend it is shared
+   * with), at the end, once. Done in one statement, so that two people
+   * adding pictures at the same time lose none. Answers its pictures.
+   */
+  async addPicture(userId, collectionId, pictureId) {
+    const collection = await findEditableCollection(userId, collectionId);
+    const id = idOf(pictureId, "picture");
+    await Collection.update(
+      { pictures: Sequelize.fn("array_append", Sequelize.col("pictures"), id) },
+      {
+        where: {
+          id: collection.id,
+          ...notHolding("pictures", id),
+        },
+      },
+    );
+    const updated = await findCollection(collection.id);
+    return { pictures: updated.pictures ?? [] };
+  },
+
+  /** Removes a picture from a collection (as addPicture). Answers its pictures. */
+  async removePicture(userId, collectionId, pictureId) {
+    const collection = await findEditableCollection(userId, collectionId);
+    const id = idOf(pictureId, "picture");
+    await Collection.update(
+      { pictures: Sequelize.fn("array_remove", Sequelize.col("pictures"), id) },
+      { where: { id: collection.id } },
+    );
+    const updated = await findCollection(collection.id);
+    return { pictures: updated.pictures ?? [] };
   },
 };

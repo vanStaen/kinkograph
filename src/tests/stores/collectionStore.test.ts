@@ -10,6 +10,12 @@ jest.mock("../../store/calls/postCollection", () => ({
 jest.mock("../../store/calls/deleteCollection", () => ({
   deleteCollection: jest.fn(),
 }));
+jest.mock("../../store/calls/collectionSharing", () => ({
+  postCollaborator: jest.fn(),
+  deleteCollaborator: jest.fn(),
+  postCollectionPicture: jest.fn(),
+  deleteCollectionPicture: jest.fn(),
+}));
 jest.mock("../../helpers/notifyError", () => ({ notifyError: jest.fn() }));
 
 import { collectionStore } from "../../store/collectionStore";
@@ -17,6 +23,12 @@ import { patchCollection } from "../../store/calls/patchCollection";
 import { postCollection } from "../../store/calls/postCollection";
 import { deleteCollection } from "../../store/calls/deleteCollection";
 import { notifyError } from "../../helpers/notifyError";
+import {
+  deleteCollaborator,
+  deleteCollectionPicture,
+  postCollaborator,
+  postCollectionPicture,
+} from "../../store/calls/collectionSharing";
 
 const collection = (id: number, pictures: number[] = []) => ({
   id,
@@ -73,18 +85,66 @@ describe("collectionStore", () => {
     expect(collectionStore.getCollection(1)?.title).toBe("Collection 1");
   });
 
-  it("adds and removes pictures", async () => {
-    (patchCollection as jest.Mock).mockResolvedValue({});
-    collectionStore.addToCollection(1, 12);
-    expect(collectionStore.getCollection(1)?.pictures).toEqual([10, 11, 12]);
-    expect(patchCollection).toHaveBeenLastCalledWith(1, {
-      pictures: [10, 11, 12],
+  it("adds and removes pictures, one at a time", async () => {
+    (postCollectionPicture as jest.Mock).mockResolvedValue({
+      // A friend added 20 meanwhile
+      pictures: [10, 11, 20, 12],
     });
+    await collectionStore.addToCollection(1, 12);
+    expect(postCollectionPicture).toHaveBeenLastCalledWith(1, 12);
+    expect(collectionStore.getCollection(1)?.pictures).toEqual([
+      10, 11, 20, 12,
+    ]);
     // Already in it: nothing to save
-    collectionStore.addToCollection(1, 12);
-    expect(patchCollection).toHaveBeenCalledTimes(1);
+    await collectionStore.addToCollection(1, 12);
+    expect(postCollectionPicture).toHaveBeenCalledTimes(1);
 
-    collectionStore.deleteFromCollection(1, 10);
-    expect(collectionStore.getCollection(1)?.pictures).toEqual([11, 12]);
+    (deleteCollectionPicture as jest.Mock).mockResolvedValue({
+      pictures: [11, 20, 12],
+    });
+    await collectionStore.deleteFromCollection(1, 10);
+    expect(deleteCollectionPicture).toHaveBeenLastCalledWith(1, 10);
+    expect(collectionStore.getCollection(1)?.pictures).toEqual([11, 20, 12]);
+    expect(patchCollection).not.toHaveBeenCalled();
+  });
+
+  it("puts the pictures back when the server refuses", async () => {
+    (postCollectionPicture as jest.Mock).mockRejectedValue(new Error("nope"));
+    const adding = collectionStore.addToCollection(1, 12);
+    expect(collectionStore.getCollection(1)?.pictures).toEqual([10, 11, 12]);
+    await adding;
+    expect(collectionStore.getCollection(1)?.pictures).toEqual([10, 11]);
+    expect(notifyError).toHaveBeenCalled();
+  });
+
+  it("shares a collection with a friend, and stops", async () => {
+    const friend = {
+      id: 5,
+      username: "friend",
+      firstname: null,
+      lastname: null,
+      avatarUrl: null,
+    };
+    (postCollaborator as jest.Mock).mockResolvedValue({
+      ...collection(1, [10, 11]),
+      collaborators: [friend],
+    });
+    expect(await collectionStore.shareWith(1, 5)).toBe(true);
+    expect(postCollaborator).toHaveBeenCalledWith(1, 5);
+    expect(collectionStore.getCollection(1)?.collaborators).toEqual([friend]);
+
+    (deleteCollaborator as jest.Mock).mockResolvedValue({
+      ...collection(1, [10, 11]),
+      collaborators: [],
+    });
+    expect(await collectionStore.unshare(1, 5)).toBe(true);
+    expect(collectionStore.getCollection(1)?.collaborators).toEqual([]);
+  });
+
+  it("leaves a collection a friend shared", async () => {
+    (deleteCollaborator as jest.Mock).mockResolvedValue(null);
+    expect(await collectionStore.leaveCollection(2)).toBe(true);
+    expect(deleteCollaborator).toHaveBeenCalledWith(2, "me");
+    expect(collectionStore.collections.map((c) => c.id)).toEqual([1]);
   });
 });

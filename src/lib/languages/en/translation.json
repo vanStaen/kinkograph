@@ -311,7 +311,8 @@
       "notifyModeration": "My pictures are reviewed",
       "notifyFollowingUploads": "People I follow put pictures online",
       "notifyFavorited": "My pictures are added to favorites",
-      "notifyContactReply": "Kinkograph answers my message"
+      "notifyContactReply": "Kinkograph answers my message",
+      "notifyCollectionShared": "A friend shares a collection with me"
     }
   },
   "confirm": {
@@ -322,7 +323,10 @@
     "deleteTag": "Delete the tag “{{tag}}”?",
     "deleteTagText": "It is removed from the list of tags. This can't be undone.",
     "deleteCollection": "Delete the collection “{{title}}”?",
-    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery."
+    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery.",
+    "leave": "Leave",
+    "leaveCollection": "Leave the collection “{{title}}”?",
+    "leaveCollectionText": "It is no longer shared with you. Its owner can share it with you again."
   },
   "errors": {
     "tryAgain": "Try again",
@@ -510,7 +514,16 @@
     "empty": "No collection yet",
     "emptyText": "Create one, then right-click a picture in the gallery (long-press on a phone) to add it.",
     "emptyCollection": "This collection is empty",
-    "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here."
+    "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here.",
+    "collaborators": "Shared with friends",
+    "collaboratorsCount_one": "Shared with {{count}} friend",
+    "collaboratorsCount_other": "Shared with {{count}} friends",
+    "noCollaborators": "Share it with friends: they can add pictures to it and remove them.",
+    "shareWithFriend": "Share with a friend",
+    "noFriendToShare": "No other friend to share it with",
+    "removeCollaborator": "Stop sharing with {{name}}",
+    "sharedBy": "Shared by {{name}}",
+    "leave": "Leave the collection"
   },
   "profile": {
     "title": "Profile",
@@ -634,7 +647,8 @@
     "contactReply": "kinkograph answered your message",
     "loadFailed": "The notifications could not be loaded",
     "new": "New",
-    "earlier": "Earlier"
+    "earlier": "Earlier",
+    "collectionShared": "{{username}} shared the collection “{{title}}” with you"
   },
   "gallery": {
     "pagination": "Pages of the gallery"
