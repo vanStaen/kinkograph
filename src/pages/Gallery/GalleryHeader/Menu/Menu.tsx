@@ -18,6 +18,8 @@ import { userStore } from "../../../../store/userStore";
 import { authStore } from "../../../../store/authStore";
 import { pageStore } from "../../../../store/pageStore";
 import { devStore } from "../../../../store/devStore";
+import { settingsStore } from "../../../../store/settingsStore";
+import { NotificationsMenuItem } from "../../../../component/Notifications/Notifications";
 
 import "./Menu.less";
 
@@ -127,6 +129,9 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               <UserOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Profile</span>
             </Link>
+            {settingsStore.hasAccount && (
+              <NotificationsMenuItem onNavigate={handleHideMenu} />
+            )}
             <Link
               role="menuitem"
               className="link menu__element"

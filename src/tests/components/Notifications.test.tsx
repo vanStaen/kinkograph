@@ -14,9 +14,10 @@ jest.mock("react-i18next", () => ({
 jest.mock("../../helpers/api", () => ({ apiRequest: jest.fn() }));
 
 import {
-  NotificationBell,
+  NotificationsMenuItem,
   describeNotification,
-} from "../../component/NotificationBell/NotificationBell";
+  useNotificationsPolling,
+} from "../../component/Notifications/Notifications";
 import { AppNotification } from "../../store/notificationStore";
 import { apiRequest } from "../../helpers/api";
 
@@ -63,7 +64,12 @@ describe("describeNotification", () => {
   });
 });
 
-describe("NotificationBell", () => {
+const PolledMenuItem = () => {
+  useNotificationsPolling(true);
+  return <NotificationsMenuItem />;
+};
+
+describe("NotificationsMenuItem", () => {
   beforeEach(() => jest.clearAllMocks());
 
   it("counts the new notifications, and marks them read once opened", async () => {
@@ -80,12 +86,12 @@ describe("NotificationBell", () => {
     );
     render(
       <MemoryRouter>
-        <NotificationBell />
+        <PolledMenuItem />
       </MemoryRouter>,
     );
     expect(await screen.findByText("1")).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: "notificationsBell.title" }),
+      screen.getByRole("menuitem", { name: /notificationsBell.title/ }),
     );
     expect(
       await screen.findByText(

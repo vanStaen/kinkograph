@@ -1,0 +1,74 @@
+// The notifications entry of the avatar menu (Menu.less styles the row)
+.menu__Container .notifications__menuItem {
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notifications__count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--kg-bg);
+  background-color: var(--kg-accent);
+}
+
+.notifications__chevron {
+  font-size: 10px;
+  color: var(--kg-text-subtle);
+}
+
+.notifications__panel {
+  max-height: 40vh;
+  margin: 2px 4px 4px;
+  padding: 0 8px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.notifications__empty {
+  margin: 0;
+  padding: 6px 0;
+  color: var(--kg-text-subtle);
+}
+
+.notifications__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notifications__item a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--kg-border-subtle);
+  color: var(--kg-text-soft);
+}
+
+.notifications__item:last-child a {
+  border-bottom: none;
+}
+
+.notifications__item a:hover {
+  color: var(--kg-text);
+}
+
+.notifications__item--new .notifications__text {
+  font-weight: 600;
+  color: var(--kg-text);
+}
+
+.notifications__date {
+  color: var(--kg-text-subtle);
+  white-space: nowrap;
+  font-size: 0.85em;
+}
