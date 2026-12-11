@@ -52,6 +52,8 @@ jest.mock("../service/contactService.js", () => {
       markThreadAsRead: jest.fn(),
       setThreadResolved: jest.fn(),
       reply: jest.fn(),
+      editMessage: jest.fn(),
+      deleteMessage: jest.fn(),
     },
   };
 });
@@ -133,6 +135,8 @@ describe.each([
   ["POST", "/admin/contact/read", { key: "user-5" }],
   ["POST", "/admin/contact/resolve", { key: "user-5", resolved: true }],
   ["POST", "/admin/contact/reply", { userId: 5, text: "Hi" }],
+  ["PATCH", "/admin/contact/messages/3", { text: "Hi" }],
+  ["DELETE", "/admin/contact/messages/3", undefined],
 ])("%s %s", (method, path, body) => {
   it("answers 401 when logged out", async () => {
     const res = await call(method, path, LOGGED_OUT, body);
@@ -334,6 +338,32 @@ describe("contact, as an admin", () => {
     });
     expect(res.status).toBe(201);
     expect(contactService.reply).toHaveBeenCalledWith(5, "Hi");
+  });
+
+  it("edits an answer of the team", async () => {
+    contactService.editMessage.mockResolvedValue({
+      message: { id: 3, text: "Hello" },
+    });
+    const res = await call("PATCH", "/admin/contact/messages/3", ADMIN, {
+      text: "Hello",
+    });
+    expect(res.status).toBe(200);
+    expect(contactService.editMessage).toHaveBeenCalledWith("3", "Hello");
+  });
+
+  it("deletes an answer of the team", async () => {
+    contactService.deleteMessage.mockResolvedValue(true);
+    const res = await call("DELETE", "/admin/contact/messages/3", ADMIN);
+    expect(res.status).toBe(200);
+    expect(contactService.deleteMessage).toHaveBeenCalledWith("3");
+  });
+
+  it("refuses to change a message of a member", async () => {
+    contactService.deleteMessage.mockRejectedValue(
+      new ContactError(403, "Only the answers of the team can be changed"),
+    );
+    const res = await call("DELETE", "/admin/contact/messages/2", ADMIN);
+    expect(res.status).toBe(403);
   });
 
   it("answers the status of a contact error", async () => {
