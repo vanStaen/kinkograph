@@ -122,11 +122,6 @@ This link will only be active for 24 hours.<br/>
   },
 ];
 
-// The notification emails end with where to turn them off
-const SETTINGS_FOOTER = `<br/>
-<span style="color: #999">You get this email because of your settings: change them on
-<a href="https://${MAIN_DOMAIN}/settings">${MAIN_DOMAIN}/settings</a>.</span><br/>`;
-
 const usernameVariable = {
   name: "username",
   description: "Username of the account the email is sent to",
@@ -185,8 +180,7 @@ This link will only be active for 24 hours.<br/>
 <br/>
 <b>{{from}}</b> sent you a friend request on Kinkograph.
 Accept or decline it on their profile:<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "newFollower",
@@ -210,8 +204,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 <b>{{from}}</b> now follows you on Kinkograph.<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "picturesReviewed",
@@ -235,8 +228,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 The moderators reviewed the pictures you uploaded: {{summary}}<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "followingUploads",
@@ -260,8 +252,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 People you follow put new pictures online: {{summary}}.<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "digest",
@@ -285,8 +276,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 {{count}} new pictures were put online since your last visit. Come and have a look:<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "picturesFavorited",
@@ -310,8 +300,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 {{summary}}<br/>
-<a href="{{link}}">{{link}}</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">{{link}}</a><br/>`,
   },
   {
     key: "contactReply",
@@ -330,8 +319,7 @@ ${SETTINGS_FOOTER}`,
     html: `Hello {{username}},<br/>
 <br/>
 kinkograph answered your message.<br/>
-<a href="{{link}}">Read the answer</a><br/>
-${SETTINGS_FOOTER}`,
+<a href="{{link}}">Read the answer</a><br/>`,
   },
 );
 
@@ -410,9 +398,29 @@ const emailDisclaimer = `
   information in compliance with GDPR, please take a look at our privacy policy
   </span>`;
 
-/** The shared layout around every body: header, signature, disclaimer. */
+/**
+ * The small line at the bottom of every email: to whom it was sent, and the
+ * link to unsubscribe, which opens the email preferences of that address
+ * (see lib/emailPreferences.js). Empty without a link.
+ */
+export const unsubscribeFooter = ({ recipient, preferencesLink } = {}) => {
+  if (!preferencesLink) return "";
+  const sentTo = recipient
+    ? `This email was sent to ${escapeHtml(recipient)}. `
+    : "";
+  return `<p style="margin: 16px 0 0; font-size: 11px; line-height: 1.5; color: #999;">
+    ${sentTo}<a href="${escapeHtml(preferencesLink)}" style="color: #999; text-decoration: underline;">Unsubscribe</a>
+    or manage your email preferences.
+  </p>`;
+};
+
+/**
+ * The shared layout around every body: header, signature, unsubscribe
+ * footer (with `footer`, see unsubscribeFooter), disclaimer.
+ */
 export const wrapInLayout = (
   body,
+  footer = {},
 ) => `<div style="font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #222;">
   <div style="padding: 0 0 12px; margin-bottom: 20px; border-bottom: 2px solid #c6a75e; letter-spacing: 4px; font-size: 13px; color: #111;">
     <a href="https://${MAIN_DOMAIN}" style="color: #111; text-decoration: none;">KINKOGRAPH</a>
@@ -421,24 +429,30 @@ export const wrapInLayout = (
   <br/>
   Kinkograph<br/>
   <i>Curated photographs to inspire</i><br/>
+  ${unsubscribeFooter(footer)}
   <br/>
   ${emailDisclaimer}
 </div>`;
 
 /**
  * Renders a subject and an HTML body with the values of their variables:
- * the subject on one line, the body escaped and wrapped in the layout.
+ * the subject on one line, the body escaped and wrapped in the layout (with
+ * the unsubscribe footer of `footer`, see unsubscribeFooter).
  */
 export const renderEmailTemplate = (
   { subject, html },
   values,
   variables = [],
+  footer = {},
 ) => {
   const trusted = variables.filter((v) => v.trustedHtml).map((v) => v.name);
   return {
     subject: fillVariables(subject, values)
       .replace(/[\r\n]+/g, " ")
       .trim(),
-    html: wrapInLayout(fillVariables(html, values, { escape: true, trusted })),
+    html: wrapInLayout(
+      fillVariables(html, values, { escape: true, trusted }),
+      footer,
+    ),
   };
 };

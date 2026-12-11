@@ -6,6 +6,7 @@ const PAGES_WITH_A_PARAMETER = [
   "tag",
   "collection",
   "profile",
+  "email-preferences",
 ];
 
 /**

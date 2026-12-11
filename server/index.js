@@ -31,6 +31,7 @@ import { router as DevRouter } from "./api/controller/devController.js";
 import { router as MaintenanceRouter } from "./api/controller/maintenanceController.js";
 import { router as ProfileRouter } from "./api/controller/profileController.js";
 import { router as ContactRouter } from "./api/controller/contactController.js";
+import { router as EmailPreferencesRouter } from "./api/controller/emailPreferencesController.js";
 
 const PORT = process.env.PORT || 5009;
 
@@ -80,6 +81,8 @@ app.use("/notifications", NotificationRouter);
 app.use("/admin", AdminRouter);
 // Messages to the team: the footer's "contact" link (/inbox, /contact)
 app.use("/contactmessage", ContactRouter);
+// The unsubscribe link of the emails (no login: a token signs the address)
+app.use("/emailsettings", EmailPreferencesRouter);
 // Development only (404 elsewhere): the user the dev login shortcut is
 app.use("/dev", DevRouter);
 app.use("/maintenance", MaintenanceRouter);

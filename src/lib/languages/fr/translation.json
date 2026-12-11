@@ -632,5 +632,21 @@
   },
   "gallery": {
     "pagination": "Pages de la galerie"
+  },
+  "emailPreferences": {
+    "eyebrow": "Préférences e-mail",
+    "title": "Vos e-mails",
+    "intro": "Les e-mails que Kinkograph envoie à {{email}} (compte {{username}}). Les changements sont enregistrés immédiatement.",
+    "unsubscribeAll": "Se désabonner de tous les e-mails",
+    "unsubscribed": "Vous êtes désabonné·e : nous ne vous enverrons plus ces e-mails.",
+    "alwaysSent": "Les e-mails concernant votre compte, comme la réinitialisation du mot de passe, sont toujours envoyés.",
+    "loading": "Chargement de vos préférences…",
+    "goHome": "Aller sur Kinkograph",
+    "invalidTitle": "Ce lien n'est pas valide",
+    "invalidText": "Utilisez le lien de désabonnement d'un e-mail récent de Kinkograph, ou modifiez vos e-mails dans les paramètres une fois connecté·e.",
+    "noAccountTitle": "Aucun compte trouvé",
+    "noAccountText": "Plus aucun compte Kinkograph n'utilise cette adresse e-mail : nous ne lui enverrons aucune notification.",
+    "failedTitle": "Une erreur est survenue",
+    "failedText": "Vos préférences n'ont pas pu être chargées. Veuillez réessayer dans un instant."
   }
 }
