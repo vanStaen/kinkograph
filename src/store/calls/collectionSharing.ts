@@ -1,13 +1,14 @@
 import { apiRequest } from "../../helpers/api";
+import type { UserSummary } from "../../pages/Profile/profileApi";
 
-/** Shares a collection with a friend (its owner only) */
+/** Shares a collection with someone (its owner only) */
 export const postCollaborator = (collectionId: number, userId: number) =>
   apiRequest(`/collections/single/${collectionId}/collaborators`, {
     method: "POST",
     body: { userId },
   });
 
-/** Stops sharing a collection with a friend, or leaves it ("me") */
+/** Stops sharing a collection with someone, or leaves it ("me") */
 export const deleteCollaborator = (
   collectionId: number,
   userId: number | "me",
@@ -33,3 +34,9 @@ export const deleteCollectionPicture = (
   apiRequest(`/collections/single/${collectionId}/pictures/${pictureId}`, {
     method: "DELETE",
   });
+
+/** The users one may share a collection with, whose name holds `search` */
+export const searchUsersToShareWith = (search: string) =>
+  apiRequest<UserSummary[]>(
+    `/collections/users?search=${encodeURIComponent(search)}`,
+  );

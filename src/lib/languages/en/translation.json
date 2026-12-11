@@ -312,7 +312,7 @@
       "notifyFollowingUploads": "People I follow put pictures online",
       "notifyFavorited": "My pictures are added to favorites",
       "notifyContactReply": "Kinkograph answers my message",
-      "notifyCollectionShared": "A friend shares a collection with me"
+      "notifyCollectionShared": "Someone shares a collection with me"
     }
   },
   "confirm": {
@@ -515,15 +515,21 @@
     "emptyText": "Create one, then right-click a picture in the gallery (long-press on a phone) to add it.",
     "emptyCollection": "This collection is empty",
     "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here.",
-    "collaborators": "Shared with friends",
-    "collaboratorsCount_one": "Shared with {{count}} friend",
-    "collaboratorsCount_other": "Shared with {{count}} friends",
-    "noCollaborators": "Share it with friends: they can add pictures to it and remove them.",
-    "shareWithFriend": "Share with a friend",
-    "noFriendToShare": "No other friend to share it with",
+    "collaborators": "Shared with",
+    "collaboratorsCount_one": "Shared with {{count}} person",
+    "collaboratorsCount_other": "Shared with {{count}} people",
+    "noCollaborators": "Not shared with anyone yet.",
     "removeCollaborator": "Stop sharing with {{name}}",
     "sharedBy": "Shared by {{name}}",
-    "leave": "Leave the collection"
+    "leave": "Leave the collection",
+    "share": "Share with people",
+    "shareTitle": "Share “{{title}}”",
+    "shareHelp": "The people you share it with see it in their collections, and can add pictures to it and remove them.",
+    "searchUser": "Search by username or name",
+    "searchUserHint": "Type at least 2 letters",
+    "noUserFound": "Nobody found",
+    "manageSharing": "Manage",
+    "done": "Done"
   },
   "profile": {
     "title": "Profile",

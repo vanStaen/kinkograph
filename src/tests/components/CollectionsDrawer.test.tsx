@@ -23,15 +23,12 @@ jest.mock("../../store/calls/deleteCollection", () => ({
 }));
 jest.mock("../../store/calls/collectionSharing", () => ({
   postCollaborator: jest.fn(),
+  searchUsersToShareWith: jest.fn(),
   deleteCollaborator: jest.fn().mockResolvedValue(null),
   postCollectionPicture: jest.fn(),
   deleteCollectionPicture: jest.fn().mockResolvedValue({
     pictures: [11, 12, 13, 14],
   }),
-}));
-jest.mock("../../pages/Profile/profileApi", () => ({
-  ...jest.requireActual("../../pages/Profile/profileApi"),
-  getFriends: jest.fn().mockResolvedValue([]),
 }));
 jest.mock("../../store/calls/getPicturesFromId", () => ({
   getPicturesFromId: jest.fn(),
@@ -48,6 +45,8 @@ import { patchCollection } from "../../store/calls/patchCollection";
 import {
   deleteCollaborator,
   deleteCollectionPicture,
+  postCollaborator,
+  searchUsersToShareWith,
 } from "../../store/calls/collectionSharing";
 
 const renderDrawer = () =>
@@ -193,7 +192,21 @@ describe("CollectionsDrawer", () => {
     await waitFor(() => expect(collectionStore.collections).toHaveLength(0));
   });
 
-  it("shows the owner who it is shared with", async () => {
+  it("shows the owner who it is shared with, and shares it in a modal", async () => {
+    const jane = {
+      id: 6,
+      username: "jane",
+      firstname: "Jane",
+      lastname: null,
+      avatarUrl: null,
+    };
+    const max = {
+      id: 8,
+      username: "max",
+      firstname: null,
+      lastname: null,
+      avatarUrl: null,
+    };
     collectionStore.setCollections([
       {
         id: 1,
@@ -202,21 +215,63 @@ describe("CollectionsDrawer", () => {
         pictures: [],
         private: false,
         isOwner: true,
-        collaborators: [
-          {
-            id: 6,
-            username: "jane",
-            firstname: "Jane",
-            lastname: null,
-            avatarUrl: null,
-          },
-        ],
+        collaborators: [jane],
+      },
+    ]);
+    (searchUsersToShareWith as jest.Mock).mockResolvedValue([jane, max]);
+    (postCollaborator as jest.Mock).mockResolvedValue({
+      id: 1,
+      uuid: "uuid-1",
+      title: "Rope",
+      pictures: [],
+      private: false,
+      isOwner: true,
+      collaborators: [jane, max],
+    });
+    renderDrawer();
+    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
+    // Who it is shared with, on the page
+    expect(screen.getByText("Jane")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("collections.searchUser"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("collections.share"));
+    const search = await screen.findByLabelText("collections.searchUser");
+    fireEvent.change(search, { target: { value: "ma" } });
+    await waitFor(() =>
+      expect(searchUsersToShareWith).toHaveBeenCalledWith("ma"),
+    );
+    // Jane already has it: only Max is offered
+    fireEvent.click(await screen.findByText("@max"));
+    expect(screen.queryAllByText("@jane")).toHaveLength(1);
+    await waitFor(() => expect(postCollaborator).toHaveBeenCalledWith(1, 8));
+    await waitFor(() =>
+      expect(collectionStore.getCollection(1)?.collaborators).toHaveLength(2),
+    );
+
+    fireEvent.click(
+      screen.getAllByLabelText("collections.removeCollaborator")[0],
+    );
+    expect(deleteCollaborator).toHaveBeenCalledWith(1, 6);
+  });
+
+  it("offers no share button to someone it is shared with", async () => {
+    collectionStore.setCollections([
+      {
+        id: 7,
+        uuid: "uuid-7",
+        title: "Theirs",
+        pictures: [],
+        private: false,
+        isOwner: false,
+        collaborators: [],
       },
     ]);
     renderDrawer();
-    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
-    expect(screen.getByText("Jane")).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("collections.removeCollaborator"));
-    expect(deleteCollaborator).toHaveBeenCalledWith(1, 6);
+    fireEvent.click(screen.getByRole("button", { name: "Theirs" }));
+    expect(
+      screen.queryByLabelText("collections.share"),
+    ).not.toBeInTheDocument();
   });
 });

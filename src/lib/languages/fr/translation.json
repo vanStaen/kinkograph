@@ -312,7 +312,7 @@
       "notifyFollowingUploads": "Les personnes que je suis mettent des images en ligne",
       "notifyFavorited": "Mes images sont ajoutées aux favoris",
       "notifyContactReply": "Kinkograph répond à mon message",
-      "notifyCollectionShared": "Un ami partage une collection avec moi"
+      "notifyCollectionShared": "Quelqu'un partage une collection avec moi"
     }
   },
   "confirm": {
@@ -515,15 +515,21 @@
     "emptyText": "Créez-en une, puis faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'y ajouter.",
     "emptyCollection": "Cette collection est vide",
     "emptyCollectionText": "Faites un clic droit sur une photo de la galerie (appui long sur mobile) pour l'ajouter ici.",
-    "collaborators": "Partagée avec des amis",
-    "collaboratorsCount_one": "Partagée avec {{count}} ami",
-    "collaboratorsCount_other": "Partagée avec {{count}} amis",
-    "noCollaborators": "Partagez-la avec des amis : ils pourront y ajouter des photos et en retirer.",
-    "shareWithFriend": "Partager avec un ami",
-    "noFriendToShare": "Aucun autre ami avec qui la partager",
+    "collaborators": "Partagée avec",
+    "collaboratorsCount_one": "Partagée avec {{count}} personne",
+    "collaboratorsCount_other": "Partagée avec {{count}} personnes",
+    "noCollaborators": "Partagée avec personne pour l'instant.",
     "removeCollaborator": "Ne plus partager avec {{name}}",
     "sharedBy": "Partagée par {{name}}",
-    "leave": "Quitter la collection"
+    "leave": "Quitter la collection",
+    "share": "Partager",
+    "shareTitle": "Partager « {{title}} »",
+    "shareHelp": "Les personnes avec qui vous la partagez la voient dans leurs collections, et peuvent y ajouter des photos et en retirer.",
+    "searchUser": "Chercher par nom d'utilisateur ou nom",
+    "searchUserHint": "Tapez au moins 2 lettres",
+    "noUserFound": "Personne trouvé",
+    "manageSharing": "Gérer",
+    "done": "Terminé"
   },
   "profile": {
     "title": "Profil",

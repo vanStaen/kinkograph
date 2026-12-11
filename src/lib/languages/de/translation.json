@@ -311,7 +311,7 @@
       "notifyFollowingUploads": "Leute, denen ich folge, stellen Bilder online",
       "notifyFavorited": "Meine Bilder werden favorisiert",
       "notifyContactReply": "Kinkograph beantwortet meine Nachricht",
-      "notifyCollectionShared": "Ein Freund teilt eine Sammlung mit mir"
+      "notifyCollectionShared": "Jemand teilt eine Sammlung mit mir"
     }
   },
   "confirm": {
@@ -514,15 +514,21 @@
     "emptyText": "Erstelle eine und klicke dann in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hinzuzufügen.",
     "emptyCollection": "Diese Sammlung ist leer",
     "emptyCollectionText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hier hinzuzufügen.",
-    "collaborators": "Mit Freunden geteilt",
-    "collaboratorsCount_one": "Mit {{count}} Freund geteilt",
-    "collaboratorsCount_other": "Mit {{count}} Freunden geteilt",
-    "noCollaborators": "Teile sie mit Freunden: Sie können Bilder hinzufügen und entfernen.",
-    "shareWithFriend": "Mit einem Freund teilen",
-    "noFriendToShare": "Kein weiterer Freund zum Teilen",
+    "collaborators": "Geteilt mit",
+    "collaboratorsCount_one": "Mit {{count}} Person geteilt",
+    "collaboratorsCount_other": "Mit {{count}} Personen geteilt",
+    "noCollaborators": "Noch mit niemandem geteilt.",
     "removeCollaborator": "Nicht mehr mit {{name}} teilen",
     "sharedBy": "Geteilt von {{name}}",
-    "leave": "Sammlung verlassen"
+    "leave": "Sammlung verlassen",
+    "share": "Teilen",
+    "shareTitle": "„{{title}}“ teilen",
+    "shareHelp": "Die Personen, mit denen du sie teilst, sehen sie in ihren Sammlungen und können Bilder hinzufügen und entfernen.",
+    "searchUser": "Nach Benutzername oder Name suchen",
+    "searchUserHint": "Mindestens 2 Buchstaben eingeben",
+    "noUserFound": "Niemand gefunden",
+    "manageSharing": "Verwalten",
+    "done": "Fertig"
   },
   "profile": {
     "title": "Profil",

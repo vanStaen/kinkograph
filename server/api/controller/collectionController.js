@@ -162,7 +162,14 @@ router.delete("/single/:id/", async (req, res) => {
   }
 });
 
-// Shares a collection with a friend (its owner only): body { userId }
+// The users one may share a collection with: ?search=<part of a name>
+router.get(
+  "/users",
+  requireMember,
+  handle((req) => collectionService.searchUsers(req.userId, req.query.search)),
+);
+
+// Shares a collection with another user (its owner only): body { userId }
 router.post(
   "/single/:id/collaborators",
   requireMember,
@@ -171,7 +178,7 @@ router.post(
   ),
 );
 
-// Stops sharing a collection with a friend: its owner removes them, or they
+// Stops sharing a collection with someone: its owner removes them, or they
 // leave it themselves ("me")
 router.delete(
   "/single/:id/collaborators/:userId",
@@ -185,7 +192,7 @@ router.delete(
   ),
 );
 
-// Adds a picture to a collection, or removes it: its owner, or a friend it
+// Adds a picture to a collection, or removes it: its owner, or someone it
 // is shared with
 router.post(
   "/single/:id/pictures/:pictureId",

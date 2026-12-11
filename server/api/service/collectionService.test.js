@@ -9,9 +9,8 @@ jest.mock("../../models/Collection.js", () => ({
 jest.mock("../../models/User.js", () => ({
   User: { findOne: jest.fn(), findAll: jest.fn() },
 }));
-jest.mock("../../models/Friendship.js", () => ({
-  Friendship: { count: jest.fn() },
-  FRIENDSHIP_ACCEPTED: "accepted",
+jest.mock("../../models/Block.js", () => ({
+  Block: { findAll: jest.fn() },
 }));
 jest.mock("./notificationService.js", () => ({
   notificationService: { notifyInApp: jest.fn() },
@@ -22,7 +21,7 @@ jest.mock("../../helpers/avatar.js", () => ({
 
 const { Collection } = require("../../models/Collection.js");
 const { User } = require("../../models/User.js");
-const { Friendship } = require("../../models/Friendship.js");
+const { Block } = require("../../models/Block.js");
 const { notificationService } = require("./notificationService.js");
 const {
   collectionService,
@@ -54,6 +53,7 @@ beforeEach(() => {
   Collection.findOne.mockReset();
   Collection.update.mockResolvedValue([1]);
   User.findAll.mockResolvedValue([]);
+  Block.findAll.mockResolvedValue([]);
 });
 
 const USERS = {
@@ -154,10 +154,9 @@ describe("getCollections", () => {
 describe("shareWith", () => {
   beforeEach(() => {
     User.findOne.mockImplementation(async ({ where }) => USERS[where.id]);
-    Friendship.count.mockResolvedValue(1);
   });
 
-  it("shares with a friend, and tells them", async () => {
+  it("shares with any user, and tells them", async () => {
     Collection.findOne
       .mockResolvedValueOnce(collection({ sharedWith: [] }))
       .mockResolvedValueOnce(collection({ sharedWith: [6] }));
@@ -172,11 +171,15 @@ describe("shareWith", () => {
     expect(result.isOwner).toBe(true);
   });
 
-  it("only with a friend", async () => {
+  it("never with a user blocked either way, nor an unknown one", async () => {
     Collection.findOne.mockResolvedValue(collection({ sharedWith: [] }));
-    Friendship.count.mockResolvedValue(0);
+    Block.findAll.mockResolvedValue([{ blockerId: 6, blockedId: 3 }]);
     await expect(collectionService.shareWith(3, 9, 6)).rejects.toMatchObject({
-      status: 403,
+      status: 404,
+    });
+    Block.findAll.mockResolvedValue([]);
+    await expect(collectionService.shareWith(3, 9, 99)).rejects.toMatchObject({
+      status: 404,
     });
     expect(Collection.update).not.toHaveBeenCalled();
   });
@@ -280,5 +283,54 @@ describe("unshareBetween", () => {
       ([, options]) => options.where.userId,
     );
     expect(owners).toEqual([3, 5]);
+  });
+});
+
+describe("searchUsers", () => {
+  const found = (overrides) => ({
+    firstname: null,
+    lastname: null,
+    avatar: null,
+    profilSettings: "{}",
+    ...overrides,
+  });
+
+  it("finds users by a part of their name, but the blocked ones", async () => {
+    User.findAll.mockResolvedValue([
+      found({ id: 5, username: "janet" }),
+      found({ id: 6, username: "jane" }),
+      found({ id: 7, username: "jane_blocked" }),
+    ]);
+    Block.findAll.mockResolvedValue([{ blockerId: 3, blockedId: 7 }]);
+    const users = await collectionService.searchUsers(3, " jane ");
+    // The exact username first
+    expect(users.map((user) => user.username)).toEqual(["jane", "janet"]);
+    expect(users[0]).toEqual({
+      id: 6,
+      username: "jane",
+      firstname: null,
+      lastname: null,
+      avatarUrl: null,
+    });
+    const { where } = User.findAll.mock.calls[0][0];
+    expect(where.id).toBeDefined();
+  });
+
+  it("finds the users who are not listed by their exact username only", async () => {
+    const hidden = '{"listed":false}';
+    User.findAll.mockResolvedValue([
+      found({ id: 5, username: "janet", profilSettings: hidden }),
+      found({ id: 6, username: "jane", profilSettings: hidden }),
+    ]);
+    const users = await collectionService.searchUsers(3, "JANE");
+    expect(users.map((user) => user.username)).toEqual(["jane"]);
+  });
+
+  it("answers nothing to a too short search", async () => {
+    await expect(collectionService.searchUsers(3, "j")).resolves.toEqual([]);
+    await expect(collectionService.searchUsers(3, undefined)).resolves.toEqual(
+      [],
+    );
+    expect(User.findAll).not.toHaveBeenCalled();
   });
 });

@@ -3,7 +3,8 @@ import { v4 as uuid } from "uuid";
 
 import { Collection } from "../../models/Collection.js";
 import { User } from "../../models/User.js";
-import { Friendship, FRIENDSHIP_ACCEPTED } from "../../models/Friendship.js";
+import { Block } from "../../models/Block.js";
+import { readProfilSettings } from "../../lib/userSettings.js";
 import { notificationService } from "./notificationService.js";
 import { avatarUrlOf } from "../../helpers/avatar.js";
 import {
@@ -12,8 +13,12 @@ import {
   serializeCollection,
 } from "../../helpers/serializers.js";
 
-// How many friends a collection can be shared with
+// How many people a collection can be shared with
 export const MAX_COLLABORATORS = 20;
+// How many users a search for someone to share with answers, and the
+// shortest search
+export const USER_SEARCH_LIMIT = 10;
+export const USER_SEARCH_MIN_LENGTH = 2;
 
 export class CollectionError extends Error {
   constructor(message, status = 400) {
@@ -64,7 +69,7 @@ const findOwnCollection = async (userId, collectionId) => {
 
 /**
  * The collection, if the user may change its pictures: its owner, and the
- * friends it is shared with (403 otherwise)
+ * people it is shared with (404 otherwise)
  */
 const findEditableCollection = async (userId, collectionId) => {
   const collection = await findCollection(collectionId);
@@ -77,16 +82,23 @@ const findEditableCollection = async (userId, collectionId) => {
   return collection;
 };
 
-const areFriends = async (a, b) =>
-  (await Friendship.count({
-    where: {
-      status: FRIENDSHIP_ACCEPTED,
-      [Op.or]: [
-        { requesterId: a, addresseeId: b },
-        { requesterId: b, addresseeId: a },
-      ],
-    },
-  })) > 0;
+/** The ids of the users who blocked this user, or were blocked by them */
+const blockedPairsOf = async (userId) => {
+  const blocks =
+    (await Block.findAll({
+      where: { [Op.or]: [{ blockerId: userId }, { blockedId: userId }] },
+    })) ?? [];
+  return new Set(
+    blocks.map((block) =>
+      String(
+        sameId(block.blockerId, userId) ? block.blockedId : block.blockerId,
+      ),
+    ),
+  );
+};
+
+// LIKE wildcards in a search are taken as plain characters
+const escapeLike = (text) => text.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 const summarize = async (user) => ({
   id: user.id,
@@ -98,7 +110,7 @@ const summarize = async (user) => ({
 
 /**
  * The collections as the user sees them in their list, with their owner and
- * the friends they are shared with (archived accounts left out), and
+ * the people they are shared with (archived accounts left out), and
  * whether the user owns them.
  */
 const withPeople = async (rows, userId) => {
@@ -187,7 +199,7 @@ export const collectionService = {
   },
 
   /**
-   * The collections of a user, and the ones their friends share with them,
+   * The collections of a user, and the ones others share with them,
    * the newest first
    */
   async getCollections(userId) {
@@ -222,7 +234,7 @@ export const collectionService = {
   },
 
   // Only its owner can change a collection this way. Who it is shared with
-  // changes with shareWith / unshare (friends only).
+  // changes with shareWith / unshare.
   async updateCollection(userId, collectionId, data) {
     const updateFields = {};
     const updatableFields = [
@@ -272,12 +284,59 @@ export const collectionService = {
   },
 
   /**
-   * Shares a collection of the owner with one of their friends: they see
-   * it in their collections, and can add and remove pictures.
+   * The users the owner of a collection may share it with, whose username
+   * or name holds the search: not archived, not oneself, not blocked either
+   * way. Users who chose not to be listed only answer their exact username.
    */
-  async shareWith(ownerId, collectionId, friendId) {
+  async searchUsers(viewerId, search) {
+    const text = typeof search === "string" ? search.trim() : "";
+    if (text.length < USER_SEARCH_MIN_LENGTH) return [];
+    const like = { [Op.iLike]: `%${escapeLike(text)}%` };
+    const [users, blocked] = await Promise.all([
+      User.findAll({
+        attributes: [
+          "id",
+          "username",
+          "firstname",
+          "lastname",
+          "avatar",
+          "profilSettings",
+        ],
+        where: {
+          id: { [Op.ne]: idOf(viewerId, "user") },
+          archived: { [Op.not]: true },
+          [Op.or]: [
+            { username: like },
+            { firstname: like },
+            { lastname: like },
+          ],
+        },
+        order: [["username", "ASC"]],
+        // Some are left out below
+        limit: USER_SEARCH_LIMIT * 3,
+      }),
+      blockedPairsOf(viewerId),
+    ]);
+    const exact = (user) =>
+      String(user.username).toLowerCase() === text.toLowerCase();
+    const found = (users ?? [])
+      .filter((user) => !blocked.has(String(user.id)))
+      .filter(
+        (user) => exact(user) || readProfilSettings(user.profilSettings).listed,
+      )
+      // The exact username first
+      .sort((a, b) => Number(exact(b)) - Number(exact(a)))
+      .slice(0, USER_SEARCH_LIMIT);
+    return Promise.all(found.map(summarize));
+  },
+
+  /**
+   * Shares a collection of the owner with another user: they see it in
+   * their collections, and can add and remove pictures.
+   */
+  async shareWith(ownerId, collectionId, userId) {
     const collection = await findOwnCollection(ownerId, collectionId);
-    const id = idOf(friendId, "user");
+    const id = idOf(userId, "user");
     if (sameId(id, ownerId)) {
       throw new CollectionError("You already own this collection", 400);
     }
@@ -286,19 +345,21 @@ export const collectionService = {
     }
     if ((collection.sharedWith ?? []).length >= MAX_COLLABORATORS) {
       throw new CollectionError(
-        `A collection can be shared with ${MAX_COLLABORATORS} friends at most`,
+        `A collection can be shared with ${MAX_COLLABORATORS} people at most`,
         400,
       );
     }
-    const friend = await User.findOne({
+    const user = await User.findOne({
       attributes: ["id", "archived"],
       where: { id },
     });
-    if (!friend || friend.archived || !(await areFriends(ownerId, id))) {
-      throw new CollectionError(
-        "A collection can only be shared with a friend",
-        403,
-      );
+    // A user who blocked the owner, or was blocked, is not found either
+    if (
+      !user ||
+      user.archived ||
+      (await blockedPairsOf(ownerId)).has(String(id))
+    ) {
+      throw new CollectionError("User not found", 404);
     }
     await Collection.update(
       {
@@ -355,7 +416,7 @@ export const collectionService = {
 
   /**
    * Stops sharing the collections of each of these two users with the other
-   * (when they are no longer friends, or one blocked the other)
+   * (when one blocked the other)
    */
   async unshareBetween(a, b) {
     await Promise.all(
@@ -383,7 +444,7 @@ export const collectionService = {
   },
 
   /**
-   * Adds a picture to a collection (its owner or a friend it is shared
+   * Adds a picture to a collection (its owner or someone it is shared
    * with), at the end, once. Done in one statement, so that two people
    * adding pictures at the same time lose none. Answers its pictures.
    */

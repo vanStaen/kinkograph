@@ -363,8 +363,16 @@
   padding-left: 60px;
 }
 
-.collectionSharing__title {
+.collectionSharing__row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 6px;
+}
+
+.collectionSharing__title {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 11px;
@@ -374,7 +382,6 @@
 }
 
 .collectionSharing__hint {
-  margin-top: 6px;
   font-size: 13px;
   color: var(--kg-text-subtle);
 }
@@ -383,7 +390,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -391,8 +398,7 @@
 .collectionSharing__person {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 6px 3px 3px;
+  padding: 3px 10px 3px 3px;
   border: 1px solid var(--kg-border);
   border-radius: 999px;
   font-size: 13px;
@@ -405,26 +411,90 @@
   color: inherit;
 }
 
-.collectionSharing__remove {
-  display: inline-flex;
-  padding: 2px;
+.collectionSharing__manage {
+  padding: 0;
   border: none;
   background: none;
-  color: var(--kg-text-subtle);
+  font-size: 13px;
+  color: var(--kg-accent);
   cursor: pointer;
 }
 
-.collectionSharing__remove:hover {
-  color: var(--kg-accent);
-}
-
-.collectionSharing__picker {
-  min-width: 240px;
-  margin-top: 12px;
+.collectionSharing__manage:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 600px) {
   .collectionSharing {
     padding-left: 0;
   }
+}
+
+/* The share modal (rendered outside of the page) */
+.collectionShare__help {
+  margin-bottom: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__search {
+  width: 100%;
+}
+
+.collectionShare__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collectionShare__username {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__listTitle {
+  margin: 22px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__empty {
+  font-size: 13px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collectionShare__person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.collectionShare__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collectionShare__remove {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--kg-text-subtle);
+  cursor: pointer;
+}
+
+.collectionShare__remove:hover {
+  color: var(--kg-accent);
 }

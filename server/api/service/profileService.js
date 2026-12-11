@@ -859,8 +859,6 @@ export const profileService = {
   async removeFriendship(viewerId, username) {
     const user = await findOtherUser(viewerId, username);
     await Friendship.destroy({ where: pairWhere(viewerId, user.id) });
-    // Their collections are no longer shared with each other
-    await collectionService.unshareBetween(viewerId, user.id);
     return { friendship: RELATION.NONE };
   },
 

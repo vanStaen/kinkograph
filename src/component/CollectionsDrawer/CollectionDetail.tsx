@@ -14,6 +14,7 @@ import {
   LoadingOutlined,
   LockOutlined,
   LogoutOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 
 import { collectionStore, ownsCollection } from "../../store/collectionStore";
@@ -23,6 +24,7 @@ import { ErrorState } from "../ErrorState/ErrorState";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
 import { CollectionSharing } from "./CollectionSharing";
 import { CollectionThumb } from "./CollectionThumb";
+import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 import { copyCollectionLink } from "./copyCollectionLink";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
@@ -38,7 +40,7 @@ interface CollectionDetailProps {
 }
 
 /**
- * One collection, opened: its pictures, and what its owner can do. A friend
+ * One collection, opened: its pictures, and what its owner can do. Someone
  * it is shared with can add and remove pictures, and leave it.
  */
 export const CollectionDetail = observer(
@@ -58,6 +60,7 @@ export const CollectionDetail = observer(
     );
     const titleInput = useRef<HTMLInputElement>(null);
     const isOwner = ownsCollection(collection);
+    const [sharing, setSharing] = useState(false);
 
     // Only the pictures not fetched yet are asked for
     const pictureIds = collection.pictures.join(",");
@@ -222,6 +225,18 @@ export const CollectionDetail = observer(
                 </Link>
               </Tooltip>
             )}
+            {isOwner && (
+              <Tooltip title={t("collections.share")}>
+                <button
+                  type="button"
+                  className="personal__iconButton"
+                  aria-label={t("collections.share")}
+                  onClick={() => setSharing(true)}
+                >
+                  <UserAddOutlined />
+                </button>
+              </Tooltip>
+            )}
             {!isOwner && (
               <Confirm
                 icon={<LogoutOutlined />}
@@ -267,7 +282,18 @@ export const CollectionDetail = observer(
           </div>
         </div>
 
-        <CollectionSharing collection={collection} isOwner={isOwner} />
+        <CollectionSharing
+          collection={collection}
+          isOwner={isOwner}
+          onManage={() => setSharing(true)}
+        />
+        {isOwner && (
+          <ShareCollectionModal
+            collection={collection}
+            open={sharing}
+            onClose={() => setSharing(false)}
+          />
+        )}
 
         {count === 0 ? (
           <div className="personal__empty">

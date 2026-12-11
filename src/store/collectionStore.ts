@@ -25,9 +25,9 @@ export interface CollectionData {
   pictures: number[];
   sharedWith?: number[];
   private: boolean;
-  /** False for a collection a friend shares with the user */
+  /** False for a collection someone else shares with the user */
   isOwner?: boolean;
-  /** Who owns it, and the friends it is shared with */
+  /** Who owns it, and the people it is shared with */
   owner?: UserSummary | null;
   collaborators?: UserSummary[];
   archived?: boolean;
@@ -35,7 +35,7 @@ export interface CollectionData {
   updatedAt?: string;
 }
 
-/** Whether the user owns this collection (not shared with them by a friend) */
+/** Whether the user owns this collection (not shared with them by someone else) */
 export const ownsCollection = (collection: CollectionData) =>
   collection.isOwner !== false;
 
@@ -181,7 +181,7 @@ export class CollectionStore {
 
   /**
    * Adds a picture to a collection, or removes it, at once; then takes its
-   * pictures as the server has them (a friend may have changed them too),
+   * pictures as the server has them (someone else may have changed them too),
    * or puts them back as they were when the server refuses.
    */
   private changePicture = async (
@@ -219,7 +219,7 @@ export class CollectionStore {
   deleteFromCollection = (collectionId: number, pictureId: number) =>
     this.changePicture(collectionId, pictureId, false);
 
-  /** Shares a collection with a friend; resolves with whether it was shared */
+  /** Shares a collection with someone; resolves with whether it was shared */
   shareWith = async (collectionId: number, userId: number) => {
     try {
       const updated: CollectionData = await postCollaborator(
@@ -234,7 +234,7 @@ export class CollectionStore {
     }
   };
 
-  /** Stops sharing a collection with a friend */
+  /** Stops sharing a collection with someone */
   unshare = async (collectionId: number, userId: number) => {
     try {
       const updated: CollectionData = await deleteCollaborator(
@@ -249,7 +249,7 @@ export class CollectionStore {
     }
   };
 
-  /** Leaves a collection a friend shared: it is no longer in the list */
+  /** Leaves a collection someone shared: it is no longer in the list */
   leaveCollection = async (collectionId: number) => {
     try {
       await deleteCollaborator(collectionId, "me");
