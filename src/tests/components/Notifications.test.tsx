@@ -138,3 +138,37 @@ describe("NotificationDrawer", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Removing a notification", () => {
+  it("takes it out of the list and deletes it", async () => {
+    const item = notification("contactReply", {}, true);
+    (apiRequest as jest.Mock).mockImplementation(async (path: string) =>
+      path === "/notifications"
+        ? { notifications: [item], unread: 0 }
+        : { unread: 0 },
+    );
+    render(
+      <MemoryRouter>
+        <PolledMenuItem />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(apiRequest).toHaveBeenCalled());
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /notificationsBell.title/ }),
+    );
+    expect(
+      await screen.findByText("notificationsBell.contactReply"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "notificationsBell.dismiss" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByText("notificationsBell.contactReply"),
+      ).not.toBeInTheDocument(),
+    );
+    expect(apiRequest).toHaveBeenCalledWith(`/notifications/${item.id}`, {
+      method: "DELETE",
+    });
+  });
+});

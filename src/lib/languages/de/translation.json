@@ -633,7 +633,8 @@
     "contactReply": "kinkograph hat auf deine Nachricht geantwortet",
     "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
     "new": "Neu",
-    "earlier": "Früher"
+    "earlier": "Früher",
+    "dismiss": "Diese Benachrichtigung entfernen"
   },
   "gallery": {
     "pagination": "Seiten der Galerie"

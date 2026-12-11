@@ -65,11 +65,16 @@
   padding: 0;
 }
 
+.notifications__item {
+  position: relative;
+}
+
 .notifications__item a {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 10px 8px;
+  // Room for the cross
+  padding: 10px 40px 10px 8px;
   border-radius: 10px;
   color: var(--kg-text-soft);
   transition: background-color 0.15s;
@@ -126,4 +131,47 @@
   margin-top: 6px;
   border-radius: 50%;
   background-color: var(--kg-accent);
+}
+
+// Read: greyed out, coming back on hover
+.notifications__item--read a {
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition:
+    background-color 0.15s,
+    opacity 0.15s,
+    filter 0.15s;
+}
+
+.notifications__item--read a:hover {
+  opacity: 1;
+  filter: none;
+}
+
+// The cross which removes a notification
+.notifications__dismiss {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+  background: none;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.notifications__dismiss:hover,
+.notifications__dismiss:focus-visible {
+  color: var(--kg-text);
+  background-color: var(--kg-hover-soft);
 }

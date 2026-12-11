@@ -634,7 +634,8 @@
     "contactReply": "kinkograph a répondu à votre message",
     "loadFailed": "Les notifications n'ont pas pu être chargées",
     "new": "Nouvelles",
-    "earlier": "Plus anciennes"
+    "earlier": "Plus anciennes",
+    "dismiss": "Supprimer cette notification"
   },
   "gallery": {
     "pagination": "Pages de la galerie"

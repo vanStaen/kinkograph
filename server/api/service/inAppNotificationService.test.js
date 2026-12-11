@@ -3,7 +3,12 @@
  */
 jest.mock("uuid", () => ({ v4: () => "uuid" }));
 jest.mock("../../models/Notification.js", () => ({
-  Notification: { findAll: jest.fn(), count: jest.fn(), update: jest.fn() },
+  Notification: {
+    findAll: jest.fn(),
+    count: jest.fn(),
+    update: jest.fn(),
+    destroy: jest.fn(),
+  },
 }));
 
 const { Notification } = require("../../models/Notification.js");
@@ -51,4 +56,12 @@ it("marks all the notifications of a user as read", async () => {
     { read: true },
     { where: { userId: 5, read: false } },
   );
+});
+
+it("removes one notification of a user, and counts the unread ones left", async () => {
+  Notification.count.mockResolvedValue(2);
+  expect(await inAppNotificationService.remove(5, 9)).toEqual({ unread: 2 });
+  expect(Notification.destroy).toHaveBeenCalledWith({
+    where: { id: 9, userId: 5 },
+  });
 });

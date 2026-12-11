@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Drawer } from "antd";
 import {
   BellOutlined,
+  CloseOutlined,
   EyeOutlined,
   HeartOutlined,
   MailOutlined,
@@ -132,7 +133,8 @@ export const NotificationsMenuItem = observer(() => {
 /**
  * The notification drawer, from the left: the latest notifications (see
  * the settings "Notifications"), the new ones first. Opening it marks them
- * as read; the ones that were new stay highlighted while it is open.
+ * as read; the ones that were new stay highlighted while it is open, the
+ * read ones are greyed out. Each one can be removed (its cross).
  */
 export const NotificationDrawer = observer(() => {
   const { t, i18n } = useTranslation();
@@ -169,7 +171,7 @@ export const NotificationDrawer = observer(() => {
           <li
             key={notification.id}
             className={`notifications__item${
-              isNew ? " notifications__item--new" : ""
+              isNew ? " notifications__item--new" : " notifications__item--read"
             }`}
           >
             <Link to={link} onClick={leave}>
@@ -192,6 +194,15 @@ export const NotificationDrawer = observer(() => {
               </span>
               {isNew && <span className="notifications__dot" />}
             </Link>
+            <button
+              type="button"
+              className="notifications__dismiss"
+              aria-label={t("notificationsBell.dismiss")}
+              title={t("notificationsBell.dismiss")}
+              onClick={() => notificationStore.dismiss(notification.id)}
+            >
+              <CloseOutlined />
+            </button>
           </li>
         );
       })}

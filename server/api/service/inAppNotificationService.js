@@ -1,7 +1,7 @@
 import { Notification } from "../../models/Notification.js";
 
 // The notifications shown in the app (the bell of the gallery): the latest
-// ones of a user, and marking them as read. They are created by the
+// ones of a user, marking them as read, and removing one. They are created by the
 // notification service (see notifyInApp).
 
 export const NOTIFICATIONS_SHOWN = 50;
@@ -45,5 +45,13 @@ export const inAppNotificationService = {
       { where: { userId, read: false } },
     );
     return { unread: 0 };
+  },
+
+  /** Removes one notification of a user (none of someone else's) */
+  async remove(userId, id) {
+    await Notification.destroy({ where: { id, userId } });
+    return {
+      unread: await Notification.count({ where: { userId, read: false } }),
+    };
   },
 };
