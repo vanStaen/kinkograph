@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   PlusOutlined,
   MinusOutlined,
@@ -101,26 +101,64 @@ export const usePictureMenuItems = (
 
 interface PictureContextMenuProps {
   pictureId: number;
-  children: React.ReactElement;
+  children: React.ReactElement<React.HTMLAttributes<HTMLElement>>;
 }
 
-/** Opens the context menu of a picture on a right click on its children */
+/**
+ * Opens the context menu of a picture on a right click on its children:
+ * under the picture, aligned to the left, the other pictures blurred
+ * behind. A click anywhere closes it.
+ */
 export const PictureContextMenu = observer(
   ({ pictureId, children }: PictureContextMenuProps) => {
     const [open, setOpen] = useState(false);
-    const items = usePictureMenuItems(pictureId, () => setOpen(false));
+    const close = () => setOpen(false);
+    const items = usePictureMenuItems(pictureId, close);
+
+    useEffect(() => {
+      if (!open) return undefined;
+      const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && close();
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }, [open]);
 
     if (authStore.isGuest) return children;
 
+    const { className = "", onClick, onContextMenu } = children.props;
+    const target = React.cloneElement(children, {
+      className: `${className} ${open ? "pictureContextMenu__open" : ""}`,
+      onContextMenu: (e: React.MouseEvent<HTMLElement>) => {
+        e.preventDefault();
+        setOpen(!open);
+        onContextMenu?.(e);
+      },
+      onClick: (e: React.MouseEvent<HTMLElement>) => {
+        close();
+        onClick?.(e);
+      },
+    });
+
     return (
-      <Dropdown
-        menu={{ items }}
-        trigger={["contextMenu"]}
-        open={open}
-        onOpenChange={setOpen}
-      >
-        {children}
-      </Dropdown>
+      <>
+        {open && (
+          <div
+            className="pictureContextMenu__backdrop"
+            onClick={close}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              close();
+            }}
+          />
+        )}
+        <Dropdown
+          menu={{ items }}
+          open={open}
+          trigger={[]}
+          placement="bottomLeft"
+        >
+          {target}
+        </Dropdown>
+      </>
     );
   },
 );

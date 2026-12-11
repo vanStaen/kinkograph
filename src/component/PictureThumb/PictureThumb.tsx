@@ -5,7 +5,7 @@ import {
   LoadingOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
-import { Tooltip, Dropdown } from "antd";
+import { Tooltip } from "antd";
 import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
@@ -15,13 +15,12 @@ import { settingsStore } from "../../store/settingsStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
-import { usePictureMenuItems } from "../PictureContextMenu/PictureContextMenu";
+import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 
 import "./PictureThumb.less";
 
 export const PictureThumb = observer((props) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [showContextMenu, setShowContextMenu] = useState(false);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const isFavorite =
     favoriteStore.favoritesId.findIndex((id) => id === props.picture.id) >= 0;
@@ -66,7 +65,6 @@ export const PictureThumb = observer((props) => {
     if (isLockedAdult) {
       console.error("Guest can't see the adult picture in the gallery!");
     } else {
-      showContextMenu && showHideContextMenu();
       const index = pictureStore.allPictures.findIndex(
         (pic) => pic.id === props.picture.id,
       );
@@ -79,48 +77,13 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const items = usePictureMenuItems(props.picture.id, () =>
-    showHideContextMenu(),
-  );
-
   useEffect(() => {
     loadImage();
   }, []);
 
-  const showHideContextMenu = (e?: React.MouseEvent) => {
-    if (authStore.isGuest) {
-      console.error("Guest can't use the context menu");
-      // Nothing
-    } else {
-      const pictureElement = document.getElementById(
-        `pictureContainer${props.picture.id}`,
-      );
-      const elementBackground = document.getElementById(
-        `pictureSilentBackground${props.picture.id}`,
-      );
-      if (showContextMenu) {
-        pictureElement.style.zIndex = "1";
-        elementBackground.style.display = "none";
-        elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
-        setShowContextMenu(false);
-      } else {
-        pictureElement.style.zIndex = "10";
-        elementBackground.style.display = "block";
-        elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
-        setShowContextMenu(true);
-        e?.preventDefault();
-      }
-    }
-  };
-
   return (
     <>
-      <div
-        className="picture__silentBackground"
-        id={`pictureSilentBackground${props.picture.id}`}
-        onClick={showHideContextMenu}
-      ></div>
-      <Dropdown menu={{ items }} open={showContextMenu}>
+      <PictureContextMenu pictureId={props.picture.id}>
         {isLoading ? (
           // TODO idealy the place holder should have the proportion of the final image
           <div className={"picture__container"}>
@@ -135,7 +98,6 @@ export const PictureThumb = observer((props) => {
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
-            onContextMenu={(e) => showHideContextMenu(e)}
           >
             <img
               id={`pic_${props.picture.id}`}
@@ -173,7 +135,7 @@ export const PictureThumb = observer((props) => {
             </div>
           </div>
         )}
-      </Dropdown>
+      </PictureContextMenu>
     </>
   );
 });
