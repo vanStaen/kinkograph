@@ -3,32 +3,24 @@ import {
   FullscreenOutlined,
   EyeInvisibleOutlined,
   LoadingOutlined,
-  PlusOutlined,
-  MinusOutlined,
-  HeartOutlined,
-  DeleteOutlined,
 } from "@ant-design/icons";
 import { observer } from "mobx-react";
-import { Tooltip, Dropdown, message } from "antd";
-import type { MenuProps } from "antd";
+import { Tooltip } from "antd";
 import { Link } from "react-router-dom";
 
 import { pictureStore } from "../../store/pictureStore";
 import { authStore } from "../../store/authStore";
 import { favoriteStore } from "../../store/favoriteStore";
-import { collectionStore } from "../../store/collectionStore";
 import { settingsStore } from "../../store/settingsStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
+import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 
 import "./PictureThumb.less";
 
-// TODO refactor contextMenu out
-
 export const PictureThumb = observer((props) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [showContextMenu, setShowContextMenu] = useState(false);
   const [s3SignedUrl, setS3SignedUrl] = useState(null);
   const isFavorite =
     favoriteStore.favoritesId.findIndex((id) => id === props.picture.id) >= 0;
@@ -73,7 +65,6 @@ export const PictureThumb = observer((props) => {
     if (isLockedAdult) {
       console.error("Guest can't see the adult picture in the gallery!");
     } else {
-      showContextMenu && showHideContextMenu();
       const index = pictureStore.allPictures.findIndex(
         (pic) => pic.id === props.picture.id,
       );
@@ -86,129 +77,13 @@ export const PictureThumb = observer((props) => {
     }
   };
 
-  const handleAddRemovePicToCollection = (
-    pictureIsInCollection,
-    collectionId,
-  ) => {
-    showHideContextMenu();
-    if (pictureIsInCollection) {
-      collectionStore.deleteFromCollection(collectionId, props.picture.id);
-      message.success({
-        content: "Photo removed from collection",
-        icon: <MinusOutlined />,
-      });
-    } else {
-      collectionStore.addToCollection(collectionId, props.picture.id);
-      message.success({
-        content: "Photo added to collection",
-        icon: <PlusOutlined />,
-      });
-    }
-  };
-
-  const handleAddRemovePicToFavorite = () => {
-    showHideContextMenu();
-    if (isFavorite) {
-      favoriteStore.deleteFromFavoritesId(props.picture.id);
-      message.error({
-        content: "Photo removed from favorites",
-        icon: <DeleteOutlined />,
-      });
-    } else {
-      favoriteStore.addToFavoritesId(props.picture.id);
-      message.success({
-        content: "Photo added to favorites",
-        icon: <HeartOutlined />,
-      });
-    }
-  };
-
-  const items: NonNullable<MenuProps["items"]> = [
-    {
-      key: "header",
-      disabled: true,
-      label: (
-        <div className={"picture__contextMenuTitle"}>
-          <span className={"picture__contextMenuPicId"}>
-            #{props.picture.id}
-          </span>
-          Add to a collection
-          <span
-            className={
-              isFavorite
-                ? "picture__contextMenuFavorited"
-                : "picture__contextMenuNotFavorited"
-            }
-            onClick={handleAddRemovePicToFavorite}
-          >
-            ❤️
-          </span>
-        </div>
-      ),
-    },
-  ];
-
-  collectionStore.collections?.forEach((collection, index) => {
-    const pictureIsInCollection = collection.pictures.includes(
-      props.picture.id,
-    );
-    items.push({
-      key: String(index),
-      label: (
-        <div
-          onClick={() =>
-            handleAddRemovePicToCollection(pictureIsInCollection, collection.id)
-          }
-        >
-          {collection.title}
-        </div>
-      ),
-      icon: pictureIsInCollection ? <MinusOutlined /> : <PlusOutlined />,
-    });
-  });
-
-  if (items.length === 1) {
-    // console.log("create new collection");
-  }
-
   useEffect(() => {
     loadImage();
   }, []);
 
-  const showHideContextMenu = (e?: React.MouseEvent) => {
-    if (authStore.isGuest) {
-      console.error("Guest can't use the context menu");
-      // Nothing
-    } else {
-      const pictureElement = document.getElementById(
-        `pictureContainer${props.picture.id}`,
-      );
-      const elementBackground = document.getElementById(
-        `pictureSilentBackground${props.picture.id}`,
-      );
-      if (showContextMenu) {
-        pictureElement.style.zIndex = "1";
-        elementBackground.style.display = "none";
-        elementBackground.style.backdropFilter = "blur(0px) grayscale(0%)";
-        setShowContextMenu(false);
-      } else {
-        pictureElement.style.zIndex = "10";
-        elementBackground.style.display = "block";
-        elementBackground.style.backdropFilter = "blur(7px) grayscale(25%)";
-        setShowContextMenu(true);
-        e?.preventDefault();
-      }
-    }
-  };
-
   return (
     <>
-      <div
-        className="picture__silentBackground"
-        id={`pictureSilentBackground${props.picture.id}`}
-        onClick={showHideContextMenu}
-      ></div>
-      <Dropdown menu={{ items }} open={showContextMenu}>
+      <PictureContextMenu pictureId={props.picture.id}>
         {isLoading ? (
           // TODO idealy the place holder should have the proportion of the final image
           <div className={"picture__container"}>
@@ -223,7 +98,6 @@ export const PictureThumb = observer((props) => {
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
-            onContextMenu={(e) => showHideContextMenu(e)}
           >
             <img
               id={`pic_${props.picture.id}`}
@@ -261,7 +135,7 @@ export const PictureThumb = observer((props) => {
             </div>
           </div>
         )}
-      </Dropdown>
+      </PictureContextMenu>
     </>
   );
 });

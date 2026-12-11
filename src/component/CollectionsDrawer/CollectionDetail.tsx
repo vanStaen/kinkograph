@@ -23,6 +23,7 @@ import { ErrorState } from "../ErrorState/ErrorState";
 import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
 import { CollectionSharing } from "./CollectionSharing";
 import { CollectionThumb } from "./CollectionThumb";
+import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 import { copyCollectionLink } from "./copyCollectionLink";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
 import type { CollectionPicture } from "./useCollectionPictures";
@@ -288,31 +289,33 @@ export const CollectionDetail = observer(
           <>
             <div className="personalGrid">
               {shown.map((picture) => (
-                <div className="personalGrid__item" key={picture.id}>
-                  <button
-                    type="button"
-                    className="personalGrid__open"
-                    onClick={() => setFullscreen(picture)}
-                    aria-label={`#${picture.id}`}
-                  >
-                    <CollectionThumb picture={picture} />
-                    <span className="personalGrid__id">#{picture.id}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="personalGrid__remove"
-                    aria-label={t("collections.removePicture")}
-                    title={t("collections.removePicture")}
-                    onClick={() =>
-                      collectionStore.deleteFromCollection(
-                        collection.id,
-                        picture.id,
-                      )
-                    }
-                  >
-                    <CloseOutlined />
-                  </button>
-                </div>
+                <PictureContextMenu pictureId={picture.id} key={picture.id}>
+                  <div className="personalGrid__item">
+                    <button
+                      type="button"
+                      className="personalGrid__open"
+                      onClick={() => setFullscreen(picture)}
+                      aria-label={`#${picture.id}`}
+                    >
+                      <CollectionThumb picture={picture} />
+                      <span className="personalGrid__id">#{picture.id}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="personalGrid__remove"
+                      aria-label={t("collections.removePicture")}
+                      title={t("collections.removePicture")}
+                      onClick={() =>
+                        collectionStore.deleteFromCollection(
+                          collection.id,
+                          picture.id,
+                        )
+                      }
+                    >
+                      <CloseOutlined />
+                    </button>
+                  </div>
+                </PictureContextMenu>
               ))}
             </div>
             {waiting && (
