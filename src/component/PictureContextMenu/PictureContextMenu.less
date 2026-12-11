@@ -1,0 +1,31 @@
+.picture__contextMenuTitle {
+  font-weight: 600;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--kg-border-strong);
+  min-width: 220px;
+}
+
+.picture__contextMenuPicId {
+  opacity: 0.5;
+  font-size: 12px;
+  letter-spacing: -1px;
+  margin-right: 8px;
+}
+
+.picture__contextMenuFavorited {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+}
+
+.picture__contextMenuNotFavorited {
+  cursor: pointer;
+  position: absolute;
+  right: 10px;
+  filter: grayscale(1) contrast(0.25) brightness(1.5);
+}
+
+.picture__contextMenuNotFavorited:hover {
+  filter: grayscale(0) contrast(1) brightness(1);
+  opacity: 0.5;
+}

@@ -12,6 +12,7 @@ import { favoriteStore } from "../../store/favoriteStore";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { PersonalHeader } from "../PersonalSpace/PersonalHeader";
 import { CollectionThumb } from "../CollectionsDrawer/CollectionThumb";
+import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 import type { CollectionPicture } from "../CollectionsDrawer/useCollectionPictures";
 import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 
@@ -85,26 +86,28 @@ export const FavoritesPanel = observer(() => {
     return (
       <div className="personalGrid">
         {shown.map((picture) => (
-          <div className="personalGrid__item" key={picture.id}>
-            <button
-              type="button"
-              className="personalGrid__open"
-              onClick={() => setFullscreen(picture.id)}
-              aria-label={`#${picture.id}`}
-            >
-              <CollectionThumb picture={picture} />
-              <span className="personalGrid__id">#{picture.id}</span>
-            </button>
-            <button
-              type="button"
-              className="personalGrid__remove"
-              aria-label={t("favorites.remove")}
-              title={t("favorites.remove")}
-              onClick={() => favoriteStore.deleteFromFavoritesId(picture.id)}
-            >
-              <CloseOutlined />
-            </button>
-          </div>
+          <PictureContextMenu pictureId={picture.id} key={picture.id}>
+            <div className="personalGrid__item">
+              <button
+                type="button"
+                className="personalGrid__open"
+                onClick={() => setFullscreen(picture.id)}
+                aria-label={`#${picture.id}`}
+              >
+                <CollectionThumb picture={picture} />
+                <span className="personalGrid__id">#{picture.id}</span>
+              </button>
+              <button
+                type="button"
+                className="personalGrid__remove"
+                aria-label={t("favorites.remove")}
+                title={t("favorites.remove")}
+                onClick={() => favoriteStore.deleteFromFavoritesId(picture.id)}
+              >
+                <CloseOutlined />
+              </button>
+            </div>
+          </PictureContextMenu>
         ))}
       </div>
     );
