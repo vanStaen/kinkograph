@@ -640,6 +640,7 @@
     "loadFailed": "The notifications could not be loaded",
     "new": "New",
     "earlier": "Earlier",
+    "dismiss": "Remove this notification",
     "collectionInvite": "{{username}} invites you to the collection “{{title}}”"
   },
   "gallery": {

@@ -38,6 +38,7 @@ export class NotificationStore {
       closeDrawer: action,
       load: action,
       markAllRead: action,
+      dismiss: action,
     });
   }
 
@@ -75,6 +76,20 @@ export class NotificationStore {
       await apiRequest("/notifications/read", { method: "POST" });
     } catch (err) {
       // Shown as new again at the next load
+      console.error(err);
+    }
+  };
+
+  /** Removes one notification, right away from the list */
+  dismiss = async (id: number) => {
+    const removed = this.notifications.find((n) => n.id === id);
+    if (!removed) return;
+    this.notifications = this.notifications.filter((n) => n.id !== id);
+    if (!removed.read && this.unread > 0) this.unread -= 1;
+    try {
+      await apiRequest(`/notifications/${id}`, { method: "DELETE" });
+    } catch (err) {
+      // Back at the next load
       console.error(err);
     }
   };

@@ -639,6 +639,7 @@
     "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
     "new": "Neu",
     "earlier": "Früher",
+    "dismiss": "Diese Benachrichtigung entfernen",
     "collectionInvite": "{{username}} lädt dich zur Sammlung „{{title}}“ ein"
   },
   "gallery": {

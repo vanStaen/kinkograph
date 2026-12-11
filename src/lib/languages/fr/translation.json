@@ -640,6 +640,7 @@
     "loadFailed": "Les notifications n'ont pas pu être chargées",
     "new": "Nouvelles",
     "earlier": "Plus anciennes",
+    "dismiss": "Supprimer cette notification",
     "collectionInvite": "{{username}} vous invite à la collection « {{title}} »"
   },
   "gallery": {
