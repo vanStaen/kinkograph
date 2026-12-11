@@ -177,9 +177,6 @@ const ProfileView = observer(({ username }: { username: string }) => {
                 items={items}
               />
             ) : null}
-            <p className="profile__footnote">
-              {t("profile.collectionsPrivate")}
-            </p>
           </div>
         </div>
       </div>
