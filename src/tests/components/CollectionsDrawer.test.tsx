@@ -326,8 +326,8 @@ describe("CollectionsDrawer", () => {
       isPending: false,
     });
     renderDrawer();
-    // Not among the collections, which can be opened
-    expect(screen.getByText("collections.count:0")).toBeInTheDocument();
+    // Not among the collections, which can be opened: there are none yet
+    expect(screen.getByText("collections.empty")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Invited" }),
     ).not.toBeInTheDocument();
