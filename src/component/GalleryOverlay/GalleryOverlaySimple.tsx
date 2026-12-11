@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   CloseOutlined,
+  LeftOutlined,
   LoadingOutlined,
+  RightOutlined,
   LinkOutlined,
 } from "@ant-design/icons";
 
@@ -19,7 +21,20 @@ import { NotFound } from "../../pages/NotFound/NotFound";
 
 import "./GalleryOverlay.less";
 
-export const GalleryOverlaySimple = (props) => {
+const MIN_SWIPE_DISTANCE = 50;
+
+/**
+ * One picture on black: at /:key, or opened from a list (picKey).
+ * Given onPrevious/onNext, the list can be browsed from the overlay (the
+ * side arrows, the ← → keys, or a swipe); leave one out at the end of
+ * the list.
+ */
+export const GalleryOverlaySimple = (props: {
+  picKey?: string;
+  setShowSingleGallery?: (show: boolean) => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
+}) => {
   const { t } = useTranslation();
   let { key } = useParams();
   if (props.picKey) {
@@ -33,8 +48,51 @@ export const GalleryOverlaySimple = (props) => {
   const [windowInnerHeight, setWindowInnerHeight] = useState(
     window.innerHeight,
   );
+  const [hideClose, setHideClose] = useState(false);
+  const touchStart = useRef<number | null>(null);
+  const touchEnd = useRef<number | null>(null);
   const resetWindowInnerHeight = () => {
     setWindowInnerHeight(window.innerHeight);
+  };
+
+  // The latest props, for the key listener added once
+  const latest = useRef(props);
+  latest.current = props;
+  const inList = !!props.picKey;
+  useEffect(() => {
+    if (!inList) return;
+    const keyDownHandler = (event: KeyboardEvent) => {
+      const { onPrevious, onNext, setShowSingleGallery } = latest.current;
+      const key = event.key.toLowerCase();
+      if ((key === "arrowright" || key === "arrowdown") && onNext) {
+        event.preventDefault();
+        onNext();
+      } else if ((key === "arrowleft" || key === "arrowup") && onPrevious) {
+        event.preventDefault();
+        onPrevious();
+      } else if (key === "escape") {
+        setShowSingleGallery?.(false);
+      }
+    };
+    document.addEventListener("keydown", keyDownHandler);
+    return () => document.removeEventListener("keydown", keyDownHandler);
+  }, [inList]);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchEnd.current = null;
+    touchStart.current = e.targetTouches[0].clientX;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    touchEnd.current = e.targetTouches[0].clientX;
+  };
+  const onTouchEnd = () => {
+    if (touchStart.current === null || touchEnd.current === null) return;
+    const distance = touchStart.current - touchEnd.current;
+    if (distance > MIN_SWIPE_DISTANCE) {
+      props.onNext?.();
+    } else if (distance < -MIN_SWIPE_DISTANCE) {
+      props.onPrevious?.();
+    }
   };
 
   useEffect(() => {
@@ -112,7 +170,13 @@ export const GalleryOverlaySimple = (props) => {
 
   return isFound ? (
     <DarkScope>
-      <div className="overlay__overlay" style={{ height: windowInnerHeight }}>
+      <div
+        className="overlay__overlay"
+        style={{ height: windowInnerHeight }}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
         <div
           className="overlay__background"
           onClick={() => {
@@ -121,10 +185,37 @@ export const GalleryOverlaySimple = (props) => {
             }
           }}
         ></div>
+        {props.onPrevious && (
+          <div
+            className="overlay__columnLeft"
+            role="button"
+            aria-label={t("overlay.previous")}
+            onClick={props.onPrevious}
+          >
+            <LeftOutlined />
+          </div>
+        )}
+        {props.onNext && (
+          <div
+            className="overlay__columnRight"
+            role="button"
+            aria-label={t("overlay.next")}
+            onMouseEnter={() => setHideClose(true)}
+            onMouseLeave={() => setHideClose(false)}
+            onClick={props.onNext}
+          >
+            <RightOutlined />
+          </div>
+        )}
         {props.picKey && (
           <div
             className="overlay__closeButton"
             id="closeButton"
+            style={
+              hideClose && props.onNext
+                ? { visibility: "hidden", opacity: 0 }
+                : undefined
+            }
             onClick={() => {
               props.setShowSingleGallery(false);
             }}

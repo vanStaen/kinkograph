@@ -19,7 +19,8 @@ import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 export const FavoritesPanel = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [fullscreen, setFullscreen] = useState<CollectionPicture | null>(null);
+  // The id of the picture open in the overlay
+  const [fullscreen, setFullscreen] = useState<number | null>(null);
   const ids: number[] = favoriteStore.favoritesId;
   const count = ids.length;
 
@@ -47,6 +48,13 @@ export const FavoritesPanel = observer(() => {
     .reverse()
     .map((id) => byId.get(id))
     .filter((picture): picture is CollectionPicture => !!picture);
+
+  // The picture open, and its neighbours in the grid: browsed from the
+  // overlay. Removed from the favorites meanwhile, the overlay closes.
+  const openIndex = shown.findIndex((picture) => picture.id === fullscreen);
+  const opened = openIndex >= 0 ? shown[openIndex] : null;
+  const previous = openIndex > 0 ? shown[openIndex - 1] : null;
+  const next = openIndex >= 0 ? shown[openIndex + 1] : null;
 
   const renderContent = () => {
     if (count === 0) {
@@ -81,7 +89,7 @@ export const FavoritesPanel = observer(() => {
             <button
               type="button"
               className="personalGrid__open"
-              onClick={() => setFullscreen(picture)}
+              onClick={() => setFullscreen(picture.id)}
               aria-label={`#${picture.id}`}
             >
               <CollectionThumb picture={picture} />
@@ -111,10 +119,12 @@ export const FavoritesPanel = observer(() => {
         onClose={() => navigate("/")}
       />
       {renderContent()}
-      {fullscreen && (
+      {opened && (
         <GalleryOverlaySimple
-          picKey={fullscreen.key}
+          picKey={opened.key}
           setShowSingleGallery={() => setFullscreen(null)}
+          onPrevious={previous ? () => setFullscreen(previous.id) : undefined}
+          onNext={next ? () => setFullscreen(next.id) : undefined}
         />
       )}
     </div>

@@ -19,10 +19,17 @@ jest.mock("../../helpers/picture/getPictureUrl", () => ({
 }));
 
 jest.mock("../../component/GalleryOverlay/GalleryOverlaySimple", () => ({
-  GalleryOverlaySimple: ({ picKey, setShowSingleGallery }) => (
+  GalleryOverlaySimple: ({
+    picKey,
+    setShowSingleGallery,
+    onPrevious,
+    onNext,
+  }) => (
     <div>
       overlay {picKey}
       <button onClick={() => setShowSingleGallery(false)}>close overlay</button>
+      {onPrevious && <button onClick={onPrevious}>previous picture</button>}
+      {onNext && <button onClick={onNext}>next picture</button>}
     </div>
   ),
 }));
@@ -77,6 +84,24 @@ describe("FavoritesPanel", () => {
     expect(screen.getByText("overlay key1")).toBeInTheDocument();
     fireEvent.click(screen.getByText("close overlay"));
     expect(screen.queryByText("overlay key1")).not.toBeInTheDocument();
+  });
+
+  it("browses the favorites from the overlay, in the order of the grid", async () => {
+    favoriteStore.setFavoritesId([1, 2, 3]);
+    renderPanel();
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /^#/ })).toHaveLength(3),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "#3" }));
+    expect(screen.getByText("overlay key3")).toBeInTheDocument();
+    expect(screen.queryByText("previous picture")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("next picture"));
+    expect(screen.getByText("overlay key2")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("next picture"));
+    expect(screen.getByText("overlay key1")).toBeInTheDocument();
+    expect(screen.queryByText("next picture")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("previous picture"));
+    expect(screen.getByText("overlay key2")).toBeInTheDocument();
   });
 
   it("says when there is no favorite", () => {

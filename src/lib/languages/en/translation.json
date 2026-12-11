@@ -473,6 +473,10 @@
     "settings": "Settings",
     "close": "Back to the gallery"
   },
+  "overlay": {
+    "previous": "Previous picture",
+    "next": "Next picture"
+  },
   "favorites": {
     "title": "Favorites",
     "remove": "Remove from the favorites",
