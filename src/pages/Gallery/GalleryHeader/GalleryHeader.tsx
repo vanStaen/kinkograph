@@ -56,7 +56,13 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
         {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
       </div>
 
-      <div className="galleryHeader__profile">
+      <div
+        className={`galleryHeader__profile${
+          notificationStore.drawerOpen && pageStore.showMenu
+            ? " galleryHeader__profile--aboveDrawer"
+            : ""
+        }`}
+      >
         <button
           type="button"
           aria-label={hasNewNotifications ? "Menu, new notifications" : "Menu"}

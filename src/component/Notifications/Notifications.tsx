@@ -18,6 +18,7 @@ import {
   AppNotification,
   notificationStore,
 } from "../../store/notificationStore";
+import { pageStore } from "../../store/pageStore";
 import { profilePath } from "../../pages/Profile/profileApi";
 
 import "./Notifications.less";
@@ -99,34 +100,34 @@ const ICONS: Record<string, React.ReactNode> = {
 
 /**
  * The notifications entry of the avatar menu, for users with an account:
- * the new ones counted. It opens the notification drawer.
+ * the new ones counted. It opens (or closes) the notification drawer, and
+ * the menu stays open beside it.
  */
-export const NotificationsMenuItem = observer(
-  ({ onOpen }: { onOpen?: () => void }) => {
-    const { t } = useTranslation();
-    return (
-      <button
-        type="button"
-        role="menuitem"
-        className="link menu__element notifications__menuItem"
-        onClick={() => {
-          onOpen?.();
-          notificationStore.openDrawer();
-        }}
-      >
-        <BellOutlined className="menu__elementIcon" />
-        <span className="menu__elementTitle">
-          {t("notificationsBell.title")}
-        </span>
-        {notificationStore.unread > 0 && (
-          <span className="notifications__count">
-            {notificationStore.unread}
-          </span>
-        )}
-      </button>
-    );
-  },
-);
+export const NotificationsMenuItem = observer(() => {
+  const { t } = useTranslation();
+  const { drawerOpen } = notificationStore;
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      aria-expanded={drawerOpen}
+      className={`link menu__element notifications__menuItem${
+        drawerOpen ? " notifications__menuItem--active" : ""
+      }`}
+      onClick={
+        drawerOpen
+          ? notificationStore.closeDrawer
+          : notificationStore.openDrawer
+      }
+    >
+      <BellOutlined className="menu__elementIcon" />
+      <span className="menu__elementTitle">{t("notificationsBell.title")}</span>
+      {notificationStore.unread > 0 && (
+        <span className="notifications__count">{notificationStore.unread}</span>
+      )}
+    </button>
+  );
+});
 
 /**
  * The notification drawer, from the left: the latest notifications (see
@@ -150,6 +151,12 @@ export const NotificationDrawer = observer(() => {
     notificationStore.markAllRead();
   }, [drawerOpen]);
 
+  // Going to a notification closes the drawer and the menu
+  const leave = () => {
+    notificationStore.closeDrawer();
+    pageStore.setShowMenu(false);
+  };
+
   const fresh = notifications.filter((n) => newIds.has(n.id));
   const earlier = notifications.filter((n) => !newIds.has(n.id));
 
@@ -165,7 +172,7 @@ export const NotificationDrawer = observer(() => {
               isNew ? " notifications__item--new" : ""
             }`}
           >
-            <Link to={link} onClick={notificationStore.closeDrawer}>
+            <Link to={link} onClick={leave}>
               <span className="notifications__icon">
                 {ICONS[notification.kind] ?? <BellOutlined />}
               </span>

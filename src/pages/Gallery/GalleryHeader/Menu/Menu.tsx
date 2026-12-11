@@ -18,6 +18,7 @@ import { userStore } from "../../../../store/userStore";
 import { authStore } from "../../../../store/authStore";
 import { pageStore } from "../../../../store/pageStore";
 import { devStore } from "../../../../store/devStore";
+import { notificationStore } from "../../../../store/notificationStore";
 import { settingsStore } from "../../../../store/settingsStore";
 import { NotificationsMenuItem } from "../../../../component/Notifications/Notifications";
 
@@ -36,14 +37,16 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
     // Mount hidden, then show on the next frame so the transition runs
     const frame = requestAnimationFrame(() => setIsVisible(true));
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      // With the drawer open, Escape closes the drawer only (run before the
+      // drawer's own handler, so it still reads as open)
+      if (event.key === "Escape" && !notificationStore.drawerOpen) {
         handleHideMenu();
       }
     };
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, []);
 
@@ -53,6 +56,7 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
     }
     isClosing.current = true;
     setIsVisible(false);
+    notificationStore.closeDrawer();
     setTimeout(() => {
       pageStore.setShowMenu(false);
     }, TRANSITION_MS);
@@ -69,12 +73,19 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
 
   return (
     <>
+      {/* With the drawer open, its mask is the background (a click on it
+          closes the drawer only) */}
+      {!notificationStore.drawerOpen && (
+        <div
+          className={`menu__silentBackground${visibleClass}`}
+          onClick={handleHideMenu}
+        ></div>
+      )}
       <div
-        className={`menu__silentBackground${visibleClass}`}
-        onClick={handleHideMenu}
-      ></div>
-      <div
-        onMouseLeave={handleHideMenu}
+        onMouseLeave={() => {
+          // The drawer's mask comes under the mouse: the menu stays open
+          if (!notificationStore.drawerOpen) handleHideMenu();
+        }}
         className={`menu__Container${visibleClass}`}
         role="menu"
       >
@@ -129,9 +140,7 @@ export const Menu = observer(({ isGuest, avatar = null }) => {
               <UserOutlined className="menu__elementIcon" />
               <span className="menu__elementTitle">Profile</span>
             </Link>
-            {settingsStore.hasAccount && (
-              <NotificationsMenuItem onOpen={handleHideMenu} />
-            )}
+            {settingsStore.hasAccount && <NotificationsMenuItem />}
             <Link
               role="menuitem"
               className="link menu__element"
