@@ -47,7 +47,7 @@ export const ownsCollection = (collection: CollectionData) =>
 
 /** What the owner can change on a collection */
 export type CollectionUpdate = Partial<
-  Pick<CollectionData, "title" | "desc" | "pictures" | "private">
+  Pick<CollectionData, "title" | "desc" | "pictures">
 >;
 
 export class CollectionStore {

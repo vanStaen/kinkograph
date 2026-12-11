@@ -64,7 +64,6 @@ import { CollectionsPanel } from "../../component/CollectionsDrawer/CollectionsD
 import { collectionStore } from "../../store/collectionStore";
 import { getPicturesFromId } from "../../store/calls/getPicturesFromId";
 import { postCollection } from "../../store/calls/postCollection";
-import { patchCollection } from "../../store/calls/patchCollection";
 import {
   deleteCollaborator,
   deleteCollectionPicture,
@@ -168,15 +167,12 @@ describe("CollectionsDrawer", () => {
     expect(screen.queryByText("overlay key13")).not.toBeInTheDocument();
   });
 
-  it("makes a collection private", async () => {
+  it("shares every collection by its link, with no private choice", async () => {
     renderDrawer();
-    fireEvent.click(screen.getByRole("button", { name: "Rope" }));
-    fireEvent.click(screen.getByRole("radio", { name: /collections.private/ }));
-    expect(patchCollection).toHaveBeenCalledWith(1, { private: true });
-    // No share link for a private collection
-    expect(
-      screen.queryByLabelText("collections.copyLink"),
-    ).not.toBeInTheDocument();
+    // "Latex" was made private before: it can be shared too
+    fireEvent.click(screen.getByRole("button", { name: "Latex" }));
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("collections.copyLink")).toBeInTheDocument();
   });
 
   it("goes back to the list", async () => {

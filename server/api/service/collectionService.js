@@ -191,22 +191,14 @@ export const collectionService = {
   },
 
   // By uuid: this is the share link of a collection, open to anyone who has
-  // it, unless the collection is private.
+  // it (every collection can be shared; "private" is no longer used).
   async getCollectionByUuid(viewer, collectionUuid) {
     const collection = await Collection.findOne({
       where: {
         uuid: collectionUuid,
       },
     });
-    if (
-      !collection ||
-      (collection.private &&
-        !(
-          viewer.isAdmin ||
-          isCollectionOwner(collection, viewer.userId) ||
-          isSharedWith(collection, viewer.userId)
-        ))
-    ) {
+    if (!collection) {
       return null;
     }
     return serializeCollection(collection, viewer);
@@ -255,13 +247,7 @@ export const collectionService = {
   // changes with shareWith / unshare.
   async updateCollection(userId, collectionId, data) {
     const updateFields = {};
-    const updatableFields = [
-      "title",
-      "desc",
-      "pictures",
-      "private",
-      "archived",
-    ];
+    const updatableFields = ["title", "desc", "pictures", "archived"];
     updatableFields.forEach((field) => {
       if (field in data.input) {
         updateFields[field] = data.input[field];

@@ -1,12 +1,7 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import {
-  AppstoreOutlined,
-  LockOutlined,
-  LinkOutlined,
-  TeamOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined, TeamOutlined } from "@ant-design/icons";
 
 import type { CollectionData } from "../../store/collectionStore";
 import { ownsCollection } from "../../store/collectionStore";
@@ -72,16 +67,6 @@ export const CollectionCard = observer(
                   <TeamOutlined /> {collaborators}
                 </span>
               )}
-            </span>
-            <span
-              className={`collectionCard__visibility ${
-                collection.private ? "" : "collectionCard__visibility--shared"
-              }`}
-            >
-              {collection.private ? <LockOutlined /> : <LinkOutlined />}
-              {collection.private
-                ? t("collections.private")
-                : t("collections.shared")}
             </span>
           </div>
         </div>

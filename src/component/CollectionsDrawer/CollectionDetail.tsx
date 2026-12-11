@@ -12,7 +12,6 @@ import {
   ExpandOutlined,
   LinkOutlined,
   LoadingOutlined,
-  LockOutlined,
   LogoutOutlined,
   UserAddOutlined,
 } from "@ant-design/icons";
@@ -86,11 +85,6 @@ export const CollectionDetail = observer(
         collectionStore.updateCollection(collection.id, { title: trimmed });
       }
     };
-
-    const togglePrivate = () =>
-      collectionStore.updateCollection(collection.id, {
-        private: !collection.private,
-      });
 
     const leaveCollection = async () => {
       if (await collectionStore.leaveCollection(collection.id)) {
@@ -171,47 +165,8 @@ export const CollectionDetail = observer(
         </div>
 
         <div className="collectionDetail__toolbar">
-          {isOwner ? (
-            <div
-              className="collectionDetail__visibility"
-              role="radiogroup"
-              aria-label={t("collections.visibility")}
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={collection.private}
-                className={`collectionDetail__visibilityOption ${
-                  collection.private
-                    ? "collectionDetail__visibilityOption--active"
-                    : ""
-                }`}
-                onClick={() => !collection.private && togglePrivate()}
-                title={t("collections.privateHint")}
-              >
-                <LockOutlined /> {t("collections.private")}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!collection.private}
-                className={`collectionDetail__visibilityOption ${
-                  collection.private
-                    ? ""
-                    : "collectionDetail__visibilityOption--active"
-                }`}
-                onClick={() => collection.private && togglePrivate()}
-                title={t("collections.sharedHint")}
-              >
-                <LinkOutlined /> {t("collections.shared")}
-              </button>
-            </div>
-          ) : (
-            <span />
-          )}
-
           <div className="collectionDetail__actions">
-            {!collection.private && collection.uuid && (
+            {collection.uuid && (
               <Tooltip title={t("collections.copyLink")}>
                 <button
                   type="button"

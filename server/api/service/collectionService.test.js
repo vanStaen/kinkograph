@@ -75,11 +75,11 @@ describe("getCollectionByUuid (share link)", () => {
     });
   });
 
-  it("hides a private collection from strangers", async () => {
+  it("opens every collection, even one made private before", async () => {
     Collection.findOne.mockResolvedValue(collection({ private: true }));
     await expect(
       collectionService.getCollectionByUuid(STRANGER, "c0ffee"),
-    ).resolves.toBeNull();
+    ).resolves.toMatchObject({ id: 9 });
     await expect(
       collectionService.getCollectionByUuid(SHARED, "c0ffee"),
     ).resolves.toMatchObject({ id: 9 });

@@ -177,19 +177,6 @@
   color: var(--kg-text-subtle);
 }
 
-.collectionCard__visibility {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.collectionCard__visibility--shared {
-  color: var(--kg-accent);
-}
-
 .collectionCard__formActions {
   display: flex;
   justify-content: flex-end;
@@ -273,50 +260,10 @@
   padding-left: 60px;
 }
 
-.collectionDetail__visibility {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--kg-border-subtle);
-  border-radius: 999px;
-  background-color: var(--kg-fill);
-}
-
-.collectionDetail__visibilityOption {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--kg-text-subtle);
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    background-color 0.2s;
-
-  &:hover {
-    color: var(--kg-text);
-  }
-
-  &:focus-visible {
-    outline: 1px solid var(--kg-accent);
-  }
-}
-
-.collectionDetail__visibilityOption--active,
-.collectionDetail__visibilityOption--active:hover {
-  background-color: var(--kg-hover-soft);
-  color: var(--kg-accent);
-  cursor: default;
-}
-
 .collectionDetail__actions {
   display: flex;
   gap: 10px;
+  margin-left: auto;
 }
 
 @media (max-width: 600px) {
@@ -328,11 +275,6 @@
   .collectionDetail__toolbar {
     padding-left: 0;
     gap: 10px;
-  }
-
-  .collectionDetail__visibilityOption {
-    padding: 7px 10px;
-    letter-spacing: 0.1em;
   }
 
   .collectionDetail__actions {
