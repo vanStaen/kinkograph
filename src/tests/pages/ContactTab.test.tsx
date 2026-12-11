@@ -9,11 +9,15 @@ jest.mock("../../pages/Admin/Contact/contactAdminApi", () => ({
   markContactThreadRead: jest.fn(),
   replyToContact: jest.fn(),
   setContactThreadResolved: jest.fn(),
+  editContactMessage: jest.fn(),
+  deleteContactMessage: jest.fn(),
 }));
 
 import { ContactTab } from "../../pages/Admin/Contact/ContactTab";
 import {
   AdminContact,
+  deleteContactMessage,
+  editContactMessage,
   fetchAdminContact,
   markContactThreadRead,
   replyToContact,
@@ -24,6 +28,8 @@ const mockFetch = fetchAdminContact as jest.Mock;
 const mockRead = markContactThreadRead as jest.Mock;
 const mockReply = replyToContact as jest.Mock;
 const mockResolve = setContactThreadResolved as jest.Mock;
+const mockEdit = editContactMessage as jest.Mock;
+const mockDelete = deleteContactMessage as jest.Mock;
 
 const DATA: AdminContact = {
   unreadCount: 2,
@@ -46,6 +52,13 @@ const DATA: AdminContact = {
           fromAdmin: false,
           read: false,
           createdAt: "2026-12-01T10:00:00.000Z",
+        },
+        {
+          id: 3,
+          text: "They are in your gallery",
+          fromAdmin: true,
+          read: false,
+          createdAt: "2026-12-01T11:00:00.000Z",
         },
       ],
     },
@@ -81,6 +94,8 @@ beforeEach(() => {
   mockRead.mockResolvedValue(undefined);
   mockReply.mockResolvedValue(undefined);
   mockResolve.mockResolvedValue(undefined);
+  mockEdit.mockResolvedValue(undefined);
+  mockDelete.mockResolvedValue(undefined);
 });
 
 describe("ContactTab", () => {
@@ -168,5 +183,67 @@ describe("ContactTab", () => {
     expect(
       await screen.findByText("No contact message yet"),
     ).toBeInTheDocument();
+  });
+
+  it("offers to edit or delete the answers of the team only", async () => {
+    renderTab();
+    fireEvent.click(await screen.findByText("@jane"));
+    expect(
+      await screen.findAllByRole("button", { name: "Edit message" }),
+    ).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: "Delete message" }),
+    ).toHaveLength(1);
+    const memberMessage = screen
+      .getByText("Where are my pictures?", { selector: ".contactTab__bubble" })
+      .closest("li");
+    expect(memberMessage?.querySelector("button")).toBeNull();
+  });
+
+  it("edits an answer of the team", async () => {
+    renderTab();
+    fireEvent.click(await screen.findByText("@jane"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Edit message" }),
+    );
+    const field = screen.getByLabelText("Edit the message");
+    expect(field).toHaveValue("They are in your gallery");
+    fireEvent.change(field, { target: { value: "They are in My pictures" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(mockEdit).toHaveBeenCalledWith(3, "They are in My pictures"),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByLabelText("Edit the message"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("cancels an edit with Escape", async () => {
+    renderTab();
+    fireEvent.click(await screen.findByText("@jane"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Edit message" }),
+    );
+    fireEvent.keyDown(screen.getByLabelText("Edit the message"), {
+      key: "Escape",
+    });
+    expect(screen.queryByLabelText("Edit the message")).not.toBeInTheDocument();
+    expect(mockEdit).not.toHaveBeenCalled();
+  });
+
+  it("deletes an answer of the team once confirmed", async () => {
+    renderTab();
+    fireEvent.click(await screen.findByText("@jane"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Delete message" }),
+    );
+    expect(
+      (await screen.findAllByText("Delete this answer?"))[0],
+    ).toBeInTheDocument();
+    expect(mockDelete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(3));
   });
 });

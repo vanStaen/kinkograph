@@ -66,3 +66,19 @@ export const replyToContact = async (
     body: { userId, text },
   });
 };
+
+/** Corrects the text of an answer of the team */
+export const editContactMessage = async (
+  id: number,
+  text: string,
+): Promise<void> => {
+  await apiRequest(`/admin/contact/messages/${id}`, {
+    method: "PATCH",
+    body: { text },
+  });
+};
+
+/** Deletes an answer of the team */
+export const deleteContactMessage = async (id: number): Promise<void> => {
+  await apiRequest(`/admin/contact/messages/${id}`, { method: "DELETE" });
+};
