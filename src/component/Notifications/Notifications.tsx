@@ -129,7 +129,7 @@ export const NotificationsMenuItem = observer(
 );
 
 /**
- * The notification drawer, from the right: the latest notifications (see
+ * The notification drawer, from the left: the latest notifications (see
  * the settings "Notifications"), the new ones first. Opening it marks them
  * as read; the ones that were new stay highlighted while it is open.
  */
@@ -194,7 +194,7 @@ export const NotificationDrawer = observer(() => {
   return (
     <Drawer
       title={t("notificationsBell.title")}
-      placement="right"
+      placement="left"
       size="min(400px, 100vw)"
       open={drawerOpen}
       onClose={notificationStore.closeDrawer}

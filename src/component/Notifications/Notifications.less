@@ -44,7 +44,7 @@
 
 .notifications__emptyIcon {
   font-size: 32px;
-  color: var(--kg-text-faint);
+  color: var(--kg-accent);
 }
 
 .notifications__empty {
@@ -82,13 +82,17 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  font-size: 15px;
-  color: var(--kg-text-subtle);
-  background-color: var(--kg-fill);
+  font-size: 16px;
+  // Golden: the accent, on a faint golden ring
+  color: var(--kg-accent);
+  background-color: color-mix(in srgb, var(--kg-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--kg-accent) 35%, transparent);
 }
 
 .notifications__item--new .notifications__icon {
-  color: var(--kg-accent);
+  background-color: color-mix(in srgb, var(--kg-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--kg-accent);
 }
 
 .notifications__body {
