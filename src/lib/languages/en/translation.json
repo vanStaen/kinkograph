@@ -498,8 +498,6 @@
     "rename": "Rename",
     "delete": "Delete the collection",
     "removePicture": "Remove from the collection",
-    "empty": "No collection yet",
-    "emptyText": "Create one, then right-click a picture in the gallery (long-press on a phone) to add it.",
     "emptyCollection": "This collection is empty",
     "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here.",
     "collaborators": "Shared with",
