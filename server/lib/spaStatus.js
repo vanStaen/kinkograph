@@ -4,7 +4,6 @@ const PAGES_WITH_A_PARAMETER = [
   "recoverpwd",
   "emailverify",
   "tag",
-  "collection",
   "profile",
   "email-preferences",
 ];
@@ -22,4 +21,20 @@ export const getSpaStatus = (path) => {
     return 200;
   }
   return 404;
+};
+
+// Paths that are both a page of the app and an endpoint of the API (on the
+// same domain in production): the collections of the user, at /collections.
+export const PAGES_SHARING_AN_API_PATH = ["/collections"];
+
+/**
+ * Whether the request opens a page of the app at a path the API answers
+ * too: a browser loading the page asks for HTML, while the app's own calls
+ * to the API ask for JSON (or anything, which the API answers).
+ */
+export const wantsAppPage = (req) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  const pagePath = req.path.replace(/\/+$/, "") || "/";
+  if (!PAGES_SHARING_AN_API_PATH.includes(pagePath)) return false;
+  return req.accepts(["json", "html"]) === "html";
 };

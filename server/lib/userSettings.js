@@ -33,6 +33,7 @@ export const IN_APP_NOTIFICATIONS = [
   "followingUploads",
   "favorited",
   "contactReply",
+  "collectionInvite",
 ];
 export const inAppSettingOf = (kind) =>
   `notify${kind[0].toUpperCase()}${kind.slice(1)}`;
@@ -58,7 +59,6 @@ export const PROFIL_SETTINGS = {
   friendRequests: choice(["everyone", "following", "nobody"], "everyone"),
   lastOnlineVisibility: choice(["everyone", "friends", "nobody"], "friends"),
   favoritesVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
-  collectionsVisibility: choice(["everyone", "friends", "nobody"], "nobody"),
   listed: bool(true),
   defaultAdult: bool(true),
   stripMetadata: bool(true),
@@ -77,6 +77,7 @@ export const EMAIL_SETTINGS = {
   followingUploads: bool(false),
   favorited: choice(["never", "instant", "daily"], "never"),
   contactReply: bool(true),
+  collectionInvite: bool(true),
   digest: choice(["never", "weekly", "monthly", "quarterly"], "quarterly"),
 };
 

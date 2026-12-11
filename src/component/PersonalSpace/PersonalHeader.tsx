@@ -29,13 +29,14 @@ interface PersonalHeaderProps {
 }
 
 /**
- * The path of every section. Not /collections: the API answers there, on the
- * same domain in production, so a reload would show its JSON.
+ * The path of every section. The API answers /collections too, on the same
+ * domain in production: the server gives the app to a browser loading the
+ * page (see wantsAppPage in server/lib/spaStatus.js).
  */
 export const PERSONAL_PATHS: Record<PersonalPageSection, string> = {
   profile: "/profile",
   favorites: "/favorites",
-  collections: "/my-collections",
+  collections: "/collections",
   settings: "/settings",
 };
 

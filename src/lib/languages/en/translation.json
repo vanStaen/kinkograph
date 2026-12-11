@@ -208,11 +208,6 @@
       "favoritesVisibility_friends": "Friends",
       "favoritesVisibility_nobody": "Nobody",
       "favoritesVisibilityHelp": "A Favorites tab on your profile.",
-      "collectionsVisibility": "Who can see my shared collections",
-      "collectionsVisibility_everyone": "Everyone",
-      "collectionsVisibility_friends": "Friends",
-      "collectionsVisibility_nobody": "Nobody",
-      "collectionsVisibilityHelp": "A Collections tab on your profile, with the collections you shared. Private collections are never shown.",
       "listed": "Show me in other people's lists",
       "listedHelp": "When off, you don't appear in the friends and the following lists of other profiles.",
       "blocked": "Blocked users",
@@ -242,7 +237,9 @@
       "favorited_daily": "Once a day",
       "favoritedHelp": "When other users add pictures you uploaded to their favorites. At once groups the ones of a few minutes in one email.",
       "contactReply": "Kinkograph answers my message",
-      "contactReplyHelp": "When the team answers a message you wrote from the contact page."
+      "contactReplyHelp": "When the team answers a message you wrote from the contact page.",
+      "collectionInvite": "I'm invited to a collection",
+      "collectionInviteHelp": "When someone invites you to add pictures to their collection."
     },
     "uploads": {
       "title": "Uploads",
@@ -311,7 +308,8 @@
       "notifyModeration": "My pictures are reviewed",
       "notifyFollowingUploads": "People I follow put pictures online",
       "notifyFavorited": "My pictures are added to favorites",
-      "notifyContactReply": "Kinkograph answers my message"
+      "notifyContactReply": "Kinkograph answers my message",
+      "notifyCollectionInvite": "I'm invited to a collection"
     }
   },
   "confirm": {
@@ -322,7 +320,10 @@
     "deleteTag": "Delete the tag “{{tag}}”?",
     "deleteTagText": "It is removed from the list of tags. This can't be undone.",
     "deleteCollection": "Delete the collection “{{title}}”?",
-    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery."
+    "deleteCollectionText": "Only the collection is deleted: its pictures stay in the gallery.",
+    "leave": "Leave",
+    "leaveCollection": "Leave the collection “{{title}}”?",
+    "leaveCollectionText": "It is no longer shared with you. Its owner can share it with you again."
   },
   "errors": {
     "tryAgain": "Try again",
@@ -373,7 +374,6 @@
     "text": "This page doesn't exist.",
     "picture": "This picture doesn't exist, or it has been removed.",
     "tag": "No picture is tagged “{{tag}}”.",
-    "collection": "This collection doesn't exist, or it has been deleted.",
     "title": "Page not found"
   },
   "maintenance": {
@@ -489,11 +489,6 @@
     "count_other": "{{count}} collections",
     "pictures_one": "{{count}} picture",
     "pictures_other": "{{count}} pictures",
-    "private": "Private",
-    "privateHint": "Only you can see it",
-    "shared": "Shared",
-    "sharedHint": "Anyone with the link can see it",
-    "visibility": "Who can see it",
     "new": "New collection",
     "newHint": "Group pictures together",
     "namePlaceholder": "Name of the collection",
@@ -502,15 +497,31 @@
     "back": "All collections",
     "rename": "Rename",
     "delete": "Delete the collection",
-    "copyLink": "Copy the share link",
-    "linkCopied": "Link copied",
-    "linkCopyFailed": "The link could not be copied",
-    "openInGallery": "Open in the gallery",
     "removePicture": "Remove from the collection",
     "empty": "No collection yet",
     "emptyText": "Create one, then right-click a picture in the gallery (long-press on a phone) to add it.",
     "emptyCollection": "This collection is empty",
-    "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here."
+    "emptyCollectionText": "Right-click a picture in the gallery (long-press on a phone) to add it here.",
+    "collaborators": "Shared with",
+    "collaboratorsCount_one": "Shared with {{count}} person",
+    "collaboratorsCount_other": "Shared with {{count}} people",
+    "noCollaborators": "Not shared with anyone yet.",
+    "removeCollaborator": "Stop sharing with {{name}}",
+    "sharedBy": "Shared by {{name}}",
+    "leave": "Leave the collection",
+    "share": "Share with people",
+    "shareTitle": "Share “{{title}}”",
+    "shareHelp": "The people you invite get an email. Once they accept, they see it in their collections and can add pictures to it and remove them.",
+    "searchUser": "Search by username or name",
+    "searchUserHint": "Type at least 2 letters",
+    "noUserFound": "Nobody found",
+    "done": "Done",
+    "invitations": "Invitations",
+    "invitedBy": "{{name}} invites you to add pictures to it",
+    "accept": "Accept",
+    "decline": "Decline",
+    "pending": "Pending",
+    "cancelInvitation": "Cancel the invitation of {{name}}"
   },
   "profile": {
     "title": "Profile",
@@ -584,11 +595,7 @@
     "adultFlag": "18+ (adult content)",
     "participants": "Participants",
     "tabFavorites": "Favorites",
-    "tabCollections": "Collections",
     "noFavorites": "No favorites yet.",
-    "noCollections": "No shared collection yet.",
-    "collectionCount_one": "{{count}} picture",
-    "collectionCount_other": "{{count}} pictures",
     "lastOnline": "Last online {{when}}",
     "lastOnlineToday": "today",
     "lastOnlineYesterday": "yesterday",
@@ -635,7 +642,8 @@
     "loadFailed": "The notifications could not be loaded",
     "new": "New",
     "earlier": "Earlier",
-    "dismiss": "Remove this notification"
+    "dismiss": "Remove this notification",
+    "collectionInvite": "{{username}} invites you to the collection “{{title}}”"
   },
   "gallery": {
     "pagination": "Pages of the gallery"

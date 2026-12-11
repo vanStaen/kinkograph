@@ -1,28 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Tooltip } from "antd";
+import { Badge, Tooltip } from "antd";
 import {
   AppstoreOutlined,
   ArrowLeftOutlined,
   CloseOutlined,
   DeleteOutlined,
   EditOutlined,
-  ExpandOutlined,
-  LinkOutlined,
   LoadingOutlined,
-  LockOutlined,
+  LogoutOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 
-import { collectionStore } from "../../store/collectionStore";
+import { collectionStore, ownsCollection } from "../../store/collectionStore";
 import type { CollectionData } from "../../store/collectionStore";
 import { Confirm } from "../Confirm/Confirm";
 import { ErrorState } from "../ErrorState/ErrorState";
-import { FullscreenPicture } from "../../pages/Admin/Uploader/ModerationQueue/FullscreenPicture";
+import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
 import { CollectionThumb } from "./CollectionThumb";
+import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
-import { copyCollectionLink } from "./copyCollectionLink";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
 import type { CollectionPicture } from "./useCollectionPictures";
 
@@ -35,7 +33,10 @@ interface CollectionDetailProps {
   onBack: () => void;
 }
 
-/** One collection, opened: its pictures, and what its owner can do */
+/**
+ * One collection, opened: its pictures, and what its owner can do. Someone
+ * it is shared with can add and remove pictures, and leave it.
+ */
 export const CollectionDetail = observer(
   ({
     collection,
@@ -48,10 +49,15 @@ export const CollectionDetail = observer(
     const { t } = useTranslation();
     const [renaming, setRenaming] = useState(false);
     const [title, setTitle] = useState(collection.title);
-    const [fullscreen, setFullscreen] = useState<CollectionPicture | null>(
-      null,
-    );
+    // The id of the picture open in the overlay
+    const [fullscreen, setFullscreen] = useState<number | null>(null);
     const titleInput = useRef<HTMLInputElement>(null);
+    const isOwner = ownsCollection(collection);
+    const [sharing, setSharing] = useState(false);
+    // Who it is shared with, and who is invited
+    const sharedCount =
+      (collection.collaborators?.length ?? 0) +
+      (collection.pending?.length ?? 0);
 
     // Only the pictures not fetched yet are asked for
     const pictureIds = collection.pictures.join(",");
@@ -76,10 +82,11 @@ export const CollectionDetail = observer(
       }
     };
 
-    const togglePrivate = () =>
-      collectionStore.updateCollection(collection.id, {
-        private: !collection.private,
-      });
+    const leaveCollection = async () => {
+      if (await collectionStore.leaveCollection(collection.id)) {
+        onBack();
+      }
+    };
 
     const deleteCollection = async () => {
       if (await collectionStore.deleteCollection(collection.id)) {
@@ -95,6 +102,13 @@ export const CollectionDetail = observer(
       picturesLoading && shown.length < collection.pictures.length;
     const count = collection.pictures.length;
 
+    // The picture open, and its neighbours in the collection: browsed from
+    // the overlay. Removed from the collection meanwhile, the overlay closes.
+    const openIndex = shown.findIndex((picture) => picture.id === fullscreen);
+    const opened = openIndex >= 0 ? shown[openIndex] : null;
+    const previous = openIndex > 0 ? shown[openIndex - 1] : null;
+    const next = openIndex >= 0 ? shown[openIndex + 1] : null;
+
     return (
       <div className="collectionDetail">
         <div className="collectionDetail__top">
@@ -108,7 +122,9 @@ export const CollectionDetail = observer(
             <ArrowLeftOutlined />
           </button>
           <div className="collectionDetail__heading">
-            {renaming ? (
+            {!isOwner ? (
+              <h2 className="collectionDetail__title">{collection.title}</h2>
+            ) : renaming ? (
               <input
                 ref={titleInput}
                 className="collectionsDrawer__input collectionDetail__titleInput"
@@ -142,89 +158,86 @@ export const CollectionDetail = observer(
               {t("collections.pictures", { count })}
             </div>
           </div>
-        </div>
-
-        <div className="collectionDetail__toolbar">
-          <div
-            className="collectionDetail__visibility"
-            role="radiogroup"
-            aria-label={t("collections.visibility")}
-          >
-            <button
-              type="button"
-              role="radio"
-              aria-checked={collection.private}
-              className={`collectionDetail__visibilityOption ${
-                collection.private
-                  ? "collectionDetail__visibilityOption--active"
-                  : ""
-              }`}
-              onClick={() => !collection.private && togglePrivate()}
-              title={t("collections.privateHint")}
-            >
-              <LockOutlined /> {t("collections.private")}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={!collection.private}
-              className={`collectionDetail__visibilityOption ${
-                collection.private
-                  ? ""
-                  : "collectionDetail__visibilityOption--active"
-              }`}
-              onClick={() => collection.private && togglePrivate()}
-              title={t("collections.sharedHint")}
-            >
-              <LinkOutlined /> {t("collections.shared")}
-            </button>
-          </div>
-
           <div className="collectionDetail__actions">
-            {!collection.private && collection.uuid && (
-              <Tooltip title={t("collections.copyLink")}>
+            {isOwner && (
+              <Tooltip
+                title={
+                  sharedCount > 0
+                    ? t("collections.collaboratorsCount", {
+                        count: sharedCount,
+                      })
+                    : t("collections.share")
+                }
+              >
+                <Badge
+                  count={sharedCount}
+                  size="small"
+                  offset={[-4, 4]}
+                  className="collectionDetail__shareBadge"
+                >
+                  <button
+                    type="button"
+                    className="personal__iconButton"
+                    aria-label={t("collections.share")}
+                    onClick={() => setSharing(true)}
+                  >
+                    <UserAddOutlined />
+                  </button>
+                </Badge>
+              </Tooltip>
+            )}
+            {!isOwner && (
+              <Confirm
+                icon={<LogoutOutlined />}
+                title={t("confirm.leaveCollection", {
+                  title: collection.title,
+                })}
+                description={t("confirm.leaveCollectionText")}
+                okText={t("confirm.leave")}
+                cancelText={t("confirm.cancel")}
+                onConfirm={leaveCollection}
+              >
                 <button
                   type="button"
-                  className="personal__iconButton"
-                  aria-label={t("collections.copyLink")}
-                  onClick={() => copyCollectionLink(collection.uuid)}
+                  className="personal__iconButton personal__iconButton--danger"
+                  aria-label={t("collections.leave")}
+                  title={t("collections.leave")}
                 >
-                  <LinkOutlined />
+                  <LogoutOutlined />
                 </button>
-              </Tooltip>
+              </Confirm>
             )}
-            {collection.uuid && count > 0 && (
-              <Tooltip title={t("collections.openInGallery")}>
-                <Link
-                  to={`/collection/${collection.uuid}`}
-                  className="personal__iconButton"
-                  aria-label={t("collections.openInGallery")}
-                >
-                  <ExpandOutlined />
-                </Link>
-              </Tooltip>
-            )}
-            <Confirm
-              icon={<DeleteOutlined />}
-              title={t("confirm.deleteCollection", {
-                title: collection.title,
-              })}
-              description={t("confirm.deleteCollectionText")}
-              okText={t("confirm.delete")}
-              cancelText={t("confirm.cancel")}
-              onConfirm={deleteCollection}
-            >
-              <button
-                type="button"
-                className="personal__iconButton personal__iconButton--danger"
-                aria-label={t("collections.delete")}
-                title={t("collections.delete")}
+            {isOwner && (
+              <Confirm
+                icon={<DeleteOutlined />}
+                title={t("confirm.deleteCollection", {
+                  title: collection.title,
+                })}
+                description={t("confirm.deleteCollectionText")}
+                okText={t("confirm.delete")}
+                cancelText={t("confirm.cancel")}
+                onConfirm={deleteCollection}
               >
-                <DeleteOutlined />
-              </button>
-            </Confirm>
+                <button
+                  type="button"
+                  className="personal__iconButton personal__iconButton--danger"
+                  aria-label={t("collections.delete")}
+                  title={t("collections.delete")}
+                >
+                  <DeleteOutlined />
+                </button>
+              </Confirm>
+            )}
           </div>
         </div>
+
+        {isOwner && (
+          <ShareCollectionModal
+            collection={collection}
+            open={sharing}
+            onClose={() => setSharing(false)}
+          />
+        )}
 
         {count === 0 ? (
           <div className="personal__empty">
@@ -251,7 +264,7 @@ export const CollectionDetail = observer(
                     <button
                       type="button"
                       className="personalGrid__open"
-                      onClick={() => setFullscreen(picture)}
+                      onClick={() => setFullscreen(picture.id)}
                       aria-label={`#${picture.id}`}
                     >
                       <CollectionThumb picture={picture} />
@@ -283,10 +296,12 @@ export const CollectionDetail = observer(
           </>
         )}
 
-        {fullscreen && (
-          <FullscreenPicture
-            picture={fullscreen}
-            onClose={() => setFullscreen(null)}
+        {opened && (
+          <GalleryOverlaySimple
+            picKey={opened.key}
+            setShowSingleGallery={() => setFullscreen(null)}
+            onPrevious={previous ? () => setFullscreen(previous.id) : undefined}
+            onNext={next ? () => setFullscreen(next.id) : undefined}
           />
         )}
       </div>

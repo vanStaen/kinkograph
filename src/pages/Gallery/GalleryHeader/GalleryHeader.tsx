@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { observer } from "mobx-react";
 import { Avatar, Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
@@ -19,19 +19,10 @@ import diaboliAvatar from "../../../img/diaboliAvatar.png";
 
 import "./GalleryHeader.less";
 
-export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
+export const GalleryHeader = observer(({ tagInUrl }) => {
   const spinIcon = (
     <LoadingOutlined style={{ fontSize: 20, color: "var(--kg-accent)" }} spin />
   );
-
-  useEffect(() => {
-    const elementHeader = document.getElementById("galleryHeader__main");
-    if (elementHeader && hideFilter) {
-      setTimeout(() => {
-        elementHeader.style.height = "110px";
-      }, 500);
-    }
-  }, [subTitle]);
 
   useNotificationsPolling(settingsStore.hasAccount);
   const hasNewNotifications =
@@ -46,14 +37,9 @@ export const GalleryHeader = observer(({ tagInUrl, hideFilter, subTitle }) => {
 
   return (
     <header className="galleryHeader__main" id="galleryHeader__main">
-      {hideFilter ? (
-        <div className="filter__container"></div>
-      ) : (
-        <Filter tagInUrl={tagInUrl} />
-      )}
+      <Filter tagInUrl={tagInUrl} />
       <div className="galleryHeader__title">
         <div className="galleryHeader__wordmark">kinkograph</div>
-        {subTitle && <div className="galleryHeader__subtitle">{subTitle}</div>}
       </div>
 
       <div

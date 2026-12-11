@@ -46,6 +46,7 @@ describe("emailPreferencesService", () => {
         followingUploads: false,
         favorited: "never",
         contactReply: true,
+        collectionInvite: true,
         digest: "weekly",
       },
     });
@@ -91,6 +92,7 @@ describe("emailPreferencesService", () => {
       followingUploads: false,
       favorited: "never",
       contactReply: false,
+      collectionInvite: false,
       digest: "never",
     });
     expect(result.settings.friendRequest).toBe(false);

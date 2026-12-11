@@ -62,6 +62,7 @@ export const IN_APP_NOTIFICATIONS = [
   "followingUploads",
   "favorited",
   "contactReply",
+  "collectionInvite",
 ] as const;
 
 export type InAppNotificationKind = (typeof IN_APP_NOTIFICATIONS)[number];
@@ -225,14 +226,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
         help: true,
       },
       {
-        key: "collectionsVisibility",
-        type: "segmented",
-        options: ["everyone", "friends", "nobody"],
-        defaultValue: "nobody",
-        storage: "profilSettings",
-        help: true,
-      },
-      {
         key: "listed",
         type: "switch",
         defaultValue: true,
@@ -280,6 +273,13 @@ export const SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
       },
       {
         key: "contactReply",
+        type: "switch",
+        defaultValue: true,
+        storage: "emailSettings",
+        help: true,
+      },
+      {
+        key: "collectionInvite",
         type: "switch",
         defaultValue: true,
         storage: "emailSettings",

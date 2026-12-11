@@ -31,6 +31,7 @@ const SETTINGS = {
   followingUploads: false,
   favorited: "never",
   contactReply: true,
+  collectionInvite: true,
   digest: "quarterly",
 };
 
@@ -107,6 +108,7 @@ describe("EmailPreferences Page", () => {
         followingUploads: false,
         favorited: "never",
         contactReply: false,
+        collectionInvite: false,
         digest: "never",
       }),
     );

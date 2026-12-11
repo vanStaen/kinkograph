@@ -21,20 +21,13 @@ import { Following } from "./Following";
 import { Friends } from "./Friends";
 import { MyPictures } from "./MyPictures";
 import { ProfileFavorites } from "./ProfileFavorites";
-import { ProfileCollections } from "./ProfileCollections";
 import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
 import { GOLD_THEME } from "../../style/goldTheme";
 
 import "./Profile.less";
 
 const OWN_TABS = ["pictures", "activity", "following", "friends"];
-const VISITOR_TABS = [
-  "activity",
-  "following",
-  "friends",
-  "favorites",
-  "collections",
-];
+const VISITOR_TABS = ["activity", "following", "friends", "favorites"];
 
 /** The profile of a user, as the viewer sees it */
 const ProfileView = observer(({ username }: { username: string }) => {
@@ -99,16 +92,15 @@ const ProfileView = observer(({ username }: { username: string }) => {
     activity: true,
     following: true,
   };
-  // The favorites and the collections only show when the user opens them
-  // to the viewer (one's own have their own pages)
+  // The favorites only show when the user opens them to the viewer (one's
+  // own have their own page)
   const tabs = (profile.isOwn ? OWN_TABS : VISITOR_TABS).filter(
     (tab) =>
       tab === "pictures" ||
       (visibility.profile &&
         (tab !== "activity" || visibility.activity) &&
         (tab !== "following" || visibility.following) &&
-        (tab !== "favorites" || visibility.favorites) &&
-        (tab !== "collections" || visibility.collections)),
+        (tab !== "favorites" || visibility.favorites)),
   );
   const requestedTab = searchParams.get("tab");
   const activeTab =
@@ -153,11 +145,6 @@ const ProfileView = observer(({ username }: { username: string }) => {
       key: "favorites",
       label: t("profile.tabFavorites"),
       children: <ProfileFavorites username={profile.user.username} />,
-    },
-    {
-      key: "collections",
-      label: t("profile.tabCollections"),
-      children: <ProfileCollections username={profile.user.username} />,
     },
   ].filter((item) => item && tabs.includes(item.key)) as {
     key: string;

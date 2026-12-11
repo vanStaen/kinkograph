@@ -44,7 +44,7 @@ const renderPanel = () =>
     <MemoryRouter initialEntries={["/favorites"]}>
       <Routes>
         <Route path="/favorites" element={<FavoritesPanel />} />
-        <Route path="/my-collections" element={<div>collections page</div>} />
+        <Route path="/collections" element={<div>collections page</div>} />
         <Route path="/" element={<div>gallery page</div>} />
       </Routes>
     </MemoryRouter>,
@@ -64,7 +64,9 @@ describe("FavoritesPanel", () => {
   it("shows the favorites, the latest first", async () => {
     favoriteStore.setFavoritesId([1, 2, 3]);
     renderPanel();
-    expect(screen.getByText("collections.pictures:3")).toBeInTheDocument();
+    expect(
+      screen.queryByText("collections.pictures:3"),
+    ).not.toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: /^#/ })).toHaveLength(3),
     );

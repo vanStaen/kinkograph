@@ -75,6 +75,7 @@ describe("defaults", () => {
       followingUploads: false,
       favorited: "never",
       contactReply: true,
+      collectionInvite: true,
       digest: "quarterly",
     });
   });

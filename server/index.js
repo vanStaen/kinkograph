@@ -8,7 +8,7 @@ import { fileURLToPath } from "url";
 import db from "./models/index.js";
 import isAuth from "./middleware/isAuth.js";
 import cookieSession from "./middleware/cookieSession.js";
-import { getSpaStatus } from "./lib/spaStatus.js";
+import { getSpaStatus, wantsAppPage } from "./lib/spaStatus.js";
 import { updateSchema } from "./lib/schemaUpdates.js";
 import redirectTraffic from "./middleware/redirectTraffic.js";
 import maintenanceGuard, {
@@ -63,6 +63,19 @@ db.sequelize
     console.warn("Database sync failed:", err.message);
   });
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BUILD_DIR = path.join(__dirname, "..", "build");
+const sendApp = (req, res) => {
+  // The app renders its 404 page, the status tells it to crawlers too
+  res.status(getSpaStatus(req.path));
+  res.sendFile(path.join(BUILD_DIR, "index.html"));
+};
+
+// A page of the app at a path of the API (/collections): a browser loading
+// it gets the app, not the JSON of the API. Before the maintenance guard:
+// in maintenance, the app shows its maintenance page itself.
+app.use((req, res, next) => (wantsAppPage(req) ? sendApp(req, res) : next()));
+
 // Offline for maintenance: the API of the app answers 503 to everybody but
 // an admin. Logging in (/auth), the admin API, the maintenance status and
 // the healthcheck stay open, so that an admin can always log in and bring
@@ -89,16 +102,9 @@ app.use("/maintenance", MaintenanceRouter);
 // For uptime checks: the server answers (whatever the maintenance mode)
 app.get("/healthcheck", (req, res) => res.status(200).json({ status: "ok" }));
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUILD_DIR = path.join(__dirname, "..", "build");
-
 // Serve the React app (built by `npm run build`)
 app.use(express.static(BUILD_DIR));
-app.get(/.+/, (req, res) => {
-  // The app renders its 404 page, the status tells it to crawlers too
-  res.status(getSpaStatus(req.path));
-  res.sendFile(path.join(BUILD_DIR, "index.html"));
-});
+app.get(/.+/, sendApp);
 
 // Last resort error handler: answer JSON instead of an HTML stack trace.
 // eslint-disable-next-line no-unused-vars

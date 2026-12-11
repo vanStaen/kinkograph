@@ -38,7 +38,6 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   requestFriendship: jest.fn().mockResolvedValue({ friendship: "requested" }),
   removeFriendship: jest.fn(),
   getFavorites: jest.fn().mockResolvedValue([]),
-  getSharedCollections: jest.fn().mockResolvedValue([]),
   block: jest.fn().mockResolvedValue({ isBlocked: true }),
   unblock: jest.fn().mockResolvedValue({ isBlocked: false }),
   uploadPicture: jest.fn(),
@@ -372,7 +371,7 @@ describe("Profile page", () => {
       window.getComputedStyle = getComputedStyle;
     });
 
-    it("shows the favorites and the shared collections the user opens", async () => {
+    it("shows the favorites the user opens, and never collections", async () => {
       mocked.getProfile.mockResolvedValue(
         profile({
           visibility: {
@@ -380,31 +379,25 @@ describe("Profile page", () => {
             activity: true,
             following: true,
             favorites: true,
-            collections: true,
           },
         }),
       );
-      mocked.getSharedCollections.mockResolvedValue([
-        { uuid: "u1", title: "Ropes", desc: null, count: 2 },
-      ]);
       renderAt("/profile/jane");
       expect(
         await screen.findByText("profile.tabFavorites"),
       ).toBeInTheDocument();
-      fireEvent.click(screen.getByText("profile.tabCollections"));
-      const link = await screen.findByRole("link", { name: /Ropes/ });
-      expect(link).toHaveAttribute("href", "/collection/u1");
+      expect(
+        screen.queryByRole("tab", { name: /collection/i }),
+      ).not.toBeInTheDocument();
+      expect(screen.getAllByRole("tab").length).toBeGreaterThan(0);
     });
 
-    it("hides the favorites and the collections by default", async () => {
+    it("hides the favorites by default", async () => {
       mocked.getProfile.mockResolvedValue(profile());
       renderAt("/profile/jane");
       await screen.findByText("profile.tabActivity");
       expect(
         screen.queryByText("profile.tabFavorites"),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText("profile.tabCollections"),
       ).not.toBeInTheDocument();
     });
 

@@ -88,25 +88,13 @@
 .galleryHeader__wordmark {
   font-size: 17px;
   font-weight: 300;
+  line-height: 1.4;
   letter-spacing: 0.6em;
   // Trailing letter-spacing pushes the word off-centre: compensate for it
   padding-left: 0.6em;
   color: var(--kg-text-muted);
   white-space: nowrap;
   user-select: none;
-}
-
-.galleryHeader__subtitle {
-  position: relative;
-  z-index: 3;
-  margin-top: 10px;
-  padding-bottom: 18px;
-  font-size: 13px;
-  font-weight: 300;
-  letter-spacing: 0.4em;
-  padding-left: 0.4em;
-  text-transform: uppercase;
-  color: var(--kg-text);
 }
 
 .galleryHeader__profile {
@@ -188,18 +176,6 @@
   opacity: 0.33;
 }
 
-@media (min-width: 1024px) {
-  .galleryHeader__wordmark {
-    font-size: 22px;
-  }
-}
-
-@media (min-width: 1440px) {
-  .galleryHeader__wordmark {
-    font-size: 26px;
-  }
-}
-
 @media (max-width: 600px) {
   .galleryHeader__main {
     grid-template-columns: 48px 1fr 48px;
@@ -217,22 +193,8 @@
   }
 
   .galleryHeader__wordmark {
-    font-size: 13px;
+    font-size: 15px;
     letter-spacing: 0.45em;
     padding-left: 0.45em;
-  }
-
-  .galleryHeader__subtitle {
-    font-size: 11px;
-    letter-spacing: 0.25em;
-    padding-left: 0.25em;
-  }
-}
-
-@media (max-width: 360px) {
-  .galleryHeader__wordmark {
-    font-size: 11px;
-    letter-spacing: 0.3em;
-    padding-left: 0.3em;
   }
 }

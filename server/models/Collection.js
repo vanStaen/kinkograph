@@ -28,6 +28,12 @@ export const Collection = sequelize.sequelize.define("collection", {
     type: DataTypes.ARRAY(DataTypes.INTEGER),
     defaultValue: [],
   },
+  // The users invited to it, who have not accepted yet: they join
+  // sharedWith once they accept
+  pendingWith: {
+    type: DataTypes.ARRAY(DataTypes.INTEGER),
+    defaultValue: [],
+  },
   private: {
     type: DataTypes.BOOLEAN,
     defaultValue: false,

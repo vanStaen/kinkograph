@@ -1,13 +1,11 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import {
-  AppstoreOutlined,
-  LockOutlined,
-  LinkOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined, TeamOutlined } from "@ant-design/icons";
 
 import type { CollectionData } from "../../store/collectionStore";
+import { ownsCollection } from "../../store/collectionStore";
+import { displayName } from "../../pages/Profile/profileApi";
 import { CollectionThumb } from "./CollectionThumb";
 import type { CollectionPicture } from "./useCollectionPictures";
 
@@ -26,6 +24,8 @@ export const CollectionCard = observer(
     const { t } = useTranslation();
     const coverIds = collection.pictures.slice(0, COVER_SIZE);
     const count = collection.pictures.length;
+    const isOwner = ownsCollection(collection);
+    const collaborators = collection.collaborators?.length ?? 0;
 
     return (
       <button
@@ -47,17 +47,26 @@ export const CollectionCard = observer(
         </div>
         <div className="collectionCard__info">
           <div className="collectionCard__title">{collection.title}</div>
+          {!isOwner && collection.owner && (
+            <div className="collectionCard__owner">
+              {t("collections.sharedBy", {
+                name: displayName(collection.owner),
+              })}
+            </div>
+          )}
           <div className="collectionCard__meta">
-            <span>{t("collections.pictures", { count })}</span>
-            <span
-              className={`collectionCard__visibility ${
-                collection.private ? "" : "collectionCard__visibility--shared"
-              }`}
-            >
-              {collection.private ? <LockOutlined /> : <LinkOutlined />}
-              {collection.private
-                ? t("collections.private")
-                : t("collections.shared")}
+            <span>
+              {t("collections.pictures", { count })}
+              {collaborators > 0 && (
+                <span
+                  className="collectionCard__team"
+                  title={t("collections.collaboratorsCount", {
+                    count: collaborators,
+                  })}
+                >
+                  <TeamOutlined /> {collaborators}
+                </span>
+              )}
             </span>
           </div>
         </div>

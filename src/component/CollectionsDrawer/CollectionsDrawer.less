@@ -177,19 +177,6 @@
   color: var(--kg-text-subtle);
 }
 
-.collectionCard__visibility {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.collectionCard__visibility--shared {
-  color: var(--kg-accent);
-}
-
 .collectionCard__formActions {
   display: flex;
   justify-content: flex-end;
@@ -199,10 +186,12 @@
 
 // One collection ----------------------------------------------------------
 
+// The back button, the title, and the actions of the collection: one line
 .collectionDetail__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
+  margin-bottom: 24px;
 }
 
 .collectionDetail__heading {
@@ -263,59 +252,9 @@
   color: var(--kg-text-subtle);
 }
 
-.collectionDetail__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 22px 0 24px;
-  padding-left: 60px;
-}
-
-.collectionDetail__visibility {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--kg-border-subtle);
-  border-radius: 999px;
-  background-color: var(--kg-fill);
-}
-
-.collectionDetail__visibilityOption {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--kg-text-subtle);
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    background-color 0.2s;
-
-  &:hover {
-    color: var(--kg-text);
-  }
-
-  &:focus-visible {
-    outline: 1px solid var(--kg-accent);
-  }
-}
-
-.collectionDetail__visibilityOption--active,
-.collectionDetail__visibilityOption--active:hover {
-  background-color: var(--kg-hover-soft);
-  color: var(--kg-accent);
-  cursor: default;
-}
-
 .collectionDetail__actions {
   display: flex;
+  flex: 0 0 auto;
   gap: 10px;
 }
 
@@ -325,14 +264,8 @@
     gap: 20px 12px;
   }
 
-  .collectionDetail__toolbar {
-    padding-left: 0;
+  .collectionDetail__top {
     gap: 10px;
-  }
-
-  .collectionDetail__visibilityOption {
-    padding: 7px 10px;
-    letter-spacing: 0.1em;
   }
 
   .collectionDetail__actions {
@@ -343,4 +276,182 @@
   .collectionDetail__titleInput {
     font-size: 18px;
   }
+}
+
+.collectionCard__owner {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionCard__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+.collectionDetail__shareBadge .ant-badge-count {
+  box-shadow: none;
+  background: var(--kg-accent);
+  color: #000;
+  pointer-events: none;
+}
+
+/* The invitations to collections, above the collections */
+.collectionInvitations {
+  margin-bottom: 26px;
+}
+
+.collectionInvitations__title {
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle);
+}
+
+.collectionInvitations__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collectionInvitation {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--kg-accent);
+  border-radius: 8px;
+}
+
+.collectionInvitation__cover {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--kg-border-subtle);
+  font-size: 20px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionInvitation__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.collectionInvitation__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.collectionInvitation__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collectionInvitation__from {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionInvitation__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .collectionInvitation {
+    flex-wrap: wrap;
+  }
+
+  .collectionInvitation__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* The share modal (rendered outside of the page) */
+.collectionShare__help {
+  margin-bottom: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__search {
+  width: 100%;
+}
+
+.collectionShare__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collectionShare__username {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__listTitle {
+  margin: 22px 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__empty {
+  font-size: 13px;
+  color: var(--kg-text-subtle);
+}
+
+.collectionShare__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collectionShare__person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.collectionShare__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collectionShare__pending {
+  margin: 0;
+}
+
+.collectionShare__remove {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--kg-text-subtle);
+  cursor: pointer;
+}
+
+.collectionShare__remove:hover {
+  color: var(--kg-accent);
 }

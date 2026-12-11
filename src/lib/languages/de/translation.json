@@ -207,11 +207,6 @@
       "favoritesVisibility_friends": "Freunde",
       "favoritesVisibility_nobody": "Niemand",
       "favoritesVisibilityHelp": "Ein Tab „Favoriten“ auf deinem Profil.",
-      "collectionsVisibility": "Wer meine geteilten Sammlungen sieht",
-      "collectionsVisibility_everyone": "Alle",
-      "collectionsVisibility_friends": "Freunde",
-      "collectionsVisibility_nobody": "Niemand",
-      "collectionsVisibilityHelp": "Ein Tab „Sammlungen“ auf deinem Profil mit den Sammlungen, die du geteilt hast. Private Sammlungen werden nie gezeigt.",
       "listed": "In den Listen anderer erscheinen",
       "listedHelp": "Wenn aus, erscheinst du nicht in den Freundes- und Folgt-Listen anderer Profile.",
       "blocked": "Blockierte Nutzer",
@@ -241,7 +236,9 @@
       "favorited_daily": "Einmal am Tag",
       "favoritedHelp": "Wenn andere Nutzer deine hochgeladenen Bilder zu ihren Favoriten hinzufügen. „Sofort“ fasst die von ein paar Minuten in einer E-Mail zusammen.",
       "contactReply": "Kinkograph beantwortet meine Nachricht",
-      "contactReplyHelp": "Wenn das Team auf eine Nachricht antwortet, die du über die Kontaktseite geschrieben hast."
+      "contactReplyHelp": "Wenn das Team auf eine Nachricht antwortet, die du über die Kontaktseite geschrieben hast.",
+      "collectionInvite": "Ich werde zu einer Sammlung eingeladen",
+      "collectionInviteHelp": "Wenn dich jemand einlädt, Bilder zu seiner Sammlung hinzuzufügen."
     },
     "uploads": {
       "title": "Uploads",
@@ -310,7 +307,8 @@
       "notifyModeration": "Meine Bilder wurden geprüft",
       "notifyFollowingUploads": "Leute, denen ich folge, stellen Bilder online",
       "notifyFavorited": "Meine Bilder werden favorisiert",
-      "notifyContactReply": "Kinkograph beantwortet meine Nachricht"
+      "notifyContactReply": "Kinkograph beantwortet meine Nachricht",
+      "notifyCollectionInvite": "Ich werde zu einer Sammlung eingeladen"
     }
   },
   "confirm": {
@@ -321,7 +319,10 @@
     "deleteTag": "Den Tag „{{tag}}“ löschen?",
     "deleteTagText": "Er wird aus der Liste der Tags entfernt. Das kann nicht rückgängig gemacht werden.",
     "deleteCollection": "Die Sammlung „{{title}}“ löschen?",
-    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie."
+    "deleteCollectionText": "Nur die Sammlung wird gelöscht: Ihre Bilder bleiben in der Galerie.",
+    "leave": "Verlassen",
+    "leaveCollection": "Die Sammlung „{{title}}“ verlassen?",
+    "leaveCollectionText": "Sie wird nicht mehr mit dir geteilt. Ihr Besitzer kann sie wieder mit dir teilen."
   },
   "errors": {
     "tryAgain": "Erneut versuchen",
@@ -372,7 +373,6 @@
     "text": "Diese Seite existiert nicht.",
     "picture": "Dieses Bild existiert nicht oder wurde entfernt.",
     "tag": "Kein Bild hat den Tag „{{tag}}“.",
-    "collection": "Diese Sammlung existiert nicht oder wurde gelöscht.",
     "title": "Seite nicht gefunden"
   },
   "maintenance": {
@@ -488,11 +488,6 @@
     "count_other": "{{count}} Sammlungen",
     "pictures_one": "{{count}} Bild",
     "pictures_other": "{{count}} Bilder",
-    "private": "Privat",
-    "privateHint": "Nur du kannst sie sehen",
-    "shared": "Geteilt",
-    "sharedHint": "Jeder mit dem Link kann sie sehen",
-    "visibility": "Wer sie sehen kann",
     "new": "Neue Sammlung",
     "newHint": "Bilder zusammenfassen",
     "namePlaceholder": "Name der Sammlung",
@@ -501,15 +496,31 @@
     "back": "Alle Sammlungen",
     "rename": "Umbenennen",
     "delete": "Sammlung löschen",
-    "copyLink": "Link zum Teilen kopieren",
-    "linkCopied": "Link kopiert",
-    "linkCopyFailed": "Der Link konnte nicht kopiert werden",
-    "openInGallery": "In der Galerie öffnen",
     "removePicture": "Aus der Sammlung entfernen",
     "empty": "Noch keine Sammlung",
     "emptyText": "Erstelle eine und klicke dann in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hinzuzufügen.",
     "emptyCollection": "Diese Sammlung ist leer",
-    "emptyCollectionText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hier hinzuzufügen."
+    "emptyCollectionText": "Klicke in der Galerie mit der rechten Maustaste auf ein Bild (auf dem Handy lange drücken), um es hier hinzuzufügen.",
+    "collaborators": "Geteilt mit",
+    "collaboratorsCount_one": "Mit {{count}} Person geteilt",
+    "collaboratorsCount_other": "Mit {{count}} Personen geteilt",
+    "noCollaborators": "Noch mit niemandem geteilt.",
+    "removeCollaborator": "Nicht mehr mit {{name}} teilen",
+    "sharedBy": "Geteilt von {{name}}",
+    "leave": "Sammlung verlassen",
+    "share": "Teilen",
+    "shareTitle": "„{{title}}“ teilen",
+    "shareHelp": "Die Personen, die du einlädst, bekommen eine E-Mail. Sobald sie annehmen, sehen sie die Sammlung in ihren Sammlungen und können Bilder hinzufügen und entfernen.",
+    "searchUser": "Nach Benutzername oder Name suchen",
+    "searchUserHint": "Mindestens 2 Buchstaben eingeben",
+    "noUserFound": "Niemand gefunden",
+    "done": "Fertig",
+    "invitations": "Einladungen",
+    "invitedBy": "{{name}} lädt dich ein, Bilder hinzuzufügen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "pending": "Ausstehend",
+    "cancelInvitation": "Einladung von {{name}} zurückziehen"
   },
   "profile": {
     "title": "Profil",
@@ -583,11 +594,7 @@
     "adultFlag": "18+ (Inhalt für Erwachsene)",
     "participants": "Beteiligte",
     "tabFavorites": "Favoriten",
-    "tabCollections": "Sammlungen",
     "noFavorites": "Noch keine Favoriten.",
-    "noCollections": "Noch keine geteilte Sammlung.",
-    "collectionCount_one": "{{count}} Bild",
-    "collectionCount_other": "{{count}} Bilder",
     "lastOnline": "Zuletzt online {{when}}",
     "lastOnlineToday": "heute",
     "lastOnlineYesterday": "gestern",
@@ -634,7 +641,8 @@
     "loadFailed": "Die Benachrichtigungen konnten nicht geladen werden",
     "new": "Neu",
     "earlier": "Früher",
-    "dismiss": "Diese Benachrichtigung entfernen"
+    "dismiss": "Diese Benachrichtigung entfernen",
+    "collectionInvite": "{{username}} lädt dich zur Sammlung „{{title}}“ ein"
   },
   "gallery": {
     "pagination": "Seiten der Galerie"

@@ -147,6 +147,29 @@ export const notificationService = {
     }
   },
 
+  /** `ownerId` invited `userId` to their collection `title` */
+  async collectionInvite(userId, ownerId, title) {
+    try {
+      const owner = await senderOf(ownerId);
+      if (!owner) return false;
+      await notifyInApp(userId, "collectionInvite", {
+        username: owner.username,
+        title,
+      });
+      const user = await recipientFor(userId, "collectionInvite");
+      if (!user) return false;
+      return await mailService.send(user.email, "collectionInvite", {
+        username: user.username,
+        from: displayName(owner),
+        title,
+        link: `https://${MAIN_DOMAIN}/collections`,
+      });
+    } catch (err) {
+      logError("collection invitation")(err);
+      return false;
+    }
+  },
+
   /** `followerId` started following `followedId` */
   async newFollower(followedId, followerId) {
     try {
