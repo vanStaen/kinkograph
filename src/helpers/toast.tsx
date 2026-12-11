@@ -8,8 +8,8 @@ import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
  */
 export const NOTIFICATION_PLACEMENT = "bottomRight" as const;
 
-// Above the footer of the pages, with the usual antd margin
-const NOTIFICATION_BOTTOM = 24 + 36;
+// Just above the footer of the pages
+const NOTIFICATION_BOTTOM = 9 + 36;
 
 /** Sets the defaults of every notification; called once by the app */
 export const configureNotifications = (): void => {
