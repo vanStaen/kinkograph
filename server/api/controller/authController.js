@@ -73,16 +73,7 @@ router.delete("/resetGuestAccess", async (req, res) => {
 // Has access?
 router.get("/access", async (req, res) => {
   try {
-    const hasAccess = await authService.access(req);
-    if (hasAccess) {
-      res.status(200).json({
-        access: hasAccess,
-      });
-    } else {
-      res.status(200).json({
-        access: false,
-      });
-    }
+    res.status(200).json(await authService.access(req));
   } catch (err) {
     res.status(400).json({
       error: `${err}`,

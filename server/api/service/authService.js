@@ -115,13 +115,15 @@ export const authService = {
     }
   },
 
+  /**
+   * Whether the session gives access, and whether it is a guest's: the
+   * client must never take a guest session for a member's.
+   */
   async access(req) {
-    if (req.isAuth === true) {
-      // Return true if has access
-      return true;
-    } else {
-      return false;
+    if (req.isAuth !== true) {
+      return { access: false, guest: false };
     }
+    return { access: true, guest: req.userId === GUEST_USER_ID };
   },
 
   async code(req, code) {

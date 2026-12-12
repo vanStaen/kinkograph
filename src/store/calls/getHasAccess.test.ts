@@ -14,14 +14,28 @@ describe("getHasAccess", () => {
 
   it("returns the server's answer", async () => {
     mockedApiRequest.mockResolvedValue({ access: true });
-    await expect(getHasAccess([])).resolves.toEqual({ access: true });
+    await expect(getHasAccess([])).resolves.toEqual({
+      access: true,
+      guest: false,
+    });
+  });
+
+  it("says when the session is a guest's", async () => {
+    mockedApiRequest.mockResolvedValue({ access: true, guest: true });
+    await expect(getHasAccess([])).resolves.toEqual({
+      access: true,
+      guest: true,
+    });
   });
 
   it("retries after a network error", async () => {
     mockedApiRequest
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValue({ access: true });
-    await expect(getHasAccess([0, 0])).resolves.toEqual({ access: true });
+    await expect(getHasAccess([0, 0])).resolves.toEqual({
+      access: true,
+      guest: false,
+    });
     expect(mockedApiRequest).toHaveBeenCalledTimes(2);
   });
 
@@ -29,7 +43,10 @@ describe("getHasAccess", () => {
     mockedApiRequest
       .mockRejectedValueOnce(new ApiError("network"))
       .mockResolvedValue({ access: true });
-    await expect(getHasAccess([0, 0])).resolves.toEqual({ access: true });
+    await expect(getHasAccess([0, 0])).resolves.toEqual({
+      access: true,
+      guest: false,
+    });
     expect(mockedApiRequest).toHaveBeenCalledTimes(2);
   });
 
@@ -37,7 +54,10 @@ describe("getHasAccess", () => {
     mockedApiRequest
       .mockRejectedValueOnce(new ApiError("server", "Server error (503)", 503))
       .mockResolvedValue({ access: false });
-    await expect(getHasAccess([0, 0])).resolves.toEqual({ access: false });
+    await expect(getHasAccess([0, 0])).resolves.toEqual({
+      access: false,
+      guest: false,
+    });
     expect(mockedApiRequest).toHaveBeenCalledTimes(2);
   });
 

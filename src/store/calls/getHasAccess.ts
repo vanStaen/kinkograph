@@ -18,11 +18,14 @@ const isRetryable = (err: unknown) =>
  */
 export const getHasAccess = async (
   retryDelays: number[] = RETRY_DELAYS_IN_MS,
-): Promise<{ access: boolean }> => {
+): Promise<{ access: boolean; guest: boolean }> => {
   for (let attempt = 0; ; attempt++) {
     try {
-      const data = await apiRequest<{ access: boolean }>("/auth/access/");
-      return { access: data?.access === true };
+      const data = await apiRequest<{ access: boolean; guest?: boolean }>(
+        "/auth/access/",
+      );
+      const access = data?.access === true;
+      return { access, guest: access && data?.guest === true };
     } catch (err) {
       if (attempt >= retryDelays.length || !isRetryable(err)) {
         throw err;
