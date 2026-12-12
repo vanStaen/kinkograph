@@ -61,6 +61,7 @@
 .collectionCard {
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-width: 0;
   padding: 0;
   border: none;
@@ -94,6 +95,10 @@
 .collectionCard__cover {
   position: relative;
   display: grid;
+  box-sizing: border-box;
+  // Full width set, not left to the flex stretch: with aspect-ratio, Safari
+  // sizes a cover from its content, a "+" alone gave a tiny square
+  width: 100%;
   gap: 2px;
   aspect-ratio: 1;
   overflow: hidden;
