@@ -573,7 +573,6 @@
     "notFound": "There is no profile at this address.",
     "loadFailed": "This profile could not be loaded",
     "actionFailed": "This could not be done",
-    "collectionsPrivate": "Private collections never show on a profile.",
     "guestNoProfile": "Guests have no profile: sign up to get yours.",
     "creditBy": "Uploaded by",
     "private": "This profile is private.",
