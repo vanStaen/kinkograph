@@ -65,11 +65,20 @@
   filter: blur(18px) !important;
 }
 
+// Keeps the blur of an 18+ picture from spilling out of its box
+.picture__container--veiled {
+  overflow: hidden;
+}
+
 // The extra blur layer laid over the 18+ pictures (above the picture,
 // under the hover info)
 .picture__adultVeil {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
+  // Hides the soft edge of the blurred picture underneath, so the veil
+  // has sharp edges
+  border: 5px solid var(--kg-bg);
   pointer-events: none;
   background: rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(16px);

@@ -94,7 +94,7 @@ export const PictureThumb = observer((props) => {
         ) : (
           <div
             id={`pictureContainer${props.picture.id}`}
-            className={`picture__container ${isLockedAdult ? "" : "pointer"} `}
+            className={`picture__container ${isLockedAdult ? "" : "pointer"} ${blurClass ? "picture__container--veiled" : ""} `}
             onClick={clickHandler}
             onMouseEnter={() => mouseHoverHandler(true)}
             onMouseLeave={() => mouseHoverHandler(false)}
