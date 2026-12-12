@@ -1,7 +1,7 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { Avatar, Spin } from "antd";
-import { LoadingOutlined } from "@ant-design/icons";
+import { LoadingOutlined, UserOutlined } from "@ant-design/icons";
 
 import { userStore } from "../../../store/userStore";
 import { authStore } from "../../../store/authStore";
@@ -15,8 +15,6 @@ import {
 import { notificationStore } from "../../../store/notificationStore";
 import { settingsStore } from "../../../store/settingsStore";
 
-import diaboliAvatar from "../../../img/diaboliAvatar.png";
-
 import "./GalleryHeader.less";
 
 export const GalleryHeader = observer(({ tagInUrl }) => {
@@ -29,11 +27,9 @@ export const GalleryHeader = observer(({ tagInUrl }) => {
     settingsStore.hasAccount && notificationStore.unread > 0;
 
   const isLoadingUser = !authStore.isGuest && userStore.isLoading;
-  const avatarSrc = authStore.isGuest
-    ? diaboliAvatar
-    : isLoadingUser
-      ? null
-      : userStore.avatar || diaboliAvatar;
+  // Without an avatar of their own, the user gets a plain icon
+  const avatarSrc =
+    authStore.isGuest || isLoadingUser ? null : userStore.avatar || null;
 
   return (
     <header className="galleryHeader__main" id="galleryHeader__main">
@@ -61,7 +57,13 @@ export const GalleryHeader = observer(({ tagInUrl }) => {
         >
           <Avatar
             src={avatarSrc}
-            icon={isLoadingUser && <Spin indicator={spinIcon} />}
+            icon={
+              isLoadingUser ? (
+                <Spin indicator={spinIcon} />
+              ) : (
+                !avatarSrc && <UserOutlined />
+              )
+            }
             className="galleryHeader__avatar"
             size={44}
           />
