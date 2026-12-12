@@ -10,6 +10,7 @@ import {
 } from "@ant-design/icons";
 
 import { getSinglePicture } from "../../store/calls/getSinglePicture";
+import { authStore } from "../../store/authStore";
 import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
@@ -118,7 +119,14 @@ export const GalleryOverlaySimple = (props: {
       setIsLoading(false);
       return;
     }
-    const url = await getPictureUrl(picturePath(res ?? { key }), "photos");
+    // Without an account, only the blurred version of an 18+ picture
+    const url = await getPictureUrl(
+      picturePath(
+        res ?? { key },
+        res?.adult_content && authStore.isGuest ? "_b" : "",
+      ),
+      "photos",
+    );
     try {
       await preloadImage(url);
     } catch (e) {
@@ -255,7 +263,7 @@ export const GalleryOverlaySimple = (props: {
               <LinkOutlined id="heart" className="overlay__heart" />
             </div>
             <img
-              className="overlay__picture"
+              className={`overlay__picture ${pic.adult_content && authStore.isGuest ? "overlay__pictureAdult" : ""}`}
               src={s3SignedUrl}
               alt={pic.id}
               key={`img__${pic.id}`}

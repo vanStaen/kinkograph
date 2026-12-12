@@ -6,13 +6,23 @@ import { v4 as uuid } from "uuid";
 import { pictureService } from "../service/pictureService.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
 import { getUrlFromS3 } from "../../helpers/S3/getUrlFromS3.js";
-import { createThumbnail } from "../../helpers/createThumbnail.js";
 import {
+  createBlurred,
+  createThumbnail,
+} from "../../helpers/createThumbnail.js";
+import { ensureBlurred } from "../../helpers/blurredPicture.js";
+import {
+  isMember,
   requireAdmin,
   requireAuth,
   requireMember,
 } from "../../middleware/guards.js";
-import { picturePath } from "../../helpers/picturePath.js";
+import {
+  BLURRED_SUFFIX,
+  keysOfPath,
+  picturePath,
+  suffixOfPath,
+} from "../../helpers/picturePath.js";
 import { stripMetadata } from "../../helpers/stripMetadata.js";
 import { settingsService } from "../service/settingsService.js";
 import { notificationService } from "../service/notificationService.js";
@@ -53,12 +63,37 @@ const sameUser = (a, b) =>
 const sendError = (res, err, status = 400) =>
   res.status(status).json({ error: `${err}` });
 
-// Get a signed URL to a picture stored on s3
+// Get a signed URL to a picture stored on s3. The users without an account
+// only get the blurred version (`_b`) of the 18+ pictures.
 router.post("/url/", async (req, res) => {
   try {
     const { path, bucket } = req.body;
     if (bucket !== "photos" || !isValidPicturePath(path)) {
       return sendError(res, "Invalid picture path");
+    }
+    const pictures = await pictureService.getPicturesByKeys(
+      keysOfPath(path) ?? [],
+    );
+    const asked = pictures.map((picture) => ({
+      picture,
+      suffix: suffixOfPath(path, picture),
+    }));
+    // Without an account (guests), only the blurred version of an 18+
+    // picture, and only the files of a known picture
+    if (!isMember(req)) {
+      if (
+        asked.length === 0 ||
+        asked.some(
+          ({ picture, suffix }) =>
+            picture.adult_content && suffix !== BLURRED_SUFFIX,
+        )
+      ) {
+        return sendError(res, "You need an account to see this picture", 403);
+      }
+    }
+    const blurred = asked.find(({ suffix }) => suffix === BLURRED_SUFFIX);
+    if (blurred) {
+      await ensureBlurred(blurred.picture);
     }
     const url = await getUrlFromS3(path, bucket);
     return res.send({ url });
@@ -112,6 +147,12 @@ router.post("/", requireMember, upload.single("file"), async (req, res) => {
 
     await uploadFileToS3(key, req.file, "photos", req.userId);
     await uploadFileToS3(`${key}_t`, thumbnail, "photos", req.userId);
+    await uploadFileToS3(
+      `${key}${BLURRED_SUFFIX}`,
+      await createBlurred(thumbnail.buffer),
+      "photos",
+      req.userId,
+    );
 
     const dimensions = sizeOf(req.file.buffer);
     const { originalname, mimetype } = req.file;

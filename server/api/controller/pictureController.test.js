@@ -14,6 +14,7 @@ jest.mock("../service/pictureService.js", () => ({
     addPicture: jest.fn(),
     getPictureById: jest.fn(),
     getPictureByKey: jest.fn(),
+    getPicturesByKeys: jest.fn(async () => []),
     patchPictureById: jest.fn(),
     deletePicture: jest.fn(),
     hasPictureWithFingerprint: jest.fn(),
@@ -43,6 +44,13 @@ jest.mock("../../helpers/createThumbnail.js", () => ({
     buffer: Buffer.from("t"),
     mimetype: "image/jpeg",
   })),
+  createBlurred: jest.fn(async () => ({
+    buffer: Buffer.from("b"),
+    mimetype: "image/jpeg",
+  })),
+}));
+jest.mock("../../helpers/blurredPicture.js", () => ({
+  ensureBlurred: jest.fn(),
 }));
 jest.mock("buffer-image-size", () => () => ({ width: 4, height: 3 }));
 jest.mock("../../helpers/S3/getUrlFromS3.js", () => ({
@@ -53,6 +61,7 @@ const { pictureService } = require("../service/pictureService.js");
 const { settingsService } = require("../service/settingsService.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { getUrlFromS3 } = require("../../helpers/S3/getUrlFromS3.js");
+const { ensureBlurred } = require("../../helpers/blurredPicture.js");
 const {
   router,
   MAX_PENDING_PICTURES_PER_USER,
@@ -109,6 +118,59 @@ describe.each([
     expect(pictureService.bulkUpdatePictures).not.toHaveBeenCalled();
     expect(pictureService.getAdultSuspects).not.toHaveBeenCalled();
     expect(pictureService.markAdultChecked).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /pictures/url", () => {
+  const GUEST = { "x-test-auth": "true", "x-test-user": "guest" };
+  const adult = { id: 1, key: "abc", userId: 7, adult_content: true };
+  const safe = { id: 2, key: "def", userId: 7, adult_content: false };
+  const askUrl = (headers, path) =>
+    call("POST", "/pictures/url", headers, { path, bucket: "photos" });
+
+  it("looks the picture up by the key in the path", async () => {
+    await askUrl(USER, "7/abc_t");
+    expect(pictureService.getPicturesByKeys).toHaveBeenCalledWith([
+      "abc_t",
+      "abc",
+    ]);
+  });
+
+  it.each([
+    ["a guest", GUEST],
+    ["a logged out visitor", {}],
+  ])(
+    "only gives %s the blurred version of an 18+ picture",
+    async (_, headers) => {
+      pictureService.getPicturesByKeys.mockResolvedValue([adult]);
+      for (const path of ["7/abc_t", "7/abc"]) {
+        expect((await askUrl(headers, path)).status).toBe(403);
+      }
+      expect(getUrlFromS3).not.toHaveBeenCalled();
+
+      const res = await askUrl(headers, "7/abc_b");
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ url: "https://s3/7/abc_b" });
+      expect(ensureBlurred).toHaveBeenCalledWith(adult);
+    },
+  );
+
+  it("gives a guest the pictures that are not 18+", async () => {
+    pictureService.getPicturesByKeys.mockResolvedValue([safe]);
+    expect((await askUrl(GUEST, "7/def_t")).status).toBe(200);
+    expect(ensureBlurred).not.toHaveBeenCalled();
+  });
+
+  it("gives a guest nothing that is not the file of a known picture", async () => {
+    pictureService.getPicturesByKeys.mockResolvedValue([]);
+    expect((await askUrl(GUEST, "7/unknown_t")).status).toBe(403);
+  });
+
+  it("gives a user every file of an 18+ picture", async () => {
+    pictureService.getPicturesByKeys.mockResolvedValue([adult]);
+    expect((await askUrl(USER, "7/abc_t")).status).toBe(200);
+    expect((await askUrl(USER, "7/abc")).status).toBe(200);
+    expect(ensureBlurred).not.toHaveBeenCalled();
   });
 });
 
@@ -286,6 +348,15 @@ describe("POST /pictures (upload)", () => {
       "photos",
       "7",
     );
+    // With its thumbnail and its blurred version
+    for (const key of ["uuid_t", "uuid_b"]) {
+      expect(uploadFileToS3).toHaveBeenCalledWith(
+        key,
+        expect.anything(),
+        "photos",
+        "7",
+      );
+    }
     expect(pictureService.addPicture).toHaveBeenCalledWith(
       "photo",
       "jpeg",

@@ -167,6 +167,7 @@ export const pictureService = {
       }
       await deleteFileFromS3(picturePath(picture), "photos");
       await deleteFileFromS3(picturePath(picture, "_t"), "photos");
+      await deleteFileFromS3(picturePath(picture, "_b"), "photos");
       await Picture.destroy({
         where: {
           key,
@@ -311,6 +312,17 @@ export const pictureService = {
       where: {
         original_name: name,
       },
+    });
+  },
+
+  /**
+   * The pictures (online or not) with one of these keys: who can see the
+   * file of a path of the photos bucket depends on them
+   */
+  async getPicturesByKeys(keys) {
+    return await Picture.findAll({
+      attributes: ["id", "key", "userId", "adult_content"],
+      where: { key: keys },
     });
   },
 
@@ -529,6 +541,7 @@ export const pictureService = {
     }
     await deleteFileFromS3(picturePath(picture), "photos");
     await deleteFileFromS3(picturePath(picture, "_t"), "photos");
+    await deleteFileFromS3(picturePath(picture, "_b"), "photos");
     await Picture.destroy({ where: { id: picture.id } });
     return true;
   },

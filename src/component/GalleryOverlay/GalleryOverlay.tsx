@@ -58,7 +58,14 @@ export const GalleryOverlay = observer(() => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    const url = await getPictureUrl(picturePath(selected), "photos");
+    // Without an account, only the blurred version of an 18+ picture
+    const url = await getPictureUrl(
+      picturePath(
+        selected,
+        selected.adult_content && authStore.isGuest ? "_b" : "",
+      ),
+      "photos",
+    );
 
     try {
       await preloadImage(url);

@@ -37,7 +37,11 @@ export const PictureThumb = observer((props) => {
 
   const loadImage = async () => {
     setIsLoading(true);
-    const url = await getPictureUrl(picturePath(props.picture, "_t"), "photos");
+    // Without an account, only the blurred version of an 18+ picture
+    const url = await getPictureUrl(
+      picturePath(props.picture, isLockedAdult ? "_b" : "_t"),
+      "photos",
+    );
     try {
       await preloadImage(url);
     } catch (e) {
