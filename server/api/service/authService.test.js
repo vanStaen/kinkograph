@@ -238,3 +238,19 @@ describe("authService.guest", () => {
     expect(member.session).toEqual({ token: "t" });
   });
 });
+
+describe("authService.access", () => {
+  it("tells a guest session from a member's", async () => {
+    expect(await authService.access({ isAuth: true, userId: "guest" })).toEqual(
+      { access: true, guest: true },
+    );
+    expect(await authService.access({ isAuth: true, userId: 7 })).toEqual({
+      access: true,
+      guest: false,
+    });
+    expect(await authService.access({ isAuth: false })).toEqual({
+      access: false,
+      guest: false,
+    });
+  });
+});

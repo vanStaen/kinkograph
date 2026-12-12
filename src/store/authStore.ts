@@ -64,9 +64,13 @@ export class AuthStore {
   checkAccess = async () => {
     try {
       const resultCheckAccess = await getHasAccess();
+      // The server says whether the session is a guest's: a guest session
+      // still open (e.g. its reset failed) must never pass for a member's
+      this.setIsGuest(resultCheckAccess.guest);
       this.setHasAccess(resultCheckAccess.access);
     } catch (err) {
       console.error(err);
+      this.setIsGuest(false);
       this.setHasAccess(false);
     }
     this.setLoading(false);

@@ -66,13 +66,7 @@ router.get("/export", requireMember, async (req, res) => {
 });
 
 // Get all user
-router.get("/", async (req, res) => {
-  if (!req.isAuth) {
-    res.status(401).json({
-      error: "Unauthorized",
-    });
-    return;
-  }
+router.get("/", requireMember, async (req, res) => {
   try {
     const getUser = await userService.getUser(req.userId);
     res.status(200).json({

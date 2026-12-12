@@ -79,28 +79,37 @@ const App = observer(() => {
   }, [isDark]);
 
   useEffect(() => {
-    authStore.resetIsGuest();
-    authStore.checkAccess();
-    userStore.fetchUserData();
-    // Development only: whether the backend runs the dev login shortcut
-    devStore.checkDevMode();
+    // One after the other: every request of a logged in session renews its
+    // cookie, so a request sent alongside the guest reset could bring the
+    // guest session back once the reset has cleared it.
+    const init = async () => {
+      await authStore.resetIsGuest();
+      await authStore.checkAccess();
+      // Development only: whether the backend runs the dev login shortcut
+      devStore.checkDevMode();
+    };
+    init();
   }, []);
 
+  // Once the access is known (not alongside the guest reset, see above)
+  const isAuthLoading = authStore.loading;
   useEffect(() => {
+    if (isAuthLoading) return;
     userStore.fetchUserData();
-  }, [authStore.hasAccess]);
+  }, [authStore.hasAccess, isAuthLoading]);
 
   // Offline for maintenance? Asked again once logged in or out (an admin
   // can use the app anyway), and every minute
   const hasAccess = authStore.hasAccess;
   useEffect(() => {
+    if (isAuthLoading) return;
     maintenanceStore.check();
     const interval = setInterval(
       maintenanceStore.check,
       MAINTENANCE_CHECK_INTERVAL_IN_MS,
     );
     return () => clearInterval(interval);
-  }, [hasAccess]);
+  }, [hasAccess, isAuthLoading]);
 
   // The language saved in the settings of a logged in user. Visitors keep
   // the one of their browser, or the one they picked on the welcome page.

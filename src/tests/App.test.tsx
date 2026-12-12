@@ -160,6 +160,21 @@ describe("App Component", () => {
     });
   });
 
+  test("checks the access only once the guest session is reset", async () => {
+    let finishReset: () => void = () => {};
+    (authStore.authStore.resetIsGuest as jest.Mock).mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishReset = resolve)),
+    );
+    render(<App />);
+
+    expect(authStore.authStore.resetIsGuest).toHaveBeenCalled();
+    expect(authStore.authStore.checkAccess).not.toHaveBeenCalled();
+    finishReset();
+    await waitFor(() => {
+      expect(authStore.authStore.checkAccess).toHaveBeenCalled();
+    });
+  });
+
   test("calls checkAccess and fetchUserData on mount", async () => {
     render(<App />);
 
