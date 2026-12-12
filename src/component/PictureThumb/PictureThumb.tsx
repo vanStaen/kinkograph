@@ -107,6 +107,11 @@ export const PictureThumb = observer((props) => {
               alt={props.picture.id}
               key={props.picture.id}
             />
+            {blurClass && (
+              // An extra blur layer on top of the 18+ picture: the blur of
+              // the picture alone still lets it show through
+              <div className="picture__adultVeil" aria-hidden="true" />
+            )}
             <div className="picture__tagMissing">
               {!props.picture.tags && "TAGS MISSING"}
             </div>
