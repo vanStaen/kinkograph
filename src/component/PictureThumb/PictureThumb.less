@@ -60,9 +60,22 @@
   overflow: hidden;
 }
 
-// The blur layer laid over the 18+ pictures (above the picture, under
-// the hover info). It does all the blurring: a blur on the picture
-// itself fades its edges, so the tile looked smaller than the others.
+// The 18+ picture itself stays blurred, so removing the layer above in
+// the browser doesn't reveal it. It is enlarged inside its clipped
+// container: the edges the blur fades fall outside, and the tile stays as
+// big as the others.
+.picture__blur {
+  filter: blur(5px) !important;
+  transform: scale(1.4);
+}
+
+// The 18+ pictures of a user who chose to blur them (see the settings)
+.picture__blur--strong {
+  filter: blur(18px) !important;
+}
+
+// The extra blur layer laid over the 18+ pictures (above the picture,
+// under the hover info)
 .picture__adultVeil {
   position: absolute;
   inset: 0;
@@ -70,20 +83,6 @@
   background: rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(40px);
   -webkit-backdrop-filter: blur(40px);
-}
-
-// Browsers without backdrop-filter blur the picture itself instead
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .picture__blur {
-    filter: blur(5px) !important;
-  }
-
-  // The 18+ pictures of a user who chose to blur them (see the settings)
-  .picture__blur--strong {
-    filter: blur(18px) !important;
-  }
 }
 
 .picture__id {
