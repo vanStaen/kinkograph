@@ -65,6 +65,10 @@ class ResizeObserverStub {
 }
 Object.assign(globalThis, { ResizeObserver: ResizeObserverStub });
 
+// antd's tag picker and grid are slow to render in jsdom, more so when every
+// suite runs at once on CI: the default 5s timeout made tests here flaky
+jest.setTimeout(30000);
+
 describe("PicAdmin", () => {
   beforeEach(() => {
     jest.clearAllMocks();
