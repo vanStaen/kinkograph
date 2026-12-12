@@ -202,8 +202,13 @@
   font-size: 10vh;
 }
 
+// An 18+ picture shown to a guest: its small blurred version (`_b`),
+// enlarged to the size of the picture
 .overlay__pictureAdult {
   filter: blur(10px) !important;
+  height: 80vh;
+  width: auto;
+  object-fit: contain;
 }
 
 .overlay__tagAdult {
