@@ -22,8 +22,8 @@ interface ProfileSidebarProps {
  * Beside every profile, whoever's it is: what the logged in user does
  * (upload pictures, find people). Black in the dark theme, white in the
  * light one, with a gold edge: never taken for a part of the profile shown.
- * On narrower screens it goes above the profile (whose length is unknown),
- * more compact: the upload and the search side by side.
+ * On narrower screens it goes above the profile (whose length is unknown)
+ * as a compact bar: oneself, the upload and the search on one row.
  */
 export const ProfileSidebar = observer(
   ({ onUploaded }: ProfileSidebarProps) => {
@@ -59,6 +59,7 @@ export const ProfileSidebar = observer(
             isUploading={isUploading}
             uploadProgress={progress}
             onFiles={upload}
+            shortLabel={t("profile.uploadTitle")}
           />
         </section>
 

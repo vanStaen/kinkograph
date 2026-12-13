@@ -306,55 +306,85 @@
   }
 }
 
-// Narrower screens: above the profile (its length is unknown), and more
-// compact: the logged in user on top, then the upload and the search side
-// by side (stacked on phones), the results opening under the search.
+// Narrower screens: above the profile (its length is unknown), as a
+// compact bar. One row: oneself, the upload, the search; the results open
+// under it, across the bar. The titles and helps go: the drop zone and the
+// field say what they do. The sections and the search melt into the grid
+// of the bar (display: contents), so each piece takes its own cell.
 @media (max-width: 1100px) {
   .sidebar {
     position: relative;
     top: auto;
     flex: none;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, auto) minmax(150px, 220px) minmax(0, 1fr);
     grid-template-areas:
-      "me me"
-      "upload search";
-    // The divider between the two goes all the way down
-    align-items: stretch;
+      "me upload search"
+      "results results results";
+    align-items: center;
+    gap: 0 12px;
     max-height: none;
     overflow: visible;
-    padding: 8px 0 4px;
+    padding: 12px 16px;
+    border-radius: 4px 12px 12px 4px;
     box-shadow: none;
+  }
+
+  .sidebar__section,
+  .userSearch {
+    display: contents;
+  }
+
+  .sidebar__title,
+  .sidebar__help,
+  .sidebar__meArrow,
+  .userSearch__note--hint {
+    display: none;
   }
 
   .sidebar__me {
     grid-area: me;
-    padding: 8px 12px;
-  }
-
-  .sidebar__section {
-    margin-top: 0;
-    padding: 14px 20px 12px;
-  }
-
-  .sidebar__section:not(.sidebar__section--search) {
-    grid-area: upload;
+    margin: 0;
+    padding: 0 12px 0 0;
     border-right: 1px solid var(--sidebar-line);
+    border-radius: 0;
+
+    &:hover,
+    &:focus-visible {
+      background-color: transparent;
+    }
+
+    &:hover .sidebar__meName {
+      color: var(--kg-gold);
+    }
   }
 
-  .sidebar__section--search {
+  .sidebar__meName {
+    transition: color 0.2s;
+  }
+
+  .sidebar .dropZone__form {
+    grid-area: upload;
+  }
+
+  .userSearch__input.ant-input-affix-wrapper {
     grid-area: search;
   }
 
-  // The help says it on the drop zone already
-  .sidebar__help {
-    display: none;
+  .userSearch__results {
+    grid-area: results;
+    margin: 0 -8px;
+
+    // Only once there is something: no room lost below the row
+    &:has(> :not(.userSearch__note--hint)) {
+      margin-top: 8px;
+    }
   }
 
-  // The drop zone as high as the search field
+  // The drop zone: one line, as high as the search field
   .sidebar .dropZone {
     flex-direction: row;
-    gap: 10px;
+    gap: 8px;
     min-height: 0;
     height: 40px;
     padding: 0 12px;
@@ -364,29 +394,61 @@
     font-size: 18px;
   }
 
-  .sidebar .dropZone__hint {
+  .sidebar .dropZone__short {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar .dropZone__short ~ .dropZone__text {
     display: none;
   }
 
+  // While uploading, the progress in one line
+  .sidebar .dropZone__text {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
   .userSearch__note {
-    padding: 10px 8px 4px;
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px;
   }
 
   .userSearch__noteIcon {
     display: none;
   }
+
+  // Two columns of results when there is room
+  .userSearch__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
 }
 
+// Phones: oneself and the upload on a first row, the search under them
 @media (max-width: 600px) {
   .sidebar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "me"
-      "upload"
-      "search";
+      "me upload"
+      "search search"
+      "results results";
+    // No gap between the rows: an empty results row would keep one
+    gap: 0 12px;
+    padding: 12px;
   }
 
-  .sidebar__section:not(.sidebar__section--search) {
+  .userSearch__input.ant-input-affix-wrapper {
+    margin-top: 12px;
+  }
+
+  .sidebar__me {
     border-right: none;
+    padding: 0;
   }
 }

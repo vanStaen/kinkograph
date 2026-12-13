@@ -16,8 +16,11 @@ import {
 } from "./profileApi";
 
 /** A quiet line in the panel: the hint, no result, an error */
-const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="userSearch__note">
+const Note: React.FC<{ children: React.ReactNode; hint?: boolean }> = ({
+  children,
+  hint = false,
+}) => (
+  <p className={`userSearch__note${hint ? " userSearch__note--hint" : ""}`}>
     <UserOutlined className="userSearch__noteIcon" aria-hidden />
     {children}
   </p>
@@ -67,7 +70,7 @@ export const UserSearch: React.FC = () => {
   } else if (failed) {
     body = <Note>{t("profile.searchFailed")}</Note>;
   } else if (results === null) {
-    body = <Note>{t("profile.searchHint")}</Note>;
+    body = <Note hint>{t("profile.searchHint")}</Note>;
   } else if (results.length === 0) {
     body = <Note>{t("profile.searchNoResult")}</Note>;
   } else {

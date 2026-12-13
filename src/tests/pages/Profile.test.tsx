@@ -574,7 +574,7 @@ describe("Profile page: the sidebar of the logged in user", () => {
     mocked.getProfile.mockResolvedValue(profile());
     mocked.uploadPicture.mockResolvedValueOnce({});
     const { container } = renderAt("/profile/jane");
-    await screen.findByText("profile.uploadTitle");
+    await screen.findByRole("heading", { name: "profile.uploadTitle" });
     fireEvent.change(
       container.querySelector(
         'input[type="file"].dropZone__input',
@@ -597,6 +597,6 @@ describe("Profile page: the sidebar of the logged in user", () => {
     mocked.getProfile.mockResolvedValue(profile({ relation: null }));
     renderAt("/profile/jane");
     await screen.findByRole("heading", { name: "Jane Doe" });
-    expect(screen.queryByText("profile.uploadTitle")).not.toBeInTheDocument();
+    expect(screen.queryAllByText("profile.uploadTitle")).toHaveLength(0);
   });
 });
