@@ -27,7 +27,8 @@
   top: 0;
   z-index: 3;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  // The switcher on the left, the wordmark on the right beside the close button
+  grid-template-columns: 1fr auto auto;
   grid-template-areas: "nav heading close";
   align-items: center;
   gap: 12px;
@@ -68,11 +69,11 @@
   grid-area: heading;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   min-height: 44px;
   min-width: 0;
-  text-align: center;
+  text-align: right;
 }
 
 .personalHeader__wordmark {
@@ -81,8 +82,8 @@
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: 0.6em;
-  // Trailing letter-spacing pushes the word off-centre: compensate for it
-  padding-left: 0.6em;
+  // Trailing letter-spacing pushes the word off the right edge: compensate
+  margin-right: -0.6em;
   text-transform: lowercase;
   color: var(--kg-text-muted);
   white-space: nowrap;
@@ -96,7 +97,7 @@
   font-size: 11px;
   font-weight: 300;
   letter-spacing: 0.35em;
-  padding-left: 0.35em;
+  margin-right: -0.35em;
   text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -395,7 +396,7 @@
   .personalHeader__wordmark {
     font-size: 15px;
     letter-spacing: 0.45em;
-    padding-left: 0.45em;
+    margin-right: -0.45em;
   }
 
   .personalHeader__subtitle {
