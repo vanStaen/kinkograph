@@ -10,7 +10,6 @@ import {
   RightOutlined,
   CloseOutlined,
   HeartFilled,
-  LoadingOutlined,
   LinkOutlined,
   EyeInvisibleOutlined,
 } from "@ant-design/icons";
@@ -29,6 +28,7 @@ const MIN_SWIPE_DISTANCE = 50;
 
 import { DarkScope } from "../DarkScope/DarkScope";
 import { PictureCredit } from "./PictureCredit";
+import { LoaderRing } from "../Loader/Loader";
 
 import "./GalleryOverlay.less";
 
@@ -301,7 +301,7 @@ export const GalleryOverlay = observer(() => {
           </div>
         </Tooltip>
         {isLoading ? (
-          <LoadingOutlined className="overlay__spinner" />
+          <LoaderRing className="overlay__spinner" />
         ) : (
           <div
             className="overlay__pictureContainer"

@@ -4,7 +4,6 @@ import {
   CheckOutlined,
   DeleteOutlined,
   ExpandOutlined,
-  LoadingOutlined,
   CloseOutlined,
 } from "@ant-design/icons";
 
@@ -20,6 +19,7 @@ import {
   useSimilarPictures,
 } from "./SimilarPictures";
 import type { QueuePicture } from "./ModerationQueue";
+import { LoaderRing } from "../../../../component/Loader/Loader";
 
 interface ModerationCardProps {
   picture: QueuePicture;
@@ -106,7 +106,7 @@ export const ModerationCard = ({
           <>
             {imageState === "loading" && (
               <div className="moderationCard__placeholder">
-                <LoadingOutlined spin />
+                <LoaderRing />
               </div>
             )}
             {url && (

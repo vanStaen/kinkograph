@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import { LoadingOutlined } from "@ant-design/icons";
 
 import { useNavigate } from "react-router-dom";
 import { collectionStore } from "../../store/collectionStore";
@@ -12,6 +11,7 @@ import { CollectionDetail } from "./CollectionDetail";
 import { CollectionInvitations } from "./CollectionInvitations";
 import { NewCollection } from "./NewCollection";
 import { useCollectionPictures } from "./useCollectionPictures";
+import { Loader } from "../Loader/Loader";
 
 import "./CollectionsDrawer.less";
 
@@ -46,11 +46,7 @@ export const CollectionsPanel = observer(() => {
 
   const renderList = () => {
     if (collectionStore.loading) {
-      return (
-        <div className="personal__loading">
-          <LoadingOutlined spin />
-        </div>
-      );
+      return <Loader fullscreen />;
     }
     if (collectionStore.error) {
       return (

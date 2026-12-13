@@ -1,0 +1,108 @@
+// The loader of the app (see Loader.tsx): a thin track and a gold arc with a
+// fading tail that turns around it. Sizes are in em, so the ring follows the
+// font size of the loader.
+
+.kgLoader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px 0;
+  font-size: 40px;
+  line-height: 1;
+
+  &--small {
+    font-size: 20px;
+    padding: 8px 0;
+    gap: 10px;
+  }
+
+  &--large {
+    font-size: 64px;
+  }
+
+  // Centred in the screen, over the page: a page or a panel waiting for its
+  // content. Shown after a short delay, so fast loads don't flash it.
+  &--fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    padding: 0;
+    pointer-events: none;
+    opacity: 0;
+    animation: kgLoader-appear 300ms ease 150ms forwards;
+  }
+}
+
+.kgLoader__ring {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  // Sits on the text line like an icon when used inline
+  vertical-align: -0.125em;
+
+  // The track
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 0.075em solid var(--kg-gold-wash, rgba(198, 167, 94, 0.08));
+  }
+
+  // The arc: a conic gradient cut to a ring, from transparent to gold
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 60deg,
+      var(--kg-gold, #c6a75e) 300deg,
+      var(--kg-gold-bright, #dcc082) 360deg
+    );
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 0.075em - 0.5px),
+      #000 calc(100% - 0.075em)
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 0.075em - 0.5px),
+      #000 calc(100% - 0.075em)
+    );
+    animation: kgLoader-turn 900ms linear infinite;
+  }
+}
+
+.kgLoader__label {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--kg-text-subtle, rgba(255, 255, 255, 0.5));
+}
+
+@keyframes kgLoader-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kgLoader-appear {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgLoader__ring::after {
+    animation-duration: 2.4s;
+  }
+}

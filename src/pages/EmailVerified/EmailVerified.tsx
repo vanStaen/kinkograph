@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "antd";
-import {
-  CheckOutlined,
-  CloseOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { AuthLayout } from "../../component/AuthForm/AuthLayout";
 import { postEmailVerified } from "./postEmailVerified";
+import { LoaderRing } from "../../component/Loader/Loader";
 
 // Time to read the message before going to the login page
 export const REDIRECT_DELAY_MS = 10000;
@@ -58,7 +55,7 @@ export const EmailVerified: React.FC = () => {
         {status === "verifying" && (
           <>
             <div className="authForm__status">
-              <LoadingOutlined />
+              <LoaderRing />
             </div>
             <header className="authForm__header">
               <h1 className="authForm__title">{t("login.verifyingEmail")}</h1>

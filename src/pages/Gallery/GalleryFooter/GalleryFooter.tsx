@@ -1,11 +1,11 @@
 import React from "react";
-import { LoadingOutlined } from "@ant-design/icons";
 import { ConfigProvider, Pagination } from "antd";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
 
 import { pictureStore } from "../../../store/pictureStore";
 import { GOLD_THEME } from "../../../style/goldTheme";
+import { LoaderRing } from "../../../component/Loader/Loader";
 
 import "./GalleryFooter.less";
 
@@ -64,7 +64,7 @@ export const GalleryFooter = observer(() => {
   ) : (
     <div className="galleryFooter__next">
       <div className="galleryFooter__nextContainer">
-        <LoadingOutlined className="galleryFooter__spinner" />
+        <LoaderRing className="galleryFooter__spinner" />
         <br />
         <span className="galleryFooter__thin">Loading images</span>{" "}
         {pictureStore.totalPictures &&

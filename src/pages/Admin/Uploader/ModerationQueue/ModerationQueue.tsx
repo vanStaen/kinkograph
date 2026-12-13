@@ -9,7 +9,6 @@ import { Button, Modal, Empty } from "antd";
 import {
   CheckOutlined,
   DeleteOutlined,
-  LoadingOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -39,6 +38,7 @@ import { ModerationCard } from "./ModerationCard";
 import { TagInput, QuickTags } from "./TagInput";
 import { ParticipantsPicker } from "../../../../component/ParticipantsPicker/ParticipantsPicker";
 import { withParticipant } from "../../../../helpers/participants";
+import { LoaderRing } from "../../../../component/Loader/Loader";
 
 import "./ModerationQueue.less";
 
@@ -524,7 +524,7 @@ export const ModerationQueue = ({
       <div ref={sentinelRef} className="moderation__sentinel">
         {isLoading && !isFirstLoad && (
           <span className="moderation__loadingMore">
-            <LoadingOutlined spin /> Loading pictures…
+            <LoaderRing /> Loading pictures…
           </span>
         )}
       </div>

@@ -1,9 +1,6 @@
 import React, { useState, useCallback } from "react";
-import {
-  PictureOutlined,
-  LoadingOutlined,
-  FileAddOutlined,
-} from "@ant-design/icons";
+import { PictureOutlined, FileAddOutlined } from "@ant-design/icons";
+import { LoaderRing } from "../../../../component/Loader/Loader";
 
 import "./DropZone.less";
 
@@ -88,7 +85,7 @@ export const DropZone = ({
       >
         <span className="dropZone__icon">
           {isUploading ? (
-            <LoadingOutlined />
+            <LoaderRing />
           ) : isDragging ? (
             <FileAddOutlined />
           ) : (

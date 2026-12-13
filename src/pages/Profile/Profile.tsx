@@ -6,7 +6,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Badge, ConfigProvider, Spin, Tabs } from "antd";
+import { Badge, ConfigProvider, Tabs } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { authStore } from "../../store/authStore";
@@ -23,6 +23,7 @@ import { MyPictures } from "./MyPictures";
 import { ProfileFavorites } from "./ProfileFavorites";
 import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
 import { GOLD_THEME } from "../../style/goldTheme";
+import { Loader } from "../../component/Loader/Loader";
 
 import "./Profile.less";
 
@@ -80,7 +81,7 @@ const ProfileView = observer(({ username }: { username: string }) => {
       <div className="profile">
         <div className="personalPage">
           {header}
-          <Spin className="profile__spinner" />
+          <Loader fullscreen />
         </div>
       </div>
     );

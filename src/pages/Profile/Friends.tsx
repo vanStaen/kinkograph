@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Space, Spin } from "antd";
+import { Button, Space } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "../../component/ErrorState/ErrorState";
@@ -12,6 +12,7 @@ import {
   removeFriendship,
   requestFriendship,
 } from "./profileApi";
+import { Loader } from "../../component/Loader/Loader";
 
 interface FriendsProps {
   username: string;
@@ -64,7 +65,7 @@ export const Friends: React.FC<FriendsProps> = ({
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!friends) return <Spin className="profile__spinner" />;
+  if (!friends) return <Loader fullscreen />;
 
   return (
     <>

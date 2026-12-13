@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LoadingOutlined, PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined } from "@ant-design/icons";
 
 import { collectionStore } from "../../store/collectionStore";
+import { LoaderRing } from "../Loader/Loader";
 
 // The server stores the title in a VARCHAR(255)
 export const TITLE_MAX_LENGTH = 80;
@@ -66,7 +67,7 @@ export const NewCollection = ({ onCreated }: NewCollectionProps) => {
       onSubmit={submit}
     >
       <div className="collectionCard__cover collectionCard__cover--new">
-        {saving ? <LoadingOutlined spin /> : <PlusOutlined />}
+        {saving ? <LoaderRing /> : <PlusOutlined />}
       </div>
       <div className="collectionCard__info">
         <input

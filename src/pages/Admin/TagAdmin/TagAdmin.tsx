@@ -5,11 +5,7 @@ import React, {
   Fragment,
   useRef,
 } from "react";
-import {
-  SaveOutlined,
-  DeleteOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { SaveOutlined, DeleteOutlined } from "@ant-design/icons";
 import { Drawer, Select, Input, Modal } from "antd";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +16,7 @@ import { deleteTag } from "../../../store/calls/deleteTag";
 import { confirmDialog } from "../../../helpers/confirmAction";
 import { notifyError } from "../../../helpers/notifyError";
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
+import { Loader } from "../../../component/Loader/Loader";
 
 import "./TagAdmin.less";
 
@@ -113,10 +110,7 @@ export const TagAdmin = () => {
     <Fragment>
       {contextHolder}
       {isLoading ? (
-        <div className="App__flex">
-          <LoadingOutlined className="Gallery__spinner" />
-          <div className="gallery__spinnerText">loading</div>
-        </div>
+        <Loader fullscreen size="large" label="loading" />
       ) : loadError !== null ? (
         <ErrorState error={loadError} onRetry={fetchAllTags} />
       ) : (

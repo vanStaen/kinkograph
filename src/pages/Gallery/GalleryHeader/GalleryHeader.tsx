@@ -1,7 +1,7 @@
 import React from "react";
 import { observer } from "mobx-react";
 import { Avatar, Spin } from "antd";
-import { LoadingOutlined, UserOutlined } from "@ant-design/icons";
+import { UserOutlined } from "@ant-design/icons";
 
 import { userStore } from "../../../store/userStore";
 import { authStore } from "../../../store/authStore";
@@ -18,10 +18,6 @@ import { settingsStore } from "../../../store/settingsStore";
 import "./GalleryHeader.less";
 
 export const GalleryHeader = observer(({ tagInUrl }) => {
-  const spinIcon = (
-    <LoadingOutlined style={{ fontSize: 20, color: "var(--kg-accent)" }} spin />
-  );
-
   useNotificationsPolling(settingsStore.hasAccount);
   const hasNewNotifications =
     settingsStore.hasAccount && notificationStore.unread > 0;
@@ -57,13 +53,7 @@ export const GalleryHeader = observer(({ tagInUrl }) => {
         >
           <Avatar
             src={avatarSrc}
-            icon={
-              isLoadingUser ? (
-                <Spin indicator={spinIcon} />
-              ) : (
-                !avatarSrc && <UserOutlined />
-              )
-            }
+            icon={isLoadingUser ? <Spin /> : !avatarSrc && <UserOutlined />}
             className="galleryHeader__avatar"
             size={44}
           />
