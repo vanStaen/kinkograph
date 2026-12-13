@@ -334,6 +334,19 @@ describe("Profile page", () => {
       );
     });
 
+    it("shows the pictures waiting for moderation in the sidebar", async () => {
+      renderAt("/profile/jane");
+      expect(
+        await screen.findByText("profile.sidebarPending"),
+      ).toBeInTheDocument();
+      const thumb = screen.getByLabelText("profile.sidebarPendingOpen");
+      expect(thumb).toHaveAttribute("href", "/profile/me?tab=pictures");
+      // The link of narrower screens
+      expect(
+        screen.getByText("profile.sidebarPendingLink").closest("a"),
+      ).toHaveAttribute("href", "/profile/me?tab=pictures");
+    });
+
     it("lists the pictures put offline", async () => {
       renderAt("/profile/jane");
       expect(await screen.findByText("profile.offline")).toBeInTheDocument();
@@ -374,8 +387,9 @@ describe("Profile page", () => {
       mocked.uploadPicture.mockResolvedValueOnce({});
       const { container } = renderAt("/profile/jane");
       await drop(container);
+      // Once more for the tab, once more for the sidebar
       await waitFor(() =>
-        expect(mocked.getOwnPictures).toHaveBeenCalledTimes(2),
+        expect(mocked.getOwnPictures).toHaveBeenCalledTimes(4),
       );
       expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File));
     });
@@ -588,8 +602,9 @@ describe("Profile page: the sidebar of the logged in user", () => {
     await waitFor(() =>
       expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File)),
     );
-    // Not one's own profile: no pictures of one's own to load
-    expect(mocked.getOwnPictures).not.toHaveBeenCalled();
+    // Not one's own profile: no tab of one's pictures, only the sidebar
+    // loads the ones waiting for moderation (again after the upload)
+    await waitFor(() => expect(mocked.getOwnPictures).toHaveBeenCalledTimes(2));
   });
 
   it("is not shown to a guest", async () => {

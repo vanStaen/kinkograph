@@ -41,6 +41,8 @@ const ProfileView = observer(({ username }: { username: string }) => {
   const [requests, setRequests] = useState(0);
   // Pictures uploaded from the sidebar: one's own pictures load again
   const [uploads, setUploads] = useState(0);
+  // One's pictures withdrawn or put offline: the sidebar loads them again
+  const [pictureChanges, setPictureChanges] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -114,7 +116,15 @@ const ProfileView = observer(({ username }: { username: string }) => {
     profile.isOwn && {
       key: "pictures",
       label: t("profile.tabMyPictures"),
-      children: <MyPictures onChange={load} uploads={uploads} />,
+      children: (
+        <MyPictures
+          onChange={() => {
+            setPictureChanges((count) => count + 1);
+            return load();
+          }}
+          uploads={uploads}
+        />
+      ),
     },
     {
       key: "activity",
@@ -168,6 +178,7 @@ const ProfileView = observer(({ username }: { username: string }) => {
             {!authStore.isGuest && (
               <ProfileSidebar
                 onUploaded={() => setUploads((count) => count + 1)}
+                refresh={uploads + pictureChanges}
               />
             )}
             <div className="profile__content">

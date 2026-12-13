@@ -175,6 +175,80 @@
   font-style: normal;
 }
 
+// Pictures waiting for moderation: small thumbnails, each opening them
+// on one's profile
+
+.sidebar__count {
+  margin-left: 8px;
+  color: var(--kg-gold);
+  letter-spacing: 1px;
+}
+
+.sidebar__pending {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__pendingThumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--sidebar-field);
+  outline: 1px solid var(--sidebar-line);
+  outline-offset: -1px;
+
+  a {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      filter 0.2s,
+      transform 0.3s;
+  }
+
+  a:hover img,
+  a:focus-visible img {
+    filter: brightness(75%);
+    transform: scale(1.04);
+  }
+}
+
+.sidebar__pendingMissing {
+  color: var(--sidebar-faint);
+  font-size: 20px;
+}
+
+// The ones not shown, counted over the last thumbnail
+.sidebar__pendingMore {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 1px;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+// Only on narrower screens
+.sidebar__pendingLink {
+  display: none;
+}
+
 // Find people
 
 .userSearch__input.ant-input-affix-wrapper {
@@ -320,7 +394,8 @@
     grid-template-columns: minmax(0, auto) minmax(150px, 220px) minmax(0, 1fr);
     grid-template-areas:
       "me upload search"
-      "results results results";
+      "results results results"
+      "pending pending pending";
     align-items: center;
     gap: 0 12px;
     max-height: none;
@@ -365,6 +440,42 @@
 
   .sidebar .dropZone__form {
     grid-area: upload;
+  }
+
+  // The pictures waiting for moderation: a link to them, under the row
+  .sidebar__pending {
+    display: none;
+  }
+
+  .sidebar__pendingLink {
+    grid-area: pending;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    color: var(--sidebar-muted);
+    font-size: 13px;
+    text-decoration: none;
+    border-top: 1px solid var(--sidebar-line);
+    transition: color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--kg-gold);
+    }
+
+    .anticon {
+      font-size: 11px;
+    }
+  }
+
+  .sidebar__pendingLinkText {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .userSearch__input.ant-input-affix-wrapper {
@@ -437,7 +548,8 @@
     grid-template-areas:
       "me upload"
       "search search"
-      "results results";
+      "results results"
+      "pending pending";
     // No gap between the rows: an empty results row would keep one
     gap: 0 12px;
     padding: 12px;
