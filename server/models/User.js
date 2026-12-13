@@ -40,6 +40,11 @@ export const User = sequelize.sequelize.define("user", {
     type: DataTypes.STRING,
     required: false,
   },
+  // The S3 key of the cover picture of the profile (users bucket)
+  cover: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   emailSettings: {
     type: DataTypes.STRING,
     allowNull: true,

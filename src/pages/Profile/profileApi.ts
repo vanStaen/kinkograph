@@ -14,6 +14,8 @@ export type FriendshipRelation = "none" | "friends" | "requested" | "incoming";
 
 export interface ProfileData {
   user: UserSummary & {
+    /** The picture behind the header of the profile, if any */
+    coverUrl?: string | null;
     createdAt: string;
     /** The day of their last visit (YYYY-MM-DD), if they show it */
     lastOnline?: string | null;
@@ -177,6 +179,19 @@ export const uploadAvatar = (file: File) => {
 
 export const removeAvatar = () =>
   apiRequest<{ avatarUrl: null }>("/profiles/me/avatar", { method: "DELETE" });
+
+/** Uploads the picture behind the header of one's profile */
+export const uploadCover = (file: File) => {
+  const body = new FormData();
+  body.append("file", file);
+  return apiRequest<{ coverUrl: string | null }>("/profiles/me/cover", {
+    method: "POST",
+    body,
+  });
+};
+
+export const removeCover = () =>
+  apiRequest<{ coverUrl: null }>("/profiles/me/cover", { method: "DELETE" });
 
 /**
  * Uploads a picture: it waits for moderation. A picture already in

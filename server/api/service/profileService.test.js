@@ -47,11 +47,19 @@ jest.mock("../../helpers/avatar.js", () => ({
   avatarUrlOf: jest.fn(async (user) =>
     user.avatar ? `https://signed/${user.avatar}` : null,
   ),
+  coverUrlOf: jest.fn(async (user) =>
+    user.cover ? `https://signed/${user.cover}` : null,
+  ),
   createAvatarImage: jest.fn(async () => ({
     buffer: Buffer.from("jpg"),
     mimetype: "image/jpeg",
   })),
+  createCoverImage: jest.fn(async () => ({
+    buffer: Buffer.from("jpg"),
+    mimetype: "image/jpeg",
+  })),
   ownAvatarKey: jest.requireActual("../../helpers/avatarKey.js").ownAvatarKey,
+  ownCoverKey: jest.requireActual("../../helpers/avatarKey.js").ownCoverKey,
 }));
 jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
   uploadFileToS3: jest.fn(),
@@ -71,7 +79,10 @@ const { Collection } = require("../../models/Collection.js");
 const { settingsService } = require("./settingsService.js");
 const { pictureService } = require("./pictureService.js");
 const { favoriteEventService } = require("./favoriteEventService.js");
-const { createAvatarImage } = require("../../helpers/avatar.js");
+const {
+  createAvatarImage,
+  createCoverImage,
+} = require("../../helpers/avatar.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { deleteFileFromS3 } = require("../../helpers/S3/deleteFileFromS3.js");
 const {
@@ -87,6 +98,7 @@ const JANE = {
   firstname: "Jane",
   lastname: "Doe",
   avatar: "3/avatar_a.jpg",
+  cover: "3/cover_a.jpg",
   archived: false,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
@@ -192,6 +204,7 @@ describe("profileService.getProfile", () => {
       firstname: "Jane",
       lastname: "Doe",
       avatarUrl: "https://signed/3/avatar_a.jpg",
+      coverUrl: "https://signed/3/cover_a.jpg",
       createdAt: JANE.createdAt,
       // Jane never logged in
       lastOnline: null,
@@ -458,6 +471,53 @@ describe("avatar", () => {
     createAvatarImage.mockRejectedValueOnce(new Error("bad"));
     await expect(
       profileService.setAvatar(3, { buffer: Buffer.from("x") }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+});
+
+describe("cover", () => {
+  it("uploads the cover in the user's folder, then deletes the old one", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    const result = await profileService.setCover(3, {
+      buffer: Buffer.from("x"),
+    });
+    expect(uploadFileToS3).toHaveBeenCalledWith(
+      "cover_uuid.jpg",
+      expect.objectContaining({ mimetype: "image/jpeg" }),
+      "users",
+      3,
+    );
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: "3/cover_uuid.jpg" },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+    expect(result).toEqual({ coverUrl: "https://signed/3/cover_uuid.jpg" });
+  });
+
+  it("removes the cover and its file", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    await expect(profileService.removeCover(3)).resolves.toEqual({
+      coverUrl: null,
+    });
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: null },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+  });
+
+  it("never deletes a file of another folder", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "4/cover.jpg" });
+    await profileService.removeCover(3);
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("refuses a file that is not a picture", async () => {
+    createCoverImage.mockRejectedValueOnce(new Error("bad"));
+    await expect(
+      profileService.setCover(3, { buffer: Buffer.from("x") }),
     ).rejects.toMatchObject({ status: 400 });
     expect(uploadFileToS3).not.toHaveBeenCalled();
   });

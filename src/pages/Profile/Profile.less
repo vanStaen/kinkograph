@@ -54,7 +54,55 @@
     right: 0;
     height: 3px;
     background-color: var(--kg-accent);
+    z-index: 2;
   }
+}
+
+// The picture the user chose behind their header, darkened (towards the
+// colour of the surface) where the names show, so they stay readable
+.profile__cover {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--kg-surface-solid) 85%, transparent) 0%,
+      color-mix(in srgb, var(--kg-surface-solid) 55%, transparent) 45%,
+      color-mix(in srgb, var(--kg-surface-solid) 15%, transparent) 100%
+    );
+  }
+}
+
+.profile__header--withCover {
+  .profile__identity,
+  .profile__counts {
+    position: relative;
+    z-index: 1;
+  }
+
+  .profile__counts {
+    background-color: color-mix(
+      in srgb,
+      var(--kg-surface-solid) 80%,
+      transparent
+    );
+    backdrop-filter: blur(6px);
+  }
+}
+
+// Change or remove the cover, at the top right corner of one's own header
+.profile__coverEditor {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
 }
 
 .profile__identity {
@@ -489,6 +537,11 @@
 // Narrow screens: stack the header and centre it
 
 @media (max-width: 600px) {
+  // The names are centred: darkened evenly
+  .profile__cover::after {
+    background: color-mix(in srgb, var(--kg-surface-solid) 65%, transparent);
+  }
+
   .profile__identity {
     flex-direction: column;
     gap: 18px;

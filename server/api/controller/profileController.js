@@ -13,14 +13,29 @@ const router = Router();
 
 const AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const AVATAR_MAX_FILE_SIZE = 1024 * 1024 * 5; // 5MB
+// A cover is wider: a bigger file is fine
+const COVER_MAX_FILE_SIZE = 1024 * 1024 * 10; // 10MB
 
-const avatarUpload = multer({
-  storage: memoryStorage(),
-  limits: { fileSize: AVATAR_MAX_FILE_SIZE },
-  fileFilter: (req, file, callback) => {
-    callback(null, AVATAR_MIME_TYPES.includes(file.mimetype));
-  },
-});
+const imageUpload = (maxFileSize) =>
+  multer({
+    storage: memoryStorage(),
+    limits: { fileSize: maxFileSize },
+    fileFilter: (req, file, callback) => {
+      callback(null, AVATAR_MIME_TYPES.includes(file.mimetype));
+    },
+  });
+
+const avatarUpload = imageUpload(AVATAR_MAX_FILE_SIZE);
+const coverUpload = imageUpload(COVER_MAX_FILE_SIZE);
+
+// Refuses a request without an allowed picture
+const requireFile = (req) => {
+  if (!req.file) {
+    const error = new Error("No file, or file type not allowed (jpg/png/webp)");
+    error.status = 400;
+    throw error;
+  }
+};
 
 // Who looks at a profile: a guest sees no 18+ picture, and can't follow
 const viewerOf = (req) => ({ userId: req.userId, isMember: isMember(req) });
@@ -92,13 +107,7 @@ router.post(
   requireMember,
   avatarUpload.single("file"),
   handle((req) => {
-    if (!req.file) {
-      const error = new Error(
-        "No file, or file type not allowed (jpg/png/webp)",
-      );
-      error.status = 400;
-      throw error;
-    }
+    requireFile(req);
     return profileService.setAvatar(req.userId, req.file);
   }),
 );
@@ -107,6 +116,23 @@ router.delete(
   "/me/avatar",
   requireMember,
   handle((req) => profileService.removeAvatar(req.userId)),
+);
+
+// The cover picture, behind the header of one's profile
+router.post(
+  "/me/cover",
+  requireMember,
+  coverUpload.single("file"),
+  handle((req) => {
+    requireFile(req);
+    return profileService.setCover(req.userId, req.file);
+  }),
+);
+
+router.delete(
+  "/me/cover",
+  requireMember,
+  handle((req) => profileService.removeCover(req.userId)),
 );
 
 // Users whose username or name holds ?search= (at least 2 characters): not

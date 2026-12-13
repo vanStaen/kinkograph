@@ -10,7 +10,7 @@ export const s3 = new S3Client({
   },
 });
 
-// The avatars of the users, in the folder of each user (`<userId>/...`)
+// The avatars and profile covers of the users, in the folder of each user (`<userId>/...`)
 export const DEFAULT_USERS_BUCKET = "kinkograph-users-bucket";
 
 const BUCKETS = {

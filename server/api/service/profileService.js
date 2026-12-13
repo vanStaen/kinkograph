@@ -25,8 +25,11 @@ import { favoriteEventService } from "./favoriteEventService.js";
 import { collectionService } from "./collectionService.js";
 import {
   avatarUrlOf,
+  coverUrlOf,
   createAvatarImage,
+  createCoverImage,
   ownAvatarKey,
+  ownCoverKey,
 } from "../../helpers/avatar.js";
 import { picturePath } from "../../helpers/picturePath.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
@@ -139,6 +142,7 @@ const findProfileUser = async (username) => {
     attributes: [
       ...SUMMARY_ATTRIBUTES,
       "archived",
+      "cover",
       "createdAt",
       "last_login",
       "profilSettings",
@@ -489,6 +493,8 @@ export const profileService = {
     return {
       user: {
         ...(await summarizeUser(user)),
+        // The picture behind the header of the profile (null: none)
+        coverUrl: await coverUrlOf(user),
         createdAt: user.createdAt,
         // The day of their last visit, when they show it to the viewer
         lastOnline:
@@ -864,19 +870,55 @@ export const profileService = {
     await deleteOldAvatar(user);
     return { avatarUrl: null };
   },
+
+  /**
+   * Sets the cover picture of a user's profile (behind its header): the
+   * image, made smaller if needed, in their folder of the users bucket. The
+   * previous cover file is deleted.
+   */
+  async setCover(userId, file) {
+    let image;
+    try {
+      image = await createCoverImage(file.buffer);
+    } catch {
+      throw new ProfileError("This file can't be read as a picture", 400);
+    }
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    const name = `cover_${uuid()}.jpg`;
+    await uploadFileToS3(name, image, "users", userId);
+    const cover = `${userId}/${name}`;
+    await User.update({ cover }, { where: { id: userId } });
+    await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
+    return { coverUrl: await coverUrlOf({ id: userId, cover }) };
+  },
+
+  async removeCover(userId) {
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    await User.update({ cover: null }, { where: { id: userId } });
+    await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
+    return { coverUrl: null };
+  },
 };
 
 // The file goes once the account points to the new one: a failure leaves an
-// orphan file behind, never a broken avatar.
-const deleteOldAvatar = async (user) => {
-  const key = ownAvatarKey(user);
+// orphan file behind, never a broken avatar or cover.
+const deleteOldFile = async (key, userId, what) => {
   if (!key) return;
   try {
     await deleteFileFromS3(key, "users");
   } catch (err) {
     console.error(
-      `Could not delete the old avatar of the user #${user.id}:`,
+      `Could not delete the old ${what} of the user #${userId}:`,
       err?.message ?? err,
     );
   }
 };
+
+const deleteOldAvatar = (user) =>
+  deleteOldFile(ownAvatarKey(user), user.id, "avatar");

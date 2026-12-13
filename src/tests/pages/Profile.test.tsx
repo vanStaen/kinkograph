@@ -41,6 +41,8 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   block: jest.fn().mockResolvedValue({ isBlocked: true }),
   unblock: jest.fn().mockResolvedValue({ isBlocked: false }),
   uploadPicture: jest.fn(),
+  uploadCover: jest.fn().mockResolvedValue({ coverUrl: "https://s3/cover" }),
+  removeCover: jest.fn().mockResolvedValue({ coverUrl: null }),
   searchUsers: jest.fn().mockResolvedValue([]),
 }));
 
@@ -234,6 +236,66 @@ describe("Profile page", () => {
     await screen.findByRole("heading", { name: "Jane Doe" });
     expect(screen.queryByText("profile.follow")).not.toBeInTheDocument();
     expect(screen.queryByText("profile.addFriend")).not.toBeInTheDocument();
+  });
+
+  it("shows the background picture of a profile, never its editor", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({ user: { ...profile().user, coverUrl: "https://s3/cover" } }),
+    );
+    renderAt("/profile/jane");
+    const cover = await screen.findByTestId("profile-cover");
+    expect(cover).toHaveStyle({ backgroundImage: 'url("https://s3/cover")' });
+    expect(screen.queryByLabelText("profile.changeCover")).toBeNull();
+  });
+
+  it("shows no background picture when there is none", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    renderAt("/profile/jane");
+    await screen.findByText("Jane Doe");
+    expect(screen.queryByTestId("profile-cover")).toBeNull();
+  });
+
+  it("uploads a background picture on one's own profile, then reloads it", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({ isOwn: true, relation: null }),
+    );
+    mocked.getOwnPictures.mockResolvedValue({
+      pending: [],
+      online: [],
+      onlineTotal: 0,
+      offline: [],
+    });
+    renderAt("/profile/jane");
+    expect(
+      await screen.findByLabelText("profile.changeCover"),
+    ).toBeInTheDocument();
+    // No background yet: nothing to remove
+    expect(screen.queryByLabelText("profile.removeCover")).toBeNull();
+    const file = new File(["x"], "cover.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByTestId("cover-input"), {
+      target: { files: [file] },
+    });
+    await waitFor(() => expect(mocked.uploadCover).toHaveBeenCalledWith(file));
+    await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+  });
+
+  it("removes the background picture of one's own profile", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        isOwn: true,
+        relation: null,
+        user: { ...profile().user, coverUrl: "https://s3/cover" },
+      }),
+    );
+    mocked.getOwnPictures.mockResolvedValue({
+      pending: [],
+      online: [],
+      onlineTotal: 0,
+      offline: [],
+    });
+    renderAt("/profile/jane");
+    fireEvent.click(await screen.findByLabelText("profile.removeCover"));
+    await waitFor(() => expect(mocked.removeCover).toHaveBeenCalled());
   });
 
   it("shows one's own pictures, waiting for moderation and online", async () => {

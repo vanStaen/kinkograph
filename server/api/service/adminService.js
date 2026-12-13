@@ -11,7 +11,7 @@ import {
   serializeUserForAdmin,
 } from "../../helpers/serializers.js";
 import { computeAdminStats } from "../../lib/adminStats.js";
-import { ownAvatarKey } from "../../helpers/avatarKey.js";
+import { ownAvatarKey, ownCoverKey } from "../../helpers/avatarKey.js";
 
 export class AdminError extends Error {
   constructor(message, status) {
@@ -117,7 +117,7 @@ export const adminService = {
    * Deletes an archived account for good, never an admin's: the user and
    * their collections, and their id from the collections shared with them,
    * in one transaction. Their favorites are stored on their own row. Then
-   * the avatar file that belonged to them only, if any. Who they follow and
+   * the avatar and cover files that belonged to them only, if any. Who they follow and
    * their friendships go with the account (ON DELETE CASCADE); the pictures
    * they uploaded stay in the gallery, and in their folder on S3.
    */
@@ -127,7 +127,7 @@ export const adminService = {
       throw new AdminError("You can't delete your own account", 403);
     }
     const user = await User.findByPk(userId, {
-      attributes: ["id", "username", "avatar", "archived", "is_admin"],
+      attributes: ["id", "username", "avatar", "cover", "archived", "is_admin"],
     });
     if (!user) {
       throw new AdminError("User not found", 404);
@@ -151,15 +151,18 @@ export const adminService = {
 
     // The file goes once the data is gone: a failure leaves an orphan file
     // behind, never a broken account.
-    const avatarKey = ownAvatarKey(user);
     let files = 0;
-    if (avatarKey) {
+    for (const [what, key] of [
+      ["avatar", ownAvatarKey(user)],
+      ["cover picture", ownCoverKey(user)],
+    ]) {
+      if (!key) continue;
       try {
-        await deleteFileFromS3(avatarKey, "users");
-        files = 1;
+        await deleteFileFromS3(key, "users");
+        files += 1;
       } catch (err) {
         console.error(
-          `Could not delete the avatar of the user #${userId}:`,
+          `Could not delete the ${what} of the user #${userId}:`,
           err?.message ?? err,
         );
       }

@@ -4,6 +4,7 @@ import {
   CameraOutlined,
   CheckOutlined,
   DeleteOutlined,
+  PictureOutlined,
   StopOutlined,
   UserAddOutlined,
 } from "@ant-design/icons";
@@ -19,11 +20,13 @@ import {
   displayName,
   follow,
   removeAvatar,
+  removeCover,
   removeFriendship,
   requestFriendship,
   unblock,
   unfollow,
   uploadAvatar,
+  uploadCover,
 } from "./profileApi";
 import { NOTIFICATION_PLACEMENT, toast } from "../../helpers/toast";
 
@@ -110,6 +113,76 @@ const AvatarEditor = ({
               disabled={isSaving}
               aria-label={t("profile.removeAvatar")}
               onClick={() => save(removeAvatar)}
+            />
+          </Tooltip>
+        )}
+      </Space>
+    </div>
+  );
+};
+
+/** Changes or removes the picture behind the header of one's profile */
+const CoverEditor = ({
+  profile,
+  onChange,
+}: Pick<ProfileHeaderProps, "profile" | "onChange">) => {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const save = async (action: () => Promise<unknown>) => {
+    setIsSaving(true);
+    try {
+      await action();
+      notification.success({
+        title: t("profile.coverSaved"),
+        placement: NOTIFICATION_PLACEMENT,
+      });
+      await onChange();
+    } catch (err) {
+      notifyError(err, t("profile.coverFailed"));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Allows choosing the same file again later
+    event.target.value = "";
+    if (file) save(() => uploadCover(file));
+  };
+
+  return (
+    <div className="profile__coverEditor">
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="profile__avatarInput"
+        data-testid="cover-input"
+        onChange={handleFile}
+      />
+      <Space size={4}>
+        <Tooltip title={t("profile.changeCover")}>
+          <Button
+            shape="circle"
+            size="small"
+            icon={<PictureOutlined />}
+            loading={isSaving}
+            aria-label={t("profile.changeCover")}
+            onClick={() => input.current?.click()}
+          />
+        </Tooltip>
+        {profile.user.coverUrl && (
+          <Tooltip title={t("profile.removeCover")}>
+            <Button
+              shape="circle"
+              size="small"
+              icon={<DeleteOutlined />}
+              disabled={isSaving}
+              aria-label={t("profile.removeCover")}
+              onClick={() => save(removeCover)}
             />
           </Tooltip>
         )}
@@ -300,7 +373,21 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   };
 
   return (
-    <header className="profile__header">
+    <header
+      className={
+        user.coverUrl
+          ? "profile__header profile__header--withCover"
+          : "profile__header"
+      }
+    >
+      {user.coverUrl && (
+        <div
+          className="profile__cover"
+          data-testid="profile-cover"
+          style={{ backgroundImage: `url("${user.coverUrl}")` }}
+        />
+      )}
+      {profile.isOwn && <CoverEditor profile={profile} onChange={onChange} />}
       <div className="profile__identity">
         {profile.isOwn ? (
           <AvatarEditor profile={profile} onChange={onChange} />
