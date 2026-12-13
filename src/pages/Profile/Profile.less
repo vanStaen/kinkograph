@@ -23,12 +23,13 @@
 .profile__layout {
   display: flex;
   align-items: flex-start;
-  justify-content: center;
   gap: 24px;
 
+  // The whole width of the page, as the favorites and the collections
   > .profile__content {
     flex: 1 1 0;
     min-width: 0;
+    max-width: none;
     margin: 0;
   }
 }
@@ -556,8 +557,7 @@
     > .profile__content,
     .sidebar {
       width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
+      margin: 0;
     }
 
     > .profile__content {
