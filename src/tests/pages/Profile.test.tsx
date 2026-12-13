@@ -348,6 +348,20 @@ describe("Profile page", () => {
       ).toHaveAttribute("href", "/pending");
     });
 
+    it("disables the link to the pictures waiting for moderation when there is none", async () => {
+      mocked.getOwnPictures.mockResolvedValue({
+        pending: [],
+        online: [picture(2, ["Red"])],
+        onlineTotal: 1,
+        offline: [],
+      });
+      renderAt("/profile/jane");
+      await screen.findByText("profile.noPending");
+      const link = screen.getByText("profile.sidebarPendingLink");
+      expect(link.closest("a")).toBeNull();
+      expect(link.closest("[aria-disabled='true']")).not.toBeNull();
+    });
+
     it("shows the pictures waiting for moderation on a page of their own", async () => {
       render(
         <MemoryRouter initialEntries={["/pending"]}>

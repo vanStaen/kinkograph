@@ -613,6 +613,7 @@
     "searchFailed": "The search failed. Please try again.",
     "sidebarTitle": "Your space",
     "uploadTitle": "Upload pictures",
+    "sidebarPendingLink_zero": "picture waiting for moderation",
     "sidebarPendingLink_one": "picture waiting for moderation",
     "sidebarPendingLink_other": "pictures waiting for moderation"
   },

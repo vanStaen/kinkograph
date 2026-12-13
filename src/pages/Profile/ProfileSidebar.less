@@ -524,6 +524,22 @@
     }
   }
 
+  // No picture waiting: nothing to open
+  .sidebar__pendingLink--disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+
+    &:hover {
+      border-color: var(--sidebar-field-line);
+      background: var(--sidebar-field);
+    }
+
+    &:hover .sidebar__pendingArrow {
+      color: var(--sidebar-faint);
+      transform: none;
+    }
+  }
+
   .sidebar__pendingBadge {
     flex: none;
     min-width: 22px;

@@ -48,6 +48,16 @@ export const ProfileSidebar = observer(
       avatarUrl: userStore.avatar,
     };
 
+    const pendingLinkContent = (
+      <>
+        <span className="sidebar__pendingBadge">{pendingCount ?? 0}</span>
+        <span className="sidebar__pendingLinkText">
+          {t("profile.sidebarPendingLink", { count: pendingCount ?? 0 })}
+        </span>
+        <RightOutlined className="sidebar__pendingArrow" aria-hidden />
+      </>
+    );
+
     return (
       <aside className="sidebar" aria-label={t("profile.sidebarTitle")}>
         {contextHolder}
@@ -88,14 +98,20 @@ export const ProfileSidebar = observer(
             onChange={onPendingChange}
             onCount={setPendingCount}
           />
-          {/* Narrower screens: only a link, to a page of their own */}
-          <Link className="sidebar__pendingLink" to={PENDING_PATH}>
-            <span className="sidebar__pendingBadge">{pendingCount ?? 0}</span>
-            <span className="sidebar__pendingLinkText">
-              {t("profile.sidebarPendingLink", { count: pendingCount ?? 0 })}
+          {/* Narrower screens: only a link, to a page of their own;
+              disabled while no picture is waiting */}
+          {pendingCount ? (
+            <Link className="sidebar__pendingLink" to={PENDING_PATH}>
+              {pendingLinkContent}
+            </Link>
+          ) : (
+            <span
+              className="sidebar__pendingLink sidebar__pendingLink--disabled"
+              aria-disabled="true"
+            >
+              {pendingLinkContent}
             </span>
-            <RightOutlined className="sidebar__pendingArrow" aria-hidden />
-          </Link>
+          )}
         </section>
 
         <section className="sidebar__section sidebar__section--search">
