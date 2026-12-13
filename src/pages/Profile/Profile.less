@@ -23,15 +23,7 @@
 .profile__layout {
   display: flex;
   align-items: flex-start;
-  gap: 40px;
-
-  // A line between the sidebar (oneself) and the profile shown: never
-  // taken for a part of it
-  > .sidebar + .profile__content {
-    align-self: stretch;
-    padding-left: 40px;
-    border-left: 1px solid var(--kg-border-subtle);
-  }
+  gap: 24px;
 
   // The whole width of the page, as the favorites and the collections
   > .profile__content {
@@ -564,10 +556,10 @@
       margin: 0;
     }
 
-    // The line goes across, between the sidebar above and the profile
+    // A line across, between the sidebar above (oneself) and the profile
+    // shown: never taken for a part of it
     > .sidebar + .profile__content {
-      padding: 28px 0 0;
-      border-left: none;
+      padding-top: 28px;
       border-top: 1px solid var(--kg-border-subtle);
     }
 
