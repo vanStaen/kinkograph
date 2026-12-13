@@ -44,6 +44,11 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   searchUsers: jest.fn().mockResolvedValue([]),
 }));
 
+jest.mock("../../helpers/toast", () => ({
+  ...jest.requireActual("../../helpers/toast"),
+  toast: { success: jest.fn(), error: jest.fn() },
+}));
+
 jest.mock("../../store/calls/getTags", () => ({
   getTags: jest.fn().mockResolvedValue([{ id: 1, tag: "Rope" }]),
 }));
@@ -52,6 +57,7 @@ import { Profile } from "../../pages/Profile/Profile";
 import * as api from "../../pages/Profile/profileApi";
 import { authStore } from "../../store/authStore";
 import { ApiError } from "../../helpers/errors";
+import { toast } from "../../helpers/toast";
 
 const mocked = api as jest.Mocked<typeof api>;
 
@@ -184,11 +190,27 @@ describe("Profile page", () => {
     await waitFor(() =>
       expect(mocked.requestFriendship).toHaveBeenCalledWith("jane"),
     );
+    // A notification says the request is sent
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("profile.requestSent"),
+    );
     // The profile is loaded again, with the new counts
     expect(mocked.getProfile).toHaveBeenCalledTimes(3);
   });
 
+  it("no longer writes under the buttons that a request is sent", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({ relation: { isFollowing: false, friendship: "requested" } }),
+    );
+    renderAt("/profile/jane");
+    expect(
+      await screen.findByText("profile.cancelRequest"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("profile.requestSent")).not.toBeInTheDocument();
+  });
+
   it("lets a visitor answer the friend request of the user", async () => {
+    mocked.requestFriendship.mockResolvedValueOnce({ friendship: "friends" });
     mocked.getProfile.mockResolvedValue(
       profile({ relation: { isFollowing: true, friendship: "incoming" } }),
     );
@@ -201,6 +223,7 @@ describe("Profile page", () => {
     await waitFor(() =>
       expect(mocked.requestFriendship).toHaveBeenCalledWith("jane"),
     );
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("shows a guest no follow nor friend button", async () => {
