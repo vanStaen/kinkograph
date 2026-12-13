@@ -377,7 +377,8 @@
   }
 }
 
-// The switcher and the close button on top, the wordmark below
+// Only the switcher and the close button: the wordmark is hidden, the
+// switcher already names the active section
 @media (max-width: 600px) {
   .personalPage {
     padding: 0 14px 40px;
@@ -385,22 +386,14 @@
 
   .personalHeader {
     grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "nav close"
-      "heading heading";
+    grid-template-areas: "nav close";
     gap: 10px;
     padding: 10px 0 14px;
     margin-bottom: 18px;
   }
 
-  .personalHeader__wordmark {
-    font-size: 15px;
-    letter-spacing: 0.45em;
-    margin-right: -0.45em;
-  }
-
-  .personalHeader__subtitle {
-    margin-top: 4px;
+  .personalHeader__heading {
+    display: none;
   }
 
   .personal__iconButton {
