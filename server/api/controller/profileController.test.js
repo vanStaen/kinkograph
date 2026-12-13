@@ -23,7 +23,12 @@ jest.mock("../service/profileService.js", () => ({
   },
 }));
 
+jest.mock("../service/collectionService.js", () => ({
+  collectionService: { searchUsers: jest.fn(async () => []) },
+}));
+
 const { profileService } = require("../service/profileService.js");
+const { collectionService } = require("../service/collectionService.js");
 const { router } = require("./profileController.js");
 
 // x-test-user: the id of the logged in user ("guest" for a guest)
@@ -141,5 +146,26 @@ it("sets the tags and the 18+ flag of one's pending picture", async () => {
   expect(profileService.updateOwnPendingPicture).toHaveBeenCalledWith(5, 12, {
     tags: ["Rope", "Red"],
     isAdult: true,
+  });
+});
+
+describe("searching users", () => {
+  it("needs an account: 401 logged out, 403 to a guest", async () => {
+    expect((await call("GET", "/profiles/search?search=ja")).status).toBe(401);
+    expect(
+      (await call("GET", "/profiles/search?search=ja", "guest")).status,
+    ).toBe(403);
+    expect(collectionService.searchUsers).not.toHaveBeenCalled();
+  });
+
+  it("searches as the logged in user, and is never taken for a username", async () => {
+    collectionService.searchUsers.mockResolvedValueOnce([
+      { id: 3, username: "jane" },
+    ]);
+    const res = await call("GET", "/profiles/search?search=ja", "5");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([{ id: 3, username: "jane" }]);
+    expect(collectionService.searchUsers).toHaveBeenCalledWith(5, "ja");
+    expect(profileService.getProfile).not.toHaveBeenCalled();
   });
 });

@@ -605,7 +605,12 @@
     "duplicateTitle": "{{name}} is already in kinkograph",
     "duplicateText": "This picture was uploaded before. Upload it anyway?",
     "duplicateUpload": "Upload anyway",
-    "duplicateSkip": "Skip"
+    "duplicateSkip": "Skip",
+    "searchTitle": "Find people",
+    "searchPlaceholder": "Username or name",
+    "searchHint": "Type at least 2 characters to look for a user.",
+    "searchNoResult": "No user found",
+    "searchFailed": "The search failed. Please try again."
   },
   "inbox": {
     "title": "Contact",

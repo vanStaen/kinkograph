@@ -21,6 +21,7 @@ import { Following } from "./Following";
 import { Friends } from "./Friends";
 import { MyPictures } from "./MyPictures";
 import { ProfileFavorites } from "./ProfileFavorites";
+import { UserSearch } from "./UserSearch";
 import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
 import { GOLD_THEME } from "../../style/goldTheme";
 
@@ -158,25 +159,31 @@ const ProfileView = observer(({ username }: { username: string }) => {
       <div className="profile">
         <div className="personalPage">
           {header}
-          <div className="profile__content">
-            <ProfileHeader
-              profile={profile}
-              onChange={load}
-              canInteract={!authStore.isGuest}
-            />
-            {!visibility.profile ? (
-              <p className="profile__private" role="status">
-                {t("profile.private")}
-              </p>
-            ) : items.length > 0 ? (
-              <Tabs
-                className="profile__tabs"
-                activeKey={activeTab}
-                destroyOnHidden
-                onChange={(tab) => setSearchParams({ tab }, { replace: true })}
-                items={items}
+          <div className="profile__layout">
+            <div className="profile__content">
+              <ProfileHeader
+                profile={profile}
+                onChange={load}
+                canInteract={!authStore.isGuest}
               />
-            ) : null}
+              {!visibility.profile ? (
+                <p className="profile__private" role="status">
+                  {t("profile.private")}
+                </p>
+              ) : items.length > 0 ? (
+                <Tabs
+                  className="profile__tabs"
+                  activeKey={activeTab}
+                  destroyOnHidden
+                  onChange={(tab) =>
+                    setSearchParams({ tab }, { replace: true })
+                  }
+                  items={items}
+                />
+              ) : null}
+            </div>
+            {/* Guests can't look for other users */}
+            {!authStore.isGuest && <UserSearch />}
           </div>
         </div>
       </div>

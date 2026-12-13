@@ -605,7 +605,12 @@
     "duplicateTitle": "{{name}} est déjà sur kinkograph",
     "duplicateText": "Cette image a déjà été envoyée. L'envoyer quand même ?",
     "duplicateUpload": "Envoyer quand même",
-    "duplicateSkip": "Passer"
+    "duplicateSkip": "Passer",
+    "searchTitle": "Trouver des gens",
+    "searchPlaceholder": "Nom d'utilisateur ou nom",
+    "searchHint": "Tapez au moins 2 caractères pour chercher un utilisateur.",
+    "searchNoResult": "Aucun utilisateur trouvé",
+    "searchFailed": "La recherche a échoué. Veuillez réessayer."
   },
   "inbox": {
     "title": "Contact",

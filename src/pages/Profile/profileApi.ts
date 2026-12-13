@@ -95,6 +95,20 @@ export const unblock = (username: string) =>
     method: "DELETE",
   });
 
+// The shortest search of users, as on the server
+export const USER_SEARCH_MIN_LENGTH = 2;
+// How long the user stops typing before a search of users is sent
+export const USER_SEARCH_DELAY_MS = 250;
+
+/**
+ * The users whose username or name holds `search`: not oneself, nor the
+ * blocked ones. Users who are not listed only answer their exact username.
+ */
+export const searchUsers = (search: string) =>
+  apiRequest<UserSummary[]>(
+    `/profiles/search?search=${encodeURIComponent(search)}`,
+  );
+
 /** The users one blocked */
 export const getBlocked = () =>
   apiRequest<UserSummary[]>("/profiles/me/blocked");

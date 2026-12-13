@@ -604,7 +604,12 @@
     "duplicateTitle": "{{name}} ist schon auf kinkograph",
     "duplicateText": "Dieses Bild wurde schon einmal hochgeladen. Trotzdem hochladen?",
     "duplicateUpload": "Trotzdem hochladen",
-    "duplicateSkip": "Überspringen"
+    "duplicateSkip": "Überspringen",
+    "searchTitle": "Leute finden",
+    "searchPlaceholder": "Benutzername oder Name",
+    "searchHint": "Geben Sie mindestens 2 Zeichen ein, um nach einem Benutzer zu suchen.",
+    "searchNoResult": "Kein Benutzer gefunden",
+    "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut."
   },
   "inbox": {
     "title": "Kontakt",

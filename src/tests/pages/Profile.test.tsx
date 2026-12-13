@@ -41,6 +41,7 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   block: jest.fn().mockResolvedValue({ isBlocked: true }),
   unblock: jest.fn().mockResolvedValue({ isBlocked: false }),
   uploadPicture: jest.fn(),
+  searchUsers: jest.fn().mockResolvedValue([]),
 }));
 
 jest.mock("../../store/calls/getTags", () => ({
@@ -469,5 +470,59 @@ describe("Profile page", () => {
     });
     renderAt("/profile");
     await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledWith("me"));
+  });
+});
+
+describe("Profile page: finding other users", () => {
+  it("searches users by name once one types, and links to their profiles", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    mocked.searchUsers.mockResolvedValue([
+      {
+        id: 7,
+        username: "maxi",
+        firstname: "Max",
+        lastname: null,
+        avatarUrl: null,
+      },
+    ]);
+    renderAt("/profile/jane");
+    expect(await screen.findByText("profile.searchHint")).toBeInTheDocument();
+
+    const input = screen.getByLabelText("profile.searchPlaceholder");
+    // Too short: nothing is sent
+    fireEvent.change(input, { target: { value: "m" } });
+    expect(screen.getByText("profile.searchHint")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "ma" } });
+    expect(await screen.findByText("Max")).toBeInTheDocument();
+    expect(mocked.searchUsers).toHaveBeenCalledTimes(1);
+    expect(mocked.searchUsers).toHaveBeenCalledWith("ma");
+    expect(screen.getByText("Max").closest("a")).toHaveAttribute(
+      "href",
+      "/profile/maxi",
+    );
+  });
+
+  it("tells when no user is found", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    mocked.searchUsers.mockResolvedValue([]);
+    renderAt("/profile/jane");
+    fireEvent.change(
+      await screen.findByLabelText("profile.searchPlaceholder"),
+      { target: { value: "zzz" } },
+    );
+    expect(
+      await screen.findByText("profile.searchNoResult"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a guest no search", async () => {
+    Object.assign(authStore, { isGuest: true });
+    mocked.getProfile.mockResolvedValue(profile({ relation: null }));
+    renderAt("/profile/jane");
+    expect(await screen.findByText("Jane Doe")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("profile.searchPlaceholder"),
+    ).not.toBeInTheDocument();
   });
 });
