@@ -1,11 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
-import {
-  CloseOutlined,
-  HeartOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { CloseOutlined, HeartOutlined } from "@ant-design/icons";
 
 import { useNavigate } from "react-router-dom";
 import { favoriteStore } from "../../store/favoriteStore";
@@ -15,6 +11,7 @@ import { CollectionThumb } from "../CollectionsDrawer/CollectionThumb";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 import type { CollectionPicture } from "../CollectionsDrawer/useCollectionPictures";
 import { GalleryOverlaySimple } from "../GalleryOverlay/GalleryOverlaySimple";
+import { Loader } from "../Loader/Loader";
 
 /** /favorites: the favorite pictures of the user, the latest first */
 export const FavoritesPanel = observer(() => {
@@ -77,11 +74,7 @@ export const FavoritesPanel = observer(() => {
       );
     }
     if (favoriteStore.favoriteObjectLoading && shown.length === 0) {
-      return (
-        <div className="personal__loading">
-          <LoadingOutlined spin />
-        </div>
-      );
+      return <Loader fullscreen />;
     }
     return (
       <div className="personalGrid">

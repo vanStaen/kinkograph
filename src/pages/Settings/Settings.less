@@ -1,5 +1,6 @@
 // The settings page: the header of the personal space, then the sections
-// as flat cards on the page colour, like the profile.
+// as flat cards on the page colour, like the profile. They fill the page:
+// one column on narrow screens, two on wider ones.
 
 .settings {
   position: relative;
@@ -11,16 +12,24 @@
 }
 
 .settings__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 920px; // As wide as the profile
-  margin: 0 auto;
   padding: 0 0 16px 0;
+
+  // Cards flow down the first column, then the second, keeping their order
+  // and their own heights
+  @media (min-width: 1100px) {
+    column-count: 2;
+    column-gap: 16px;
+  }
+}
+
+.settings__content > * {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 
 .settings__section {
-  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
   padding: 22px 26px;
   border: 1px solid var(--kg-border-subtle);
   border-radius: 16px;

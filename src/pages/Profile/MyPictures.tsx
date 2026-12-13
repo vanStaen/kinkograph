@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Modal, Spin, Tooltip } from "antd";
+import { Button, Modal, Tooltip } from "antd";
 import {
   DeleteOutlined,
   EyeInvisibleOutlined,
@@ -19,6 +19,7 @@ import {
   getOwnPictures,
   putPictureOffline,
 } from "./profileApi";
+import { Loader } from "../../component/Loader/Loader";
 
 interface MyPicturesProps {
   /** Called once pictures were withdrawn or put offline */
@@ -129,7 +130,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({
         onSaved={onTagsSaved}
       />
       {!pictures ? (
-        <Spin className="profile__spinner" />
+        <Loader fullscreen />
       ) : (
         <>
           <h2 className="profile__sectionTitle">

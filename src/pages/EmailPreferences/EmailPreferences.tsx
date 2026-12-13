@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, Select, Switch } from "antd";
-import {
-  CheckOutlined,
-  CloseOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { CheckOutlined, CloseOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -21,6 +17,7 @@ import {
   saveEmailPreferences,
   unsubscribeFromAll,
 } from "./emailPreferencesApi";
+import { LoaderRing } from "../../component/Loader/Loader";
 
 import "./EmailPreferences.less";
 
@@ -106,7 +103,7 @@ export const EmailPreferences: React.FC = () => {
       <AuthLayout>
         <div className="authForm" aria-live="polite">
           <div className="authForm__status">
-            <LoadingOutlined />
+            <LoaderRing />
           </div>
           <header className="authForm__header">
             <h1 className="authForm__title">{t("emailPreferences.loading")}</h1>

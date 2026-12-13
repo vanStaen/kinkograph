@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "../../component/ErrorState/ErrorState";
@@ -13,6 +12,7 @@ import {
   getActivity,
   profilePath,
 } from "./profileApi";
+import { Loader } from "../../component/Loader/Loader";
 
 interface ActivityProps {
   user: UserSummary;
@@ -35,7 +35,7 @@ export const Activity: React.FC<ActivityProps> = ({ user }) => {
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!items) return <Spin className="profile__spinner" />;
+  if (!items) return <Loader fullscreen />;
   if (items.length === 0) {
     return <p className="profile__empty">{t("profile.noActivity")}</p>;
   }

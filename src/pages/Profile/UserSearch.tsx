@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Input, Spin } from "antd";
+import { Input } from "antd";
 import { SearchOutlined, UserOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { Loader } from "../../component/Loader/Loader";
 import { ProfileAvatar } from "./ProfileAvatar";
 import {
   USER_SEARCH_DELAY_MS,
@@ -62,7 +63,7 @@ export const UserSearch: React.FC = () => {
 
   let body: React.ReactNode;
   if (searching) {
-    body = <Spin className="userSearch__spinner" size="small" />;
+    body = <Loader className="userSearch__spinner" size="small" />;
   } else if (failed) {
     body = <Note>{t("profile.searchFailed")}</Note>;
   } else if (results === null) {

@@ -4,7 +4,6 @@ import {
   CheckOutlined,
   CloseOutlined,
   ExpandOutlined,
-  LoadingOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
 
@@ -13,6 +12,7 @@ import type { ManagedPicture } from "../../../store/calls/getManagedPictures";
 import type { ClickMode } from "./PicAdmin";
 import { PictureTagsField } from "../Uploader/ModerationQueue/TagInput";
 import { hasOneParticipant } from "../../../helpers/participants";
+import { LoaderRing } from "../../../component/Loader/Loader";
 
 interface PicAdminCardProps {
   picture: ManagedPicture;
@@ -92,11 +92,7 @@ export const PicAdminCard = ({
       >
         {imageState !== "loaded" && (
           <div className="picAdminCard__placeholder">
-            {imageState === "error" ? (
-              <CloseOutlined />
-            ) : (
-              <LoadingOutlined spin />
-            )}
+            {imageState === "error" ? <CloseOutlined /> : <LoaderRing />}
           </div>
         )}
         {picture.thumbUrl && imageState !== "error" && (

@@ -4,7 +4,6 @@ import {
   CheckOutlined,
   CloseOutlined,
   ExpandOutlined,
-  LoadingOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -20,6 +19,7 @@ import { parsePictureTags } from "../../../helpers/upload/saveTags";
 import { notifyError } from "../../../helpers/notifyError";
 import { ErrorState } from "../../../component/ErrorState/ErrorState";
 import { FullscreenPicture } from "../Uploader/ModerationQueue/FullscreenPicture";
+import { LoaderRing } from "../../../component/Loader/Loader";
 
 import "../Uploader/ModerationQueue/ModerationQueue.less";
 import "../PicAdmin/PicAdmin.less";
@@ -90,11 +90,7 @@ const AdultSuspectCard = ({
       >
         {imageState !== "loaded" && (
           <div className="picAdminCard__placeholder">
-            {imageState === "error" ? (
-              <CloseOutlined />
-            ) : (
-              <LoadingOutlined spin />
-            )}
+            {imageState === "error" ? <CloseOutlined /> : <LoaderRing />}
           </div>
         )}
         {picture.thumbUrl && imageState !== "error" && (

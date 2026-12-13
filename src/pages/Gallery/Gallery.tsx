@@ -5,7 +5,6 @@ import React, {
   Fragment,
   useState,
 } from "react";
-import { LoadingOutlined } from "@ant-design/icons";
 import { FloatButton } from "antd";
 import { observer } from "mobx-react";
 import { useParams } from "react-router-dom";
@@ -23,6 +22,7 @@ import { getGiveGuestAccess } from "../../store/calls/getGiveGuestAccess";
 import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { NotFound } from "../NotFound/NotFound";
 import { getTotalPictures } from "../../store/calls/getPictures";
+import { Loader } from "../../component/Loader/Loader";
 
 import "./Gallery.less";
 
@@ -193,10 +193,7 @@ export const Gallery = observer(() => {
     <div className="gallery" id="gallery">
       <GalleryHeader tagInUrl={tagInUrl} />
       {pictureStore.isGalleryLoading ? (
-        <div className="App__flex">
-          <LoadingOutlined className="Gallery__spinner" />
-          <div className="gallery__spinnerText">loading</div>
-        </div>
+        <Loader fullscreen size="large" label="loading" />
       ) : loadError ? (
         <ErrorState error={loadError} onRetry={retryLoad} />
       ) : (
