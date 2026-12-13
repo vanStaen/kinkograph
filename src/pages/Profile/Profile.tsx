@@ -168,6 +168,8 @@ const ProfileView = observer(({ username }: { username: string }) => {
             {!authStore.isGuest && (
               <ProfileSidebar
                 onUploaded={() => setUploads((count) => count + 1)}
+                refresh={uploads}
+                onPendingChange={load}
               />
             )}
             <div className="profile__content">

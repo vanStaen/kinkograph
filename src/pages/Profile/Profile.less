@@ -548,12 +548,19 @@
   .profile__layout {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: 28px;
 
     > .profile__content,
     .sidebar {
       width: 100%;
       margin: 0;
+    }
+
+    // A line across, between the sidebar above (oneself) and the profile
+    // shown: never taken for a part of it
+    > .sidebar + .profile__content {
+      padding-top: 28px;
+      border-top: 1px solid var(--kg-border-subtle);
     }
 
     > .profile__content {

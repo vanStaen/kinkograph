@@ -49,6 +49,30 @@
   --sidebar-shadow: rgba(0, 0, 0, 0.08);
 }
 
+// "Your space": whose the sidebar is, above everything in it
+
+.sidebar__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 20px 6px;
+  color: var(--sidebar-faint);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+
+  // A gold dot before it
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--kg-gold);
+  }
+}
+
 // The logged in user, linking to their own profile
 
 .sidebar__me {
@@ -173,6 +197,52 @@
 .sidebar .dropZone__hint {
   color: var(--sidebar-faint);
   font-style: normal;
+}
+
+// Pictures waiting for moderation: the thumbnails of the profile, three
+// across, to tag or withdraw
+
+.sidebar__count {
+  margin-left: 8px;
+  color: var(--kg-gold);
+  letter-spacing: 1px;
+}
+
+.sidebar .profile__pictureGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sidebar .profile__thumb {
+  background-color: var(--sidebar-field);
+  outline-color: var(--sidebar-line);
+}
+
+.sidebar .profile__thumbAction {
+  top: 4px;
+  right: 4px;
+}
+
+.sidebar .profile__thumbMissing {
+  color: var(--sidebar-faint);
+}
+
+.sidebar .pendingPictures__empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--sidebar-muted);
+  font-size: 12px;
+  border-color: var(--sidebar-dash);
+  border-radius: 10px;
+}
+
+.sidebar .kgLoader {
+  padding: 16px 0;
+}
+
+// Only on narrower screens
+.sidebar__pendingLink {
+  display: none;
 }
 
 // Find people
@@ -307,27 +377,33 @@
 }
 
 // Narrower screens: above the profile (its length is unknown), as a
-// compact bar. One row: oneself, the upload, the search; the results open
-// under it, across the bar. The titles and helps go: the drop zone and the
-// field say what they do. The sections and the search melt into the grid
-// of the bar (display: contents), so each piece takes its own cell.
+// card of its own. "Your space" and oneself on top; then the upload and
+// the pictures waiting for moderation side by side, as two buttons of the
+// same height (the pictures open on a page of their own); the search under
+// them, its results below. The titles and helps go. The sections and the
+// search melt into the grid of the card (display: contents), so each piece
+// takes its own cell.
 @media (max-width: 1100px) {
   .sidebar {
     position: relative;
     top: auto;
     flex: none;
     display: grid;
-    grid-template-columns: minmax(0, auto) minmax(150px, 220px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
-      "me upload search"
-      "results results results";
+      "me heading"
+      "upload pending"
+      "search search"
+      "results results";
     align-items: center;
+    // No gap between the rows (an empty results row would keep one): the
+    // pieces under the first row have a margin on top instead
     gap: 0 12px;
     max-height: none;
     overflow: visible;
-    padding: 12px 16px;
-    border-radius: 4px 12px 12px 4px;
-    box-shadow: none;
+    padding: 14px 16px 16px;
+    border-left-width: 1px;
+    border-radius: 16px;
   }
 
   .sidebar__section,
@@ -338,16 +414,24 @@
   .sidebar__title,
   .sidebar__help,
   .sidebar__meArrow,
-  .userSearch__note--hint {
+  .userSearch__note--hint,
+  .sidebar .pendingPictures,
+  .sidebar__section--pending > .kgLoader,
+  .sidebar__section--pending > .errorState {
     display: none;
+  }
+
+  .sidebar__heading {
+    grid-area: heading;
+    justify-self: end;
+    padding: 0;
   }
 
   .sidebar__me {
     grid-area: me;
+    min-width: 0;
     margin: 0;
-    padding: 0 12px 0 0;
-    border-right: 1px solid var(--sidebar-line);
-    border-radius: 0;
+    padding: 0;
 
     &:hover,
     &:focus-visible {
@@ -363,30 +447,24 @@
     transition: color 0.2s;
   }
 
+  // The upload and the pictures waiting: two buttons, 44px high
+
   .sidebar .dropZone__form {
     grid-area: upload;
+    min-width: 0;
   }
 
+  .sidebar .dropZone__form,
+  .sidebar__pendingLink,
   .userSearch__input.ant-input-affix-wrapper {
-    grid-area: search;
+    margin-top: 12px;
   }
 
-  .userSearch__results {
-    grid-area: results;
-    margin: 0 -8px;
-
-    // Only once there is something: no room lost below the row
-    &:has(> :not(.userSearch__note--hint)) {
-      margin-top: 8px;
-    }
-  }
-
-  // The drop zone: one line, as high as the search field
   .sidebar .dropZone {
     flex-direction: row;
     gap: 8px;
     min-height: 0;
-    height: 40px;
+    height: 44px;
     padding: 0 12px;
   }
 
@@ -413,6 +491,85 @@
     white-space: nowrap;
   }
 
+  .sidebar__pendingLink {
+    grid-area: pending;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    color: var(--sidebar-text);
+    font-size: 13px;
+    text-decoration: none;
+    background: var(--sidebar-field);
+    border: 1px solid var(--sidebar-field-line);
+    border-radius: 10px;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--sidebar-text);
+      border-color: var(--kg-gold);
+      background: var(--kg-gold-wash);
+    }
+
+    &:hover .sidebar__pendingArrow,
+    &:focus-visible .sidebar__pendingArrow {
+      color: var(--kg-gold);
+      transform: translateX(2px);
+    }
+  }
+
+  .sidebar__pendingBadge {
+    flex: none;
+    min-width: 22px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    color: var(--kg-gold);
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    border: 1px solid var(--kg-gold-line);
+    border-radius: 10px;
+  }
+
+  .sidebar__pendingLinkText {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sidebar__pendingArrow {
+    color: var(--sidebar-faint);
+    font-size: 11px;
+    transition:
+      color 0.2s,
+      transform 0.2s;
+  }
+
+  // The search, the whole width, its results under it
+
+  .userSearch__input.ant-input-affix-wrapper {
+    grid-area: search;
+    height: 44px;
+  }
+
+  .userSearch__results {
+    grid-area: results;
+    margin: 0 -8px;
+
+    // Only once there is something: no room lost at the bottom
+    &:has(> :not(.userSearch__note--hint)) {
+      margin-top: 8px;
+    }
+  }
+
   .userSearch__note {
     flex-direction: row;
     justify-content: center;
@@ -430,25 +587,17 @@
   }
 }
 
-// Phones: oneself and the upload on a first row, the search under them
+// Phones: one column, the upload and the pictures waiting one above the
+// other
 @media (max-width: 600px) {
   .sidebar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "me upload"
+      "me heading"
+      "upload upload"
+      "pending pending"
       "search search"
       "results results";
-    // No gap between the rows: an empty results row would keep one
-    gap: 0 12px;
     padding: 12px;
-  }
-
-  .userSearch__input.ant-input-affix-wrapper {
-    margin-top: 12px;
-  }
-
-  .sidebar__me {
-    border-right: none;
-    padding: 0;
   }
 }

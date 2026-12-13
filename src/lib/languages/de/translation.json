@@ -611,7 +611,9 @@
     "searchNoResult": "Kein Benutzer gefunden",
     "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "sidebarTitle": "Ihr Bereich",
-    "uploadTitle": "Bilder hochladen"
+    "uploadTitle": "Bilder hochladen",
+    "sidebarPendingLink_one": "Bild wartet auf Moderation",
+    "sidebarPendingLink_other": "Bilder warten auf Moderation"
   },
   "inbox": {
     "title": "Kontakt",

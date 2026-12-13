@@ -54,6 +54,7 @@ jest.mock("../../store/calls/getTags", () => ({
 }));
 
 import { Profile } from "../../pages/Profile/Profile";
+import { PendingPage } from "../../pages/Profile/PendingPage";
 import * as api from "../../pages/Profile/profileApi";
 import { authStore } from "../../store/authStore";
 import { ApiError } from "../../helpers/errors";
@@ -334,6 +335,33 @@ describe("Profile page", () => {
       );
     });
 
+    it("shows the pictures waiting for moderation in the sidebar only", async () => {
+      renderAt("/profile/jane");
+      const title = await screen.findByText("profile.pending");
+      expect(title.closest("aside")).not.toBeNull();
+      // One of each: the pending picture is in the sidebar, not in the tab
+      await screen.findByLabelText("profile.withdraw");
+      expect(screen.getAllByLabelText("profile.withdraw")).toHaveLength(1);
+      // The link of narrower screens, to a page of their own
+      expect(
+        screen.getByText("profile.sidebarPendingLink").closest("a"),
+      ).toHaveAttribute("href", "/pending");
+    });
+
+    it("shows the pictures waiting for moderation on a page of their own", async () => {
+      render(
+        <MemoryRouter initialEntries={["/pending"]}>
+          <Routes>
+            <Route path="/pending" element={<PendingPage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      expect(
+        await screen.findByLabelText("profile.withdraw"),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("profile.tagsAdd")).toBeInTheDocument();
+    });
+
     it("lists the pictures put offline", async () => {
       renderAt("/profile/jane");
       expect(await screen.findByText("profile.offline")).toBeInTheDocument();
@@ -374,8 +402,9 @@ describe("Profile page", () => {
       mocked.uploadPicture.mockResolvedValueOnce({});
       const { container } = renderAt("/profile/jane");
       await drop(container);
+      // Once more for the tab, once more for the sidebar
       await waitFor(() =>
-        expect(mocked.getOwnPictures).toHaveBeenCalledTimes(2),
+        expect(mocked.getOwnPictures).toHaveBeenCalledTimes(4),
       );
       expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File));
     });
@@ -588,8 +617,9 @@ describe("Profile page: the sidebar of the logged in user", () => {
     await waitFor(() =>
       expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File)),
     );
-    // Not one's own profile: no pictures of one's own to load
-    expect(mocked.getOwnPictures).not.toHaveBeenCalled();
+    // Not one's own profile: no tab of one's pictures, only the sidebar
+    // loads the ones waiting for moderation (again after the upload)
+    await waitFor(() => expect(mocked.getOwnPictures).toHaveBeenCalledTimes(2));
   });
 
   it("is not shown to a guest", async () => {
