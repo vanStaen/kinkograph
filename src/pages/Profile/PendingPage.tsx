@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +17,6 @@ import "./Profile.less";
 export const PendingPage = observer(() => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [count, setCount] = useState<number | null>(null);
 
   return (
     <PersonalPage>
@@ -25,11 +24,10 @@ export const PendingPage = observer(() => {
         <PersonalHeader
           section="profile"
           title={t("profile.pending")}
-          subtitle={count !== null ? String(count) : undefined}
           onClose={() => navigate("/profile")}
         />
         <div className="profile__content pendingPage">
-          <PendingPictures onCount={setCount} />
+          <PendingPictures />
         </div>
       </div>
     </PersonalPage>
