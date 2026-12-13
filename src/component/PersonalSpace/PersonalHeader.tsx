@@ -18,7 +18,7 @@ export type PersonalPageSection =
 interface PersonalHeaderProps {
   /** The section shown, highlighted in the switcher (none: someone else's profile) */
   section: PersonalPageSection | null;
-  /** The wordmark in the middle */
+  /** The wordmark on the right, beside the close button */
   title: string;
   /** Under the wordmark, in gold: a count, a handle */
   subtitle?: React.ReactNode;
