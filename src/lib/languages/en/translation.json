@@ -610,7 +610,10 @@
     "searchPlaceholder": "Username or name",
     "searchHint": "Type at least 2 characters to look for a user.",
     "searchNoResult": "No user found",
-    "searchFailed": "The search failed. Please try again."
+    "searchFailed": "The search failed. Please try again.",
+    "sidebarTitle": "Your space",
+    "signedInAs": "Signed in as",
+    "uploadTitle": "Upload pictures"
   },
   "inbox": {
     "title": "Contact",

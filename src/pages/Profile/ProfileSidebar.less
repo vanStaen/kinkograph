@@ -1,0 +1,297 @@
+// The sidebar of the profile: what the logged in user does (upload, find
+// people), whoever's profile is shown. Black with white text in both
+// themes (DarkScope), a gold edge: never taken for a card of the profile.
+
+.sidebar {
+  position: sticky;
+  top: 96px;
+  flex: 0 0 300px;
+  box-sizing: border-box;
+  max-height: calc(100vh - var(--kg-footer-height) - 112px);
+  overflow-y: auto;
+  padding: 8px 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 300;
+  background-color: var(--kg-brand-black);
+  border: 1px solid var(--kg-brand-line);
+  border-left: 2px solid var(--kg-gold);
+  border-radius: 4px 16px 16px 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+// The logged in user, linking to their own profile
+
+.sidebar__me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 8px;
+  padding: 12px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  &:hover .sidebar__meArrow {
+    color: var(--kg-gold);
+    transform: translateX(2px);
+  }
+
+  .profile__avatar {
+    border: 1px solid var(--kg-gold-line);
+  }
+}
+
+.sidebar__meText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.sidebar__label {
+  margin-bottom: 2px;
+  color: var(--kg-gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sidebar__meName,
+.sidebar__meHandle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__meName {
+  font-weight: 400;
+}
+
+.sidebar__meHandle {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.sidebar__meArrow {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+// Sections, under a hairline
+
+.sidebar__section {
+  margin-top: 8px;
+  padding: 18px 20px 12px;
+  border-top: 1px solid var(--kg-brand-line);
+}
+
+.sidebar__title {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.sidebar__help {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+// The drop zone, stacked to fit the width
+
+.sidebar .dropZone {
+  flex-direction: column;
+  gap: 8px;
+  min-height: 112px;
+  padding: 16px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
+
+.sidebar .dropZone:hover,
+.sidebar .dropZone__input:focus-visible + .dropZone,
+.sidebar .dropZone--dragging {
+  border-color: var(--kg-gold);
+  background: var(--kg-gold-wash);
+
+  .dropZone__icon {
+    color: var(--kg-gold);
+  }
+}
+
+.sidebar .dropZone__icon {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s;
+}
+
+.sidebar .dropZone__text {
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar .dropZone__hint {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: normal;
+}
+
+// Find people
+
+.userSearch__input.ant-input-affix-wrapper {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.05);
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--kg-gold);
+  }
+
+  // Gold, not the blue of antd (DarkScope has no theme of the app)
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--kg-gold-ring);
+  }
+
+  // App.less gives every .ant-input a fill and a border, which the wrapper
+  // already draws here
+  .ant-input {
+    border: none !important;
+    background-color: transparent !important;
+    color: #fff;
+  }
+
+  .ant-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .ant-input-prefix {
+    margin-inline-end: 8px;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 0.2s;
+  }
+
+  &:focus-within .ant-input-prefix {
+    color: var(--kg-gold);
+  }
+}
+
+.userSearch__results {
+  margin: 10px -8px 0;
+}
+
+.userSearch__spinner {
+  display: block;
+  margin: 20px auto;
+}
+
+.userSearch__note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 16px 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.userSearch__noteIcon {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 20px;
+}
+
+.userSearch__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.userSearch__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  &:hover .userSearch__name,
+  &:focus-visible .userSearch__name {
+    color: var(--kg-gold);
+  }
+}
+
+.userSearch__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.userSearch__name,
+.userSearch__handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userSearch__name {
+  font-weight: 400;
+  transition: color 0.2s;
+}
+
+.userSearch__handle {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+// antd sizes the initials inline (half the avatar): smaller here
+.sidebar .profile__avatar {
+  color: #fff;
+  background-color: #1c1c1c;
+
+  .ant-avatar-string {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+}
+
+// Under the profile on narrower screens (see Profile.less)
+@media (max-width: 1100px) {
+  .sidebar {
+    position: relative;
+    top: auto;
+    flex: none;
+    max-height: none;
+    order: 1;
+  }
+}

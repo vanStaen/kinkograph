@@ -609,7 +609,10 @@
     "searchPlaceholder": "Benutzername oder Name",
     "searchHint": "Geben Sie mindestens 2 Zeichen ein, um nach einem Benutzer zu suchen.",
     "searchNoResult": "Kein Benutzer gefunden",
-    "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+    "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "sidebarTitle": "Ihr Bereich",
+    "signedInAs": "Angemeldet als",
+    "uploadTitle": "Bilder hochladen"
   },
   "inbox": {
     "title": "Kontakt",

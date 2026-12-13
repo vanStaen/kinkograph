@@ -370,6 +370,16 @@ describe("Profile page", () => {
       );
     });
 
+    it("uploads from the sidebar, and loads one's pictures again", async () => {
+      mocked.uploadPicture.mockResolvedValueOnce({});
+      const { container } = renderAt("/profile/jane");
+      await drop(container);
+      await waitFor(() =>
+        expect(mocked.getOwnPictures).toHaveBeenCalledTimes(2),
+      );
+      expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File));
+    });
+
     it("skips a duplicate the user doesn't want", async () => {
       mocked.uploadPicture.mockRejectedValueOnce(
         new ApiError("unknown", "Duplicate", 409),
@@ -547,5 +557,47 @@ describe("Profile page: finding other users", () => {
     expect(
       screen.queryByLabelText("profile.searchPlaceholder"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("Profile page: the sidebar of the logged in user", () => {
+  it("shows who is logged in, whoever's profile is shown", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    renderAt("/profile/jane");
+    expect(await screen.findByText("profile.signedInAs")).toBeInTheDocument();
+    expect(screen.getByText("@me").closest("a")).toHaveAttribute(
+      "href",
+      "/profile/me",
+    );
+  });
+
+  it("uploads a picture from the profile of someone else", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    mocked.uploadPicture.mockResolvedValueOnce({});
+    const { container } = renderAt("/profile/jane");
+    await screen.findByText("profile.uploadTitle");
+    fireEvent.change(
+      container.querySelector(
+        'input[type="file"].dropZone__input',
+      ) as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["x"], "photo.jpg", { type: "image/jpeg" })],
+        },
+      },
+    );
+    await waitFor(() =>
+      expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File)),
+    );
+    // Not one's own profile: no pictures of one's own to load
+    expect(mocked.getOwnPictures).not.toHaveBeenCalled();
+  });
+
+  it("is not shown to a guest", async () => {
+    Object.assign(authStore, { isGuest: true });
+    mocked.getProfile.mockResolvedValue(profile({ relation: null }));
+    renderAt("/profile/jane");
+    await screen.findByRole("heading", { name: "Jane Doe" });
+    expect(screen.queryByText("profile.uploadTitle")).not.toBeInTheDocument();
   });
 });

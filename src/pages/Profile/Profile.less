@@ -16,8 +16,9 @@
   padding: 0 0 16px 0;
 }
 
-// The profile, and beside it (on its right) the search of other users.
-// Narrower screens put the search under the profile (see the end).
+// The sidebar of the logged in user (see ProfileSidebar.less) on the left,
+// the profile on the right. Narrower screens put the sidebar under the
+// profile (see the end).
 
 .profile__layout {
   display: flex;
@@ -545,152 +546,7 @@
   letter-spacing: 1px;
 }
 
-// The search of other users, beside the profile: a card like the header
-// of the profile, with flat rows that light up on hover
-
-.userSearch {
-  position: sticky;
-  top: 96px;
-  flex: 0 0 300px;
-  box-sizing: border-box;
-  padding: 22px 16px 12px;
-  overflow: hidden;
-  font-size: 14px;
-  border: 1px solid var(--kg-border-subtle);
-  border-radius: 16px;
-  background-color: var(--kg-surface-solid);
-  box-shadow: 0 8px 24px var(--kg-shadow);
-
-  // The thin band of the accent colour of the profile header
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background-color: var(--kg-accent);
-  }
-}
-
-.userSearch__title {
-  margin: 0 4px 14px;
-  color: var(--kg-text-muted);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-}
-
-// One field: App.less gives every .ant-input a fill and a border, which the
-// wrapper already draws here
-.userSearch__input.ant-input-affix-wrapper {
-  padding: 8px 12px;
-  border-radius: 10px;
-  border-color: var(--kg-border-subtle);
-  background-color: var(--kg-fill);
-
-  .ant-input {
-    border: none !important;
-    background-color: transparent !important;
-  }
-
-  .ant-input-prefix {
-    margin-inline-end: 8px;
-    color: var(--kg-text-faint);
-    transition: color 0.2s;
-  }
-
-  &:focus-within .ant-input-prefix {
-    color: var(--kg-accent);
-  }
-}
-
-.userSearch__results {
-  margin: 10px -8px 0;
-}
-
-.userSearch__spinner {
-  display: block;
-  margin: 20px auto;
-}
-
-.userSearch__note {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 20px 16px 16px;
-  color: var(--kg-text-subtle);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.userSearch__noteIcon {
-  color: var(--kg-text-ghost);
-  font-size: 22px;
-}
-
-.userSearch__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.userSearch__row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px;
-  border-radius: 10px;
-  color: var(--kg-text);
-  text-decoration: none;
-  transition: background-color 0.2s;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--kg-text);
-    background-color: var(--kg-fill);
-  }
-
-  &:hover .userSearch__name,
-  &:focus-visible .userSearch__name {
-    color: var(--kg-accent);
-  }
-
-  // antd sizes the initials inline (half the avatar): smaller here
-  .profile__avatar .ant-avatar-string {
-    font-size: 13px;
-    letter-spacing: 0.5px;
-  }
-}
-
-.userSearch__names {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.35;
-}
-
-.userSearch__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 400;
-  transition: color 0.2s;
-}
-
-.userSearch__handle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--kg-text-subtle);
-  font-size: 12px;
-}
-
-// Narrower screens: the search under the profile (last, to win over the
+// Narrower screens: the sidebar under the profile (last, to win over the
 // rules above)
 @media (max-width: 1100px) {
   .profile__layout {
@@ -698,7 +554,7 @@
     align-items: stretch;
 
     > .profile__content,
-    > .userSearch {
+    .sidebar {
       width: 100%;
       max-width: 920px;
       margin: 0 auto;
@@ -707,12 +563,5 @@
     > .profile__content {
       flex: none;
     }
-  }
-
-  // Relative, not sticky: still the frame of its band of colour
-  .userSearch {
-    position: relative;
-    top: auto;
-    flex: none;
   }
 }

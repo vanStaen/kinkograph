@@ -21,7 +21,7 @@ import { Following } from "./Following";
 import { Friends } from "./Friends";
 import { MyPictures } from "./MyPictures";
 import { ProfileFavorites } from "./ProfileFavorites";
-import { UserSearch } from "./UserSearch";
+import { ProfileSidebar } from "./ProfileSidebar";
 import { ProfileData, getFriendRequests, getProfile } from "./profileApi";
 import { GOLD_THEME } from "../../style/goldTheme";
 
@@ -38,6 +38,8 @@ const ProfileView = observer(({ username }: { username: string }) => {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [requests, setRequests] = useState(0);
+  // Pictures uploaded from the sidebar: one's own pictures load again
+  const [uploads, setUploads] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -111,7 +113,7 @@ const ProfileView = observer(({ username }: { username: string }) => {
     profile.isOwn && {
       key: "pictures",
       label: t("profile.tabMyPictures"),
-      children: <MyPictures onChange={load} />,
+      children: <MyPictures onChange={load} uploads={uploads} />,
     },
     {
       key: "activity",
@@ -160,6 +162,13 @@ const ProfileView = observer(({ username }: { username: string }) => {
         <div className="personalPage">
           {header}
           <div className="profile__layout">
+            {/* What the logged in user does, whoever's profile it is.
+                Guests can neither upload nor look for users. */}
+            {!authStore.isGuest && (
+              <ProfileSidebar
+                onUploaded={() => setUploads((count) => count + 1)}
+              />
+            )}
             <div className="profile__content">
               <ProfileHeader
                 profile={profile}
@@ -182,8 +191,6 @@ const ProfileView = observer(({ username }: { username: string }) => {
                 />
               ) : null}
             </div>
-            {/* Guests can't look for other users */}
-            {!authStore.isGuest && <UserSearch />}
           </div>
         </div>
       </div>

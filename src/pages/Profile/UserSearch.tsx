@@ -23,8 +23,8 @@ const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 /**
- * A panel beside the profile to find other users by their username or name,
- * each result linking to their profile.
+ * Finds other users by their username or name, each result linking to
+ * their profile (in the sidebar of the profile).
  */
 export const UserSearch: React.FC = () => {
   const { t } = useTranslation();
@@ -88,8 +88,8 @@ export const UserSearch: React.FC = () => {
   }
 
   return (
-    <aside className="userSearch" aria-label={t("profile.searchTitle")}>
-      <h2 className="userSearch__title">{t("profile.searchTitle")}</h2>
+    <div className="userSearch" role="search">
+      <h2 className="sidebar__title">{t("profile.searchTitle")}</h2>
       <Input
         className="userSearch__input"
         allowClear
@@ -102,6 +102,6 @@ export const UserSearch: React.FC = () => {
       <div className="userSearch__results" aria-live="polite">
         {body}
       </div>
-    </aside>
+    </div>
   );
 };
