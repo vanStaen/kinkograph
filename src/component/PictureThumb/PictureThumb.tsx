@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  FullscreenOutlined,
-  EyeInvisibleOutlined,
-  LoadingOutlined,
-} from "@ant-design/icons";
+import { FullscreenOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import { observer } from "mobx-react";
 import { Tooltip } from "antd";
 import { Link } from "react-router-dom";
@@ -16,6 +12,7 @@ import { getPictureUrl } from "../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../helpers/picture/picturePath";
 import { preloadImage } from "../../helpers/picture/preloadImage";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
+import { Loader } from "../Loader/Loader";
 
 import "./PictureThumb.less";
 
@@ -92,7 +89,7 @@ export const PictureThumb = observer((props) => {
           // TODO idealy the place holder should have the proportion of the final image
           <div className={"picture__container"}>
             <div className="picture__Loader">
-              <LoadingOutlined style={{ fontSize: 36 }} spin />
+              <Loader />
             </div>
           </div>
         ) : (

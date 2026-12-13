@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   CloseOutlined,
   LeftOutlined,
-  LoadingOutlined,
   RightOutlined,
   LinkOutlined,
 } from "@ant-design/icons";
@@ -19,6 +18,7 @@ import { DarkScope } from "../DarkScope/DarkScope";
 import { ErrorState } from "../ErrorState/ErrorState";
 import { getErrorKind } from "../../helpers/errors";
 import { NotFound } from "../../pages/NotFound/NotFound";
+import { LoaderRing } from "../Loader/Loader";
 
 import "./GalleryOverlay.less";
 
@@ -232,7 +232,7 @@ export const GalleryOverlaySimple = (props: {
           </div>
         )}
         {isLoading ? (
-          <LoadingOutlined className="overlay__spinner" />
+          <LoaderRing className="overlay__spinner" />
         ) : (
           <div
             className="overlay__pictureContainer"

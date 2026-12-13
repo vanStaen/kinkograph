@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Modal, Spin, Tooltip, notification } from "antd";
+import { Button, Modal, Tooltip, notification } from "antd";
 import {
   DeleteOutlined,
   EyeInvisibleOutlined,
@@ -23,6 +23,7 @@ import {
   uploadPicture,
 } from "./profileApi";
 import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
+import { Loader } from "../../component/Loader/Loader";
 
 interface MyPicturesProps {
   /** Called once pictures were uploaded or withdrawn */
@@ -191,7 +192,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
         onFiles={upload}
       />
       {!pictures ? (
-        <Spin className="profile__spinner" />
+        <Loader fullscreen />
       ) : (
         <>
           <h2 className="profile__sectionTitle">

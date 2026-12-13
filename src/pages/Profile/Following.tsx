@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Spin } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { UserList } from "./UserList";
 import { UserSummary, getFollowing } from "./profileApi";
+import { Loader } from "../../component/Loader/Loader";
 
 /** Who a user follows */
 export const Following: React.FC<{ username: string }> = ({ username }) => {
@@ -23,6 +23,6 @@ export const Following: React.FC<{ username: string }> = ({ username }) => {
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!users) return <Spin className="profile__spinner" />;
+  if (!users) return <Loader fullscreen />;
   return <UserList users={users} empty={t("profile.noFollowing")} />;
 };

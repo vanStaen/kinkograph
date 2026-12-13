@@ -8,7 +8,6 @@ import {
   CloseOutlined,
   DeleteOutlined,
   EditOutlined,
-  LoadingOutlined,
   LogoutOutlined,
   UserAddOutlined,
 } from "@ant-design/icons";
@@ -23,6 +22,7 @@ import { ShareCollectionModal } from "./ShareCollectionModal";
 import { PictureContextMenu } from "../PictureContextMenu/PictureContextMenu";
 import { TITLE_MAX_LENGTH } from "./NewCollection";
 import type { CollectionPicture } from "./useCollectionPictures";
+import { Loader } from "../Loader/Loader";
 
 interface CollectionDetailProps {
   collection: CollectionData;
@@ -288,11 +288,7 @@ export const CollectionDetail = observer(
                 </PictureContextMenu>
               ))}
             </div>
-            {waiting && (
-              <div className="personal__loading">
-                <LoadingOutlined spin />
-              </div>
-            )}
+            {waiting && <Loader />}
           </>
         )}
 

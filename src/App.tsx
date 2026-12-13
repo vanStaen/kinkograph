@@ -36,6 +36,7 @@ import { Maintenance } from "./pages/Maintenance/Maintenance";
 import { MaintenanceBanner } from "./component/MaintenanceBanner/MaintenanceBanner";
 import { Footer } from "./component/Footer/Footer";
 import { BlurAllPictures } from "./component/BlurAllPictures/BlurAllPictures";
+import { Loader, LoaderRing } from "./component/Loader/Loader";
 import { configureNotifications } from "./helpers/toast";
 import {
   MAINTENANCE_CHECK_INTERVAL_IN_MS,
@@ -131,12 +132,17 @@ const App = observer(() => {
   }, []);
 
   return (
-    <ConfigProvider theme={isDark ? DARK_ANTD_THEME : undefined}>
+    <ConfigProvider
+      theme={isDark ? DARK_ANTD_THEME : undefined}
+      spin={{ indicator: <LoaderRing /> }}
+    >
       <BlurAllPictures />
       <Router>
         {/* Nothing until the server told whether the app is offline, so
           the app never shows for a moment before the maintenance page */}
-        {!maintenanceStore.isChecked ? null : maintenanceStore.isOffline ? (
+        {!maintenanceStore.isChecked ? (
+          <Loader fullscreen />
+        ) : maintenanceStore.isOffline ? (
           <Maintenance />
         ) : (
           <div className="App">
@@ -195,7 +201,9 @@ const App = observer(() => {
                         showing the login screen to a logged-in user */}
                       {authStore.hasAccess ? (
                         <Home />
-                      ) : authStore.loading ? null : (
+                      ) : authStore.loading ? (
+                        <Loader fullscreen />
+                      ) : (
                         <Welcome />
                       )}
                     </div>

@@ -1,12 +1,12 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { Spin } from "antd";
 import { observer } from "mobx-react";
 
 import { authStore } from "../../store/authStore";
 import { ContactLayout } from "../Inbox/ContactLayout";
 import { ContactView } from "../Inbox/ContactView";
 import { INBOX_PATH } from "../Inbox/contactApi";
+import { Loader } from "../../component/Loader/Loader";
 
 import "../Inbox/Inbox.less";
 
@@ -16,11 +16,7 @@ import "../Inbox/Inbox.less";
  */
 export const Contact: React.FC = observer(() => {
   if (authStore.loading) {
-    return (
-      <div className="inbox inbox--loading">
-        <Spin />
-      </div>
-    );
+    return <Loader fullscreen />;
   }
   if (authStore.hasAccess && !authStore.isGuest) {
     return <Navigate to={INBOX_PATH} replace />;

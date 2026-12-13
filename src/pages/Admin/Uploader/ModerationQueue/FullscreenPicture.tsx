@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
+import { CloseOutlined } from "@ant-design/icons";
 
 import { getPictureUrl } from "../../../../helpers/picture/getPictureUrl";
 import { picturePath } from "../../../../helpers/picture/picturePath";
+import { LoaderRing } from "../../../../component/Loader/Loader";
 
 import "./FullscreenPicture.less";
 
@@ -69,7 +70,7 @@ export const FullscreenPicture = ({
       onClick={onClose}
     >
       {state === "loading" && (
-        <LoadingOutlined spin className="fullscreenPicture__status" />
+        <LoaderRing className="fullscreenPicture__status" />
       )}
       {state === "error" && (
         <CloseOutlined className="fullscreenPicture__status" />

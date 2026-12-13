@@ -5,6 +5,7 @@ import ReactDOM from "react-dom/client";
 
 import { consoleGreetings } from "./helpers/dev/consoleGreetings";
 import App from "./App";
+import { Loader } from "./component/Loader/Loader";
 
 /* if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.ts").then(() => {
@@ -17,7 +18,7 @@ process.env.PROD && consoleGreetings();
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <React.StrictMode>
-    <React.Suspense fallback={null}>
+    <React.Suspense fallback={<Loader fullscreen />}>
       <App />
     </React.Suspense>
   </React.StrictMode>,
