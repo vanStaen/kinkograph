@@ -1,14 +1,26 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Input, Spin } from "antd";
+import { SearchOutlined, UserOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { UserList } from "./UserList";
+import { ProfileAvatar } from "./ProfileAvatar";
 import {
   USER_SEARCH_DELAY_MS,
   USER_SEARCH_MIN_LENGTH,
   UserSummary,
+  displayName,
+  profilePath,
   searchUsers,
 } from "./profileApi";
+
+/** A quiet line in the panel: the hint, no result, an error */
+const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="userSearch__note">
+    <UserOutlined className="userSearch__noteIcon" aria-hidden />
+    {children}
+  </p>
+);
 
 /**
  * A panel beside the profile to find other users by their username or name,
@@ -50,28 +62,44 @@ export const UserSearch: React.FC = () => {
 
   let body: React.ReactNode;
   if (searching) {
-    body = <Spin className="profile__spinner" size="small" />;
+    body = <Spin className="userSearch__spinner" size="small" />;
   } else if (failed) {
-    body = <p className="profile__help">{t("profile.searchFailed")}</p>;
+    body = <Note>{t("profile.searchFailed")}</Note>;
   } else if (results === null) {
-    body = <p className="profile__help">{t("profile.searchHint")}</p>;
+    body = <Note>{t("profile.searchHint")}</Note>;
+  } else if (results.length === 0) {
+    body = <Note>{t("profile.searchNoResult")}</Note>;
   } else {
-    body = <UserList users={results} empty={t("profile.searchNoResult")} />;
+    body = (
+      <ul className="userSearch__list">
+        {results.map((user) => (
+          <li key={user.id}>
+            <Link className="userSearch__row" to={profilePath(user.username)}>
+              <ProfileAvatar user={user} size={36} />
+              <span className="userSearch__names">
+                <span className="userSearch__name">{displayName(user)}</span>
+                <span className="userSearch__handle">@{user.username}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
-    <aside className="profile__search" aria-label={t("profile.searchTitle")}>
-      <h2 className="profile__sectionTitle profile__searchTitle">
-        {t("profile.searchTitle")}
-      </h2>
-      <Input.Search
+    <aside className="userSearch" aria-label={t("profile.searchTitle")}>
+      <h2 className="userSearch__title">{t("profile.searchTitle")}</h2>
+      <Input
+        className="userSearch__input"
         allowClear
+        prefix={<SearchOutlined aria-hidden />}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         placeholder={t("profile.searchPlaceholder")}
         aria-label={t("profile.searchPlaceholder")}
       />
-      <div className="profile__searchResults" aria-live="polite">
+      <div className="userSearch__results" aria-live="polite">
         {body}
       </div>
     </aside>
