@@ -17,8 +17,8 @@
 }
 
 // The sidebar of the logged in user (see ProfileSidebar.less) on the left,
-// the profile on the right. Narrower screens put the sidebar under the
-// profile (see the end).
+// the profile on the right. Narrower screens put the sidebar above the
+// profile, as a minimal row (see the end).
 
 .profile__layout {
   display: flex;
@@ -542,12 +542,13 @@
   letter-spacing: 1px;
 }
 
-// Narrower screens: the sidebar under the profile (last, to win over the
+// Narrower screens: the sidebar above the profile (last, to win over the
 // rules above)
 @media (max-width: 1100px) {
   .profile__layout {
     flex-direction: column;
     align-items: stretch;
+    gap: 16px;
 
     > .profile__content,
     .sidebar {

@@ -306,13 +306,84 @@
   }
 }
 
-// Under the profile on narrower screens (see Profile.less)
+// The minimal row of narrower screens: an upload button beside the field
+
+.userSearch__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  > .userSearch__input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Only on narrower screens (the drop zone does it on wider ones)
+.sidebar__quickUpload {
+  display: none;
+  flex-shrink: 0;
+
+  .ant-btn {
+    height: 38px;
+    border-radius: 10px;
+    color: var(--sidebar-text);
+    border-color: var(--sidebar-field-line);
+    background-color: var(--sidebar-field);
+  }
+
+  .ant-btn:not(:disabled):hover {
+    color: var(--kg-gold);
+    border-color: var(--kg-gold);
+    background-color: var(--sidebar-field);
+  }
+}
+
+.sidebar__fileInput {
+  display: none;
+}
+
+// Narrower screens: above the profile (its length is unknown), and
+// minimal: one row with the upload button and the search field. The
+// results open under it.
 @media (max-width: 1100px) {
   .sidebar {
     position: relative;
     top: auto;
     flex: none;
     max-height: none;
-    order: 1;
+    overflow: visible;
+    padding: 10px 12px;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: none;
+  }
+
+  .sidebar__me,
+  .sidebar__section:not(.sidebar__section--search),
+  .sidebar__title,
+  .userSearch__note--hint {
+    display: none;
+  }
+
+  .sidebar__section--search {
+    margin: 0;
+    padding: 0;
+    border-top: none;
+  }
+
+  .sidebar__quickUpload {
+    display: block;
+  }
+
+  .userSearch__results {
+    margin: 0 -4px;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .userSearch__list {
+    margin-top: 8px;
   }
 }
