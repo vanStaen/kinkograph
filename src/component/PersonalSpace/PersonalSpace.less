@@ -153,6 +153,22 @@
   cursor: default;
 }
 
+// The subtle grey and the gold accent wash out on the light background
+[data-theme="light"] {
+  .personalHeader__navItem {
+    color: var(--kg-text-muted);
+
+    &:hover {
+      color: var(--kg-text);
+    }
+  }
+
+  .personalHeader__navItem--active,
+  .personalHeader__navItem--active:hover {
+    color: #8b6508; // darker goldenrod
+  }
+}
+
 // Buttons -----------------------------------------------------------------
 
 .personal__iconButton {
