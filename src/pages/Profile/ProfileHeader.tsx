@@ -14,7 +14,7 @@ import { notifyError } from "../../helpers/notifyError";
 import { userStore } from "../../store/userStore";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { CoverEditor } from "./CoverEditor";
-import { coverBackground } from "./coverStyles";
+import { coverBackground, coverTone } from "./coverStyles";
 import {
   ProfileData,
   block,
@@ -308,6 +308,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           ? "profile__header profile__header--withCover"
           : "profile__header"
       }
+      // The header takes the tone of its background, whatever the theme of
+      // the app: light text on a dark background, dark text on a light one
+      data-theme={user.cover ? coverTone(user.cover) : undefined}
     >
       {user.cover && (
         <div

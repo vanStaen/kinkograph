@@ -27,6 +27,7 @@ import {
   SUGGESTED_COLORS,
   SUGGESTED_GRADIENTS,
   coverBackground,
+  coverTone,
 } from "./coverStyles";
 
 type Mode = "preset" | "color" | "gradient" | "image";
@@ -174,11 +175,18 @@ export const CoverEditor: React.FC<CoverEditorProps> = ({
           ),
         ]}
       >
+        {/* Drawn as the header will be: in the tone of the background */}
         <div
           className="profile__coverPreview"
           data-testid="cover-preview"
-          style={coverBackground(preview)}
+          data-theme={preview ? coverTone(preview) : undefined}
         >
+          {preview && (
+            <div
+              className={`profile__cover profile__cover--${preview.type}`}
+              style={coverBackground(preview)}
+            />
+          )}
           <span>{t("profile.coverPreview")}</span>
         </div>
         <Segmented<Mode>

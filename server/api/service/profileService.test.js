@@ -58,6 +58,7 @@ jest.mock("../../helpers/cover.js", () => ({
   createCoverImage: jest.fn(async () => ({
     buffer: Buffer.from("jpg"),
     mimetype: "image/jpeg",
+    tone: "light",
   })),
 }));
 jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
@@ -201,7 +202,7 @@ describe("profileService.getProfile", () => {
       firstname: "Jane",
       lastname: "Doe",
       avatarUrl: "https://signed/3/avatar_a.jpg",
-      cover: { type: "image", url: "https://s3/3/cover_a.jpg" },
+      cover: { type: "image", url: "https://s3/3/cover_a.jpg", tone: "dark" },
       createdAt: JANE.createdAt,
       // Jane never logged in
       lastOnline: null,
@@ -480,18 +481,22 @@ describe("cover", () => {
       buffer: Buffer.from("x"),
     });
     expect(uploadFileToS3).toHaveBeenCalledWith(
-      "cover_uuid.jpg",
-      expect.objectContaining({ mimetype: "image/jpeg" }),
+      "cover_uuid_light.jpg",
+      { buffer: Buffer.from("jpg"), mimetype: "image/jpeg" },
       "users",
       3,
     );
     expect(User.update).toHaveBeenCalledWith(
-      { cover: "3/cover_uuid.jpg" },
+      { cover: "3/cover_uuid_light.jpg" },
       { where: { id: 3 } },
     );
     expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
     expect(result).toEqual({
-      cover: { type: "image", url: "https://s3/3/cover_uuid.jpg" },
+      cover: {
+        type: "image",
+        url: "https://s3/3/cover_uuid_light.jpg",
+        tone: "light",
+      },
     });
   });
 

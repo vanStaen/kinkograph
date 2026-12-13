@@ -641,7 +641,10 @@
       "ember": "Kerzenlicht",
       "gilded": "Vergoldet",
       "lace": "Spitze",
-      "midnight": "Mitternacht"
+      "midnight": "Mitternacht",
+      "pearl": "Perle",
+      "blush": "Rosé",
+      "champagne": "Champagner"
     }
   },
   "inbox": {

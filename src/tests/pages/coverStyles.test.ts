@@ -2,6 +2,8 @@ import { COVER_PRESETS as SERVER_PRESETS } from "../../../server/helpers/cover.j
 import {
   COVER_PRESET_IDS,
   coverBackground,
+  coverTone,
+  luminanceOf,
 } from "../../pages/Profile/coverStyles";
 import en from "../../lib/languages/en/translation.json";
 
@@ -32,5 +34,26 @@ describe("cover styles", () => {
       coverBackground({ type: "gradient", colors: ["#000000", "#ffffff"] }),
     ).toEqual({ background: "linear-gradient(135deg, #000000, #ffffff)" });
     expect(coverBackground(null)).toEqual({});
+  });
+
+  it("measures the luminance of a colour", () => {
+    expect(luminanceOf("#000000")).toBe(0);
+    expect(luminanceOf("#ffffff")).toBeCloseTo(1);
+  });
+
+  it("gives every background a tone, for the colours of the header", () => {
+    expect(coverTone({ type: "preset", preset: "velvet" })).toBe("dark");
+    expect(coverTone({ type: "preset", preset: "pearl" })).toBe("light");
+    expect(coverTone({ type: "color", color: "#14030a" })).toBe("dark");
+    expect(coverTone({ type: "color", color: "#f8e1e4" })).toBe("light");
+    // The names are on the side of the first colour
+    expect(
+      coverTone({ type: "gradient", colors: ["#fdfbf7", "#3a0510"] }),
+    ).toBe("light");
+    expect(
+      coverTone({ type: "gradient", colors: ["#0c0616", "#ffffff"] }),
+    ).toBe("dark");
+    expect(coverTone({ type: "image", url: "u", tone: "light" })).toBe("light");
+    expect(coverTone({ type: "image", url: "u" })).toBe("dark");
   });
 });

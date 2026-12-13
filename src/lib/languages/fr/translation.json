@@ -641,7 +641,10 @@
       "ember": "Bougies",
       "gilded": "Doré",
       "lace": "Dentelle",
-      "midnight": "Minuit"
+      "midnight": "Minuit",
+      "pearl": "Perle",
+      "blush": "Rose poudré",
+      "champagne": "Champagne"
     }
   },
   "inbox": {

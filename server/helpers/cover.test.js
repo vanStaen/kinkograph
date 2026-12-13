@@ -6,7 +6,13 @@ jest.mock("./S3/getUrlFromS3.js", () => ({
 }));
 
 const { getUrlFromS3 } = require("./S3/getUrlFromS3.js");
-const { COVER_PRESETS, coverOf, storedCoverStyle } = require("./cover.js");
+const { Jimp } = require("jimp");
+const {
+  COVER_PRESETS,
+  coverOf,
+  storedCoverStyle,
+  toneOfImage,
+} = require("./cover.js");
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -42,9 +48,18 @@ describe("storedCoverStyle", () => {
 
 describe("coverOf", () => {
   it("signs a picture of the user's own folder", async () => {
+    await expect(
+      coverOf({ id: 3, cover: "3/cover_a_light.jpg" }),
+    ).resolves.toEqual({
+      type: "image",
+      url: "https://s3/3/cover_a_light.jpg",
+      tone: "light",
+    });
+    // No tone in the name: dark
     await expect(coverOf({ id: 3, cover: "3/cover_a.jpg" })).resolves.toEqual({
       type: "image",
       url: "https://s3/3/cover_a.jpg",
+      tone: "dark",
     });
   });
 
@@ -78,5 +93,22 @@ describe("coverOf", () => {
 
   it("offers presets", () => {
     expect(COVER_PRESETS.length).toBeGreaterThan(0);
+  });
+});
+
+describe("toneOfImage", () => {
+  const image = (left, right) => {
+    const picture = new Jimp({ width: 200, height: 50, color: right });
+    picture.scan(0, 0, 100, 50, (x, y, i) => {
+      picture.bitmap.data.writeUInt32BE(left, i);
+    });
+    return picture;
+  };
+
+  it("measures the side of the names (the left half)", () => {
+    expect(toneOfImage(image(0xffffffff, 0x000000ff))).toBe("light");
+    expect(toneOfImage(image(0x111111ff, 0xffffffff))).toBe("dark");
+    expect(toneOfImage(image(0xe6c3c8ff, 0xe6c3c8ff))).toBe("light");
+    expect(toneOfImage(image(0x5a3620ff, 0x5a3620ff))).toBe("dark");
   });
 });

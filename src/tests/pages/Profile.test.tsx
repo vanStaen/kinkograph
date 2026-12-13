@@ -265,6 +265,25 @@ describe("Profile page", () => {
     expect(await screen.findByTestId("profile-cover")).toHaveClass(
       "profile__cover--color",
     );
+    // A dark colour: the header is dark, whatever the theme of the app
+    expect(document.querySelector(".profile__header")).toHaveAttribute(
+      "data-theme",
+      "dark",
+    );
+  });
+
+  it("shows a light background in the light tokens", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        user: { ...profile().user, cover: { type: "preset", preset: "pearl" } },
+      }),
+    );
+    renderAt("/profile/jane");
+    await screen.findByTestId("profile-cover");
+    expect(document.querySelector(".profile__header")).toHaveAttribute(
+      "data-theme",
+      "light",
+    );
   });
 
   it("shows no background when there is none", async () => {
@@ -272,6 +291,10 @@ describe("Profile page", () => {
     renderAt("/profile/jane");
     await screen.findByText("Jane Doe");
     expect(screen.queryByTestId("profile-cover")).toBeNull();
+    // The theme of the app
+    expect(document.querySelector(".profile__header")).not.toHaveAttribute(
+      "data-theme",
+    );
   });
 
   describe("the background editor", () => {
@@ -358,9 +381,11 @@ describe("Profile page", () => {
 
     it("opens on the current background, and can remove it", async () => {
       await openEditor({ type: "color", color: "#112233" });
-      expect(screen.getByTestId("cover-preview")).toHaveStyle({
+      const preview = screen.getByTestId("cover-preview");
+      expect(preview.querySelector(".profile__cover")).toHaveStyle({
         background: "#112233",
       });
+      expect(preview).toHaveAttribute("data-theme", "dark");
       fireEvent.click(screen.getByText("profile.removeCover"));
       await waitFor(() => expect(mocked.removeCover).toHaveBeenCalled());
       await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));

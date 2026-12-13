@@ -890,8 +890,10 @@ export const profileService = {
     if (!user) {
       throw new ProfileError("User not found", 404);
     }
-    const name = `cover_${uuid()}.jpg`;
-    await uploadFileToS3(name, image, "users", userId);
+    // The tone in the name: the header shows the names in the matching colours
+    const name = `cover_${uuid()}_${image.tone}.jpg`;
+    const { buffer, mimetype } = image;
+    await uploadFileToS3(name, { buffer, mimetype }, "users", userId);
     const cover = `${userId}/${name}`;
     return replaceCover(user, cover);
   },

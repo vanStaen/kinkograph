@@ -642,7 +642,10 @@
       "ember": "Candlelight",
       "gilded": "Gilded",
       "lace": "Lace",
-      "midnight": "Midnight"
+      "midnight": "Midnight",
+      "pearl": "Pearl",
+      "blush": "Blush",
+      "champagne": "Champagne"
     }
   },
   "inbox": {
