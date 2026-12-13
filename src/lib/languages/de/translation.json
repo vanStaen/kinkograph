@@ -612,7 +612,8 @@
     "searchFailed": "Die Suche ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "sidebarTitle": "Ihr Bereich",
     "uploadTitle": "Bilder hochladen",
-    "sidebarPendingLink": "{{count}} Bild(er) warten auf Moderation"
+    "sidebarPendingLink_one": "Bild wartet auf Moderation",
+    "sidebarPendingLink_other": "Bilder warten auf Moderation"
   },
   "inbox": {
     "title": "Kontakt",

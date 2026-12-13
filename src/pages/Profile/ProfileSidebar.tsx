@@ -51,6 +51,8 @@ export const ProfileSidebar = observer(
     return (
       <aside className="sidebar" aria-label={t("profile.sidebarTitle")}>
         {contextHolder}
+        {/* Says whose it is: the logged in user's, not the profile shown */}
+        <p className="sidebar__heading">{t("profile.sidebarTitle")}</p>
         {me.username && (
           <Link className="sidebar__me" to={profilePath(me.username)}>
             <ProfileAvatar user={me} size={44} />
@@ -88,10 +90,11 @@ export const ProfileSidebar = observer(
           />
           {/* Narrower screens: only a link, to a page of their own */}
           <Link className="sidebar__pendingLink" to={PENDING_PATH}>
+            <span className="sidebar__pendingBadge">{pendingCount ?? 0}</span>
             <span className="sidebar__pendingLinkText">
               {t("profile.sidebarPendingLink", { count: pendingCount ?? 0 })}
             </span>
-            <RightOutlined aria-hidden />
+            <RightOutlined className="sidebar__pendingArrow" aria-hidden />
           </Link>
         </section>
 

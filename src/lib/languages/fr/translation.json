@@ -613,7 +613,8 @@
     "searchFailed": "La recherche a échoué. Veuillez réessayer.",
     "sidebarTitle": "Votre espace",
     "uploadTitle": "Envoyer des photos",
-    "sidebarPendingLink": "{{count}} photo(s) en attente de modération"
+    "sidebarPendingLink_one": "photo en attente de modération",
+    "sidebarPendingLink_other": "photos en attente de modération"
   },
   "inbox": {
     "title": "Contact",
