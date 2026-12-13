@@ -54,6 +54,7 @@ jest.mock("../../store/calls/getTags", () => ({
 }));
 
 import { Profile } from "../../pages/Profile/Profile";
+import { PendingPage } from "../../pages/Profile/PendingPage";
 import * as api from "../../pages/Profile/profileApi";
 import { authStore } from "../../store/authStore";
 import { ApiError } from "../../helpers/errors";
@@ -334,17 +335,31 @@ describe("Profile page", () => {
       );
     });
 
-    it("shows the pictures waiting for moderation in the sidebar", async () => {
+    it("shows the pictures waiting for moderation in the sidebar only", async () => {
       renderAt("/profile/jane");
-      expect(
-        await screen.findByText("profile.sidebarPending"),
-      ).toBeInTheDocument();
-      const thumb = screen.getByLabelText("profile.sidebarPendingOpen");
-      expect(thumb).toHaveAttribute("href", "/profile/me?tab=pictures");
-      // The link of narrower screens
+      const title = await screen.findByText("profile.pending");
+      expect(title.closest("aside")).not.toBeNull();
+      // One of each: the pending picture is in the sidebar, not in the tab
+      await screen.findByLabelText("profile.withdraw");
+      expect(screen.getAllByLabelText("profile.withdraw")).toHaveLength(1);
+      // The link of narrower screens, to a page of their own
       expect(
         screen.getByText("profile.sidebarPendingLink").closest("a"),
-      ).toHaveAttribute("href", "/profile/me?tab=pictures");
+      ).toHaveAttribute("href", "/pending");
+    });
+
+    it("shows the pictures waiting for moderation on a page of their own", async () => {
+      render(
+        <MemoryRouter initialEntries={["/pending"]}>
+          <Routes>
+            <Route path="/pending" element={<PendingPage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      expect(
+        await screen.findByLabelText("profile.withdraw"),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("profile.tagsAdd")).toBeInTheDocument();
     });
 
     it("lists the pictures put offline", async () => {

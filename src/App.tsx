@@ -20,6 +20,7 @@ import { PersonalPage } from "./component/PersonalSpace/PersonalPage";
 import { FavoritesPanel } from "./component/Favorites/FavoritesPanel";
 import { CollectionsPanel } from "./component/CollectionsDrawer/CollectionsDrawer";
 import { Admin } from "./pages/Admin/Admin";
+import { PendingPage } from "./pages/Profile/PendingPage";
 import { Profile } from "./pages/Profile/Profile";
 import { Inbox } from "./pages/Inbox/Inbox";
 import { Contact } from "./pages/Contact/Contact";
@@ -187,6 +188,7 @@ const App = observer(() => {
                   path="/my-collections"
                   element={<Navigate to="/collections" replace />}
                 />
+                <Route path="/pending" element={<PendingPage />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/profile/:username" element={<Profile />} />
                 <Route path="/signup" element={<Welcome signup={true} />} />

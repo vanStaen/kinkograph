@@ -613,9 +613,7 @@
     "searchFailed": "The search failed. Please try again.",
     "sidebarTitle": "Your space",
     "uploadTitle": "Upload pictures",
-    "sidebarPending": "Waiting for moderation",
-    "sidebarPendingLink": "{{count}} picture(s) waiting for moderation",
-    "sidebarPendingOpen": "See your pictures waiting for moderation"
+    "sidebarPendingLink": "{{count}} picture(s) waiting for moderation"
   },
   "inbox": {
     "title": "Contact",

@@ -175,8 +175,8 @@
   font-style: normal;
 }
 
-// Pictures waiting for moderation: small thumbnails, each opening them
-// on one's profile
+// Pictures waiting for moderation: the thumbnails of the profile, three
+// across, to tag or withdraw
 
 .sidebar__count {
   margin-left: 8px;
@@ -184,64 +184,36 @@
   letter-spacing: 1px;
 }
 
-.sidebar__pending {
-  display: grid;
+.sidebar .profile__pictureGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.sidebar__pendingThumb {
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 8px;
+.sidebar .profile__thumb {
   background-color: var(--sidebar-field);
-  outline: 1px solid var(--sidebar-line);
-  outline-offset: -1px;
-
-  a {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-      filter 0.2s,
-      transform 0.3s;
-  }
-
-  a:hover img,
-  a:focus-visible img {
-    filter: brightness(75%);
-    transform: scale(1.04);
-  }
+  outline-color: var(--sidebar-line);
 }
 
-.sidebar__pendingMissing {
+.sidebar .profile__thumbAction {
+  top: 4px;
+  right: 4px;
+}
+
+.sidebar .profile__thumbMissing {
   color: var(--sidebar-faint);
-  font-size: 20px;
 }
 
-// The ones not shown, counted over the last thumbnail
-.sidebar__pendingMore {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 16px;
-  letter-spacing: 1px;
-  background-color: rgba(0, 0, 0, 0.55);
+.sidebar .pendingPictures__empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--sidebar-muted);
+  font-size: 12px;
+  border-color: var(--sidebar-dash);
+  border-radius: 10px;
+}
+
+.sidebar .kgLoader {
+  padding: 16px 0;
 }
 
 // Only on narrower screens
@@ -443,7 +415,9 @@
   }
 
   // The pictures waiting for moderation: a link to them, under the row
-  .sidebar__pending {
+  .sidebar .pendingPictures,
+  .sidebar__section--pending > .kgLoader,
+  .sidebar__section--pending > .errorState {
     display: none;
   }
 
