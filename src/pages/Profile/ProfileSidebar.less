@@ -306,84 +306,87 @@
   }
 }
 
-// The minimal row of narrower screens: an upload button beside the field
-
-.userSearch__bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  > .userSearch__input {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-// Only on narrower screens (the drop zone does it on wider ones)
-.sidebar__quickUpload {
-  display: none;
-  flex-shrink: 0;
-
-  .ant-btn {
-    height: 38px;
-    border-radius: 10px;
-    color: var(--sidebar-text);
-    border-color: var(--sidebar-field-line);
-    background-color: var(--sidebar-field);
-  }
-
-  .ant-btn:not(:disabled):hover {
-    color: var(--kg-gold);
-    border-color: var(--kg-gold);
-    background-color: var(--sidebar-field);
-  }
-}
-
-.sidebar__fileInput {
-  display: none;
-}
-
-// Narrower screens: above the profile (its length is unknown), and
-// minimal: one row with the upload button and the search field. The
-// results open under it.
+// Narrower screens: above the profile (its length is unknown), and more
+// compact: the logged in user on top, then the upload and the search side
+// by side (stacked on phones), the results opening under the search.
 @media (max-width: 1100px) {
   .sidebar {
     position: relative;
     top: auto;
     flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "me me"
+      "upload search";
+    // The divider between the two goes all the way down
+    align-items: stretch;
     max-height: none;
     overflow: visible;
-    padding: 10px 12px;
-    border-radius: 4px 12px 12px 4px;
+    padding: 8px 0 4px;
     box-shadow: none;
   }
 
-  .sidebar__me,
-  .sidebar__section:not(.sidebar__section--search),
-  .sidebar__title,
-  .userSearch__note--hint {
-    display: none;
+  .sidebar__me {
+    grid-area: me;
+    padding: 8px 12px;
+  }
+
+  .sidebar__section {
+    margin-top: 0;
+    padding: 14px 20px 12px;
+  }
+
+  .sidebar__section:not(.sidebar__section--search) {
+    grid-area: upload;
+    border-right: 1px solid var(--sidebar-line);
   }
 
   .sidebar__section--search {
-    margin: 0;
-    padding: 0;
-    border-top: none;
+    grid-area: search;
   }
 
-  .sidebar__quickUpload {
-    display: block;
+  // The help says it on the drop zone already
+  .sidebar__help {
+    display: none;
   }
 
-  .userSearch__results {
-    margin: 0 -4px;
-
-    &:empty {
-      display: none;
-    }
+  // The drop zone as high as the search field
+  .sidebar .dropZone {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 0;
+    height: 40px;
+    padding: 0 12px;
   }
 
-  .userSearch__list {
-    margin-top: 8px;
+  .sidebar .dropZone__icon {
+    font-size: 18px;
+  }
+
+  .sidebar .dropZone__hint {
+    display: none;
+  }
+
+  .userSearch__note {
+    padding: 10px 8px 4px;
+  }
+
+  .userSearch__noteIcon {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "me"
+      "upload"
+      "search";
+  }
+
+  .sidebar__section:not(.sidebar__section--search) {
+    border-right: none;
   }
 }

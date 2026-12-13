@@ -1,8 +1,7 @@
-import React, { useRef } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react";
-import { Button } from "antd";
-import { RightOutlined, UploadOutlined } from "@ant-design/icons";
+import { RightOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
@@ -23,15 +22,14 @@ interface ProfileSidebarProps {
  * Beside every profile, whoever's it is: what the logged in user does
  * (upload pictures, find people). Black in the dark theme, white in the
  * light one, with a gold edge: never taken for a part of the profile shown.
- * On narrower screens it goes above the profile (whose length is unknown)
- * as one minimal row: an upload button and the search of users.
+ * On narrower screens it goes above the profile (whose length is unknown),
+ * more compact: the upload and the search side by side.
  */
 export const ProfileSidebar = observer(
   ({ onUploaded }: ProfileSidebarProps) => {
     const { t } = useTranslation();
     const { upload, isUploading, progress, contextHolder } =
       usePictureUpload(onUploaded);
-    const fileInput = useRef<HTMLInputElement>(null);
     const me = {
       username: userStore.username ?? "",
       firstname: userStore.firstname,
@@ -65,39 +63,7 @@ export const ProfileSidebar = observer(
         </section>
 
         <section className="sidebar__section sidebar__section--search">
-          <UserSearch
-            action={
-              // The upload of the minimal row (narrower screens)
-              <span className="sidebar__quickUpload">
-                <input
-                  ref={fileInput}
-                  type="file"
-                  className="sidebar__fileInput"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  tabIndex={-1}
-                  aria-hidden
-                  disabled={isUploading}
-                  onChange={(event) => {
-                    const files = Array.from(event.target.files ?? []);
-                    // Allows choosing the same file again later
-                    event.target.value = "";
-                    if (files.length > 0) upload(files);
-                  }}
-                />
-                <Button
-                  icon={<UploadOutlined />}
-                  loading={isUploading}
-                  aria-label={t("profile.uploadTitle")}
-                  onClick={() => fileInput.current?.click()}
-                >
-                  {isUploading && progress[1] > 0
-                    ? `${progress[0]}/${progress[1]}`
-                    : t("profile.uploadShort")}
-                </Button>
-              </span>
-            }
-          />
+          <UserSearch />
         </section>
       </aside>
     );

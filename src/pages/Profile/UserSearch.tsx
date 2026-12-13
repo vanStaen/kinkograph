@@ -16,11 +16,8 @@ import {
 } from "./profileApi";
 
 /** A quiet line in the panel: the hint, no result, an error */
-const Note: React.FC<{ children: React.ReactNode; hint?: boolean }> = ({
-  children,
-  hint = false,
-}) => (
-  <p className={`userSearch__note${hint ? " userSearch__note--hint" : ""}`}>
+const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="userSearch__note">
     <UserOutlined className="userSearch__noteIcon" aria-hidden />
     {children}
   </p>
@@ -30,12 +27,7 @@ const Note: React.FC<{ children: React.ReactNode; hint?: boolean }> = ({
  * Finds other users by their username or name, each result linking to
  * their profile (in the sidebar of the profile).
  */
-interface UserSearchProps {
-  /** Shown before the field, on its row (e.g. a button) */
-  action?: React.ReactNode;
-}
-
-export const UserSearch: React.FC<UserSearchProps> = ({ action }) => {
+export const UserSearch: React.FC = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<UserSummary[] | null>(null);
@@ -75,7 +67,7 @@ export const UserSearch: React.FC<UserSearchProps> = ({ action }) => {
   } else if (failed) {
     body = <Note>{t("profile.searchFailed")}</Note>;
   } else if (results === null) {
-    body = <Note hint>{t("profile.searchHint")}</Note>;
+    body = <Note>{t("profile.searchHint")}</Note>;
   } else if (results.length === 0) {
     body = <Note>{t("profile.searchNoResult")}</Note>;
   } else {
@@ -99,18 +91,15 @@ export const UserSearch: React.FC<UserSearchProps> = ({ action }) => {
   return (
     <div className="userSearch" role="search">
       <h2 className="sidebar__title">{t("profile.searchTitle")}</h2>
-      <div className="userSearch__bar">
-        {action}
-        <Input
-          className="userSearch__input"
-          allowClear
-          prefix={<SearchOutlined aria-hidden />}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("profile.searchPlaceholder")}
-          aria-label={t("profile.searchPlaceholder")}
-        />
-      </div>
+      <Input
+        className="userSearch__input"
+        allowClear
+        prefix={<SearchOutlined aria-hidden />}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder={t("profile.searchPlaceholder")}
+        aria-label={t("profile.searchPlaceholder")}
+      />
       <div className="userSearch__results" aria-live="polite">
         {body}
       </div>

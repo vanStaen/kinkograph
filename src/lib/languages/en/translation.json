@@ -612,8 +612,7 @@
     "searchNoResult": "No user found",
     "searchFailed": "The search failed. Please try again.",
     "sidebarTitle": "Your space",
-    "uploadTitle": "Upload pictures",
-    "uploadShort": "Upload"
+    "uploadTitle": "Upload pictures"
   },
   "inbox": {
     "title": "Contact",

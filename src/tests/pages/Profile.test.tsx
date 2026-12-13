@@ -592,26 +592,6 @@ describe("Profile page: the sidebar of the logged in user", () => {
     expect(mocked.getOwnPictures).not.toHaveBeenCalled();
   });
 
-  it("uploads with the button of the minimal row (narrower screens)", async () => {
-    mocked.getProfile.mockResolvedValue(profile());
-    mocked.uploadPicture.mockResolvedValueOnce({});
-    const { container } = renderAt("/profile/jane");
-    expect(
-      await screen.findByRole("button", { name: "profile.uploadTitle" }),
-    ).toHaveTextContent("profile.uploadShort");
-    fireEvent.change(
-      container.querySelector(".sidebar__fileInput") as HTMLInputElement,
-      {
-        target: {
-          files: [new File(["x"], "photo.jpg", { type: "image/jpeg" })],
-        },
-      },
-    );
-    await waitFor(() =>
-      expect(mocked.uploadPicture).toHaveBeenCalledWith(expect.any(File)),
-    );
-  });
-
   it("is not shown to a guest", async () => {
     Object.assign(authStore, { isGuest: true });
     mocked.getProfile.mockResolvedValue(profile({ relation: null }));
