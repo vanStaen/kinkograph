@@ -1,4 +1,5 @@
 import { apiRequest } from "../../helpers/api";
+import type { CoverStyle, ProfileCover } from "./coverStyles";
 
 /** A user as shown on a profile, in a list or in an activity */
 export interface UserSummary {
@@ -14,8 +15,8 @@ export type FriendshipRelation = "none" | "friends" | "requested" | "incoming";
 
 export interface ProfileData {
   user: UserSummary & {
-    /** The picture behind the header of the profile, if any */
-    coverUrl?: string | null;
+    /** The background of the header of the profile, if any */
+    cover?: ProfileCover | null;
     createdAt: string;
     /** The day of their last visit (YYYY-MM-DD), if they show it */
     lastOnline?: string | null;
@@ -184,14 +185,21 @@ export const removeAvatar = () =>
 export const uploadCover = (file: File) => {
   const body = new FormData();
   body.append("file", file);
-  return apiRequest<{ coverUrl: string | null }>("/profiles/me/cover", {
+  return apiRequest<{ cover: ProfileCover | null }>("/profiles/me/cover", {
     method: "POST",
     body,
   });
 };
 
+/** A background without a picture: a preset, a colour or a colour grading */
+export const setCoverStyle = (style: CoverStyle) =>
+  apiRequest<{ cover: ProfileCover | null }>("/profiles/me/cover", {
+    method: "PUT",
+    body: style,
+  });
+
 export const removeCover = () =>
-  apiRequest<{ coverUrl: null }>("/profiles/me/cover", { method: "DELETE" });
+  apiRequest<{ cover: null }>("/profiles/me/cover", { method: "DELETE" });
 
 /**
  * Uploads a picture: it waits for moderation. A picture already in

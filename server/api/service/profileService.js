@@ -25,12 +25,15 @@ import { favoriteEventService } from "./favoriteEventService.js";
 import { collectionService } from "./collectionService.js";
 import {
   avatarUrlOf,
-  coverUrlOf,
   createAvatarImage,
-  createCoverImage,
   ownAvatarKey,
-  ownCoverKey,
 } from "../../helpers/avatar.js";
+import {
+  coverOf,
+  createCoverImage,
+  ownCoverKey,
+  storedCoverStyle,
+} from "../../helpers/cover.js";
 import { picturePath } from "../../helpers/picturePath.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
@@ -493,8 +496,8 @@ export const profileService = {
     return {
       user: {
         ...(await summarizeUser(user)),
-        // The picture behind the header of the profile (null: none)
-        coverUrl: await coverUrlOf(user),
+        // The background of the header of the profile (null: none)
+        cover: await coverOf(user),
         createdAt: user.createdAt,
         // The day of their last visit, when they show it to the viewer
         lastOnline:
@@ -890,9 +893,21 @@ export const profileService = {
     const name = `cover_${uuid()}.jpg`;
     await uploadFileToS3(name, image, "users", userId);
     const cover = `${userId}/${name}`;
-    await User.update({ cover }, { where: { id: userId } });
-    await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
-    return { coverUrl: await coverUrlOf({ id: userId, cover }) };
+    return replaceCover(user, cover);
+  },
+
+  /**
+   * Gives the header of a user's profile a background without a picture:
+   * one of the presets, a colour or a colour grading (see
+   * helpers/cover.js). The picture they uploaded before, if any, is deleted.
+   */
+  async setCoverStyle(userId, input) {
+    const cover = storedCoverStyle(input);
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    return replaceCover(user, cover);
   },
 
   async removeCover(userId) {
@@ -900,9 +915,7 @@ export const profileService = {
     if (!user) {
       throw new ProfileError("User not found", 404);
     }
-    await User.update({ cover: null }, { where: { id: userId } });
-    await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
-    return { coverUrl: null };
+    return replaceCover(user, null);
   },
 };
 
@@ -918,6 +931,14 @@ const deleteOldFile = async (key, userId, what) => {
       err?.message ?? err,
     );
   }
+};
+
+// Saves the new background of the user, then deletes the picture of the old
+// one (if it was a picture of theirs)
+const replaceCover = async (user, cover) => {
+  await User.update({ cover }, { where: { id: user.id } });
+  await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
+  return { cover: await coverOf({ id: user.id, cover }) };
 };
 
 const deleteOldAvatar = (user) =>

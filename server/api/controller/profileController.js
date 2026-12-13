@@ -129,6 +129,14 @@ router.post(
   }),
 );
 
+// A background without a picture: { type: "preset", preset },
+// { type: "color", color } or { type: "gradient", colors: [from, to] }
+router.put(
+  "/me/cover",
+  requireMember,
+  handle((req) => profileService.setCoverStyle(req.userId, req.body)),
+);
+
 router.delete(
   "/me/cover",
   requireMember,

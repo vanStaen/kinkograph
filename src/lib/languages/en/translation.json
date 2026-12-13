@@ -619,7 +619,31 @@
     "uploadTitle": "Upload pictures",
     "sidebarPendingLink_zero": "picture waiting for moderation",
     "sidebarPendingLink_one": "picture waiting for moderation",
-    "sidebarPendingLink_other": "pictures waiting for moderation"
+    "sidebarPendingLink_other": "pictures waiting for moderation",
+    "coverTitle": "Background of your profile",
+    "coverPreview": "Preview",
+    "saveCover": "Save",
+    "coverModePreset": "Backgrounds",
+    "coverModeColor": "Colour",
+    "coverModeGradient": "Gradient",
+    "coverModeImage": "Picture",
+    "coverCustomColor": "Or pick any colour:",
+    "coverGradientFrom": "From",
+    "coverGradientTo": "to",
+    "coverImageHelp": "A wide picture works best (jpg, png or webp, up to 10 MB).",
+    "coverUpload": "Upload a picture",
+    "coverPresets": {
+      "velvet": "Velvet",
+      "noir": "Noir",
+      "leather": "Leather",
+      "rope": "Rope",
+      "latex": "Latex",
+      "neon": "Neon",
+      "ember": "Candlelight",
+      "gilded": "Gilded",
+      "lace": "Lace",
+      "midnight": "Midnight"
+    }
   },
   "inbox": {
     "title": "Contact",

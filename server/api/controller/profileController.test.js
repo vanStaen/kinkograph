@@ -21,7 +21,8 @@ jest.mock("../service/profileService.js", () => ({
     setAvatar: jest.fn(),
     removeAvatar: jest.fn(async () => ({ avatarUrl: null })),
     setCover: jest.fn(),
-    removeCover: jest.fn(async () => ({ coverUrl: null })),
+    removeCover: jest.fn(async () => ({ cover: null })),
+    setCoverStyle: jest.fn(async () => ({ cover: null })),
   },
 }));
 
@@ -115,6 +116,7 @@ describe.each([
   ["GET", "/profiles/me/requests", "getFriendRequests"],
   ["DELETE", "/profiles/me/avatar", "removeAvatar"],
   ["DELETE", "/profiles/me/cover", "removeCover"],
+  ["PUT", "/profiles/me/cover", "setCoverStyle"],
 ])("%s %s", (method, path, action) => {
   it("needs an account: 401 logged out, 403 to a guest", async () => {
     expect((await call(method, path)).status).toBe(401);

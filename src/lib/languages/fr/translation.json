@@ -618,7 +618,31 @@
     "sidebarTitle": "Votre espace",
     "uploadTitle": "Envoyer des photos",
     "sidebarPendingLink_one": "photo en attente de modération",
-    "sidebarPendingLink_other": "photos en attente de modération"
+    "sidebarPendingLink_other": "photos en attente de modération",
+    "coverTitle": "Arrière-plan de votre profil",
+    "coverPreview": "Aperçu",
+    "saveCover": "Enregistrer",
+    "coverModePreset": "Arrière-plans",
+    "coverModeColor": "Couleur",
+    "coverModeGradient": "Dégradé",
+    "coverModeImage": "Image",
+    "coverCustomColor": "Ou choisissez une couleur :",
+    "coverGradientFrom": "De",
+    "coverGradientTo": "à",
+    "coverImageHelp": "Une image large convient le mieux (jpg, png ou webp, jusqu’à 10 Mo).",
+    "coverUpload": "Téléverser une image",
+    "coverPresets": {
+      "velvet": "Velours",
+      "noir": "Noir",
+      "leather": "Cuir",
+      "rope": "Corde",
+      "latex": "Latex",
+      "neon": "Néon",
+      "ember": "Bougies",
+      "gilded": "Doré",
+      "lace": "Dentelle",
+      "midnight": "Minuit"
+    }
   },
   "inbox": {
     "title": "Contact",

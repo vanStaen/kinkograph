@@ -47,19 +47,18 @@ jest.mock("../../helpers/avatar.js", () => ({
   avatarUrlOf: jest.fn(async (user) =>
     user.avatar ? `https://signed/${user.avatar}` : null,
   ),
-  coverUrlOf: jest.fn(async (user) =>
-    user.cover ? `https://signed/${user.cover}` : null,
-  ),
   createAvatarImage: jest.fn(async () => ({
     buffer: Buffer.from("jpg"),
     mimetype: "image/jpeg",
   })),
+  ownAvatarKey: jest.requireActual("../../helpers/avatarKey.js").ownAvatarKey,
+}));
+jest.mock("../../helpers/cover.js", () => ({
+  ...jest.requireActual("../../helpers/cover.js"),
   createCoverImage: jest.fn(async () => ({
     buffer: Buffer.from("jpg"),
     mimetype: "image/jpeg",
   })),
-  ownAvatarKey: jest.requireActual("../../helpers/avatarKey.js").ownAvatarKey,
-  ownCoverKey: jest.requireActual("../../helpers/avatarKey.js").ownCoverKey,
 }));
 jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
   uploadFileToS3: jest.fn(),
@@ -79,10 +78,8 @@ const { Collection } = require("../../models/Collection.js");
 const { settingsService } = require("./settingsService.js");
 const { pictureService } = require("./pictureService.js");
 const { favoriteEventService } = require("./favoriteEventService.js");
-const {
-  createAvatarImage,
-  createCoverImage,
-} = require("../../helpers/avatar.js");
+const { createAvatarImage } = require("../../helpers/avatar.js");
+const { createCoverImage } = require("../../helpers/cover.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { deleteFileFromS3 } = require("../../helpers/S3/deleteFileFromS3.js");
 const {
@@ -204,7 +201,7 @@ describe("profileService.getProfile", () => {
       firstname: "Jane",
       lastname: "Doe",
       avatarUrl: "https://signed/3/avatar_a.jpg",
-      coverUrl: "https://signed/3/cover_a.jpg",
+      cover: { type: "image", url: "https://s3/3/cover_a.jpg" },
       createdAt: JANE.createdAt,
       // Jane never logged in
       lastOnline: null,
@@ -493,13 +490,15 @@ describe("cover", () => {
       { where: { id: 3 } },
     );
     expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
-    expect(result).toEqual({ coverUrl: "https://signed/3/cover_uuid.jpg" });
+    expect(result).toEqual({
+      cover: { type: "image", url: "https://s3/3/cover_uuid.jpg" },
+    });
   });
 
   it("removes the cover and its file", async () => {
     User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
     await expect(profileService.removeCover(3)).resolves.toEqual({
-      coverUrl: null,
+      cover: null,
     });
     expect(User.update).toHaveBeenCalledWith(
       { cover: null },
@@ -512,6 +511,38 @@ describe("cover", () => {
     User.findByPk.mockResolvedValue({ id: 3, cover: "4/cover.jpg" });
     await profileService.removeCover(3);
     expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("sets a preset, a colour or a gradient, deleting the old picture", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    await expect(
+      profileService.setCoverStyle(3, { type: "preset", preset: "velvet" }),
+    ).resolves.toEqual({ cover: { type: "preset", preset: "velvet" } });
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: "preset:velvet" },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+
+    User.findByPk.mockResolvedValue({ id: 3, cover: "preset:velvet" });
+    deleteFileFromS3.mockClear();
+    await expect(
+      profileService.setCoverStyle(3, {
+        type: "gradient",
+        colors: ["#AA0000", "#000000"],
+      }),
+    ).resolves.toEqual({
+      cover: { type: "gradient", colors: ["#aa0000", "#000000"] },
+    });
+    // A preset is no file
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("refuses an unknown background", async () => {
+    await expect(
+      profileService.setCoverStyle(3, { type: "preset", preset: "nope" }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.update).not.toHaveBeenCalled();
   });
 
   it("refuses a file that is not a picture", async () => {

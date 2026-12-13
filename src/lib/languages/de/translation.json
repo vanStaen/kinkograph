@@ -618,7 +618,31 @@
     "uploadTitle": "Bilder hochladen",
     "sidebarPendingLink_zero": "Bild wartet auf Moderation",
     "sidebarPendingLink_one": "Bild wartet auf Moderation",
-    "sidebarPendingLink_other": "Bilder warten auf Moderation"
+    "sidebarPendingLink_other": "Bilder warten auf Moderation",
+    "coverTitle": "Hintergrund deines Profils",
+    "coverPreview": "Vorschau",
+    "saveCover": "Speichern",
+    "coverModePreset": "Hintergründe",
+    "coverModeColor": "Farbe",
+    "coverModeGradient": "Verlauf",
+    "coverModeImage": "Bild",
+    "coverCustomColor": "Oder wähle eine beliebige Farbe:",
+    "coverGradientFrom": "Von",
+    "coverGradientTo": "bis",
+    "coverImageHelp": "Am besten passt ein breites Bild (jpg, png oder webp, bis 10 MB).",
+    "coverUpload": "Bild hochladen",
+    "coverPresets": {
+      "velvet": "Samt",
+      "noir": "Noir",
+      "leather": "Leder",
+      "rope": "Seil",
+      "latex": "Latex",
+      "neon": "Neon",
+      "ember": "Kerzenlicht",
+      "gilded": "Vergoldet",
+      "lace": "Spitze",
+      "midnight": "Mitternacht"
+    }
   },
   "inbox": {
     "title": "Kontakt",
