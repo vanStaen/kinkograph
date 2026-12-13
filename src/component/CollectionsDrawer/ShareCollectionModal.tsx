@@ -7,13 +7,13 @@ import { CloseOutlined } from "@ant-design/icons";
 import { collectionStore } from "../../store/collectionStore";
 import type { CollectionData } from "../../store/collectionStore";
 import { searchUsersToShareWith } from "../../store/calls/collectionSharing";
-import { UserSummary, displayName } from "../../pages/Profile/profileApi";
+import {
+  USER_SEARCH_DELAY_MS,
+  USER_SEARCH_MIN_LENGTH,
+  UserSummary,
+  displayName,
+} from "../../pages/Profile/profileApi";
 import { ProfileAvatar } from "../../pages/Profile/ProfileAvatar";
-
-// The shortest search, as on the server
-export const USER_SEARCH_MIN_LENGTH = 2;
-// How long the user stops typing before the search is sent
-export const USER_SEARCH_DELAY_MS = 250;
 
 interface ShareCollectionModalProps {
   collection: CollectionData;

@@ -11,6 +11,11 @@ interface DropZoneProps {
   /** [current file, number of files] while uploading */
   uploadProgress: [number, number];
   onFiles: (files: File[]) => void;
+  /**
+   * A short label shown instead of the text where the page's styles ask
+   * for it (see .dropZone__short), e.g. in a narrow bar
+   */
+  shortLabel?: string;
 }
 
 export const DropZone = ({
@@ -18,6 +23,7 @@ export const DropZone = ({
   isUploading,
   uploadProgress,
   onFiles,
+  shortLabel,
 }: DropZoneProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
@@ -92,6 +98,9 @@ export const DropZone = ({
             <PictureOutlined />
           )}
         </span>
+        {shortLabel && !isUploading && !isDragging && (
+          <span className="dropZone__short">{shortLabel}</span>
+        )}
         <span className="dropZone__text">
           {isUploading ? (
             uploadProgress[1] > 0 ? (

@@ -25,7 +25,7 @@ import {
   unfollow,
   uploadAvatar,
 } from "./profileApi";
-import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
+import { NOTIFICATION_PLACEMENT, toast } from "../../helpers/toast";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -142,6 +142,12 @@ const SocialActions = ({
     }
   };
 
+  // A notification says the request is sent (the button then cancels it)
+  const sendFriendRequest = async () => {
+    const { friendship } = await requestFriendship(user.username);
+    if (friendship === "requested") toast.success(t("profile.requestSent"));
+  };
+
   const blockUser = () =>
     confirmDialog(modal.confirm, {
       title: t("profile.blockConfirm", { name }),
@@ -229,7 +235,7 @@ const SocialActions = ({
           <Button
             icon={<UserAddOutlined />}
             disabled={busy}
-            onClick={() => run(() => requestFriendship(user.username))}
+            onClick={() => run(sendFriendRequest)}
           >
             {t("profile.addFriend")}
           </Button>
@@ -251,9 +257,6 @@ const SocialActions = ({
           />
         </Tooltip>
       </Space>
-      {relation.friendship === "requested" && (
-        <p className="profile__help">{t("profile.requestSent")}</p>
-      )}
       {relation.friendship === "incoming" && (
         <div className="profile__incoming" role="status">
           <span>{t("profile.incomingRequest", { name })}</span>

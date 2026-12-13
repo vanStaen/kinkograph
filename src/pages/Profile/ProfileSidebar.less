@@ -1,0 +1,454 @@
+// The sidebar of the profile: what the logged in user does (upload, find
+// people), whoever's profile is shown. Black with white text in the dark
+// theme, white with dark text in the light one, a gold edge on the left:
+// never taken for a card of the profile.
+
+.sidebar {
+  --sidebar-bg: var(--kg-brand-black);
+  --sidebar-text: #fff;
+  --sidebar-muted: rgba(255, 255, 255, 0.55);
+  --sidebar-faint: rgba(255, 255, 255, 0.35);
+  --sidebar-ghost: rgba(255, 255, 255, 0.2);
+  --sidebar-line: rgba(255, 255, 255, 0.08);
+  --sidebar-field: rgba(255, 255, 255, 0.05);
+  --sidebar-field-line: rgba(255, 255, 255, 0.14);
+  --sidebar-dash: rgba(255, 255, 255, 0.25);
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-avatar: #1c1c1c;
+  --sidebar-shadow: rgba(0, 0, 0, 0.35);
+
+  position: sticky;
+  top: 96px;
+  flex: 0 0 375px;
+  box-sizing: border-box;
+  max-height: calc(100vh - var(--kg-footer-height) - 112px);
+  overflow-y: auto;
+  padding: 8px 0;
+  color: var(--sidebar-text);
+  font-size: 14px;
+  font-weight: 300;
+  background-color: var(--sidebar-bg);
+  border: 1px solid var(--sidebar-line);
+  border-left: 2px solid var(--kg-gold);
+  border-radius: 4px 16px 16px 4px;
+  box-shadow: 0 12px 32px var(--sidebar-shadow);
+}
+
+[data-theme="light"] .sidebar {
+  --sidebar-bg: #fff;
+  --sidebar-text: #1a1a1a;
+  --sidebar-muted: rgba(0, 0, 0, 0.55);
+  --sidebar-faint: rgba(0, 0, 0, 0.35);
+  --sidebar-ghost: rgba(0, 0, 0, 0.18);
+  --sidebar-line: rgba(0, 0, 0, 0.08);
+  --sidebar-field: rgba(0, 0, 0, 0.03);
+  --sidebar-field-line: rgba(0, 0, 0, 0.12);
+  --sidebar-dash: rgba(0, 0, 0, 0.22);
+  --sidebar-hover: rgba(0, 0, 0, 0.04);
+  --sidebar-avatar: #f0eeea;
+  --sidebar-shadow: rgba(0, 0, 0, 0.08);
+}
+
+// The logged in user, linking to their own profile
+
+.sidebar__me {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 8px;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sidebar-text);
+    background-color: var(--sidebar-hover);
+  }
+
+  &:hover .sidebar__meArrow {
+    color: var(--kg-gold);
+    transform: translateX(2px);
+  }
+
+  .profile__avatar {
+    border: 1px solid var(--kg-gold-line);
+  }
+}
+
+.sidebar__meText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.sidebar__meName,
+.sidebar__meHandle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__meName {
+  font-weight: 400;
+}
+
+.sidebar__meHandle {
+  color: var(--sidebar-muted);
+  font-size: 12px;
+}
+
+.sidebar__meArrow {
+  color: var(--sidebar-faint);
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+// Sections, under a hairline
+
+.sidebar__section {
+  margin-top: 8px;
+  padding: 18px 20px 12px;
+  border-top: 1px solid var(--sidebar-line);
+}
+
+.sidebar__title {
+  margin: 0 0 10px;
+  color: var(--sidebar-text);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.sidebar__help {
+  margin: 0 0 12px;
+  color: var(--sidebar-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+// The drop zone, stacked to fit the width
+
+.sidebar .dropZone {
+  flex-direction: column;
+  gap: 8px;
+  min-height: 112px;
+  padding: 16px;
+  color: var(--sidebar-text);
+  background: var(--sidebar-field);
+  border: 1px dashed var(--sidebar-dash);
+  border-radius: 10px;
+}
+
+.sidebar .dropZone:hover,
+.sidebar .dropZone__input:focus-visible + .dropZone,
+.sidebar .dropZone--dragging {
+  border-color: var(--kg-gold);
+  background: var(--kg-gold-wash);
+
+  .dropZone__icon {
+    color: var(--kg-gold);
+  }
+}
+
+.sidebar .dropZone__icon {
+  font-size: 24px;
+  color: var(--sidebar-muted);
+  transition: color 0.2s;
+}
+
+.sidebar .dropZone__text {
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar .dropZone__hint {
+  color: var(--sidebar-faint);
+  font-style: normal;
+}
+
+// Find people
+
+.userSearch__input.ant-input-affix-wrapper {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border-color: var(--sidebar-field-line);
+  background-color: var(--sidebar-field);
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--kg-gold);
+  }
+
+  // Gold, as the other fields of the profile
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--kg-gold-ring);
+  }
+
+  // App.less gives every .ant-input a fill and a border, which the wrapper
+  // already draws here
+  .ant-input {
+    border: none !important;
+    background-color: transparent !important;
+    color: var(--sidebar-text);
+  }
+
+  .ant-input::placeholder {
+    color: var(--sidebar-faint);
+  }
+
+  .ant-input-prefix {
+    margin-inline-end: 8px;
+    color: var(--sidebar-faint);
+    transition: color 0.2s;
+  }
+
+  &:focus-within .ant-input-prefix {
+    color: var(--kg-gold);
+  }
+}
+
+.userSearch__results {
+  margin: 10px -8px 0;
+}
+
+// The loader of the app, centred (it is a flex box)
+.userSearch__spinner.kgLoader {
+  padding: 16px 0;
+}
+
+.userSearch__note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 16px 8px;
+  color: var(--sidebar-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.userSearch__noteIcon {
+  color: var(--sidebar-ghost);
+  font-size: 20px;
+}
+
+.userSearch__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.userSearch__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--sidebar-text);
+    background-color: var(--sidebar-hover);
+  }
+
+  &:hover .userSearch__name,
+  &:focus-visible .userSearch__name {
+    color: var(--kg-gold);
+  }
+}
+
+.userSearch__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.userSearch__name,
+.userSearch__handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userSearch__name {
+  font-weight: 400;
+  transition: color 0.2s;
+}
+
+.userSearch__handle {
+  color: var(--sidebar-muted);
+  font-size: 12px;
+}
+
+// antd sizes the initials inline (half the avatar): smaller here
+.sidebar .profile__avatar {
+  color: var(--sidebar-text);
+  background-color: var(--sidebar-avatar);
+
+  .ant-avatar-string {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+}
+
+// Narrower screens: above the profile (its length is unknown), as a
+// compact bar. One row: oneself, the upload, the search; the results open
+// under it, across the bar. The titles and helps go: the drop zone and the
+// field say what they do. The sections and the search melt into the grid
+// of the bar (display: contents), so each piece takes its own cell.
+@media (max-width: 1100px) {
+  .sidebar {
+    position: relative;
+    top: auto;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(150px, 220px) minmax(0, 1fr);
+    grid-template-areas:
+      "me upload search"
+      "results results results";
+    align-items: center;
+    gap: 0 12px;
+    max-height: none;
+    overflow: visible;
+    padding: 12px 16px;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: none;
+  }
+
+  .sidebar__section,
+  .userSearch {
+    display: contents;
+  }
+
+  .sidebar__title,
+  .sidebar__help,
+  .sidebar__meArrow,
+  .userSearch__note--hint {
+    display: none;
+  }
+
+  .sidebar__me {
+    grid-area: me;
+    margin: 0;
+    padding: 0 12px 0 0;
+    border-right: 1px solid var(--sidebar-line);
+    border-radius: 0;
+
+    &:hover,
+    &:focus-visible {
+      background-color: transparent;
+    }
+
+    &:hover .sidebar__meName {
+      color: var(--kg-gold);
+    }
+  }
+
+  .sidebar__meName {
+    transition: color 0.2s;
+  }
+
+  .sidebar .dropZone__form {
+    grid-area: upload;
+  }
+
+  .userSearch__input.ant-input-affix-wrapper {
+    grid-area: search;
+  }
+
+  .userSearch__results {
+    grid-area: results;
+    margin: 0 -8px;
+
+    // Only once there is something: no room lost below the row
+    &:has(> :not(.userSearch__note--hint)) {
+      margin-top: 8px;
+    }
+  }
+
+  // The drop zone: one line, as high as the search field
+  .sidebar .dropZone {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 0;
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .sidebar .dropZone__icon {
+    font-size: 18px;
+  }
+
+  .sidebar .dropZone__short {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar .dropZone__short ~ .dropZone__text {
+    display: none;
+  }
+
+  // While uploading, the progress in one line
+  .sidebar .dropZone__text {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .userSearch__note {
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .userSearch__noteIcon {
+    display: none;
+  }
+
+  // Two columns of results when there is room
+  .userSearch__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+// Phones: oneself and the upload on a first row, the search under them
+@media (max-width: 600px) {
+  .sidebar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "me upload"
+      "search search"
+      "results results";
+    // No gap between the rows: an empty results row would keep one
+    gap: 0 12px;
+    padding: 12px;
+  }
+
+  .userSearch__input.ant-input-affix-wrapper {
+    margin-top: 12px;
+  }
+
+  .sidebar__me {
+    border-right: none;
+    padding: 0;
+  }
+}

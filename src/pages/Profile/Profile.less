@@ -16,6 +16,24 @@
   padding: 0 0 16px 0;
 }
 
+// The sidebar of the logged in user (see ProfileSidebar.less) on the left,
+// the profile on the right. Narrower screens put the sidebar above the
+// profile, as a minimal row (see the end).
+
+.profile__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+
+  // The whole width of the page, as the favorites and the collections
+  > .profile__content {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+}
+
 // Header: identity on top, a strip of counts below
 
 .profile__header {
@@ -522,4 +540,24 @@
   text-align: center;
   font-weight: 300;
   letter-spacing: 1px;
+}
+
+// Narrower screens: the sidebar above the profile (last, to win over the
+// rules above)
+@media (max-width: 1100px) {
+  .profile__layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+
+    > .profile__content,
+    .sidebar {
+      width: 100%;
+      margin: 0;
+    }
+
+    > .profile__content {
+      flex: none;
+    }
+  }
 }

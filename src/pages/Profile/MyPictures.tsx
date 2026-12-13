@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Button, Modal, Tooltip, notification } from "antd";
+import { Button, Modal, Tooltip } from "antd";
 import {
   DeleteOutlined,
   EyeInvisibleOutlined,
@@ -7,11 +7,9 @@ import {
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { DropZone } from "../Admin/Uploader/DropZone/DropZone";
 import { ErrorState } from "../../component/ErrorState/ErrorState";
 import { confirmDialog } from "../../helpers/confirmAction";
 import { notifyError } from "../../helpers/notifyError";
-import { toApiError } from "../../helpers/errors";
 import { PictureGrid } from "./PictureGrid";
 import { PictureTagsModal } from "./PictureTagsModal";
 import {
@@ -20,27 +18,29 @@ import {
   deleteOwnPendingPicture,
   getOwnPictures,
   putPictureOffline,
-  uploadPicture,
 } from "./profileApi";
-import { NOTIFICATION_PLACEMENT } from "../../helpers/toast";
 import { Loader } from "../../component/Loader/Loader";
 
 interface MyPicturesProps {
-  /** Called once pictures were uploaded or withdrawn */
+  /** Called once pictures were withdrawn or put offline */
   onChange?: () => void;
+  /** Changes when pictures were uploaded (from the sidebar): reloads */
+  uploads?: number;
 }
 
 /**
- * The pictures of the logged in user: upload new ones, see the ones
- * waiting for moderation (and withdraw them), and the ones online.
+ * The pictures of the logged in user: the ones waiting for moderation (to
+ * tag or withdraw), the ones online and offline. New ones are uploaded
+ * from the sidebar of the profile.
  */
-export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
+export const MyPictures: React.FC<MyPicturesProps> = ({
+  onChange,
+  uploads = 0,
+}) => {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
   const [pictures, setPictures] = useState<OwnPictures | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [progress, setProgress] = useState<[number, number]>([0, 0]);
   const [tagging, setTagging] = useState<ProfilePicture | null>(null);
 
   const load = useCallback(() => {
@@ -48,60 +48,10 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
     return getOwnPictures().then(setPictures).catch(setError);
   }, []);
 
+  // Again once pictures were uploaded from the sidebar
   useEffect(() => {
     load();
-  }, [load]);
-
-  // A picture already in kinkograph (see the setting "warnDuplicates"):
-  // resolves whether to upload it anyway
-  const askDuplicate = useCallback(
-    (name: string) =>
-      new Promise<boolean>((resolve) =>
-        confirmDialog(modal.confirm, {
-          title: t("profile.duplicateTitle", { name }),
-          content: t("profile.duplicateText"),
-          okText: t("profile.duplicateUpload"),
-          cancelText: t("profile.duplicateSkip"),
-          danger: false,
-          onOk: () => resolve(true),
-          onCancel: () => resolve(false),
-        }),
-      ),
-    [modal, t],
-  );
-
-  const upload = useCallback(
-    async (files: File[]) => {
-      setIsUploading(true);
-      let uploaded = 0;
-      for (let i = 0; i < files.length; i++) {
-        setProgress([i + 1, files.length]);
-        try {
-          try {
-            await uploadPicture(files[i]);
-          } catch (err) {
-            if (toApiError(err).status !== 409) throw err;
-            if (!(await askDuplicate(files[i].name))) continue;
-            await uploadPicture(files[i], { allowDuplicate: true });
-          }
-          uploaded += 1;
-        } catch (err) {
-          notifyError(err, t("profile.uploadFailed", { name: files[i].name }));
-        }
-      }
-      setProgress([0, 0]);
-      setIsUploading(false);
-      if (uploaded > 0) {
-        notification.success({
-          title: t("profile.uploadDone", { count: uploaded }),
-          placement: NOTIFICATION_PLACEMENT,
-        });
-        await load();
-        onChange?.();
-      }
-    },
-    [askDuplicate, load, onChange, t],
-  );
+  }, [load, uploads]);
 
   const withdraw = (id: number) =>
     confirmDialog(modal.confirm, {
@@ -171,11 +121,6 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
 
-  const isEmpty =
-    pictures !== null &&
-    pictures.pending.length === 0 &&
-    pictures.online.length === 0;
-
   return (
     <div className="profile__myPictures">
       {contextHolder}
@@ -183,13 +128,6 @@ export const MyPictures: React.FC<MyPicturesProps> = ({ onChange }) => {
         picture={tagging}
         onClose={() => setTagging(null)}
         onSaved={onTagsSaved}
-      />
-      <p className="profile__help">{t("profile.uploadIntro")}</p>
-      <DropZone
-        large={isEmpty}
-        isUploading={isUploading}
-        uploadProgress={progress}
-        onFiles={upload}
       />
       {!pictures ? (
         <Loader fullscreen />

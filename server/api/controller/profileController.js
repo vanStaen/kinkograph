@@ -2,6 +2,7 @@ import multer, { memoryStorage } from "multer";
 import { Router } from "express";
 
 import { profileService } from "../service/profileService.js";
+import { collectionService } from "../service/collectionService.js";
 import {
   isMember,
   requireAuth,
@@ -106,6 +107,16 @@ router.delete(
   "/me/avatar",
   requireMember,
   handle((req) => profileService.removeAvatar(req.userId)),
+);
+
+// Users whose username or name holds ?search= (at least 2 characters): not
+// oneself, nor the blocked ones either way. Users who chose not to be
+// listed only answer their exact username. The same search as the one that
+// shares a collection.
+router.get(
+  "/search",
+  requireMember,
+  handle((req) => collectionService.searchUsers(req.userId, req.query.search)),
 );
 
 // Anybody logged in (guests too) can look at a profile
