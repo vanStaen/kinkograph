@@ -564,8 +564,7 @@ describe("Profile page: the sidebar of the logged in user", () => {
   it("shows who is logged in, whoever's profile is shown", async () => {
     mocked.getProfile.mockResolvedValue(profile());
     renderAt("/profile/jane");
-    expect(await screen.findByText("profile.signedInAs")).toBeInTheDocument();
-    expect(screen.getByText("@me").closest("a")).toHaveAttribute(
+    expect((await screen.findByText("@me")).closest("a")).toHaveAttribute(
       "href",
       "/profile/me",
     );

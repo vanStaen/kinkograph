@@ -1,8 +1,22 @@
 // The sidebar of the profile: what the logged in user does (upload, find
-// people), whoever's profile is shown. Black with white text in both
-// themes (DarkScope), a gold edge: never taken for a card of the profile.
+// people), whoever's profile is shown. Black with white text in the dark
+// theme, white with dark text in the light one, a gold edge on the left:
+// never taken for a card of the profile.
 
 .sidebar {
+  --sidebar-bg: var(--kg-brand-black);
+  --sidebar-text: #fff;
+  --sidebar-muted: rgba(255, 255, 255, 0.55);
+  --sidebar-faint: rgba(255, 255, 255, 0.35);
+  --sidebar-ghost: rgba(255, 255, 255, 0.2);
+  --sidebar-line: rgba(255, 255, 255, 0.08);
+  --sidebar-field: rgba(255, 255, 255, 0.05);
+  --sidebar-field-line: rgba(255, 255, 255, 0.14);
+  --sidebar-dash: rgba(255, 255, 255, 0.25);
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-avatar: #1c1c1c;
+  --sidebar-shadow: rgba(0, 0, 0, 0.35);
+
   position: sticky;
   top: 96px;
   flex: 0 0 300px;
@@ -10,14 +24,29 @@
   max-height: calc(100vh - var(--kg-footer-height) - 112px);
   overflow-y: auto;
   padding: 8px 0;
-  color: #fff;
+  color: var(--sidebar-text);
   font-size: 14px;
   font-weight: 300;
-  background-color: var(--kg-brand-black);
-  border: 1px solid var(--kg-brand-line);
+  background-color: var(--sidebar-bg);
+  border: 1px solid var(--sidebar-line);
   border-left: 2px solid var(--kg-gold);
   border-radius: 4px 16px 16px 4px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 32px var(--sidebar-shadow);
+}
+
+[data-theme="light"] .sidebar {
+  --sidebar-bg: #fff;
+  --sidebar-text: #1a1a1a;
+  --sidebar-muted: rgba(0, 0, 0, 0.55);
+  --sidebar-faint: rgba(0, 0, 0, 0.35);
+  --sidebar-ghost: rgba(0, 0, 0, 0.18);
+  --sidebar-line: rgba(0, 0, 0, 0.08);
+  --sidebar-field: rgba(0, 0, 0, 0.03);
+  --sidebar-field-line: rgba(0, 0, 0, 0.12);
+  --sidebar-dash: rgba(0, 0, 0, 0.22);
+  --sidebar-hover: rgba(0, 0, 0, 0.04);
+  --sidebar-avatar: #f0eeea;
+  --sidebar-shadow: rgba(0, 0, 0, 0.08);
 }
 
 // The logged in user, linking to their own profile
@@ -29,14 +58,14 @@
   margin: 0 8px;
   padding: 12px;
   border-radius: 10px;
-  color: #fff;
+  color: var(--sidebar-text);
   text-decoration: none;
   transition: background-color 0.2s;
 
   &:hover,
   &:focus-visible {
-    color: #fff;
-    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--sidebar-text);
+    background-color: var(--sidebar-hover);
   }
 
   &:hover .sidebar__meArrow {
@@ -57,14 +86,6 @@
   line-height: 1.35;
 }
 
-.sidebar__label {
-  margin-bottom: 2px;
-  color: var(--kg-gold);
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
 .sidebar__meName,
 .sidebar__meHandle {
   overflow: hidden;
@@ -77,12 +98,12 @@
 }
 
 .sidebar__meHandle {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--sidebar-muted);
   font-size: 12px;
 }
 
 .sidebar__meArrow {
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--sidebar-faint);
   font-size: 12px;
   transition:
     color 0.2s,
@@ -94,12 +115,12 @@
 .sidebar__section {
   margin-top: 8px;
   padding: 18px 20px 12px;
-  border-top: 1px solid var(--kg-brand-line);
+  border-top: 1px solid var(--sidebar-line);
 }
 
 .sidebar__title {
   margin: 0 0 10px;
-  color: #fff;
+  color: var(--sidebar-text);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 3px;
@@ -108,7 +129,7 @@
 
 .sidebar__help {
   margin: 0 0 12px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--sidebar-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -120,9 +141,9 @@
   gap: 8px;
   min-height: 112px;
   padding: 16px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.25);
+  color: var(--sidebar-text);
+  background: var(--sidebar-field);
+  border: 1px dashed var(--sidebar-dash);
   border-radius: 10px;
 }
 
@@ -139,7 +160,7 @@
 
 .sidebar .dropZone__icon {
   font-size: 24px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--sidebar-muted);
   transition: color 0.2s;
 }
 
@@ -150,7 +171,7 @@
 }
 
 .sidebar .dropZone__hint {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--sidebar-faint);
   font-style: normal;
 }
 
@@ -159,15 +180,15 @@
 .userSearch__input.ant-input-affix-wrapper {
   padding: 8px 12px;
   border-radius: 10px;
-  border-color: rgba(255, 255, 255, 0.14);
-  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--sidebar-field-line);
+  background-color: var(--sidebar-field);
 
   &:hover,
   &:focus-within {
     border-color: var(--kg-gold);
   }
 
-  // Gold, not the blue of antd (DarkScope has no theme of the app)
+  // Gold, as the other fields of the profile
   &:focus-within {
     box-shadow: 0 0 0 2px var(--kg-gold-ring);
   }
@@ -177,16 +198,16 @@
   .ant-input {
     border: none !important;
     background-color: transparent !important;
-    color: #fff;
+    color: var(--sidebar-text);
   }
 
   .ant-input::placeholder {
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--sidebar-faint);
   }
 
   .ant-input-prefix {
     margin-inline-end: 8px;
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--sidebar-faint);
     transition: color 0.2s;
   }
 
@@ -211,14 +232,14 @@
   gap: 8px;
   margin: 0;
   padding: 16px 16px 8px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--sidebar-muted);
   font-size: 12px;
   line-height: 1.5;
   text-align: center;
 }
 
 .userSearch__noteIcon {
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--sidebar-ghost);
   font-size: 20px;
 }
 
@@ -234,14 +255,14 @@
   gap: 12px;
   padding: 8px;
   border-radius: 10px;
-  color: #fff;
+  color: var(--sidebar-text);
   text-decoration: none;
   transition: background-color 0.2s;
 
   &:hover,
   &:focus-visible {
-    color: #fff;
-    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--sidebar-text);
+    background-color: var(--sidebar-hover);
   }
 
   &:hover .userSearch__name,
@@ -270,14 +291,14 @@
 }
 
 .userSearch__handle {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--sidebar-muted);
   font-size: 12px;
 }
 
 // antd sizes the initials inline (half the avatar): smaller here
 .sidebar .profile__avatar {
-  color: #fff;
-  background-color: #1c1c1c;
+  color: var(--sidebar-text);
+  background-color: var(--sidebar-avatar);
 
   .ant-avatar-string {
     font-size: 13px;
