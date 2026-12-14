@@ -39,10 +39,9 @@ export const COVER_PRESETS = {
     "linear-gradient(120deg, #18120a 0%, #5a4210 40%, #a8842a 58%, #5a4210 72%, #18120a 100%)",
   // Black lace
   lace: "radial-gradient(circle, rgba(255, 255, 255, 0.12) 1.5px, transparent 2px) 0 0 / 14px 14px, radial-gradient(circle, transparent 4px, rgba(255, 255, 255, 0.07) 4.5px, transparent 5.5px) 7px 7px / 14px 14px, linear-gradient(160deg, #241820, #0d070b)",
-  // The Progress Pride flag (LGBTQIA+): the rainbow, and the chevron of
-  // the trans and the black and brown communities at the hoist. As high as
-  // the header, its stripes long enough for the widest one.
-  pride: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6000 600'%3E%3Crect y='0' width='6000' height='100' fill='%23e40303'/%3E%3Crect y='100' width='6000' height='100' fill='%23ff8c00'/%3E%3Crect y='200' width='6000' height='100' fill='%23ffed00'/%3E%3Crect y='300' width='6000' height='100' fill='%23008026'/%3E%3Crect y='400' width='6000' height='100' fill='%2324408e'/%3E%3Crect y='500' width='6000' height='100' fill='%23732982'/%3E%3Cpath d='M0 0H350L650 300L350 600H0Z' fill='%23000000'/%3E%3Cpath d='M0 0H280L580 300L280 600H0Z' fill='%23613915'/%3E%3Cpath d='M0 0H210L510 300L210 600H0Z' fill='%2374d7ee'/%3E%3Cpath d='M0 0H140L440 300L140 600H0Z' fill='%23ffafc8'/%3E%3Cpath d='M0 0H70L370 300L70 600H0Z' fill='%23ffffff'/%3E%3C/svg%3E") left center / auto 100% no-repeat, #732982`,
+  // The rainbow flag (LGBTQIA+): its six stripes, the height of the header
+  pride:
+    "linear-gradient(to bottom, #e40303 0 16.667%, #ff8c00 16.667% 33.333%, #ffed00 33.333% 50%, #008026 50% 66.667%, #24408e 66.667% 83.333%, #732982 83.333% 100%)",
   // Light ones
   // A pearly white sheen
   pearl:
