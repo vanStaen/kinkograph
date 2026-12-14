@@ -130,6 +130,7 @@ describe("adminService.deleteUser", () => {
     id: 4,
     username: "dora",
     avatar: "4/avatar.png",
+    cover: "4/cover.jpg",
     archived: true,
     is_admin: false,
   };
@@ -155,7 +156,7 @@ describe("adminService.deleteUser", () => {
       id: 4,
       deleted: true,
       collections: 2,
-      files: 1,
+      files: 2,
     });
 
     expect(sequelize.sequelize.transaction).toHaveBeenCalledTimes(1);
@@ -185,6 +186,7 @@ describe("adminService.deleteUser", () => {
     });
     // The avatar goes after the transaction
     expect(deleteFileFromS3).toHaveBeenCalledWith("4/avatar.png", "users");
+    expect(deleteFileFromS3).toHaveBeenCalledWith("4/cover.jpg", "users");
   });
 
   it("deletes no file when the transaction fails", async () => {
@@ -211,6 +213,7 @@ describe("adminService.deleteUser", () => {
     User.findByPk.mockResolvedValue({
       ...archivedUser,
       avatar: "https://example.com/me.png",
+      cover: "5/cover.jpg",
     });
     await adminService.deleteUser(ADMIN_ID, 4);
     expect(deleteFileFromS3).not.toHaveBeenCalled();

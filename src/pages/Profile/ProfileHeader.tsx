@@ -13,6 +13,8 @@ import { confirmDialog } from "../../helpers/confirmAction";
 import { notifyError } from "../../helpers/notifyError";
 import { userStore } from "../../store/userStore";
 import { ProfileAvatar } from "./ProfileAvatar";
+import { CoverEditor } from "./CoverEditor";
+import { coverBackground, coverClassName, coverTone } from "./coverStyles";
 import {
   ProfileData,
   block,
@@ -300,7 +302,24 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   };
 
   return (
-    <header className="profile__header">
+    <header
+      className={
+        user.cover
+          ? "profile__header profile__header--withCover"
+          : "profile__header"
+      }
+      // The header takes the tone of its background, whatever the theme of
+      // the app: light text on a dark background, dark text on a light one
+      data-theme={user.cover ? coverTone(user.cover) : undefined}
+    >
+      {user.cover && (
+        <div
+          className={coverClassName(user.cover)}
+          data-testid="profile-cover"
+          style={coverBackground(user.cover)}
+        />
+      )}
+      {profile.isOwn && <CoverEditor profile={profile} onChange={onChange} />}
       <div className="profile__identity">
         {profile.isOwn ? (
           <AvatarEditor profile={profile} onChange={onChange} />

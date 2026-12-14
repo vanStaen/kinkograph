@@ -2,6 +2,7 @@ import "../mocks/matchMedia";
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { notification } from "antd";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -41,6 +42,9 @@ jest.mock("../../pages/Profile/profileApi", () => ({
   block: jest.fn().mockResolvedValue({ isBlocked: true }),
   unblock: jest.fn().mockResolvedValue({ isBlocked: false }),
   uploadPicture: jest.fn(),
+  uploadCover: jest.fn().mockResolvedValue({ cover: null }),
+  setCoverStyle: jest.fn().mockResolvedValue({ cover: null }),
+  removeCover: jest.fn().mockResolvedValue({ cover: null }),
   searchUsers: jest.fn().mockResolvedValue([]),
 }));
 
@@ -234,6 +238,173 @@ describe("Profile page", () => {
     await screen.findByRole("heading", { name: "Jane Doe" });
     expect(screen.queryByText("profile.follow")).not.toBeInTheDocument();
     expect(screen.queryByText("profile.addFriend")).not.toBeInTheDocument();
+  });
+
+  it("shows the background of a profile, never its editor", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        user: {
+          ...profile().user,
+          cover: { type: "image", url: "https://s3/cover" },
+        },
+      }),
+    );
+    renderAt("/profile/jane");
+    const cover = await screen.findByTestId("profile-cover");
+    expect(cover).toHaveStyle({ backgroundImage: 'url("https://s3/cover")' });
+    expect(screen.queryByLabelText("profile.changeCover")).toBeNull();
+  });
+
+  it("draws a colour background", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        user: { ...profile().user, cover: { type: "color", color: "#112233" } },
+      }),
+    );
+    renderAt("/profile/jane");
+    expect(await screen.findByTestId("profile-cover")).toHaveClass(
+      "profile__cover--color",
+    );
+    // A dark colour: the header is dark, whatever the theme of the app
+    expect(document.querySelector(".profile__header")).toHaveAttribute(
+      "data-theme",
+      "dark",
+    );
+  });
+
+  it("shows a light background in the light tokens", async () => {
+    mocked.getProfile.mockResolvedValue(
+      profile({
+        user: { ...profile().user, cover: { type: "preset", preset: "pearl" } },
+      }),
+    );
+    renderAt("/profile/jane");
+    await screen.findByTestId("profile-cover");
+    expect(document.querySelector(".profile__header")).toHaveAttribute(
+      "data-theme",
+      "light",
+    );
+  });
+
+  it("shows no background when there is none", async () => {
+    mocked.getProfile.mockResolvedValue(profile());
+    renderAt("/profile/jane");
+    await screen.findByText("Jane Doe");
+    expect(screen.queryByTestId("profile-cover")).toBeNull();
+    // The theme of the app
+    expect(document.querySelector(".profile__header")).not.toHaveAttribute(
+      "data-theme",
+    );
+  });
+
+  describe("the background editor", () => {
+    // jsdom can't measure pseudo-elements, which the antd modals ask for
+    const getComputedStyle = window.getComputedStyle;
+    beforeAll(() => {
+      window.getComputedStyle = (element) => getComputedStyle(element);
+    });
+    afterAll(() => {
+      window.getComputedStyle = getComputedStyle;
+    });
+    // No notification left on the page (and its timers) for the next tests
+    beforeEach(() => {
+      jest.spyOn(notification, "success").mockImplementation(() => {});
+    });
+    afterEach(() => {
+      jest.mocked(notification.success).mockRestore();
+    });
+
+    const openEditor = async (cover: api.ProfileData["user"]["cover"]) => {
+      mocked.getProfile.mockResolvedValue(
+        profile({
+          isOwn: true,
+          relation: null,
+          user: { ...profile().user, cover },
+        }),
+      );
+      mocked.getOwnPictures.mockResolvedValue({
+        pending: [],
+        online: [],
+        onlineTotal: 0,
+        offline: [],
+      });
+      renderAt("/profile/jane");
+      fireEvent.click(await screen.findByLabelText("profile.changeCover"));
+      return screen.findByText("profile.coverTitle");
+    };
+
+    it("saves one of the backgrounds offered", async () => {
+      await openEditor(null);
+      // Nothing to remove, nothing chosen yet
+      expect(screen.queryByText("profile.removeCover")).toBeNull();
+      const save = screen.getByText("profile.saveCover").closest("button")!;
+      expect(save).toBeDisabled();
+      fireEvent.click(screen.getByLabelText("profile.coverPresets.velvet"));
+      expect(save).toBeEnabled();
+      fireEvent.click(save);
+      await waitFor(() =>
+        expect(mocked.setCoverStyle).toHaveBeenCalledWith({
+          type: "preset",
+          preset: "velvet",
+        }),
+      );
+      await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+    });
+
+    it("saves a colour", async () => {
+      await openEditor(null);
+      fireEvent.click(screen.getByText("profile.coverModeColor"));
+      fireEvent.click(screen.getByLabelText("#0d1433"));
+      fireEvent.click(screen.getByText("profile.saveCover"));
+      await waitFor(() =>
+        expect(mocked.setCoverStyle).toHaveBeenCalledWith({
+          type: "color",
+          color: "#0d1433",
+        }),
+      );
+      await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+    });
+
+    it("saves a colour grading", async () => {
+      await openEditor(null);
+      fireEvent.click(screen.getByText("profile.coverModeGradient"));
+      fireEvent.click(screen.getByLabelText("#ff0080 → #2a0a4a"));
+      fireEvent.click(screen.getByText("profile.saveCover"));
+      await waitFor(() =>
+        expect(mocked.setCoverStyle).toHaveBeenCalledWith({
+          type: "gradient",
+          colors: ["#ff0080", "#2a0a4a"],
+        }),
+      );
+      await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+    });
+
+    it("opens on the current background, and can remove it", async () => {
+      await openEditor({ type: "color", color: "#112233" });
+      const preview = screen.getByTestId("cover-preview");
+      expect(preview.querySelector(".profile__cover")).toHaveStyle({
+        background: "#112233",
+      });
+      expect(preview).toHaveAttribute("data-theme", "dark");
+      fireEvent.click(screen.getByText("profile.removeCover"));
+      await waitFor(() => expect(mocked.removeCover).toHaveBeenCalled());
+      await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+    });
+
+    it("uploads a picture", async () => {
+      await openEditor(null);
+      fireEvent.click(screen.getByText("profile.coverModeImage"));
+      const file = new File(["x"], "cover.jpg", { type: "image/jpeg" });
+      fireEvent.change(screen.getByTestId("cover-input"), {
+        target: { files: [file] },
+      });
+      await waitFor(() =>
+        expect(mocked.uploadCover).toHaveBeenCalledWith(file),
+      );
+      expect(mocked.setCoverStyle).not.toHaveBeenCalled();
+      // The profile is reloaded once it is saved
+      await waitFor(() => expect(mocked.getProfile).toHaveBeenCalledTimes(2));
+    });
   });
 
   it("shows one's own pictures, waiting for moderation and online", async () => {

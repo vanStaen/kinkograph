@@ -88,6 +88,14 @@ export const COLLECTION_PENDING_WITH_STATEMENTS = [
   `ALTER TABLE "collections" ADD COLUMN IF NOT EXISTS "pendingWith" INTEGER[] DEFAULT '{}'`,
 ];
 
+/**
+ * The users."cover" column: the S3 key of the cover picture of the
+ * profile, in the folder of the user of the users bucket.
+ */
+export const USER_COVER_STATEMENTS = [
+  'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "cover" VARCHAR(255)',
+];
+
 export const updateSchema = async (sequelize) => {
   for (const statement of [
     ...ARCHIVED_AT_STATEMENTS,
@@ -100,6 +108,7 @@ export const updateSchema = async (sequelize) => {
     ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
     ...USER_USERNAME_CHANGES_STATEMENTS,
     ...COLLECTION_PENDING_WITH_STATEMENTS,
+    ...USER_COVER_STATEMENTS,
   ]) {
     await sequelize.query(statement);
   }

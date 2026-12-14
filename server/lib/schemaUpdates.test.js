@@ -12,6 +12,7 @@ import {
   USER_LAST_FAVORITED_MAIL_STATEMENTS,
   USER_USERNAME_CHANGES_STATEMENTS,
   COLLECTION_PENDING_WITH_STATEMENTS,
+  USER_COVER_STATEMENTS,
   updateSchema,
 } from "./schemaUpdates.js";
 
@@ -30,12 +31,19 @@ describe("updateSchema", () => {
       ...USER_LAST_FAVORITED_MAIL_STATEMENTS,
       ...USER_USERNAME_CHANGES_STATEMENTS,
       ...COLLECTION_PENDING_WITH_STATEMENTS,
+      ...USER_COVER_STATEMENTS,
     ]);
     expect(ARCHIVED_AT_STATEMENTS[0]).toMatch(/ADD COLUMN IF NOT EXISTS/);
     // Only the archived accounts without a date, from their last change
     expect(ARCHIVED_AT_STATEMENTS[1]).toMatch(
       /SET "archivedAt" = "updatedAt" WHERE "archived" = true AND "archivedAt" IS NULL/,
     );
+  });
+
+  it("adds users.cover, empty by default", () => {
+    expect(USER_COVER_STATEMENTS).toEqual([
+      'ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "cover" VARCHAR(255)',
+    ]);
   });
 
   it("adds users.selfArchived, false by default", () => {

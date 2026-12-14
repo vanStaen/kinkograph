@@ -1,5 +1,6 @@
 // Colour tokens of the app, exposed as CSS variables so the theme can be
-// switched at runtime. App.tsx sets data-theme="light" or "dark" on <html>.
+// switched at runtime. App.tsx sets data-theme="light" or "dark" on <html>;
+// an element can set it too, for its own part of the page.
 //
 // Kinkograph is a photo gallery and has always been black: the dark values
 // are the historical colours of the app, and dark is the default theme. The
@@ -63,7 +64,9 @@
   --kg-pattern-opacity: 0.15;
 }
 
-:root {
+// The light tokens: the default theme of :root, and used by
+// [data-theme="light"] wherever it is set (a light part of a dark page)
+.kg-light-tokens() {
   color-scheme: light;
 
   --kg-bg: #f4f3f1;
@@ -109,6 +112,16 @@
   --kg-halo: rgba(20, 20, 20, 0.55);
   --kg-shadow: rgba(20, 20, 20, 0.12);
   --kg-pattern-opacity: 0.06;
+}
+
+:root {
+  .kg-light-tokens();
+}
+
+// A part of the page in the other theme (the header of a profile follows
+// the tone of the background its user chose)
+[data-theme="light"] {
+  .kg-light-tokens();
 }
 
 [data-theme="dark"] {

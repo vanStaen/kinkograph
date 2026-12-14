@@ -53,6 +53,14 @@ jest.mock("../../helpers/avatar.js", () => ({
   })),
   ownAvatarKey: jest.requireActual("../../helpers/avatarKey.js").ownAvatarKey,
 }));
+jest.mock("../../helpers/cover.js", () => ({
+  ...jest.requireActual("../../helpers/cover.js"),
+  createCoverImage: jest.fn(async () => ({
+    buffer: Buffer.from("jpg"),
+    mimetype: "image/jpeg",
+    tone: "light",
+  })),
+}));
 jest.mock("../../helpers/S3/uploadFileToS3.js", () => ({
   uploadFileToS3: jest.fn(),
 }));
@@ -72,6 +80,7 @@ const { settingsService } = require("./settingsService.js");
 const { pictureService } = require("./pictureService.js");
 const { favoriteEventService } = require("./favoriteEventService.js");
 const { createAvatarImage } = require("../../helpers/avatar.js");
+const { createCoverImage } = require("../../helpers/cover.js");
 const { uploadFileToS3 } = require("../../helpers/S3/uploadFileToS3.js");
 const { deleteFileFromS3 } = require("../../helpers/S3/deleteFileFromS3.js");
 const {
@@ -87,6 +96,7 @@ const JANE = {
   firstname: "Jane",
   lastname: "Doe",
   avatar: "3/avatar_a.jpg",
+  cover: "3/cover_a.jpg",
   archived: false,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
@@ -192,6 +202,7 @@ describe("profileService.getProfile", () => {
       firstname: "Jane",
       lastname: "Doe",
       avatarUrl: "https://signed/3/avatar_a.jpg",
+      cover: { type: "image", url: "https://s3/3/cover_a.jpg", tone: "dark" },
       createdAt: JANE.createdAt,
       // Jane never logged in
       lastOnline: null,
@@ -458,6 +469,91 @@ describe("avatar", () => {
     createAvatarImage.mockRejectedValueOnce(new Error("bad"));
     await expect(
       profileService.setAvatar(3, { buffer: Buffer.from("x") }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(uploadFileToS3).not.toHaveBeenCalled();
+  });
+});
+
+describe("cover", () => {
+  it("uploads the cover in the user's folder, then deletes the old one", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    const result = await profileService.setCover(3, {
+      buffer: Buffer.from("x"),
+    });
+    expect(uploadFileToS3).toHaveBeenCalledWith(
+      "cover_uuid_light.jpg",
+      { buffer: Buffer.from("jpg"), mimetype: "image/jpeg" },
+      "users",
+      3,
+    );
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: "3/cover_uuid_light.jpg" },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+    expect(result).toEqual({
+      cover: {
+        type: "image",
+        url: "https://s3/3/cover_uuid_light.jpg",
+        tone: "light",
+      },
+    });
+  });
+
+  it("removes the cover and its file", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    await expect(profileService.removeCover(3)).resolves.toEqual({
+      cover: null,
+    });
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: null },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+  });
+
+  it("never deletes a file of another folder", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "4/cover.jpg" });
+    await profileService.removeCover(3);
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("sets a preset, a colour or a gradient, deleting the old picture", async () => {
+    User.findByPk.mockResolvedValue({ id: 3, cover: "3/cover_old.jpg" });
+    await expect(
+      profileService.setCoverStyle(3, { type: "preset", preset: "velvet" }),
+    ).resolves.toEqual({ cover: { type: "preset", preset: "velvet" } });
+    expect(User.update).toHaveBeenCalledWith(
+      { cover: "preset:velvet" },
+      { where: { id: 3 } },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("3/cover_old.jpg", "users");
+
+    User.findByPk.mockResolvedValue({ id: 3, cover: "preset:velvet" });
+    deleteFileFromS3.mockClear();
+    await expect(
+      profileService.setCoverStyle(3, {
+        type: "gradient",
+        colors: ["#AA0000", "#000000"],
+      }),
+    ).resolves.toEqual({
+      cover: { type: "gradient", colors: ["#aa0000", "#000000"] },
+    });
+    // A preset is no file
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("refuses an unknown background", async () => {
+    await expect(
+      profileService.setCoverStyle(3, { type: "preset", preset: "nope" }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(User.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses a file that is not a picture", async () => {
+    createCoverImage.mockRejectedValueOnce(new Error("bad"));
+    await expect(
+      profileService.setCover(3, { buffer: Buffer.from("x") }),
     ).rejects.toMatchObject({ status: 400 });
     expect(uploadFileToS3).not.toHaveBeenCalled();
   });

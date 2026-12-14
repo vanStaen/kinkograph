@@ -20,6 +20,9 @@ jest.mock("../service/profileService.js", () => ({
     removeFriendship: jest.fn(async () => ({ friendship: "none" })),
     setAvatar: jest.fn(),
     removeAvatar: jest.fn(async () => ({ avatarUrl: null })),
+    setCover: jest.fn(),
+    removeCover: jest.fn(async () => ({ cover: null })),
+    setCoverStyle: jest.fn(async () => ({ cover: null })),
   },
 }));
 
@@ -112,6 +115,8 @@ describe.each([
   ["POST", "/profiles/me/pictures/12/offline", "putOwnPictureOffline"],
   ["GET", "/profiles/me/requests", "getFriendRequests"],
   ["DELETE", "/profiles/me/avatar", "removeAvatar"],
+  ["DELETE", "/profiles/me/cover", "removeCover"],
+  ["PUT", "/profiles/me/cover", "setCoverStyle"],
 ])("%s %s", (method, path, action) => {
   it("needs an account: 401 logged out, 403 to a guest", async () => {
     expect((await call(method, path)).status).toBe(401);
@@ -134,6 +139,17 @@ it("refuses an avatar upload without a picture", async () => {
   const res = await call("POST", "/profiles/me/avatar", "5");
   expect(res.status).toBe(400);
   expect(profileService.setAvatar).not.toHaveBeenCalled();
+});
+
+it("refuses a cover upload without a picture", async () => {
+  const res = await call("POST", "/profiles/me/cover", "5");
+  expect(res.status).toBe(400);
+  expect(profileService.setCover).not.toHaveBeenCalled();
+});
+
+it("needs an account to upload a cover", async () => {
+  expect((await call("POST", "/profiles/me/cover")).status).toBe(401);
+  expect((await call("POST", "/profiles/me/cover", "guest")).status).toBe(403);
 });
 
 it("sets the tags and the 18+ flag of one's pending picture", async () => {

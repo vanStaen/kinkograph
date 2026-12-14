@@ -28,6 +28,12 @@ import {
   createAvatarImage,
   ownAvatarKey,
 } from "../../helpers/avatar.js";
+import {
+  coverOf,
+  createCoverImage,
+  ownCoverKey,
+  storedCoverStyle,
+} from "../../helpers/cover.js";
 import { picturePath } from "../../helpers/picturePath.js";
 import { uploadFileToS3 } from "../../helpers/S3/uploadFileToS3.js";
 import { deleteFileFromS3 } from "../../helpers/S3/deleteFileFromS3.js";
@@ -139,6 +145,7 @@ const findProfileUser = async (username) => {
     attributes: [
       ...SUMMARY_ATTRIBUTES,
       "archived",
+      "cover",
       "createdAt",
       "last_login",
       "profilSettings",
@@ -489,6 +496,8 @@ export const profileService = {
     return {
       user: {
         ...(await summarizeUser(user)),
+        // The background of the header of the profile (null: none)
+        cover: await coverOf(user),
         createdAt: user.createdAt,
         // The day of their last visit, when they show it to the viewer
         lastOnline:
@@ -864,19 +873,75 @@ export const profileService = {
     await deleteOldAvatar(user);
     return { avatarUrl: null };
   },
+
+  /**
+   * Sets the cover picture of a user's profile (behind its header): the
+   * image, made smaller if needed, in their folder of the users bucket. The
+   * previous cover file is deleted.
+   */
+  async setCover(userId, file) {
+    let image;
+    try {
+      image = await createCoverImage(file.buffer);
+    } catch {
+      throw new ProfileError("This file can't be read as a picture", 400);
+    }
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    // The tone in the name: the header shows the names in the matching colours
+    const name = `cover_${uuid()}_${image.tone}.jpg`;
+    const { buffer, mimetype } = image;
+    await uploadFileToS3(name, { buffer, mimetype }, "users", userId);
+    const cover = `${userId}/${name}`;
+    return replaceCover(user, cover);
+  },
+
+  /**
+   * Gives the header of a user's profile a background without a picture:
+   * one of the presets, a colour or a colour grading (see
+   * helpers/cover.js). The picture they uploaded before, if any, is deleted.
+   */
+  async setCoverStyle(userId, input) {
+    const cover = storedCoverStyle(input);
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    return replaceCover(user, cover);
+  },
+
+  async removeCover(userId) {
+    const user = await User.findByPk(userId, { attributes: ["id", "cover"] });
+    if (!user) {
+      throw new ProfileError("User not found", 404);
+    }
+    return replaceCover(user, null);
+  },
 };
 
 // The file goes once the account points to the new one: a failure leaves an
-// orphan file behind, never a broken avatar.
-const deleteOldAvatar = async (user) => {
-  const key = ownAvatarKey(user);
+// orphan file behind, never a broken avatar or cover.
+const deleteOldFile = async (key, userId, what) => {
   if (!key) return;
   try {
     await deleteFileFromS3(key, "users");
   } catch (err) {
     console.error(
-      `Could not delete the old avatar of the user #${user.id}:`,
+      `Could not delete the old ${what} of the user #${userId}:`,
       err?.message ?? err,
     );
   }
 };
+
+// Saves the new background of the user, then deletes the picture of the old
+// one (if it was a picture of theirs)
+const replaceCover = async (user, cover) => {
+  await User.update({ cover }, { where: { id: user.id } });
+  await deleteOldFile(ownCoverKey(user), user.id, "cover picture");
+  return { cover: await coverOf({ id: user.id, cover }) };
+};
+
+const deleteOldAvatar = (user) =>
+  deleteOldFile(ownAvatarKey(user), user.id, "avatar");
