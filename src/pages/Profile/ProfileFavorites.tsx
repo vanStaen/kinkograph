@@ -25,7 +25,7 @@ export const ProfileFavorites: React.FC<{ username: string }> = ({
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!pictures) return <Loader fullscreen />;
+  if (!pictures) return <Loader className="profile__tabLoader" />;
   if (pictures.length === 0) {
     return <p className="profile__empty">{t("profile.noFavorites")}</p>;
   }

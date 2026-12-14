@@ -35,7 +35,7 @@ export const Activity: React.FC<ActivityProps> = ({ user }) => {
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!items) return <Loader fullscreen />;
+  if (!items) return <Loader className="profile__tabLoader" />;
   if (items.length === 0) {
     return <p className="profile__empty">{t("profile.noActivity")}</p>;
   }
