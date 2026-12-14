@@ -14,7 +14,7 @@ import { notifyError } from "../../helpers/notifyError";
 import { userStore } from "../../store/userStore";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { CoverEditor } from "./CoverEditor";
-import { coverBackground, coverTone } from "./coverStyles";
+import { coverBackground, coverClassName, coverTone } from "./coverStyles";
 import {
   ProfileData,
   block,
@@ -314,7 +314,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
     >
       {user.cover && (
         <div
-          className={`profile__cover profile__cover--${user.cover.type}`}
+          className={coverClassName(user.cover)}
           data-testid="profile-cover"
           style={coverBackground(user.cover)}
         />

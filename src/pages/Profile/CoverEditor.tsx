@@ -27,6 +27,7 @@ import {
   SUGGESTED_COLORS,
   SUGGESTED_GRADIENTS,
   coverBackground,
+  coverClassName,
   coverTone,
 } from "./coverStyles";
 
@@ -183,7 +184,7 @@ export const CoverEditor: React.FC<CoverEditorProps> = ({
         >
           {preview && (
             <div
-              className={`profile__cover profile__cover--${preview.type}`}
+              className={coverClassName(preview)}
               style={coverBackground(preview)}
             />
           )}

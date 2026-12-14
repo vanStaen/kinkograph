@@ -29,27 +29,20 @@ export const COVER_PRESETS = {
     "radial-gradient(ellipse at 25% 15%, #8a1426 0%, #45081a 40%, #14030a 100%)",
   // Black, with thin gold lines of the accent colour
   noir: "repeating-linear-gradient(135deg, rgba(212, 160, 23, 0.12) 0 1px, transparent 1px 16px), linear-gradient(160deg, #1d1d1d, #050505)",
-  // Dark brown leather, with a fine grain
-  leather:
-    "radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1.5px) 0 0 / 5px 5px, radial-gradient(ellipse at 70% 40%, #5a3620 0%, #2a170c 55%, #120904 100%)",
-  // Crossed hemp ropes
-  rope: "repeating-linear-gradient(45deg, rgba(201, 160, 98, 0.22) 0 3px, transparent 3px 20px), repeating-linear-gradient(-45deg, rgba(201, 160, 98, 0.22) 0 3px, transparent 3px 20px), linear-gradient(135deg, #2c1f13, #110a05)",
   // Glossy black latex, with a light reflection
   latex:
     "linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.14) 44%, rgba(255, 255, 255, 0.03) 52%, transparent 60%), radial-gradient(ellipse at 70% 110%, #2e2e3a 0%, #08080c 70%)",
   // Pink and violet lights of a club at night
   neon: "radial-gradient(circle at 15% 85%, rgba(255, 0, 128, 0.55), transparent 45%), radial-gradient(circle at 85% 10%, rgba(130, 50, 255, 0.55), transparent 50%), #0c0616",
-  // The warm light of candles
-  ember:
-    "radial-gradient(circle at 80% 65%, rgba(255, 140, 40, 0.5), transparent 50%), radial-gradient(circle at 20% 20%, rgba(180, 40, 20, 0.35), transparent 45%), linear-gradient(135deg, #2a0f05, #0b0402)",
   // Old gold
   gilded:
     "linear-gradient(120deg, #18120a 0%, #5a4210 40%, #a8842a 58%, #5a4210 72%, #18120a 100%)",
   // Black lace
   lace: "radial-gradient(circle, rgba(255, 255, 255, 0.12) 1.5px, transparent 2px) 0 0 / 14px 14px, radial-gradient(circle, transparent 4px, rgba(255, 255, 255, 0.07) 4.5px, transparent 5.5px) 7px 7px / 14px 14px, linear-gradient(160deg, #241820, #0d070b)",
-  // A deep night blue
-  midnight:
-    "radial-gradient(ellipse at 80% 0%, #24306b 0%, transparent 60%), linear-gradient(160deg, #0d1433, #03040c)",
+  // The Progress Pride flag (LGBTQIA+): the rainbow, and the chevron of
+  // the trans and the black and brown communities at the hoist. As high as
+  // the header, its stripes long enough for the widest one.
+  pride: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6000 600'%3E%3Crect y='0' width='6000' height='100' fill='%23e40303'/%3E%3Crect y='100' width='6000' height='100' fill='%23ff8c00'/%3E%3Crect y='200' width='6000' height='100' fill='%23ffed00'/%3E%3Crect y='300' width='6000' height='100' fill='%23008026'/%3E%3Crect y='400' width='6000' height='100' fill='%2324408e'/%3E%3Crect y='500' width='6000' height='100' fill='%23732982'/%3E%3Cpath d='M0 0H350L650 300L350 600H0Z' fill='%23000000'/%3E%3Cpath d='M0 0H280L580 300L280 600H0Z' fill='%23613915'/%3E%3Cpath d='M0 0H210L510 300L210 600H0Z' fill='%2374d7ee'/%3E%3Cpath d='M0 0H140L440 300L140 600H0Z' fill='%23ffafc8'/%3E%3Cpath d='M0 0H70L370 300L70 600H0Z' fill='%23ffffff'/%3E%3C/svg%3E") left center / auto 100% no-repeat, #732982`,
   // Light ones
   // A pearly white sheen
   pearl:
@@ -65,6 +58,19 @@ export const COVER_PRESETS = {
 export type CoverPreset = keyof typeof COVER_PRESETS;
 
 export const COVER_PRESET_IDS = Object.keys(COVER_PRESETS) as CoverPreset[];
+
+// Busy, bright backgrounds: darkened as much as a picture behind the names
+const VEILED_PRESETS: CoverPreset[] = ["pride"];
+
+/** The classes of the layer that draws a cover */
+export const coverClassName = (cover: ProfileCover): string => {
+  const veiled =
+    cover.type === "image" ||
+    (cover.type === "preset" && VEILED_PRESETS.includes(cover.preset));
+  return `profile__cover profile__cover--${cover.type}${
+    veiled ? " profile__cover--veiled" : ""
+  }`;
+};
 
 const LIGHT_PRESETS: CoverPreset[] = ["pearl", "blush", "champagne"];
 

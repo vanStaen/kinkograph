@@ -635,14 +635,11 @@
     "coverPresets": {
       "velvet": "Velvet",
       "noir": "Noir",
-      "leather": "Leather",
-      "rope": "Rope",
       "latex": "Latex",
       "neon": "Neon",
-      "ember": "Candlelight",
       "gilded": "Gilded",
       "lace": "Lace",
-      "midnight": "Midnight",
+      "pride": "Pride",
       "pearl": "Pearl",
       "blush": "Blush",
       "champagne": "Champagne"

@@ -83,8 +83,9 @@
   background-repeat: no-repeat;
 }
 
-// A colour or a preset is chosen for itself: darkened less
-.profile__cover--preset,
+// A colour or a preset is chosen for itself: darkened less (not the busy
+// ones, veiled like a picture)
+.profile__cover--preset:not(.profile__cover--veiled),
 .profile__cover--color,
 .profile__cover--gradient {
   &::after {

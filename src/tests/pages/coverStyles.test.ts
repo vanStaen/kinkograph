@@ -2,6 +2,7 @@ import { COVER_PRESETS as SERVER_PRESETS } from "../../../server/helpers/cover.j
 import {
   COVER_PRESET_IDS,
   coverBackground,
+  coverClassName,
   coverTone,
   luminanceOf,
 } from "../../pages/Profile/coverStyles";
@@ -55,5 +56,17 @@ describe("cover styles", () => {
     ).toBe("dark");
     expect(coverTone({ type: "image", url: "u", tone: "light" })).toBe("light");
     expect(coverTone({ type: "image", url: "u" })).toBe("dark");
+  });
+
+  it("darkens a picture and the flag behind the names as much", () => {
+    expect(coverClassName({ type: "image", url: "u" })).toBe(
+      "profile__cover profile__cover--image profile__cover--veiled",
+    );
+    expect(coverClassName({ type: "preset", preset: "pride" })).toBe(
+      "profile__cover profile__cover--preset profile__cover--veiled",
+    );
+    expect(coverClassName({ type: "preset", preset: "velvet" })).toBe(
+      "profile__cover profile__cover--preset",
+    );
   });
 });

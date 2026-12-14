@@ -23,14 +23,11 @@ export const COVER_PRESETS = [
   // Dark ones
   "velvet",
   "noir",
-  "leather",
-  "rope",
   "latex",
   "neon",
-  "ember",
   "gilded",
   "lace",
-  "midnight",
+  "pride",
   // Light ones
   "pearl",
   "blush",
