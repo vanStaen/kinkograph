@@ -377,6 +377,16 @@
   }
 }
 
+// A tab waiting for its content: the ring sits in the tab area, under the
+// bar, not in the centre of the window (which can fall on the bar itself).
+// Shown after a short delay, like the fullscreen loader, so fast loads
+// don't flash it.
+.profile__tabLoader {
+  padding: 96px 0;
+  opacity: 0;
+  animation: kgLoader-appear 300ms ease 150ms forwards;
+}
+
 .profile__sectionTitle {
   display: flex;
   align-items: center;

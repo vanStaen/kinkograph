@@ -65,7 +65,7 @@ export const MyPictures: React.FC<MyPicturesProps> = ({
     <div className="profile__myPictures">
       {contextHolder}
       {!pictures ? (
-        <Loader fullscreen />
+        <Loader className="profile__tabLoader" />
       ) : (
         <>
           <h2 className="profile__sectionTitle">

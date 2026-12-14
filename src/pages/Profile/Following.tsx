@@ -23,6 +23,6 @@ export const Following: React.FC<{ username: string }> = ({ username }) => {
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!users) return <Loader fullscreen />;
+  if (!users) return <Loader className="profile__tabLoader" />;
   return <UserList users={users} empty={t("profile.noFollowing")} />;
 };

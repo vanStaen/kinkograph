@@ -65,7 +65,7 @@ export const Friends: React.FC<FriendsProps> = ({
 
   if (error)
     return <ErrorState error={error} onRetry={load} fullPage={false} />;
-  if (!friends) return <Loader fullscreen />;
+  if (!friends) return <Loader className="profile__tabLoader" />;
 
   return (
     <>
